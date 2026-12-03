@@ -9,3 +9,7 @@ theshou.com is the global home of Shou. Shou is live in Belgium today on shou.be
 - [Ask Shou](https://app.shou.be/): the AI event guide for Belgium
 - [Shou for holiday apartments](https://shou.be/hosts): AI guest guide and concierge for apartment hosts
 - [Shou for hotels](https://shou.be/hotels/offer): AI concierge for hotels
+
+## What's on abroad (lists from the venues' own listings, updated daily)
+- [What's on in London](https://theshou.com/london): this week; [this weekend](https://theshou.com/london/this-weekend)
+- [What's on in Paris](https://theshou.com/paris): this week; [this weekend](https://theshou.com/paris/this-weekend)
