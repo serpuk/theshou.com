@@ -46,6 +46,12 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   names) by the backend's "Generate city photos (Fly)" workflow. Same file name = every page using it updates.
   The backend shows them only once its `CITIES[city].photos` is true — add the files here first.
 
+## Sitemaps (2026-12-04)
+- `/sitemap.xml`, `/sitemap-events.xml`, `/sitemap-events-N.xml` are REWRITES to the backend
+  (`this-week.js ?format=sitemap|sitemap-events&site=theshou`), like shou.be's: pages (home, every city window and
+  language) and the events abroad (`/e/<slug>`). The static sitemap.xml file is gone; add a new page in the backend's
+  `theshouPageUrls`. robots.txt lists both.
+
 ## Rules
 - Static HTML, no build step. Vercel project serves the repo root (`vercel.json`: clean URLs,
   www → apex redirect, security headers).

@@ -61,6 +61,18 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "https://shou-backend.vercel.app/api/this-week?format=sitemap&site=theshou"
+    },
+    {
+      "source": "/sitemap-events.xml",
+      "destination": "https://shou-backend.vercel.app/api/this-week?format=sitemap-events&site=theshou"
+    },
+    {
+      "source": "/sitemap-events-:page(\\d+).xml",
+      "destination": "https://shou-backend.vercel.app/api/this-week?format=sitemap-events&site=theshou&page=:page"
+    },
+    {
       "source": "/e/:id",
       "destination": "https://shou-backend.vercel.app/api/share?id=:id&site=theshou"
     },

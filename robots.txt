@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://theshou.com/sitemap.xml
+Sitemap: https://theshou.com/sitemap-events.xml
