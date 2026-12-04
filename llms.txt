@@ -13,3 +13,4 @@ theshou.com is the global home of Shou. Shou is live in Belgium today on shou.be
 ## What's on abroad (lists from the venues' own listings, updated daily)
 - [What's on in London](https://theshou.com/london): this week; [this weekend](https://theshou.com/london/this-weekend); [tonight](https://theshou.com/london/tonight)
 - [What's on in Paris](https://theshou.com/paris): this week; [this weekend](https://theshou.com/paris/this-weekend); [tonight](https://theshou.com/paris/tonight)
+- Event pages: https://theshou.com/e/<id> — one page per event in London / Paris (date, venue, map, link to the venue's own page), from the venues' own listings
