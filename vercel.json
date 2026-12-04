@@ -61,6 +61,10 @@
   ],
   "rewrites": [
     {
+      "source": "/e/:id",
+      "destination": "https://shou-backend.vercel.app/api/share?id=:id&site=theshou"
+    },
+    {
       "source": "/london",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=london"
     },

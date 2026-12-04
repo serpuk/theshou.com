@@ -35,6 +35,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   A city with too few listings answers 404 "coming soon" (noindex). A new city = a row in the backend's
   `api/_shared/global-cities.js` + its three rewrites + its photos + its sitemap lines + llms.txt here.
 
+## Event pages (2026-12-04)
+- `/e/:id` is a REWRITE to `shou-backend.vercel.app/api/share?id=:id&site=theshou` (shou.be's own event page, for events
+  outside Belgium only; a Belgian event is a 404 here). The city pages' cards link to it; it links back to the city page
+  and to this home ("All cities"). Same shape as shou-landing's `/e/:id` rewrite. Merge the backend first.
+
 ## City photos (2026-12-04)
 - `img/<city>[-tonight|-weekend].jpg` (1200×800, banner + share image) and `img/cards/…` (720×480) for the city
   pages, AI-generated in shou.be's photo style (bright, warm, smiling people at landmarks, no text, no legible venue
