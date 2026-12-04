@@ -46,6 +46,10 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   names) by the backend's "Generate city photos (Fly)" workflow. Same file name = every page using it updates.
   The backend shows them only once its `CITIES[city].photos` is true — add the files here first.
 
+## All cities hub (2026-12-04)
+- `/cities` is a REWRITE to the backend (`this-week.js ?format=place&gtopic=cities`): shou.be's hub layout for the
+  theshou.com cities; every "‹ All cities" link on the city and event pages points there.
+
 ## Sitemaps (2026-12-04)
 - `/sitemap.xml`, `/sitemap-events.xml`, `/sitemap-events-N.xml` are REWRITES to the backend
   (`this-week.js ?format=sitemap|sitemap-events&site=theshou`), like shou.be's: pages (home, every city window and
