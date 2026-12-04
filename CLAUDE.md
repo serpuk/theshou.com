@@ -35,6 +35,12 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   A city with too few listings answers 404 "coming soon" (noindex). A new city = a row in the backend's
   `api/_shared/global-cities.js` + its three rewrites + its photos + its sitemap lines + llms.txt here.
 
+## City photos (2026-12-04)
+- `img/<city>[-tonight|-weekend].jpg` (1200×800, banner + share image) and `img/cards/…` (720×480) for the city
+  pages, AI-generated in shou.be's photo style (bright, warm, smiling people at landmarks, no text, no legible venue
+  names) by the backend's "Generate city photos (Fly)" workflow. Same file name = every page using it updates.
+  The backend shows them only once its `CITIES[city].photos` is true — add the files here first.
+
 ## Rules
 - Static HTML, no build step. Vercel project serves the repo root (`vercel.json`: clean URLs,
   www → apex redirect, security headers).
