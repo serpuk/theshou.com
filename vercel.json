@@ -99,6 +99,10 @@
     {
       "source": "/paris/tonight",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=paris&window=tonight"
+    },
+    {
+      "source": "/cities",
+      "destination": "https://shou-backend.vercel.app/api/this-week?format=place&gtopic=cities"
     }
   ]
 }
