@@ -29,10 +29,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   Editing the board itself needs the user's login.
 
 ## City pages (2026-12-03)
-- `/london`, `/london/this-weekend`, `/paris`, `/paris/this-weekend` are REWRITES (`vercel.json`) to the backend
-  (`shou-backend.vercel.app/api/global-city`), like shou.be's event pages: lists from the venues' own listings, no AI.
+- `/london`, `/london/this-weekend`, `/london/tonight` (same for `/paris`) are REWRITES (`vercel.json`) to the backend
+  (`shou-backend.vercel.app/api/global-city`): since 2026-12-04 the same page as shou.be's city pages (the backend's
+  this-week.js), from the venues' own listings; photos from `img/<city>[-tonight|-weekend].jpg` + `img/cards/` here.
   A city with too few listings answers 404 "coming soon" (noindex). A new city = a row in the backend's
-  `api/_shared/global-cities.js` + its two rewrites + its sitemap lines + llms.txt here.
+  `api/_shared/global-cities.js` + its three rewrites + its photos + its sitemap lines + llms.txt here.
 
 ## Rules
 - Static HTML, no build step. Vercel project serves the repo root (`vercel.json`: clean URLs,

@@ -66,6 +66,14 @@
     {
       "source": "/paris/this-weekend",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=paris&window=weekend"
+    },
+    {
+      "source": "/london/tonight",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=london&window=tonight"
+    },
+    {
+      "source": "/paris/tonight",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=paris&window=tonight"
     }
   ]
 }

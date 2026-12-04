@@ -3,6 +3,8 @@
   <url><loc>https://theshou.com/</loc></url>
   <url><loc>https://theshou.com/london</loc><changefreq>daily</changefreq></url>
   <url><loc>https://theshou.com/london/this-weekend</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://theshou.com/london/tonight</loc><changefreq>daily</changefreq></url>
   <url><loc>https://theshou.com/paris</loc><changefreq>daily</changefreq></url>
   <url><loc>https://theshou.com/paris/this-weekend</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://theshou.com/paris/tonight</loc><changefreq>daily</changefreq></url>
 </urlset>
