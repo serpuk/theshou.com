@@ -46,6 +46,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   names) by the backend's "Generate city photos (Fly)" workflow. Same file name = every page using it updates.
   The backend shows them only once its `CITIES[city].photos` is true — add the files here first.
 
+## Interest pages (2026-12-04)
+- `/<city>/<interest>` (concerts, theatre, exhibitions, cinema, kids, guided-tours, workshops, talks, markets) is a
+  REWRITE to the backend (`global-city.js ?interest=`): shou.be's interest page for the city. A new interest = the
+  backend's `GC.INTERESTS` + this rewrite's list. Thin ones are noindex / 404 "coming soon" and stay out of the sitemap.
+
 ## All cities hub (2026-12-04)
 - `/cities` is a REWRITE to the backend (`this-week.js ?format=place&gtopic=cities`): shou.be's hub layout for the
   theshou.com cities; every "‹ All cities" link on the city and event pages points there.
