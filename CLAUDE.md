@@ -72,5 +72,8 @@ Strybai Build workspace "theshou.com" (pillar build#28).
 - Email from theshou.com needs SPF, DKIM and DMARC first (DNS at Combell, like shou.be).
 - Every indexable page: canonical, `<title>` ≤ ~60 characters, meta description ≤ ~160.
 - Commit / push / deploy only when the user asks.
+  **Nightly build exception (owner, 2026-12-05):** the scheduled task "shou nightly build" may create, push and open
+  PRs for `claude/build-*` branches here, as described in shou-backend CLAUDE.md (Workflow) and `docs/BUILD_QUEUE.md`;
+  it never merges or pushes to `main`.
 
 - **IndexNow key** (2026-12-05): `/bb87039fa490c35b1942055ca83a6d48.txt` at the root holds the key the backend's ingest uses (shou-backend `api/_shared/indexnow.js`) to tell Bing about new / changed event pages. Don't delete or rename it; if the key changes, change it in all three places.
