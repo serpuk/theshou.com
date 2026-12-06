@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- theshou.com/add-your-events: the shou.be form (shou-landing add-your-events.html), posting to the same backend. Keep the two in step. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add your events to Shou automatically · Shou</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="Venues and organisers: connect your public event calendar (iCal, WordPress or schema.org) once, and Shou lists your events automatically, updated daily.">
+<link rel="canonical" href="https://theshou.com/add-your-events">
+<meta property="og:title" content="Add your events to Shou automatically">
+<meta property="og:description" content="Connect your public event calendar once — Shou lists your events automatically and keeps them up to date every day. Free.">
+<meta property="og:url" content="https://theshou.com/add-your-events">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebPage","name":"Add your events to Shou automatically","url":"https://theshou.com/add-your-events","publisher":{"@type":"Organization","name":"Shou","url":"https://theshou.com/"}},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"Does it cost anything?","acceptedAnswer":{"@type":"Answer","text":"No. Listing your events on Shou is free."}},
+  {"@type":"Question","name":"How often are my events updated?","acceptedAnswer":{"@type":"Answer","text":"Every day. New events appear, changed events are updated, and events you remove from your calendar disappear from shou."}},
+  {"@type":"Question","name":"Do you sell tickets?","acceptedAnswer":{"@type":"Answer","text":"No. Each event links back to your own page or ticket shop, where visitors book."}},
+  {"@type":"Question","name":"What if I don't have a calendar feed?","acceptedAnswer":{"@type":"Answer","text":"Most calendar tools, event plugins and ticketing systems can publish one (often called iCal, ICS, Subscribe or Export). If yours can't, write to us and we'll look at other options."}}
+ ]}
+]}
+</script>
+<style>
+  :root{
+    --ink:#0c0910; --ink-2:#15101b;
+    --panel:rgba(255,255,255,0.03); --panel-bd:rgba(255,255,255,0.08); --field:rgba(255,255,255,0.05);
+    --text:#ece7f0; --text-soft:#b3a9bf; --text-dim:#8a8094;
+    --pink:#ff3d8b; --orange:#ff9b3d; --cyan:#46e0d2; --red:#ff6b6b;
+    --grad:linear-gradient(100deg,var(--pink),var(--orange));
+    --maxw:780px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{background:var(--ink);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-weight:300;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(900px 600px at 12% -5%, rgba(255,61,139,0.14), transparent 60%),
+      radial-gradient(800px 600px at 100% 8%, rgba(255,155,61,0.10), transparent 55%),
+      radial-gradient(700px 700px at 50% 110%, rgba(70,224,210,0.06), transparent 60%);
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
+  @media(min-width:600px){.wrap{padding:0 24px}}
+  header{padding:56px 0 36px}
+  .brand{font-family:'Fraunces',serif;font-weight:600;font-size:30px;letter-spacing:-0.01em;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:inline-block;text-decoration:none;border:0}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--text-dim);text-decoration:none;font-size:14px;margin-bottom:28px;border:0}
+  .back:hover{color:var(--text)}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-0.02em;margin:18px 0 10px;text-wrap:balance}
+  .lede{color:var(--text-soft);font-size:17px;line-height:1.65;margin-top:22px}
+  .cta{display:inline-block;margin-top:22px;background:var(--grad);color:#14070d;font-weight:600;font-size:15px;padding:12px 22px;border-radius:999px;border:0;text-decoration:none}
+  .cta:hover{filter:brightness(1.06)}
+  main{padding-bottom:40px}
+  section{padding:32px 0;border-top:1px solid var(--panel-bd)}
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:25px;letter-spacing:-0.01em;margin-bottom:16px;color:var(--text);text-wrap:balance}
+  h3{font-family:'Inter',sans-serif;font-weight:600;font-size:15.5px;color:var(--text);margin-bottom:6px}
+  p{margin-bottom:14px;color:var(--text-soft)}
+  strong{color:var(--text);font-weight:600}
+  a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(255,155,61,0.35)}
+  a:hover{border-color:var(--orange)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--field);border:1px solid var(--panel-bd);border-radius:6px;padding:1px 6px;color:var(--text);word-break:break-all}
+  ul.dots{list-style:none;margin:0 0 14px}
+  ul.dots li{position:relative;padding-left:22px;margin-bottom:10px;color:var(--text-soft)}
+  ul.dots li::before{content:'';position:absolute;left:2px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--cyan)}
+  ol.steps{list-style:none;counter-reset:s;display:grid;gap:12px}
+  ol.steps li{counter-increment:s;position:relative;background:var(--panel);border:1px solid var(--panel-bd);border-radius:14px;padding:16px 18px 14px 58px}
+  ol.steps li::before{content:counter(s);position:absolute;left:16px;top:15px;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#14070d;font-weight:700;font-size:14px;display:grid;place-items:center}
+  ol.steps li p{margin:0;font-size:15px}
+  ol.steps li.you{border-color:rgba(70,224,210,0.35)}
+  .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);margin-left:6px}
+  .cards{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:700px){.cards{grid-template-columns:1fr 1fr 1fr}}
+  .card{background:var(--panel);border:1px solid var(--panel-bd);border-radius:16px;padding:20px}
+  .card p{font-size:14.5px;color:var(--text-dim);margin-bottom:10px}
+  .card ul{list-style:none;font-size:14px;color:var(--text-dim)}
+  .card ul li{margin-bottom:6px;padding-left:14px;position:relative}
+  .card ul li::before{content:'–';position:absolute;left:0;color:var(--text-dim)}
+  .note{font-size:14.5px;color:var(--text-dim);margin-top:14px}
+  /* form */
+  form{background:var(--panel);border:1px solid var(--panel-bd);border-radius:18px;padding:22px 18px;display:grid;gap:16px}
+  @media(min-width:600px){form{padding:26px 26px}}
+  fieldset{border:0;display:grid;gap:14px}
+  legend{font-weight:600;color:var(--text);font-size:15px;margin-bottom:6px}
+  .row{display:grid;gap:14px;grid-template-columns:1fr}
+  @media(min-width:600px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:2fr 1fr 1fr}}
+  label{display:grid;gap:6px;font-size:13.5px;color:var(--text-soft);font-weight:500}
+  .req{color:var(--orange)}
+  input,select,textarea{font:inherit;font-weight:400;font-size:15px;color:var(--text);background:var(--field);border:1px solid var(--panel-bd);border-radius:10px;padding:11px 12px;width:100%;min-width:0}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-dim) 50%),linear-gradient(135deg,var(--text-dim) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+  select option{background:var(--ink-2);color:var(--text)}
+  textarea{min-height:90px;resize:vertical}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  label .lt{display:block}
+  .hint{font-size:12.5px;color:var(--text-dim);font-weight:400}
+  .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--text-soft)}
+  .check input{width:18px;height:18px;margin-top:3px;flex:0 0 auto;accent-color:var(--pink)}
+  .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+  button[type=submit]{justify-self:start;background:var(--grad);color:#14070d;font:600 15px 'Inter',sans-serif;border:0;border-radius:999px;padding:12px 24px;cursor:pointer}
+  button[type=submit][disabled]{opacity:.6;cursor:progress}
+  .result{border-radius:12px;padding:14px 16px;font-size:15px;display:none}
+  .result.show{display:block}
+  .result.ok{background:rgba(70,224,210,0.08);border:1px solid rgba(70,224,210,0.35);color:var(--text)}
+  .result.err{background:rgba(255,107,107,0.08);border:1px solid rgba(255,107,107,0.4);color:var(--text)}
+  .result.wait{background:var(--field);border:1px solid var(--panel-bd);color:var(--text-soft)}
+  .result ul{margin:8px 0 0 18px;color:var(--text-soft);font-size:14px}
+  .result p{margin:6px 0 0;color:var(--text-soft);font-size:14.5px}
+  details{background:var(--panel);border:1px solid var(--panel-bd);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:500;color:var(--text)}
+  details p{margin:8px 0 2px;font-size:15px}
+  footer{border-top:1px solid var(--panel-bd);padding:36px 0 70px;color:var(--text-dim);font-size:14px}
+  footer .brand-sm{font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:var(--text)}
+  footer p{color:var(--text-dim);margin-bottom:6px}
+  footer a{color:var(--text-dim);border-bottom-color:var(--panel-bd)}
+  footer a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="back" href="/">← Back to Shou</a>
+    <div><a class="brand" href="/">Shou</a></div>
+    <h1>Add your events to Shou — automatically</h1>
+    <p class="lede">
+      For venues, cultural centres, clubs, festivals and organisers. Connect your public event calendar once,
+      and your events appear on Shou and stay up to date every day — no copying, no forms per event.
+      It's free.
+    </p>
+    <a class="cta" href="#submit">Submit your calendar</a>
+  </header>
+
+  <main>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li class="you"><h3>Find your calendar link <span class="tag">you</span></h3><p>An iCal feed, your WordPress events calendar, or event pages with schema.org data — see the options below.</p></li>
+        <li class="you"><h3>Submit it with the form <span class="tag">you</span></h3><p>We check it straight away and show you how many upcoming events we found. If something's missing, we tell you what.</p></li>
+        <li><h3>We review your submission</h3><p>A person at Shou reviews every calendar before anything is published, usually within two working days. We may email you with a question.</p></li>
+        <li><h3>A trial import</h3><p>After approval, we read your calendar once more without publishing, to make sure dates and places come through correctly.</p></li>
+        <li><h3>Your events go live — and stay current</h3><p>From then on we read your calendar every day: new events appear, changes follow, and events you remove disappear from shou.</p></li>
+      </ol>
+    </section>
+
+    <section id="options">
+      <h2>Which calendar link?</h2>
+      <p>Pick whichever you already have. Not sure? Paste your agenda page's address — if it links to a calendar feed, we'll find it.</p>
+      <div class="cards">
+        <div class="card">
+          <h3>An iCal feed</h3>
+          <p>Ends in <code>.ics</code> or starts with <code>webcal://</code>. Most tools can publish one:</p>
+          <ul>
+            <li>Google Calendar: Settings → your calendar → "Public address in iCal format" (make the calendar public first)</li>
+            <li>Outlook: Calendar settings → Shared calendars → Publish → ICS link</li>
+            <li>Event plugins and ticketing systems: look for "iCal", "ICS", "Subscribe" or "Export"</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>WordPress with The Events Calendar</h3>
+          <p>Just give us your website address. We read the plugin's built-in public feed, with images, prices and categories.</p>
+        </div>
+        <div class="card">
+          <h3>Event pages with schema.org data</h3>
+          <p>If your event pages carry schema.org <code>Event</code> markup — the structured data search engines use for event listings — give us your agenda page. Bonus: the same markup helps your events show up in search results.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="requirements">
+      <h2>What we need</h2>
+      <ul class="dots">
+        <li><strong>Public events</strong> that anyone can attend — no private, internal or members-only events.</li>
+        <li><strong>At least 10 upcoming events</strong> in the next four months.</li>
+        <li>For each event a <strong>title, date and place</strong>; ideally also a start time, a description, an image and a link to tickets or details.</li>
+        <li>You run the venue or organise the events, or you're <strong>authorised to share the calendar</strong>.</li>
+      </ul>
+    </section>
+
+    <section id="what-we-show">
+      <h2>What appears on Shou</h2>
+      <ul class="dots">
+        <li>The title, date and time, place, description and image from your calendar — with the description translated so more visitors can read it.</li>
+        <li>A link back to your own event page or ticket shop. <strong>We never sell tickets</strong>; visitors book with you.</li>
+        <li>We may shorten long descriptions, set the category, and merge your listing with the same event from another source so it appears once.</li>
+      </ul>
+    </section>
+
+    <section id="submit">
+      <h2>Submit your calendar</h2>
+      <form id="addForm" novalidate>
+        <fieldset>
+          <legend>Your venue or organisation</legend>
+          <label><span class="lt">Name <span class="req">*</span></span><input name="venueName" required maxlength="160" autocomplete="organization"></label>
+          <div class="row three">
+            <label><span class="lt">Street address</span><input name="address" maxlength="200" autocomplete="street-address"></label>
+            <label><span class="lt">Postal code</span><input name="postalCode" maxlength="20" autocomplete="postal-code"></label>
+            <label><span class="lt">City <span class="req">*</span></span><input name="city" required maxlength="100" autocomplete="address-level2"></label>
+          </div>
+          <div class="row two">
+            <label><span class="lt">Country <span class="req">*</span></span><input name="country" required maxlength="80" autocomplete="country-name"></label>
+            <label><span class="lt">Website</span><input name="website" type="url" inputmode="url" maxlength="300" placeholder="https://"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Your calendar</legend>
+          <label><span class="lt">Calendar link <span class="req">*</span></span>
+            <input name="feedUrl" required maxlength="600" inputmode="url" placeholder="https://… or webcal://…">
+            <span class="hint">An iCal (.ics) link, your WordPress site, or your agenda page. Any language is fine — we detect it.</span>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>You</legend>
+          <div class="row two">
+            <label><span class="lt">Your name <span class="req">*</span></span><input name="contactName" required maxlength="120" autocomplete="name"></label>
+            <label><span class="lt">Your role</span><input name="contactRole" maxlength="120" placeholder="e.g. programmer, communications"></label>
+          </div>
+          <label><span class="lt">Email <span class="req">*</span></span>
+            <input name="contactEmail" type="email" required maxlength="254" autocomplete="email">
+            <span class="hint">An address at your venue's own domain helps us review faster.</span>
+          </label>
+          <label><span class="lt">Anything we should know?</span><textarea name="message" maxlength="1500"></textarea></label>
+          <div class="hp" aria-hidden="true"><label><span class="lt">Company site</span><input name="companySite" tabindex="-1" autocomplete="off"></label></div>
+          <label class="check"><input type="checkbox" name="consent" required>
+            <span>I run this venue or organise these events, or I'm authorised to share this calendar, and Shou may list its public events. See our <a href="https://shou.be/privacy">privacy policy</a>.</span></label>
+        </fieldset>
+        <button type="submit">Check and submit</button>
+        <div id="result" class="result" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section id="faq">
+      <h2>Questions</h2>
+      <details><summary>Does it cost anything?</summary><p>No. Listing your events on Shou is free.</p></details>
+      <details><summary>How often are my events updated?</summary><p>Every day. New events appear, changed events are updated, and events you remove from your calendar disappear from shou. Mark an event as cancelled in its title, and Shou shows it as cancelled.</p></details>
+      <details><summary>Do you sell tickets?</summary><p>No. Each event links back to your own page or ticket shop, where visitors book.</p></details>
+      <details><summary>What if I don't have a calendar feed?</summary><p>Most calendar tools, event plugins and ticketing systems can publish one — look for iCal, ICS, Subscribe or Export. If yours can't, write to us and we'll look at other options.</p></details>
+      <details><summary>Can I pause or remove my calendar?</summary><p>Yes, any time — email <a href="mailto:events@shou.be">events@shou.be</a> and we'll pause the import or remove your events.</p></details>
+      <details><summary>My city isn't on Shou yet.</summary><p>Submit anyway. We review every calendar, and keep yours ready to switch on when Shou covers your area.</p></details>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="brand-sm">Shou</p>
+    <p>Events, concerts and nights out — found for you.</p>
+    <p>© 2026 ABSS Analytics · <a href="/">theshou.com</a> · <a href="/cities">All cities</a> · <a href="https://shou.be/privacy">Privacy</a></p>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var API = 'https://shou-backend.vercel.app/api/add-your-events';
+  var form = document.getElementById('addForm');
+  var out = document.getElementById('result');
+  var btn = form.querySelector('button[type=submit]');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function show(kind, html) { out.className = 'result show ' + kind; out.innerHTML = html; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    var missing = ['venueName', 'city', 'country', 'feedUrl', 'contactName', 'contactEmail'].filter(function (k) { return !String(f[k].value || '').trim(); });
+    if (missing.length) { show('err', 'Please fill in the fields marked <span class="req">*</span>.'); f[missing[0]].focus(); return; }
+    if (!f.contactEmail.checkValidity()) { show('err', 'Please enter a valid email address.'); f.contactEmail.focus(); return; }
+    if (!f.consent.checked) { show('err', 'Please confirm that you may share this calendar with us.'); f.consent.focus(); return; }
+    var body = {};
+    ['venueName', 'address', 'postalCode', 'city', 'country', 'website', 'feedUrl', 'contactName', 'contactRole', 'contactEmail', 'message', 'companySite']
+      .forEach(function (k) { body[k] = String(f[k].value || '').trim(); });
+    body.consent = true;
+    btn.disabled = true;
+    show('wait', 'Checking your calendar… this can take up to a minute.');
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; }); })
+      .then(function (x) {
+        var d = x.d || {};
+        if (x.status === 200 && d.ok && d.duplicate) { show('ok', '<strong>We already have this calendar under review.</strong><p>We’ll be in touch by email once it’s reviewed.</p>'); return; }
+        if (x.status === 200 && d.ok && d.already) { show('ok', '<strong>This calendar is already connected to shou.</strong><p>Your events are imported every day.</p>'); return; }
+        if (x.status === 200 && d.ok) {
+          var list = (d.sample || []).map(function (s) { return '<li>' + esc(s.date) + (s.time ? ' ' + esc(s.time) : '') + ' · ' + esc(s.title) + '</li>'; }).join('');
+          show('ok', '<strong>Thank you — we found ' + esc(d.events) + ' upcoming events.</strong>' + (list ? '<ul>' + list + '</ul>' : '') +
+            '<p>We’ll review your submission, usually within two working days, and get back to you at ' + esc(body.contactEmail) + '.</p>');
+          form.querySelectorAll('input,select,textarea').forEach(function (el) { if (el.type !== 'checkbox') el.setAttribute('readonly', ''); });
+          btn.hidden = true;
+          return;
+        }
+        show('err', esc(d.error || 'Something went wrong. Please try again later.'));
+      })
+      .catch(function () { show('err', 'We couldn’t reach shou. Please check your connection and try again.'); })
+      .then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
