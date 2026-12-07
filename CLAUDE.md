@@ -54,8 +54,7 @@ Strybai Build workspace "theshou.com" (pillar build#28).
 ## Add your events (2026-12-06)
 - `/add-your-events` (`add-your-events.html`, served by `cleanUrls`) = shou.be's form (shou-landing `add-your-events.html`)
   with theshou.com's brand and URLs, posting to the same backend (`shou-backend.vercel.app/api/add-your-events`, which allows
-  the theshou.com origin and tells the owner which site a submission came from). Privacy = shou.be/privacy (same operator;
-  theshou.com has none yet). Keep the two forms in step. Linked from the home footer and llms.txt.
+  the theshou.com origin and tells the owner which site a submission came from). Privacy = theshou.com/privacy (since 2026-12-07). Keep the two forms in step. Linked from the home footer and llms.txt.
 
 ## All cities hub (2026-12-04)
 - `/cities` is a REWRITE to the backend (`this-week.js ?format=place&gtopic=cities`): shou.be's hub layout for the
@@ -72,9 +71,18 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   www → apex redirect, security headers).
 - Same brand as shou.be: violet near-black ground `#0b0810`, pink→orange gradient
   (`#ff3d8b` → `#ff9b3d`), Fraunces (display) + Inter (text), the gradient-bars icon.
-- Only claim what is live: Shou runs in Belgium (shou.be). No prices on the home page, no invented
-  testimonials or customer logos.
-- No analytics or cookies yet. Adding any tracking needs a privacy page first.
+- Only claim what is live: city pages for London and Paris, Belgium on shou.be, the hotel / apartment concierge live in
+  Belgium. No prices on the home page, no invented testimonials or customer logos.
+- No analytics or cookies yet. `privacy.html` (/privacy, 2026-12-07) is theshou.com's own notice: keep it in step with any
+  change (tracking, a new form, a new partner).
+
+## Home page (2026-12-07, owner: events first)
+- `index.html`: events-first hero (London / Paris tonight), city cards with photos (`img/cards/<city>.jpg`, Tonight · This
+  weekend · This week + interest links), Belgium cards linking shou.be, "Coming next" (countries whose feeds are read), the
+  email list, then hotels / apartments and venues. A new city page = a card here too.
+- The list form (`#tw-form`: email, optional city, required consent box, honeypot `website`) posts to
+  `shou-backend.vercel.app/api/waitlist`; a theshou.com origin is stored in the backend's OWN table `theshou_waitlist`
+  (never shou.be's What's New list). Nothing is emailed yet: SPF / DKIM / DMARC for a theshou.com sender first.
 - Email from theshou.com needs SPF, DKIM and DMARC first (DNS at Combell, like shou.be).
 - Every indexable page: canonical, `<title>` ≤ ~60 characters, meta description ≤ ~160.
 - Commit / push / deploy only when the user asks.
