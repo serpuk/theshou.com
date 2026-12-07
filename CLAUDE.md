@@ -51,6 +51,12 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   REWRITE to the backend (`global-city.js ?interest=`): shou.be's interest page for the city. A new interest = the
   backend's `GC.INTERESTS` + this rewrite's list. Thin ones are noindex / 404 "coming soon" and stay out of the sitemap.
 
+## Add your events (2026-12-06)
+- `/add-your-events` (`add-your-events.html`, served by `cleanUrls`) = shou.be's form (shou-landing `add-your-events.html`)
+  with theshou.com's brand and URLs, posting to the same backend (`shou-backend.vercel.app/api/add-your-events`, which allows
+  the theshou.com origin and tells the owner which site a submission came from). Privacy = shou.be/privacy (same operator;
+  theshou.com has none yet). Keep the two forms in step. Linked from the home footer and llms.txt.
+
 ## All cities hub (2026-12-04)
 - `/cities` is a REWRITE to the backend (`this-week.js ?format=place&gtopic=cities`): shou.be's hub layout for the
   theshou.com cities; every "‹ All cities" link on the city and event pages points there.
