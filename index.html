@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shou — your AI local host for places</title>
-<meta name="description" content="Shou is an AI local host for hotels, holiday apartments and other places: guests ask, discover what's on nearby and plan their time. Live in Belgium.">
+<title>Shou — what's on tonight in London, Paris and more</title>
+<meta name="description" content="Concerts, theatre, exhibitions, tours and more from the venues' own listings, updated daily: London, Paris and Belgium, with more cities coming.">
 <link rel="canonical" href="https://theshou.com/">
 <meta name="theme-color" content="#0b0810">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shou">
-<meta property="og:title" content="Shou — your AI local host for places">
-<meta property="og:description" content="Guests ask, discover what's on nearby and plan their time, in their own language. Live in Belgium on shou.be.">
+<meta property="og:title" content="Shou — what's on, city by city">
+<meta property="og:description" content="Tonight, this weekend and this week in London, Paris and Belgium, from the venues' own listings.">
 <meta property="og:url" content="https://theshou.com/">
 <meta property="og:image" content="https://theshou.com/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"Shou","url":"https://theshou.com/","logo":"https://theshou.com/icon.svg","sameAs":["https://shou.be/"],"description":"AI local host for places: an AI concierge for hotels, holiday apartments and other places, with live local events and recommendations."}
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://theshou.com/#org","name":"Shou","url":"https://theshou.com/","logo":"https://theshou.com/icon.svg","sameAs":["https://shou.be/"],"description":"What's on, city by city, from the venues' own listings, and an AI local host for hotels and holiday apartments."},
+{"@type":"WebSite","@id":"https://theshou.com/#site","name":"Shou","url":"https://theshou.com/","publisher":{"@id":"https://theshou.com/#org"},"inLanguage":"en"}
+]}
 </script>
 <style>
   :root {
@@ -81,54 +84,202 @@
     main { align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* 2026-12-07: events-first home */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .nav { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 15px; }
+  .nav a { color: var(--soft); text-decoration: none; padding: 8px 0; }
+  .nav a:hover { color: var(--text); }
+  main { display: block; padding: 8px 0 40px; }
+  .hero { padding: 28px 0 8px; }
+  .hero .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  section.block { margin-top: 56px; }
+  .block > h2 { font: 650 clamp(26px, 3.4vw, 34px)/1.15 var(--serif); margin: 0 0 6px; letter-spacing: -.01em; }
+  .block > .sub { color: var(--soft); margin: 0 0 20px; font-size: 16px; }
+  .cities-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .city { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+  .city > a.photo { display: block; aspect-ratio: 3 / 2; background: #241a2b center / cover no-repeat; }
+  .city .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .city h3 { font: 650 26px/1.15 var(--serif); margin: 0; }
+  .city h3 a { text-decoration: none; }
+  .wins { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14.5px; }
+  .chips a { color: var(--soft); text-decoration: none; padding: 6px 0; }
+  .chips a:hover { color: var(--text); text-decoration: underline; }
+  .be-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .be { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); text-decoration: none; aspect-ratio: 3 / 2; background: #241a2b center / cover no-repeat; display: flex; align-items: flex-end; }
+  .be span { display: block; width: 100%; padding: 28px 14px 12px; background: linear-gradient(transparent, rgba(11,8,16,.85)); font: 600 19px/1.2 var(--serif); }
+  .be small { display: block; font: 500 13px/1.3 var(--sans); color: var(--soft); margin-top: 2px; }
+  .next { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .next li { border: 1px dashed var(--line-2); border-radius: 999px; padding: 7px 14px; color: var(--soft); font-size: 14.5px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .signup { background: linear-gradient(135deg, rgba(255,61,139,.12), rgba(255,155,61,.08)); border: 1px solid var(--line-2); border-radius: 20px; padding: 24px; }
+  .signup h2 { font: 650 26px/1.2 var(--serif); margin: 0 0 6px; }
+  .signup p { color: var(--soft); margin: 0 0 16px; font-size: 15.5px; }
+  .signup form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+  .signup input[type=email], .signup select { min-height: 46px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(0,0,0,.25); color: var(--text); padding: 0 14px; font: inherit; font-size: 16px; width: 100%; }
+  .signup button { min-height: 46px; border: 0; border-radius: 999px; padding: 0 20px; background: var(--grad); color: #1a0b12; font: 600 15px var(--sans); cursor: pointer; }
+  .signup .consent { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--soft); }
+  .signup .consent input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+  .signup .msg { grid-column: 1 / -1; min-height: 1.2em; margin: 0; font-size: 14.5px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 760px) {
+    .cities-grid, .two { grid-template-columns: 1fr; }
+    .be-grid { grid-template-columns: 1fr 1fr; }
+    .signup form { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) { .be-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap">
+  <div class="wrap top">
     <a class="brand" href="/" aria-label="Shou home">
       <svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e7e"/><stop offset="1" stop-color="#ff9966"/></linearGradient></defs><rect x="3" y="22" width="3" height="10" rx="1" fill="url(#b)"/><rect x="8" y="18" width="3" height="14" rx="1" fill="url(#b)"/><rect x="13" y="15" width="3" height="17" rx="1" fill="url(#b)"/><rect x="18" y="17" width="3" height="15" rx="1" fill="url(#b)"/><rect x="23" y="20" width="3" height="12" rx="1" fill="url(#b)"/><rect x="28" y="24" width="3" height="8" rx="1" fill="url(#b)"/></svg>
       shou
     </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/cities">All cities</a>
+      <a href="#hosts">For hotels</a>
+      <a href="/add-your-events">Add your events</a>
+    </nav>
   </div>
 </header>
 
 <main>
   <div class="wrap">
-    <span class="eyebrow">Your AI local host</span>
-    <h1>Your city. Your vibe. <em>Your plan.</em></h1>
-    <p class="lead">Shou gives every guest an AI local host: answers about the place, what's on nearby tonight, where to eat and what to do, and a plan for their stay. In their own language, from a QR code, with no app to install.</p>
+    <section class="hero">
+      <span class="eyebrow">What's on, city by city</span>
+      <h1>Find what's on <em>tonight.</em></h1>
+      <p class="lead">Concerts, theatre, exhibitions, guided tours, workshops and markets, from the venues' own listings and updated every day. In London, Paris and across Belgium, with more cities coming.</p>
+      <div class="links">
+        <a class="btn primary" href="/london/tonight">London tonight</a>
+        <a class="btn primary" href="/paris/tonight">Paris tonight</a>
+        <a class="btn" href="/cities">All cities</a>
+      </div>
+    </section>
 
-    <div class="cards">
-      <section class="card" aria-labelledby="places">
-        <h2 id="places">For hotels and apartments</h2>
-        <p>Set up your guest concierge in minutes from your listing or website. Live in Belgium today.</p>
-        <div class="links">
-          <a class="btn primary" href="https://shou.be/hosts">Holiday apartments</a>
-          <a class="btn" href="https://shou.be/hotels/offer">Hotels</a>
+    <section class="block" aria-labelledby="cities-h">
+      <h2 id="cities-h">Pick a city</h2>
+      <p class="sub">Tonight, this weekend or the whole week, with every event linking to the venue's own page.</p>
+      <div class="cities-grid">
+      <article class="city">
+        <a class="photo" href="/london" aria-label="What's on in London this week" style="background-image:url('/img/cards/london.jpg')"></a>
+        <div class="body">
+          <h3><a href="/london">London</a></h3>
+          <div class="wins">
+            <a class="btn primary" href="/london/tonight">Tonight</a>
+            <a class="btn" href="/london/this-weekend">This weekend</a>
+            <a class="btn" href="/london">This week</a>
+          </div>
+          <div class="chips"><a href="/london/concerts">Concerts</a> <a href="/london/theatre">Theatre</a> <a href="/london/exhibitions">Exhibitions</a> <a href="/london/kids">Kids</a> <a href="/london/guided-tours">Guided tours</a> <a href="/london/workshops">Workshops</a> <a href="/london/markets">Markets</a></div>
         </div>
-      </section>
-      <section class="card" aria-labelledby="events">
-        <h2 id="events">Discover what's on</h2>
-        <p>Concerts, exhibitions, nightlife and local events across Belgium, updated daily.</p>
-        <div class="links">
-          <a class="btn primary" href="https://shou.be/">Explore Belgium</a>
-          <a class="btn" href="https://app.shou.be/">Ask Shou</a>
+      </article>
+      <article class="city">
+        <a class="photo" href="/paris" aria-label="What's on in Paris this week" style="background-image:url('/img/cards/paris.jpg')"></a>
+        <div class="body">
+          <h3><a href="/paris">Paris</a></h3>
+          <div class="wins">
+            <a class="btn primary" href="/paris/tonight">Tonight</a>
+            <a class="btn" href="/paris/this-weekend">This weekend</a>
+            <a class="btn" href="/paris">This week</a>
+          </div>
+          <div class="chips"><a href="/paris/concerts">Concerts</a> <a href="/paris/theatre">Theatre</a> <a href="/paris/exhibitions">Exhibitions</a> <a href="/paris/kids">Kids</a> <a href="/paris/guided-tours">Guided tours</a> <a href="/paris/workshops">Workshops</a> <a href="/paris/markets">Markets</a></div>
         </div>
-        <p class="cities">Now also: what's on in <a href="/london">London</a> and <a href="/paris">Paris</a> · <a href="/cities">All cities</a>.</p>
-      </section>
-    </div>
+      </article>
+      </div>
+    </section>
 
-    <p class="note">More countries are on the way, starting with France, the Netherlands and the United Kingdom.</p>
+    <section class="block" aria-labelledby="be-h">
+      <h2 id="be-h">Belgium</h2>
+      <p class="sub">Shou started in Belgium: every city, every day, on <a href="https://shou.be/belgium-events">shou.be</a>.</p>
+      <div class="be-grid">
+        <a class="be" href="https://shou.be/brussels-this-weekend" style="background-image:url('/img/cards/brussels-weekend.jpg')"><span>Brussels<small>This weekend on shou.be</small></span></a>
+        <a class="be" href="https://shou.be/antwerp-this-weekend" style="background-image:url('/img/cards/antwerp-weekend.jpg')"><span>Antwerp<small>This weekend on shou.be</small></span></a>
+        <a class="be" href="https://shou.be/ghent-this-weekend" style="background-image:url('/img/cards/ghent-weekend.jpg')"><span>Ghent<small>This weekend on shou.be</small></span></a>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="next-h">
+      <h2 id="next-h">Coming next</h2>
+      <p class="sub">Venues in these places are already being read; their pages open as soon as there is enough on.</p>
+      <ul class="next">
+        <li>United Kingdom: Manchester, Bristol, Edinburgh</li>
+        <li>Netherlands: Amsterdam, Rotterdam, Utrecht</li>
+        <li>Germany: Berlin, Hamburg, Munich</li>
+        <li>Poland: Warsaw, Kraków</li>
+      </ul>
+    </section>
+
+    <section class="block signup" aria-labelledby="list-h">
+      <h2 id="list-h">Get what's on in your city</h2>
+      <p>Leave your email and we'll tell you when your city opens and what's new. No spam; unsubscribe any time.</p>
+      <form id="tw-form" novalidate>
+        <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Your email">
+        <select name="city" aria-label="Your city">
+          <option value="">Your city (optional)</option>
+          <option value="london">London</option>
+          <option value="paris">Paris</option>
+          <option value="amsterdam">Amsterdam</option>
+          <option value="berlin">Berlin</option>
+          <option value="warsaw">Warsaw</option>
+          <option value="brussels">Brussels</option>
+          <option value="other">Somewhere else</option>
+        </select>
+        <button type="submit">Keep me posted</button>
+        <label class="consent"><input type="checkbox" name="consent" required> <span>Yes, email me about what's on and new cities on Shou. See our <a href="/privacy">privacy notice</a>.</span></label>
+        <p class="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="block two" id="hosts" aria-label="For hotels and venues">
+      <div class="card">
+        <h2>For hotels and apartments</h2>
+        <p>Give every guest an AI local host from a QR code: answers about the place, what's on nearby and a plan for their stay, in their own language. Live in Belgium; guest guides abroad already answer what's on nearby.</p>
+        <div class="links">
+          <a class="btn primary" href="https://shou.be/hotels/offer">Hotels</a>
+          <a class="btn" href="https://shou.be/hosts">Holiday apartments</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>For venues and organisers</h2>
+        <p>Publish a public calendar (iCal, a WordPress events calendar or schema.org event pages)? Connect it once and your events appear here, every day, linking to your own page.</p>
+        <div class="links">
+          <a class="btn primary" href="/add-your-events">Add your events</a>
+        </div>
+      </div>
+    </section>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
     <span>© 2026 Shou</span>
-    <span>Belgium: <a href="https://shou.be/">shou.be</a></span>
-    <span>Venue or organiser? <a href="/add-your-events">Add your events</a></span>
+    <span>Belgium: <a href="https://shou.be/">shou.be</a> · <a href="/cities">All cities</a></span>
+    <span><a href="/privacy">Privacy</a> · <a href="/add-your-events">Add your events</a></span>
   </div>
 </footer>
+<script>
+(function () {
+  var f = document.getElementById('tw-form'); if (!f) return;
+  var msg = f.querySelector('.msg'), btn = f.querySelector('button');
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = f.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'Please enter a valid email.'; return; }
+    if (!f.consent.checked) { msg.textContent = 'Please tick the box so we may email you.'; return; }
+    btn.disabled = true; msg.textContent = 'Saving…';
+    fetch('https://shou-backend.vercel.app/api/waitlist', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, city: f.city.value, consent: true, website: f.website.value, lang: 'en' })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      f.reset(); msg.textContent = "Thanks! You're on the list.";
+    }).catch(function () { msg.textContent = 'Something went wrong. Please try again.'; })
+      .finally(function () { btn.disabled = false; });
+  });
+})();
+</script>
 </body>
 </html>
