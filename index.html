@@ -117,11 +117,13 @@
   .signup h2 { font: 650 26px/1.2 var(--serif); margin: 0 0 6px; }
   .signup p { color: var(--soft); margin: 0 0 16px; font-size: 15.5px; }
   .signup form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 10px; align-items: start; }
-  .signup input[type=email], .signup select { min-height: 46px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(0,0,0,.25); color: var(--text); padding: 0 14px; font: inherit; font-size: 16px; width: 100%; }
+  .signup input[type=email], .signup input[type=text] { min-height: 46px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(0,0,0,.25); color: var(--text); padding: 0 14px; font: inherit; font-size: 16px; width: 100%; }
   .signup button { min-height: 46px; border: 0; border-radius: 999px; padding: 0 20px; background: var(--grad); color: #1a0b12; font: 600 15px var(--sans); cursor: pointer; }
   .signup .consent { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--soft); }
   .signup .consent input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
   .signup .msg { grid-column: 1 / -1; min-height: 1.2em; margin: 0; font-size: 14.5px; }
+  .signup { color-scheme: dark; }
+  .signup input::placeholder { color: var(--muted); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   @media (max-width: 760px) {
     .cities-grid, .two { grid-template-columns: 1fr; }
@@ -217,16 +219,63 @@
       <form id="tw-form" novalidate>
         <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Your email">
-        <select name="city" aria-label="Your city">
-          <option value="">Your city (optional)</option>
-          <option value="london">London</option>
-          <option value="paris">Paris</option>
-          <option value="amsterdam">Amsterdam</option>
-          <option value="berlin">Berlin</option>
-          <option value="warsaw">Warsaw</option>
-          <option value="brussels">Brussels</option>
-          <option value="other">Somewhere else</option>
-        </select>
+        <input type="text" name="city" list="tw-cities" maxlength="80" autocomplete="address-level2" placeholder="Your city (optional)" aria-label="Your city (optional): type to search">
+        <datalist id="tw-cities">
+          <option value="London">
+          <option value="Paris">
+          <option value="Brussels">
+          <option value="Antwerp">
+          <option value="Ghent">
+          <option value="Bruges">
+          <option value="Amsterdam">
+          <option value="Rotterdam">
+          <option value="Utrecht">
+          <option value="Manchester">
+          <option value="Edinburgh">
+          <option value="Bristol">
+          <option value="Berlin">
+          <option value="Hamburg">
+          <option value="Munich">
+          <option value="Warsaw">
+          <option value="Kraków">
+          <option value="Wrocław">
+          <option value="Gdańsk">
+          <option value="Lyon">
+          <option value="Marseille">
+          <option value="Rome">
+          <option value="Milan">
+          <option value="Venice">
+          <option value="Florence">
+          <option value="Barcelona">
+          <option value="Madrid">
+          <option value="Lisbon">
+          <option value="Porto">
+          <option value="Vienna">
+          <option value="Prague">
+          <option value="Budapest">
+          <option value="Copenhagen">
+          <option value="Stockholm">
+          <option value="Dublin">
+          <option value="Athens">
+          <option value="Istanbul">
+          <option value="Dubai">
+          <option value="New York">
+          <option value="Los Angeles">
+          <option value="Miami">
+          <option value="Las Vegas">
+          <option value="Toronto">
+          <option value="Mexico City">
+          <option value="Tokyo">
+          <option value="Seoul">
+          <option value="Singapore">
+          <option value="Bangkok">
+          <option value="Hong Kong">
+          <option value="Kuala Lumpur">
+          <option value="Bali">
+          <option value="Sydney">
+          <option value="Cape Town">
+          <option value="Marrakech">
+        </datalist>
         <button type="submit">Keep me posted</button>
         <label class="consent"><input type="checkbox" name="consent" required> <span>Yes, email me about what's on and new cities on Shou. See our <a href="/privacy">privacy notice</a>.</span></label>
         <p class="msg" role="status" aria-live="polite"></p>
@@ -272,7 +321,7 @@
     btn.disabled = true; msg.textContent = 'Saving…';
     fetch('https://shou-backend.vercel.app/api/waitlist', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, city: f.city.value, consent: true, website: f.website.value, lang: 'en' })
+      body: JSON.stringify({ email: email, city: f.city.value.trim(), consent: true, website: f.website.value, lang: 'en' })
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       f.reset(); msg.textContent = "Thanks! You're on the list.";
