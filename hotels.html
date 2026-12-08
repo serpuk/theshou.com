@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shou for hotels — an AI concierge in your guests' language</title>
+<meta name="description" content="Give every guest a local host from a QR code, no app: answers about your hotel, places to eat, things to do and what's on nearby, in their own language.">
+<link rel="canonical" href="https://theshou.com/hotels">
+<meta name="theme-color" content="#0b0810">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shou">
+<meta property="og:title" content="Shou for hotels — your guests' local host">
+<meta property="og:description" content="An AI concierge your guests open from a QR code: your hotel, places to eat, things to do and what's on nearby, in their own language.">
+<meta property="og:url" content="https://theshou.com/hotels">
+<meta property="og:image" content="https://theshou.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Service","@id":"https://theshou.com/hotels#service","name":"Shou for hotels","serviceType":"AI guest concierge for hotels","url":"https://theshou.com/hotels","provider":{"@type":"Organization","@id":"https://theshou.com/#org","name":"Shou","url":"https://theshou.com/"},"audience":{"@type":"BusinessAudience","audienceType":"Hotels"},"description":"A guest page opened from a QR code, with no app: it answers questions about the hotel, recommends places to eat and things to do nearby, lists what's on nearby and replies in the guest's own language. Guests can send service requests to reception; the hotel manages it in a dashboard.","availableLanguage":["en","fr","nl","de","es","it","uk"]},
+{"@type":"FAQPage","@id":"https://theshou.com/hotels#faq","mainEntity":[
+{"@type":"Question","name":"Do guests need to download an app?","acceptedAnswer":{"@type":"Answer","text":"No. Guests scan the QR code in their room or at reception and your hotel's page opens in their phone's browser. There is nothing to install and no account to create."}},
+{"@type":"Question","name":"What can guests ask?","acceptedAnswer":{"@type":"Answer","text":"Questions about your hotel, answered from the facts you fill in (breakfast, check-out, parking and so on), where to eat and what to do nearby, and what's on nearby: concerts, exhibitions, theatre, tours and more. They can also send a request to reception."}},
+{"@type":"Question","name":"Which languages does it speak?","acceptedAnswer":{"@type":"Answer","text":"The page itself comes in 7 languages: English, French, Dutch, German, Spanish, Italian and Ukrainian. The concierge replies in the language the guest writes in, which covers many more."}},
+{"@type":"Question","name":"Where does the events information come from?","acceptedAnswer":{"@type":"Answer","text":"From the venues' own public listings, read every day. In Belgium that is shou.be; abroad it is the event data behind theshou.com, today in London, Paris, more of the United Kingdom, the Netherlands, Berlin, Hamburg, Munich and Warsaw. Every event links to the venue's own page."}},
+{"@type":"Question","name":"Is Shou available for hotels outside Belgium?","acceptedAnswer":{"@type":"Answer","text":"Shou for hotels is live in Belgium today, where the hotel pages we show are demos we built. Hotels elsewhere can sign up the same way; what's on nearby is richest where theshou.com already reads the venues' listings."}},
+{"@type":"Question","name":"How do I start, and what does it cost?","acceptedAnswer":{"@type":"Answer","text":"Sign up online, fill in your hotel's details in the dashboard and print the QR card. There is a 14-day free trial; plans are priced by the number of rooms and are listed on the plans page."}}
+]}
+]}
+</script>
+<style>
+  :root {
+    --ink: #0b0810;
+    --panel: #151019;
+    --line: rgba(255,255,255,.09);
+    --line-2: rgba(255,255,255,.16);
+    --text: #f5f1f8;
+    --soft: #c3bcce;
+    --muted: #8f8799;
+    --pink: #ff3d8b;
+    --orange: #ff9b3d;
+    --grad: linear-gradient(100deg, var(--pink), var(--orange));
+    --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--ink); color: var(--text);
+    font: 400 17px/1.6 var(--sans); display: flex; flex-direction: column;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgba(255,61,139,.16), transparent 60%),
+      radial-gradient(50rem 36rem at -10% 110%, rgba(255,155,61,.10), transparent 60%);
+  }
+  a { color: inherit; }
+  a:focus-visible, .btn:focus-visible, summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 10px; }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 28px 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 26px/1 var(--serif); letter-spacing: -.01em; }
+  .brand svg { width: 30px; height: 30px; }
+  .nav { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 15px; }
+  .nav a { color: var(--soft); text-decoration: none; padding: 8px 0; }
+  .nav a:hover { color: var(--text); }
+  main { flex: 1; display: block; padding: 8px 0 40px; }
+  .eyebrow { display: inline-block; font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 12px; }
+  h1 { font: 700 clamp(40px, 7vw, 80px)/1 var(--serif); letter-spacing: -.025em; margin: 22px 0 18px; text-wrap: balance; }
+  h1 em { font-style: italic; font-weight: 600; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+  .lead { max-width: 42rem; font-size: clamp(18px, 2.2vw, 21px); color: var(--soft); margin: 0 0 30px; }
+  .hero { padding: 28px 0 8px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line-2); text-decoration: none; font-weight: 500; font-size: 15px; transition: border-color .2s, background .2s; }
+  .btn:hover { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.04); }
+  .btn.primary { background: var(--grad); border: 0; color: #1a0b12; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .note { margin: 18px 0 0; color: var(--muted); font-size: 14.5px; }
+  section.block { margin-top: 64px; }
+  .block > h2 { font: 650 clamp(26px, 3.4vw, 34px)/1.15 var(--serif); margin: 0 0 6px; letter-spacing: -.01em; }
+  .block > .sub { color: var(--soft); margin: 0 0 22px; font-size: 16px; max-width: 44rem; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card { background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .card h3 { font: 600 21px/1.2 var(--serif); margin: 0; }
+  .card p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  .card .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--grad); display: grid; place-items: center; color: #1a0b12; font: 700 16px/1 var(--sans); margin-bottom: 4px; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; counter-increment: s; }
+  .steps li::before { content: counter(s); display: block; font: 700 40px/1 var(--serif); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 10px; }
+  .steps h3 { font: 600 20px/1.2 var(--serif); margin: 0 0 6px; }
+  .steps p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  .asks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .asks li { border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 14px; color: var(--soft); font-size: 14.5px; font-style: italic; }
+  .wo { background: linear-gradient(135deg, rgba(255,61,139,.12), rgba(255,155,61,.08)); border: 1px solid var(--line-2); border-radius: 20px; padding: 24px; }
+  .wo h2 { font: 650 clamp(24px, 3vw, 30px)/1.2 var(--serif); margin: 0 0 8px; }
+  .wo p { color: var(--soft); margin: 0 0 16px; font-size: 15.5px; max-width: 46rem; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq details:first-of-type { border-top: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; padding: 16px 32px 16px 0; font: 600 18px/1.35 var(--serif); position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; position: absolute; right: 4px; top: 14px; font: 400 22px/1 var(--sans); color: var(--soft); }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { margin: 0 0 18px; color: var(--soft); font-size: 15.5px; max-width: 46rem; }
+  .cta { text-align: center; background: var(--panel); border: 1px solid var(--line-2); border-radius: 22px; padding: 36px 24px; }
+  .cta h2 { font: 650 clamp(26px, 3.6vw, 36px)/1.15 var(--serif); margin: 0 0 10px; }
+  .cta p { color: var(--soft); margin: 0 auto 22px; max-width: 34rem; }
+  .cta .links { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 22px 0 28px; color: var(--muted); font-size: 14px; margin-top: 24px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+  footer a { color: var(--soft); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 760px) {
+    .cards, .steps { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="/" aria-label="Shou home">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e7e"/><stop offset="1" stop-color="#ff9966"/></linearGradient></defs><rect x="3" y="22" width="3" height="10" rx="1" fill="url(#b)"/><rect x="8" y="18" width="3" height="14" rx="1" fill="url(#b)"/><rect x="13" y="15" width="3" height="17" rx="1" fill="url(#b)"/><rect x="18" y="17" width="3" height="15" rx="1" fill="url(#b)"/><rect x="23" y="20" width="3" height="12" rx="1" fill="url(#b)"/><rect x="28" y="24" width="3" height="8" rx="1" fill="url(#b)"/></svg>
+      shou
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/cities">All cities</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Shou for hotels</span>
+      <h1>Your guests' local host, <em>in their own language.</em></h1>
+      <p class="lead">Guests scan a QR code and your hotel's page opens, no app. They ask about the hotel, where to eat, what to do and what's on nearby, and get an answer in the language they write in.</p>
+      <div class="links">
+        <a class="btn primary" href="https://shou.be/hotels/pricing">See plans and start a free trial</a>
+        <a class="btn" href="#how">How it works</a>
+      </div>
+      <p class="note">Live in Belgium today. 14-day free trial; sign-up and plans are on shou.be.</p>
+    </section>
+
+    <section class="block" aria-labelledby="why-h">
+      <h2 id="why-h">What your guests get</h2>
+      <p class="sub">The questions your reception answers every day, answered at any hour from the guest's own phone.</p>
+      <ul class="asks" aria-label="Example guest questions">
+        <li>What time is breakfast?</li>
+        <li>Somewhere good for dinner nearby?</li>
+        <li>Is there live music tonight?</li>
+        <li>Was können wir morgen mit den Kindern machen?</li>
+        <li>¿Qué exposiciones hay esta semana?</li>
+      </ul>
+      <div class="cards">
+        <div class="card">
+          <span class="ico" aria-hidden="true">?</span>
+          <h3>Answers about your hotel</h3>
+          <p>Breakfast, check-out, parking, Wi-Fi: answered from the facts you fill in, never guessed.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true">→</span>
+          <h3>Places to eat and things to do</h3>
+          <p>Recommendations near your hotel, so guests get a local answer rather than a generic search.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true">★</span>
+          <h3>What's on nearby</h3>
+          <p>Concerts, theatre, exhibitions, tours and more, from the venues' own listings, updated every day.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true">✉</span>
+          <h3>Requests to reception</h3>
+          <p>Guests can send a service request to your reception from the same page. You manage everything in your dashboard.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="how" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <p class="sub">No app for your guests, nothing to install for you.</p>
+      <ol class="steps">
+        <li>
+          <h3>Set it up</h3>
+          <p>Sign up and fill in your hotel's details in the dashboard, starting from your website or listing.</p>
+        </li>
+        <li>
+          <h3>Print the QR card</h3>
+          <p>Download your guest card with its QR code and place it in the rooms or at reception.</p>
+        </li>
+        <li>
+          <h3>Guests ask</h3>
+          <p>Guests scan, ask in their own language and get an answer straight away, at any hour.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="block wo" aria-labelledby="wo-h">
+      <h2 id="wo-h">What's on nearby, city by city</h2>
+      <p>The events your guests see come from the same daily listings as theshou.com: in Belgium on shou.be, and abroad in London, Paris, more of the United Kingdom, the Netherlands, Berlin, Hamburg, Munich and Warsaw. See what that looks like:</p>
+      <div class="links">
+        <a class="btn primary" href="/london">What's on in London</a>
+        <a class="btn primary" href="/paris">What's on in Paris</a>
+        <a class="btn" href="/cities">All cities</a>
+      </div>
+    </section>
+
+    <section class="block faq" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions</h2>
+      <details>
+        <summary>Do guests need to download an app?</summary>
+        <p>No. Guests scan the QR code in their room or at reception and your hotel's page opens in their phone's browser. There is nothing to install and no account to create.</p>
+      </details>
+      <details>
+        <summary>What can guests ask?</summary>
+        <p>Questions about your hotel, answered from the facts you fill in (breakfast, check-out, parking and so on), where to eat and what to do nearby, and what's on nearby: concerts, exhibitions, theatre, tours and more. They can also send a request to reception.</p>
+      </details>
+      <details>
+        <summary>Which languages does it speak?</summary>
+        <p>The page itself comes in 7 languages: English, French, Dutch, German, Spanish, Italian and Ukrainian. The concierge replies in the language the guest writes in, which covers many more.</p>
+      </details>
+      <details>
+        <summary>Where does the events information come from?</summary>
+        <p>From the venues' own public listings, read every day. In Belgium that is shou.be; abroad it is the event data behind theshou.com, today in London, Paris, more of the United Kingdom, the Netherlands, Berlin, Hamburg, Munich and Warsaw. Every event links to the venue's own page.</p>
+      </details>
+      <details>
+        <summary>Is Shou available for hotels outside Belgium?</summary>
+        <p>Shou for hotels is live in Belgium today, where the hotel pages we show are demos we built. Hotels elsewhere can sign up the same way; what's on nearby is richest where theshou.com already reads the venues' listings.</p>
+      </details>
+      <details>
+        <summary>How do I start, and what does it cost?</summary>
+        <p>Sign up online, fill in your hotel's details in the dashboard and print the QR card. There is a 14-day free trial; plans are priced by the number of rooms and are listed on the plans page.</p>
+      </details>
+    </section>
+
+    <section class="block cta" aria-labelledby="cta-h">
+      <h2 id="cta-h">Try it with your own hotel</h2>
+      <p>Set up your page, print the card and see what your guests ask. 14 days free.</p>
+      <div class="links">
+        <a class="btn primary" href="https://shou.be/hotels/pricing">See plans and start a free trial</a>
+        <a class="btn" href="https://shou.be/hotels/apply">Sign up</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Shou</span>
+    <span>Belgium: <a href="https://shou.be/">shou.be</a> · <a href="/cities">All cities</a></span>
+    <span><a href="/privacy">Privacy</a> · <a href="/add-your-events">Add your events</a></span>
+  </div>
+</footer>
+</body>
+</html>
