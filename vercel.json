@@ -107,6 +107,22 @@
     {
       "source": "/:city(london|paris)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets)",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
+    },
+    {
+      "source": "/uk",
+      "destination": "https://shou-backend.vercel.app/api/global-city?country=uk"
+    },
+    {
+      "source": "/uk/this-week",
+      "destination": "https://shou-backend.vercel.app/api/global-city?country=uk&window=week"
+    },
+    {
+      "source": "/netherlands",
+      "destination": "https://shou-backend.vercel.app/api/global-city?country=netherlands"
+    },
+    {
+      "source": "/netherlands/this-week",
+      "destination": "https://shou-backend.vercel.app/api/global-city?country=netherlands&window=week"
     }
   ]
 }
