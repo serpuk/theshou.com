@@ -76,6 +76,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
 - No analytics or cookies yet. `privacy.html` (/privacy, 2026-12-07) is theshou.com's own notice: keep it in step with any
   change (tracking, a new form, a new partner).
 
+## Hotels page (2026-12-08, draft for the owner)
+- `hotels.html` (/hotels): Shou for hotels in English for visitors abroad: no prices, plans and sign-up link to shou.be
+  (/hotels/pricing, /hotels/apply). Says only what is live (Belgium; events abroad from theshou.com's listings). Add it to
+  the backend's `theshouPageUrls` to list it in the sitemap.
+
 ## Home page (2026-12-07, owner: events first)
 - `index.html`: events-first hero (London / Paris tonight), city cards with photos (`img/cards/<city>.jpg`, Tonight · This
   weekend · This week + interest links), Belgium cards linking shou.be, "Coming next" (countries whose feeds are read), the
