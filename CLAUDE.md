@@ -60,6 +60,14 @@ Strybai Build workspace "theshou.com" (pillar build#28).
 - `/cities` is a REWRITE to the backend (`this-week.js ?format=place&gtopic=cities`): shou.be's hub layout for the
   theshou.com cities; every "‹ All cities" link on the city and event pages points there.
 
+## Country pages (2026-12-08)
+- `/uk`, `/uk/this-week`, `/netherlands`, `/netherlands/this-week` are REWRITES to the backend (`global-city.js
+  ?country=<path>[&window=week]`): the country hub (shou.be's /belgium-events hub for the country) and its week page. They
+  exist only while the backend's country-coverage says READY (else 404 "coming soon", noindex); the backend lists them in
+  the sitemap and the /cities "Countries" row only then. Hub photo: the UK uses London's, the Netherlands `img/netherlands.jpg`
+  (+ `img/cards/`). A new country = the backend's `global-countries.js` row (`wired: true`) + its two rewrites + llms.txt
+  lines here (the backend's nightly SEO guard checks llms.txt names them). Merge the backend first.
+
 ## Sitemaps (2026-12-04)
 - `/sitemap.xml`, `/sitemap-events.xml`, `/sitemap-events-N.xml` are REWRITES to the backend
   (`this-week.js ?format=sitemap|sitemap-events&site=theshou`), like shou.be's: pages (home, every city window and
