@@ -85,12 +85,20 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=paris"
     },
     {
+      "source": "/berlin",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=berlin"
+    },
+    {
       "source": "/london/this-weekend",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=london&window=weekend"
     },
     {
       "source": "/paris/this-weekend",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=paris&window=weekend"
+    },
+    {
+      "source": "/berlin/this-weekend",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=berlin&window=weekend"
     },
     {
       "source": "/london/tonight",
@@ -101,11 +109,15 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=paris&window=tonight"
     },
     {
+      "source": "/berlin/tonight",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=berlin&window=tonight"
+    },
+    {
       "source": "/cities",
       "destination": "https://shou-backend.vercel.app/api/this-week?format=place&gtopic=cities"
     },
     {
-      "source": "/:city(london|paris)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets)",
+      "source": "/:city(london|paris|berlin)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets)",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
     }
   ]
