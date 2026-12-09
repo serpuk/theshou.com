@@ -29,7 +29,7 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   Editing the board itself needs the user's login.
 
 ## City pages (2026-12-03)
-- `/london`, `/london/this-weekend`, `/london/tonight` (same for `/paris`, and `/berlin` since 2026-12-08) are REWRITES (`vercel.json`) to the backend
+- `/london`, `/london/this-weekend`, `/london/tonight` (same for `/paris`, `/berlin` since 2026-12-08 and `/warsaw` since 2026-12-09) are REWRITES (`vercel.json`) to the backend
   (`shou-backend.vercel.app/api/global-city`): since 2026-12-04 the same page as shou.be's city pages (the backend's
   this-week.js), from the venues' own listings; photos from `img/<city>[-tonight|-weekend].jpg` + `img/cards/` here.
   A city with too few listings answers 404 "coming soon" (noindex). A new city = a row in the backend's
@@ -79,7 +79,7 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   www → apex redirect, security headers).
 - Same brand as shou.be: violet near-black ground `#0b0810`, pink→orange gradient
   (`#ff3d8b` → `#ff9b3d`), Fraunces (display) + Inter (text), the gradient-bars icon.
-- Only claim what is live: city pages for London, Paris and Berlin (2026-12-08), Belgium on shou.be, the hotel / apartment concierge live in
+- Only claim what is live: city pages for London, Paris, Berlin (2026-12-08) and Warsaw (2026-12-09), Belgium on shou.be, the hotel / apartment concierge live in
   Belgium. No prices on the home page, no invented testimonials or customer logos.
 - No analytics or cookies yet. `privacy.html` (/privacy, 2026-12-07) is theshou.com's own notice: keep it in step with any
   change (tracking, a new form, a new partner).
