@@ -56,6 +56,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   with theshou.com's brand and URLs, posting to the same backend (`shou-backend.vercel.app/api/add-your-events`, which allows
   the theshou.com origin and tells the owner which site a submission came from). Privacy = theshou.com/privacy (since 2026-12-07). Keep the two forms in step. Linked from the home footer and llms.txt.
 
+## News link (2026-12-10)
+- The footers of the home, /hotels, /add-your-events and /privacy link "News" → https://discover.theshou.com (Shou's
+  Knowledge catalog; posts are drafted in Strybai and published by the owner), and llms.txt has a line for it. Not on the
+  city / event pages (those are the backend's). shou.be's home footer links it as "News (theshou.com)".
+
 ## All cities hub (2026-12-04)
 - `/cities` is a REWRITE to the backend (`this-week.js ?format=place&gtopic=cities`): shou.be's hub layout for the
   theshou.com cities; every "‹ All cities" link on the city and event pages points there.

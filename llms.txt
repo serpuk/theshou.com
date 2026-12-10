@@ -18,6 +18,7 @@ theshou.com is the global home of Shou: what's on, city by city, from the venues
 - [What's on in Warsaw](https://theshou.com/warsaw): this week; [this weekend](https://theshou.com/warsaw/this-weekend); [tonight](https://theshou.com/warsaw/tonight)
 - Event pages: https://theshou.com/e/<id> — one page per event in London / Paris / Berlin / Warsaw (date, venue, map, link to the venue's own page), from the venues' own listings
 - [Shou for hotels](https://theshou.com/hotels): the AI guest concierge for hotels in any country, opened from a QR code with no app: answers about the hotel, places to eat, things to do and what's on nearby, in the guest's own language; 14-day free trial, plans and sign-up on shou.be
+- [News](https://discover.theshou.com): Shou's news and guides — new cities, what's on and how venues and hotels use Shou
 - [Add your events](https://theshou.com/add-your-events): venues and organisers anywhere connect their public event calendar (iCal, WordPress events calendar or schema.org event pages); reviewed by a person, then read daily
 - Interest pages per city: theshou.com/<city>/<interest> — concerts, theatre, exhibitions, cinema, kids, guided-tours, workshops, talks, markets (e.g. [Concerts in London](https://theshou.com/london/concerts), [Theatre in Paris](https://theshou.com/paris/theatre))
 - [What's on in the United Kingdom](https://theshou.com/uk): the country page, city by city (tonight, this weekend, this week, featured events, every city with events); [this week in the UK](https://theshou.com/uk/this-week)
