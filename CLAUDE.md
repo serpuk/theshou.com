@@ -72,6 +72,8 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   the sitemap and the /cities "Countries" row only then. Hub photo: the UK uses London's, the Netherlands `img/netherlands.jpg`
   (+ `img/cards/`). A new country = the backend's `global-countries.js` row (`wired: true`) + its two rewrites + llms.txt
   lines here (the backend's nightly SEO guard checks llms.txt names them). Merge the backend first.
+- `/germany`, `/germany/this-week` (2026-12-11, country-germany): the same for Germany; hub photo = Berlin's (`img/berlin.jpg`).
+  Until Germany is READY both answer 404 "coming soon".
 
 ## Sitemaps (2026-12-04)
 - `/sitemap.xml`, `/sitemap-events.xml`, `/sitemap-events-N.xml` are REWRITES to the backend
