@@ -73,6 +73,12 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   (+ `img/cards/`). A new country = the backend's `global-countries.js` row (`wired: true`) + its two rewrites + llms.txt
   lines here (the backend's nightly SEO guard checks llms.txt names them). Merge the backend first.
 
+## Polish pages (2026-12-11)
+- Poland's pages also speak Polish at `?lang=pl`: `/warsaw` (+ `/this-weekend`, `/tonight`, `/warsaw/<interest>`) and `/e/<id>` of
+  an event in Poland. The rewrites pass the query string through, so nothing changes in `vercel.json`. Every other page keeps the
+  7 languages (its `?lang=pl` is the English page). Decided by the backend (`api/_shared/page-langs.js`); llms.txt has a line
+  for the Polish pages. A future Polish city page gets Polish by itself (its country is PL). Merge the backend first.
+
 ## Sitemaps (2026-12-04)
 - `/sitemap.xml`, `/sitemap-events.xml`, `/sitemap-events-N.xml` are REWRITES to the backend
   (`this-week.js ?format=sitemap|sitemap-events&site=theshou`), like shou.be's: pages (home, every city window and
