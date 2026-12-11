@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shou — what's on tonight in London, Paris and more</title>
-<meta name="description" content="Concerts, theatre, exhibitions, tours and more from the venues' own listings, updated daily: London, Paris and Belgium, with more cities coming.">
+<title>Shou — what's on tonight in London, Paris, Berlin, Warsaw</title>
+<meta name="description" content="Concerts, theatre, exhibitions, tours and more from the venues' own listings, updated daily: London, Paris, Berlin, Warsaw and Belgium.">
 <link rel="canonical" href="https://theshou.com/">
 <meta name="theme-color" content="#0b0810">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shou">
 <meta property="og:title" content="Shou — what's on, city by city">
-<meta property="og:description" content="Tonight, this weekend and this week in London, Paris and Belgium, from the venues' own listings.">
+<meta property="og:description" content="Tonight, this weekend and this week in London, Paris, Berlin, Warsaw and Belgium, from the venues' own listings.">
 <meta property="og:url" content="https://theshou.com/">
 <meta property="og:image" content="https://theshou.com/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://theshou.com/#org","name":"Shou","url":"https://theshou.com/","logo":"https://theshou.com/icon.svg","sameAs":["https://shou.be/"],"description":"What's on, city by city, from the venues' own listings, and an AI local host for hotels and holiday apartments."},
-{"@type":"WebSite","@id":"https://theshou.com/#site","name":"Shou","url":"https://theshou.com/","publisher":{"@id":"https://theshou.com/#org"},"inLanguage":"en"}
+{"@type":"WebSite","@id":"https://theshou.com/#site","name":"Shou","url":"https://theshou.com/","publisher":{"@id":"https://theshou.com/#org"},"inLanguage":"en"},
+{"@type": "FAQPage", "@id": "https://theshou.com/#faq", "mainEntity": [{"@type": "Question", "name": "Where do the events come from?", "acceptedAnswer": {"@type": "Answer", "text": "From the venues' and organisers' own public calendars and listings, read every day. Every event links to the venue's own page for tickets and details."}}, {"@type": "Question", "name": "Which cities does Shou cover?", "acceptedAnswer": {"@type": "Answer", "text": "London, Paris, Berlin and Warsaw on theshou.com, with country pages for the United Kingdom and the Netherlands, and every city in Belgium on shou.be. New cities open as soon as there is enough on."}}, {"@type": "Question", "name": "Is Shou free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The city pages are free to use, with no app and no sign-up."}}, {"@type": "Question", "name": "I run a venue. How do I get my events listed?", "acceptedAnswer": {"@type": "Answer", "text": "Connect your public event calendar (iCal, a WordPress events calendar or schema.org event pages) on the Add your events page. It's free, and your events then update every day."}}, {"@type": "Question", "name": "What is Shou for hotels?", "acceptedAnswer": {"@type": "Answer", "text": "An AI concierge for your guests, opened from a QR code with no app: answers about your hotel, places to eat, things to do and what's on nearby, in the guest's own language. Hotels set it up themselves, with a 14-day free trial."}}]}
 ]}
 </script>
 <style>
@@ -125,6 +126,25 @@
   .signup { color-scheme: dark; }
   .signup input::placeholder { color: var(--muted); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  /* 2026-12-10: facts row, FAQ, footer columns */
+  .be-grid.two-up { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 420px) { .be-grid.two-up { grid-template-columns: 1fr; } }
+  .facts { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 60rem; }
+  .facts li { border-left: 2px solid var(--pink); padding: 2px 0 2px 12px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .facts strong { display: block; color: var(--text); font-weight: 600; font-size: 15px; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 4px 0; max-width: 46rem; }
+  .faq summary { cursor: pointer; padding: 12px 0; font-weight: 600; list-style-position: inside; }
+  .faq details p { margin: 0 0 14px; color: var(--soft); font-size: 15.5px; }
+  footer { padding: 40px 0 28px; }
+  footer .wrap { display: block; }
+  .fcols { display: grid; grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .fcols nav { display: flex; flex-direction: column; gap: 2px; }
+  .fcols h2 { font: 600 12.5px/1.4 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .fcols nav a { padding: 5px 0; }
+  .fbrand .brand { font-size: 22px; color: var(--text); }
+  .fbrand p { margin: 10px 0 0; max-width: 18rem; }
+  .legal { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; }
+  @media (max-width: 900px) { .fcols { grid-template-columns: 1fr 1fr; } .fbrand { grid-column: 1 / -1; } .facts { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 760px) {
     .cities-grid, .two { grid-template-columns: 1fr; }
     .be-grid { grid-template-columns: 1fr 1fr; }
@@ -141,8 +161,9 @@
       shou
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="/cities">All cities</a>
-      <a href="#hosts">For hotels</a>
+      <a href="/cities">Cities</a>
+      <a href="#countries">Countries</a>
+      <a href="/hotels">For hotels</a>
       <a href="/add-your-events">Add your events</a>
     </nav>
   </div>
@@ -153,12 +174,20 @@
     <section class="hero">
       <span class="eyebrow">What's on, city by city</span>
       <h1>Find what's on <em>tonight.</em></h1>
-      <p class="lead">Concerts, theatre, exhibitions, guided tours, workshops and markets, from the venues' own listings and updated every day. In London, Paris and across Belgium, with more cities coming.</p>
+      <p class="lead">Concerts, theatre, exhibitions, guided tours, workshops and markets, from the venues' own listings and updated every day. In London, Paris, Berlin, Warsaw and across Belgium, with more cities coming.</p>
       <div class="links">
         <a class="btn primary" href="/london/tonight">London tonight</a>
         <a class="btn primary" href="/paris/tonight">Paris tonight</a>
+        <a class="btn primary" href="/berlin/tonight">Berlin tonight</a>
+        <a class="btn primary" href="/warsaw/tonight">Warsaw tonight</a>
         <a class="btn" href="/cities">All cities</a>
       </div>
+      <ul class="facts" aria-label="Why Shou">
+        <li><strong>From the venues</strong> their own calendars, not ads</li>
+        <li><strong>Updated daily</strong> finished events drop off</li>
+        <li><strong>7 languages</strong> English, French, Dutch, German, Spanish, Italian, Ukrainian</li>
+        <li><strong>Free</strong> no app, no sign-up</li>
+      </ul>
     </section>
 
     <section class="block" aria-labelledby="cities-h">
@@ -174,7 +203,7 @@
             <a class="btn" href="/london/this-weekend">This weekend</a>
             <a class="btn" href="/london">This week</a>
           </div>
-          <div class="chips"><a href="/london/concerts">Concerts</a> <a href="/london/theatre">Theatre</a> <a href="/london/exhibitions">Exhibitions</a> <a href="/london/kids">Kids</a> <a href="/london/guided-tours">Guided tours</a> <a href="/london/workshops">Workshops</a> <a href="/london/markets">Markets</a></div>
+          <div class="chips"><a href="/london/concerts">Concerts</a> <a href="/london/theatre">Theatre</a> <a href="/london/exhibitions">Exhibitions</a> <a href="/london/cinema">Cinema</a> <a href="/london/kids">Kids</a> <a href="/london/guided-tours">Guided tours</a></div>
         </div>
       </article>
       <article class="city">
@@ -186,15 +215,48 @@
             <a class="btn" href="/paris/this-weekend">This weekend</a>
             <a class="btn" href="/paris">This week</a>
           </div>
-          <div class="chips"><a href="/paris/concerts">Concerts</a> <a href="/paris/theatre">Theatre</a> <a href="/paris/exhibitions">Exhibitions</a> <a href="/paris/kids">Kids</a> <a href="/paris/guided-tours">Guided tours</a> <a href="/paris/workshops">Workshops</a> <a href="/paris/markets">Markets</a></div>
+          <div class="chips"><a href="/paris/concerts">Concerts</a> <a href="/paris/theatre">Theatre</a> <a href="/paris/cinema">Cinema</a> <a href="/paris/kids">Kids</a></div>
+        </div>
+      </article>
+      <article class="city">
+        <a class="photo" href="/berlin" aria-label="What's on in Berlin this week" style="background-image:url('/img/cards/berlin.jpg')"></a>
+        <div class="body">
+          <h3><a href="/berlin">Berlin</a></h3>
+          <div class="wins">
+            <a class="btn primary" href="/berlin/tonight">Tonight</a>
+            <a class="btn" href="/berlin/this-weekend">This weekend</a>
+            <a class="btn" href="/berlin">This week</a>
+          </div>
+          <div class="chips"><a href="/berlin/concerts">Concerts</a> <a href="/berlin/theatre">Theatre</a> <a href="/berlin/exhibitions">Exhibitions</a> <a href="/berlin/cinema">Cinema</a> <a href="/berlin/kids">Kids</a></div>
+        </div>
+      </article>
+      <article class="city">
+        <a class="photo" href="/warsaw" aria-label="What's on in Warsaw this week" style="background-image:url('/img/cards/warsaw.jpg')"></a>
+        <div class="body">
+          <h3><a href="/warsaw">Warsaw</a></h3>
+          <div class="wins">
+            <a class="btn primary" href="/warsaw/tonight">Tonight</a>
+            <a class="btn" href="/warsaw/this-weekend">This weekend</a>
+            <a class="btn" href="/warsaw">This week</a>
+          </div>
+          <div class="chips"><a href="/warsaw/concerts">Concerts</a> <a href="/warsaw/theatre">Theatre</a></div>
         </div>
       </article>
       </div>
     </section>
 
+    <section class="block" id="countries" aria-labelledby="countries-h">
+      <h2 id="countries-h">Countries</h2>
+      <p class="sub">Every city with events in one place: tonight, this weekend and the week ahead.</p>
+      <div class="be-grid two-up">
+        <a class="be" href="/uk" style="background-image:url('/img/cards/london.jpg')"><span>United Kingdom<small>London, Manchester, Bristol, Edinburgh and more</small></span></a>
+        <a class="be" href="/netherlands" style="background-image:url('/img/cards/netherlands.jpg')"><span>Netherlands<small>Amsterdam, Rotterdam, Utrecht and more</small></span></a>
+      </div>
+    </section>
+
     <section class="block" aria-labelledby="be-h">
       <h2 id="be-h">Belgium</h2>
-      <p class="sub">Shou started in Belgium: every city, every day, on <a href="https://shou.be/belgium-events">shou.be</a>.</p>
+      <p class="sub">Shou started in Belgium: every city, every day, on <a href="https://shou.be/belgium-events">shou.be</a>. <a href="https://shou.be/this-week">This week in Belgium</a>.</p>
       <div class="be-grid">
         <a class="be" href="https://shou.be/brussels-this-weekend" style="background-image:url('/img/cards/brussels-weekend.jpg')"><span>Brussels<small>This weekend on shou.be</small></span></a>
         <a class="be" href="https://shou.be/antwerp-this-weekend" style="background-image:url('/img/cards/antwerp-weekend.jpg')"><span>Antwerp<small>This weekend on shou.be</small></span></a>
@@ -208,9 +270,18 @@
       <ul class="next">
         <li>United Kingdom: Manchester, Bristol, Edinburgh</li>
         <li>Netherlands: Amsterdam, Rotterdam, Utrecht</li>
-        <li>Germany: Berlin, Hamburg, Munich</li>
-        <li>Poland: Warsaw, Kraków</li>
+        <li>Germany: Hamburg, Munich</li>
+        <li>Poland: Kraków, Gdańsk, Wrocław</li>
       </ul>
+    </section>
+
+    <section class="block faq" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions</h2>
+        <details><summary>Where do the events come from?</summary><p>From the venues' and organisers' own public calendars and listings, read every day. Every event links to the venue's own page for tickets and details.</p></details>
+        <details><summary>Which cities does Shou cover?</summary><p>London, Paris, Berlin and Warsaw on theshou.com, with country pages for the United Kingdom and the Netherlands, and every city in Belgium on shou.be. New cities open as soon as there is enough on.</p></details>
+        <details><summary>Is Shou free?</summary><p>Yes. The city pages are free to use, with no app and no sign-up.</p></details>
+        <details><summary>I run a venue. How do I get my events listed?</summary><p>Connect your public event calendar (iCal, a WordPress events calendar or schema.org event pages) on the Add your events page. It's free, and your events then update every day.</p></details>
+        <details><summary>What is Shou for hotels?</summary><p>An AI concierge for your guests, opened from a QR code with no app: answers about your hotel, places to eat, things to do and what's on nearby, in the guest's own language. Hotels set it up themselves, with a 14-day free trial.</p></details>
     </section>
 
     <section class="block signup" aria-labelledby="list-h">
@@ -304,9 +375,38 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Shou</span>
-    <span>Belgium: <a href="https://shou.be/">shou.be</a> · <a href="/cities">All cities</a></span>
-    <span><a href="/privacy">Privacy</a> · <a href="/add-your-events">Add your events</a> · <a href="https://discover.theshou.com">News</a></span>
+    <div class="fcols">
+      <div class="fbrand">
+        <a class="brand" href="/" aria-label="Shou home">shou</a>
+        <p>What's on, city by city, from the venues' own listings. Updated every day.</p>
+      </div>
+      <nav aria-label="Cities">
+        <h2>Cities</h2>
+        <a href="/london">London</a>
+        <a href="/paris">Paris</a>
+        <a href="/berlin">Berlin</a>
+        <a href="/warsaw">Warsaw</a>
+        <a href="/cities">All cities</a>
+      </nav>
+      <nav aria-label="Countries">
+        <h2>Countries</h2>
+        <a href="/uk">United Kingdom</a>
+        <a href="/netherlands">Netherlands</a>
+        <a href="/cities#belgium">Belgium</a>
+      </nav>
+      <nav aria-label="For business">
+        <h2>For business</h2>
+        <a href="/hotels">Hotels</a>
+        <a href="/add-your-events">Add your events</a>
+      </nav>
+      <nav aria-label="Company">
+        <h2>Shou</h2>
+        <a href="/#faq">Questions</a>
+        <a href="https://discover.theshou.com">News</a>
+        <a href="/privacy">Privacy</a>
+      </nav>
+    </div>
+    <p class="legal">© 2026 Shou · ABSS Analytics, Brussels, Belgium</p>
   </div>
 </footer>
 <script>

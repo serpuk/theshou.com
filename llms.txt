@@ -2,7 +2,7 @@
 
 > Shou is an AI local host for places. It gives hotel and holiday-apartment guests an AI concierge, opened from a QR code with no app: answers about the place, what's on nearby (concerts, exhibitions, nightlife, local events), restaurant and activity recommendations, and a plan for their stay, in their own language.
 
-theshou.com is the global home of Shou: what's on, city by city, from the venues' own listings (London and Paris today; Belgium on shou.be). Venues are already being read in more of the United Kingdom, the Netherlands, Germany and Poland; their pages open as soon as there is enough on. The home page has an email list for what's on in your city ([privacy](https://theshou.com/privacy)).
+theshou.com is the global home of Shou: what's on, city by city, from the venues' own listings (London, Paris, Berlin and Warsaw today, plus country pages for the United Kingdom and the Netherlands; Belgium on shou.be). Venues are already being read in more of the United Kingdom, the Netherlands, Germany and Poland; their pages open as soon as there is enough on. The home page has an email list for what's on in your city ([privacy](https://theshou.com/privacy)).
 
 ## Live today (Belgium)
 - [What's on in Belgium](https://shou.be/belgium-events): events across Belgium, updated daily
