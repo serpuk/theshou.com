@@ -23,3 +23,4 @@ theshou.com is the global home of Shou: what's on, city by city, from the venues
 - Interest pages per city: theshou.com/<city>/<interest> — concerts, theatre, exhibitions, cinema, kids, guided-tours, workshops, talks, markets (e.g. [Concerts in London](https://theshou.com/london/concerts), [Theatre in Paris](https://theshou.com/paris/theatre))
 - [What's on in the United Kingdom](https://theshou.com/uk): the country page, city by city (tonight, this weekend, this week, featured events, every city with events); [this week in the UK](https://theshou.com/uk/this-week)
 - [What's on in the Netherlands](https://theshou.com/netherlands): the country page, city by city; [this week in the Netherlands](https://theshou.com/netherlands/this-week)
+- [What's on in Germany](https://theshou.com/germany): the country page, city by city; [this week in Germany](https://theshou.com/germany/this-week)

@@ -147,6 +147,14 @@
     {
       "source": "/netherlands/this-week",
       "destination": "https://shou-backend.vercel.app/api/global-city?country=netherlands&window=week"
+    },
+    {
+      "source": "/germany",
+      "destination": "https://shou-backend.vercel.app/api/global-city?country=germany"
+    },
+    {
+      "source": "/germany/this-week",
+      "destination": "https://shou-backend.vercel.app/api/global-city?country=germany&window=week"
     }
   ]
 }
