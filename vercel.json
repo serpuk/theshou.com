@@ -129,7 +129,7 @@
       "destination": "https://shou-backend.vercel.app/api/this-week?format=place&gtopic=cities"
     },
     {
-      "source": "/:city(london|paris|berlin|warsaw)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets)",
+      "source": "/:city(london|paris|berlin|warsaw)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets|musicals)",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
     },
     {
