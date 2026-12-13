@@ -47,7 +47,8 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   The backend shows them only once its `CITIES[city].photos` is true — add the files here first.
 
 ## Interest pages (2026-12-04)
-- `/<city>/<interest>` (concerts, theatre, exhibitions, cinema, kids, guided-tours, workshops, talks, markets) is a
+- `/<city>/<interest>` (concerts, theatre, exhibitions, cinema, kids, guided-tours, workshops, talks, markets, musicals — the last
+  since 2026-12-12, musicals-pages; theatre photo until `img/interest-musicals.jpg` + `img/cards/` are added here) is a
   REWRITE to the backend (`global-city.js ?interest=`): shou.be's interest page for the city. A new interest = the
   backend's `GC.INTERESTS` + this rewrite's list. Thin ones are noindex / 404 "coming soon" and stay out of the sitemap.
 
