@@ -145,6 +145,10 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
     },
     {
+      "source": "/:city([a-z-]+)/:interest(christmas|new-years-eve|valentines|easter)",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
+    },
+    {
       "source": "/uk",
       "destination": "https://shou-backend.vercel.app/api/global-city?country=uk"
     },

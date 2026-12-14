@@ -51,6 +51,12 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   since 2026-12-12, musicals-pages; theatre photo until `img/interest-musicals.jpg` + `img/cards/` are added here) is a
   REWRITE to the backend (`global-city.js ?interest=`): shou.be's interest page for the city. A new interest = the
   backend's `GC.INTERESTS` + this rewrite's list. Thin ones are noindex / 404 "coming soon" and stay out of the sitemap.
+- Holiday pages (2026-12-14, holiday-pages-abroad): `/<city>/christmas`, `/new-years-eve`, `/valentines`, `/easter` — ONE
+  rewrite for every city (`/:city([a-z-]+)/:interest(christmas|new-years-eve|valentines|easter)`, so a new city needs no edit
+  here; an unknown city is the backend's 404 "coming soon"). In season only (shou.be's holiday windows, from ~6 weeks before),
+  else 404 "coming soon"; llms.txt names them with that rule. Photos: `img/interest-easter.jpg` (+ cards/) is shou.be's
+  (a generic garden egg hunt); Christmas / NYE / Valentine's use the theatre / concerts photos until `img/interest-christmas.jpg`,
+  `-nye`, `-valentine` (+ cards/) are made with the backend's photo workflow (option interest-holidays). Merge THIS repo first.
 
 ## Add your events (2026-12-06)
 - `/add-your-events` (`add-your-events.html`, served by `cleanUrls`) = shou.be's form (shou-landing `add-your-events.html`)
