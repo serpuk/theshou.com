@@ -27,3 +27,15 @@ theshou.com is the global home of Shou: what's on, city by city, from the venues
 - [What's on in the United Kingdom](https://theshou.com/uk): the country page, city by city (tonight, this weekend, this week, featured events, every city with events); [this week in the UK](https://theshou.com/uk/this-week)
 - [What's on in the Netherlands](https://theshou.com/netherlands): the country page, city by city; [this week in the Netherlands](https://theshou.com/netherlands/this-week)
 - [What's on in Germany](https://theshou.com/germany): the country page, city by city; [this week in Germany](https://theshou.com/germany/this-week)
+
+## Pages (what each page answers, URL pattern)
+Every city, interest and country list page opens with a one-paragraph summary built from its own numbers, e.g. "320 events in London this weekend (18 – 20 December): 64 concerts, 32 film screenings, 32 exhibitions and 192 more. Highlights: <three titles (venue)>. Updated 14 December 2026." The same text is the page's schema.org description. Quote it with its "Updated" date: the pages are rebuilt from the day's listings, in the city's own time zone.
+- What's on in a city in the next 7 days, by day and category: https://theshou.com/<city> (e.g. https://theshou.com/london)
+- What's on in a city this weekend (Friday to Sunday): https://theshou.com/<city>/this-weekend
+- What's on in a city tonight (this evening, local time): https://theshou.com/<city>/tonight
+- One kind of event in a city in the next two weeks: https://theshou.com/<city>/<interest> — concerts, theatre, exhibitions, cinema, kids, guided-tours, workshops, talks, markets, musicals
+- A country this week, city by city: https://theshou.com/<country>/this-week; the country's hub (tonight / weekend / week counts, featured events, its cities): https://theshou.com/<country>
+- Every city with its tonight / weekend / week counts: https://theshou.com/cities
+- One event (date and times in local time, venue, address and map, link to the venue's own page): https://theshou.com/e/<id>
+- Any of them in another language: add ?lang=fr | nl | de | es | it | uk (and pl on Poland's pages)
+- Belgium: the same pages on https://shou.be (see https://shou.be/llms.txt)
