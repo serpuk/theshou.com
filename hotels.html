@@ -259,5 +259,11 @@
     <span><a href="/privacy">Privacy</a> · <a href="/add-your-events">Add your events</a> · <a href="https://discover.theshou.com">News</a></span>
   </div>
 </footer>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,d=JSON.stringify({site:"theshou.com",path:location.pathname,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function go(){if(s)return;s=1;clearTimeout(t);try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',d))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:d,keepalive:true,mode:'no-cors'})}catch(e){}}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
 </body>
 </html>

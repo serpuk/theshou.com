@@ -95,8 +95,13 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   (`#ff3d8b` → `#ff9b3d`), Fraunces (display) + Inter (text), the gradient-bars icon.
 - Only claim what is live: city pages for London, Paris, Berlin (2026-12-08), Warsaw (2026-12-09) and The Hague (2026-12-13), Belgium on shou.be, the hotel / apartment concierge live in
   Belgium. No prices on the home page, no invented testimonials or customer logos.
-- No analytics or cookies yet. `privacy.html` (/privacy, 2026-12-07) is theshou.com's own notice: keep it in step with any
+- No third-party analytics and no cookies. `privacy.html` (/privacy, 2026-12-07) is theshou.com's own notice: keep it in step with any
   change (tracking, a new form, a new partner).
+- **Visitor counter (2026-12-14, traffic-counter):** the home, /hotels and /add-your-events end with a small inline script — an exact
+  copy of shou-backend `api/_shared/hit-script.js` `hitScript('theshou.com')` — that posts `{ site, path, ref }` to
+  `shou-backend.vercel.app/api/hit` once the page was visible 4 s or the visitor scrolled / tapped (cookieless; the backend keeps
+  daily counts per page and referrer host only, 120 days; admin "Traffic"). The backend's city / event / hub pages carry it
+  themselves. A new static page: paste the same script before `</body>`. Privacy: "Visitor count" line in privacy.html.
 
 ## Hotels page (2026-12-08, draft for the owner)
 - `hotels.html` (/hotels): Shou for hotels in English for visitors abroad: no prices, plans and sign-up link to shou.be
