@@ -68,6 +68,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   Knowledge catalog; posts are drafted in Strybai and published by the owner), and llms.txt has a line for it. Not on the
   city / event pages (those are the backend's). shou.be's home footer links it as "News (theshou.com)".
 
+## Venue pages (2026-12-15)
+- `/v/:slug` is a REWRITE to the backend (`this-week.js ?format=venue&site=theshou`): one page per venue abroad (a Belgian venue is a
+  404 here; Belgium is shou.be/v/), indexed from 5 upcoming events in 60 days, else noindex. `/sitemap-venues.xml` (+ `-N.xml`) lists the
+  indexed ones (robots.txt names it); llms.txt has a line under "Pages". 404 until the backend's `schema-venue-slugs.sql` runs. Merge the backend first.
+
 ## All cities hub (2026-12-04)
 - `/cities` is a REWRITE to the backend (`this-week.js ?format=place&gtopic=cities`): shou.be's hub layout for the
   theshou.com cities; every "‹ All cities" link on the city and event pages points there.
