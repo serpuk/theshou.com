@@ -57,6 +57,12 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   else 404 "coming soon"; llms.txt names them with that rule. Photos: `img/interest-easter.jpg` (+ cards/) is shou.be's
   (a generic garden egg hunt); Christmas / NYE / Valentine's use the theatre / concerts photos until `img/interest-christmas.jpg`,
   `-nye`, `-valentine` (+ cards/) are made with the backend's photo workflow (option interest-holidays). Merge THIS repo first.
+- More interests (2026-12-15, interests-abroad-more): `/<city>/date-night`, `/in-english`, `/outdoor`, `/sports`, `/lgbtq`,
+  `/christmas-markets` are in the interest rewrite's list above. No "In English" page in London (its own language: the backend
+  answers 404 "coming soon"); Christmas markets only 1 Nov – 6 Jan (else 404). Photos: `img/interest-english.jpg` and
+  `img/interest-xmas.jpg` (+ cards/) are copies of shou.be's (a pub comedy night, an invented Christmas market: nothing Belgian);
+  date night / outdoor / sports / LGBTQ+ borrow valentine / easter / easter / concerts until the backend's photo workflow
+  (option interest-more) makes `img/interest-datenight|outdoor|sports|lgbtq.jpg`. Merge THIS repo first.
 
 ## Add your events (2026-12-06)
 - `/add-your-events` (`add-your-events.html`, served by `cleanUrls`) = shou.be's form (shou-landing `add-your-events.html`)
