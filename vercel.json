@@ -166,11 +166,11 @@
       "destination": "https://shou-backend.vercel.app/api/this-week?format=place&gtopic=cities"
     },
     {
-      "source": "/:city(london|paris|berlin|warsaw|the-hague)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets|musicals|date-night|in-english|outdoor|sports|lgbtq|christmas-markets)",
+      "source": "/:city(london|paris|berlin|warsaw|the-hague)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets|musicals|date-night|in-english|outdoor|sports|lgbtq|christmas-markets|nightlife)",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
     },
     {
-      "source": "/:city([a-z-]+)/:interest(christmas|new-years-eve|valentines|easter)",
+      "source": "/:city([a-z-]+)/:interest(christmas|new-years-eve|valentines|easter|halloween|sinterklaas|carnival)",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
     },
     {

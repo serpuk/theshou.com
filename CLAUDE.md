@@ -70,6 +70,10 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   `img/interest-xmas.jpg` (+ cards/) are copies of shou.be's (a pub comedy night, an invented Christmas market: nothing Belgian);
   date night / outdoor / sports / LGBTQ+ borrow valentine / easter / easter / concerts until the backend's photo workflow
   (option interest-more) makes `img/interest-datenight|outdoor|sports|lgbtq.jpg`. Merge THIS repo first.
+- Local holidays + nightlife (2026-12-16, interests-abroad-local): `/<city>/halloween`, `/sinterklaas`, `/carnival` are in the ONE
+  holiday rewrite's list; the backend offers them only in their countries (Halloween UK, Sinterklaas NL, Carnival NL + Köln) and in
+  season, else 404 "coming soon". `/<city>/nightlife` (club nights) is in the interest rewrite's list. llms.txt names all four (the
+  backend's nightly SEO check needs every interest path there). Photos borrow theatre / kids / concerts for now. Merge THIS repo first.
 
 ## Add your events (2026-12-06)
 - `/add-your-events` (`add-your-events.html`, served by `cleanUrls`) = shou.be's form (shou-landing `add-your-events.html`)
