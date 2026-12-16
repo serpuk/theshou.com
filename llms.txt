@@ -39,5 +39,6 @@ Every city, interest and country list page opens with a one-paragraph summary bu
 - A country this week, city by city: https://theshou.com/<country>/this-week; the country's hub (tonight / weekend / week counts, featured events, its cities): https://theshou.com/<country>
 - Every city with its tonight / weekend / week counts: https://theshou.com/cities
 - One event (date and times in local time, venue, address and map, link to the venue's own page): https://theshou.com/e/<id>
+- One venue (address, map, its events in the next 60 days, by date): https://theshou.com/v/<slug> — venues with at least 5 upcoming events; the event pages link them from the venue name
 - Any of them in another language: add ?lang=fr | nl | de | es | it | uk (and pl on Poland's pages)
 - Belgium: the same pages on https://shou.be (see https://shou.be/llms.txt)
