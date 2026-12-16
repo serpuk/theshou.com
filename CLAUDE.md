@@ -140,3 +140,10 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   it never merges or pushes to `main`.
 
 - **IndexNow key** (2026-12-05): `/bb87039fa490c35b1942055ca83a6d48.txt` at the root holds the key the backend's ingest uses (shou-backend `api/_shared/indexnow.js`) to tell Bing about new / changed event pages. Don't delete or rename it; if the key changes, change it in all three places.
+
+## Home page live numbers (2026-12-16, home-stats)
+- `index.html` reads `shou-backend.vercel.app/api/this-week?format=home-stats` (edge-cached 1 h) and fills: the KPI strip under the
+  hero (events this week in every country, countries, city pages, venue pages, average weekend events per city page), each city
+  card's counts (`article.city[data-city]` → `.cnt`) and interest chips (only live interest pages), the country cards
+  (`#countries-grid`: Belgium is one of the countries, linked to shou.be/belgium-events) and "Coming next" (`#next`). Without the
+  answer the page stays as written (the strip is hidden). Brussels, Antwerp and Ghent are city cards linking shou.be's own pages.
