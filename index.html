@@ -132,6 +132,16 @@
   .facts { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 60rem; }
   .facts li { border-left: 2px solid var(--pink); padding: 2px 0 2px 12px; color: var(--muted); font-size: 14px; line-height: 1.4; }
   .facts strong { display: block; color: var(--text); font-weight: 600; font-size: 15px; }
+  .kpis { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; max-width: 60rem; }
+  .kpis li { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+  .kpis b { display: block; font: 650 28px/1.1 var(--serif); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .kpis span { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.35; }
+  .kpis-at { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
+  .cnt { margin: 0; color: var(--soft); font-size: 14px; }
+  .cnt b { color: var(--text); font-weight: 600; }
+  .city .site { color: var(--muted); font: 500 13px/1.3 var(--sans); margin-left: 6px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .kpis { grid-template-columns: 1fr 1fr; } }
   .faq details { border-bottom: 1px solid var(--line); padding: 4px 0; max-width: 46rem; }
   .faq summary { cursor: pointer; padding: 12px 0; font-weight: 600; list-style-position: inside; }
   .faq details p { margin: 0 0 14px; color: var(--soft); font-size: 15.5px; }
@@ -188,16 +198,20 @@
         <li><strong>7 languages</strong> English, French, Dutch, German, Spanish, Italian, Ukrainian</li>
         <li><strong>Free</strong> no app, no sign-up</li>
       </ul>
+      <!-- Live numbers (shou-backend this-week.js ?format=home-stats, refreshed hourly): filled below; hidden until they arrive. -->
+      <ul class="kpis" id="kpis" aria-label="Shou in numbers" hidden></ul>
+      <p class="kpis-at" id="kpis-at" hidden></p>
     </section>
 
     <section class="block" aria-labelledby="cities-h">
       <h2 id="cities-h">Pick a city</h2>
       <p class="sub">Tonight, this weekend or the whole week, with every event linking to the venue's own page.</p>
       <div class="cities-grid">
-      <article class="city">
+      <article class="city" data-city="london">
         <a class="photo" href="/london" aria-label="What's on in London this week" style="background-image:url('/img/cards/london.jpg')"></a>
         <div class="body">
           <h3><a href="/london">London</a></h3>
+          <p class="cnt" hidden></p>
           <div class="wins">
             <a class="btn primary" href="/london/tonight">Tonight</a>
             <a class="btn" href="/london/this-weekend">This weekend</a>
@@ -206,10 +220,11 @@
           <div class="chips"><a href="/london/concerts">Concerts</a> <a href="/london/theatre">Theatre</a> <a href="/london/exhibitions">Exhibitions</a> <a href="/london/cinema">Cinema</a> <a href="/london/kids">Kids</a> <a href="/london/guided-tours">Guided tours</a></div>
         </div>
       </article>
-      <article class="city">
+      <article class="city" data-city="paris">
         <a class="photo" href="/paris" aria-label="What's on in Paris this week" style="background-image:url('/img/cards/paris.jpg')"></a>
         <div class="body">
           <h3><a href="/paris">Paris</a></h3>
+          <p class="cnt" hidden></p>
           <div class="wins">
             <a class="btn primary" href="/paris/tonight">Tonight</a>
             <a class="btn" href="/paris/this-weekend">This weekend</a>
@@ -218,10 +233,11 @@
           <div class="chips"><a href="/paris/concerts">Concerts</a> <a href="/paris/theatre">Theatre</a> <a href="/paris/cinema">Cinema</a> <a href="/paris/kids">Kids</a></div>
         </div>
       </article>
-      <article class="city">
+      <article class="city" data-city="berlin">
         <a class="photo" href="/berlin" aria-label="What's on in Berlin this week" style="background-image:url('/img/cards/berlin.jpg')"></a>
         <div class="body">
           <h3><a href="/berlin">Berlin</a></h3>
+          <p class="cnt" hidden></p>
           <div class="wins">
             <a class="btn primary" href="/berlin/tonight">Tonight</a>
             <a class="btn" href="/berlin/this-weekend">This weekend</a>
@@ -230,10 +246,11 @@
           <div class="chips"><a href="/berlin/concerts">Concerts</a> <a href="/berlin/theatre">Theatre</a> <a href="/berlin/exhibitions">Exhibitions</a> <a href="/berlin/cinema">Cinema</a> <a href="/berlin/kids">Kids</a></div>
         </div>
       </article>
-      <article class="city">
+      <article class="city" data-city="warsaw">
         <a class="photo" href="/warsaw" aria-label="What's on in Warsaw this week" style="background-image:url('/img/cards/warsaw.jpg')"></a>
         <div class="body">
           <h3><a href="/warsaw">Warsaw</a></h3>
+          <p class="cnt" hidden></p>
           <div class="wins">
             <a class="btn primary" href="/warsaw/tonight">Tonight</a>
             <a class="btn" href="/warsaw/this-weekend">This weekend</a>
@@ -242,10 +259,11 @@
           <div class="chips"><a href="/warsaw/concerts">Concerts</a> <a href="/warsaw/theatre">Theatre</a></div>
         </div>
       </article>
-      <article class="city">
+      <article class="city" data-city="the-hague">
         <a class="photo" href="/the-hague" aria-label="What's on in The Hague this week" style="background-image:url('/img/cards/the-hague.jpg')"></a>
         <div class="body">
           <h3><a href="/the-hague">The Hague</a></h3>
+          <p class="cnt" hidden></p>
           <div class="wins">
             <a class="btn primary" href="/the-hague/tonight">Tonight</a>
             <a class="btn" href="/the-hague/this-weekend">This weekend</a>
@@ -254,32 +272,57 @@
           <div class="chips"><a href="/the-hague/concerts">Concerts</a> <a href="/the-hague/theatre">Theatre</a> <a href="/the-hague/kids">Kids</a></div>
         </div>
       </article>
+      <article class="city" data-city="brussels">
+        <a class="photo" href="https://shou.be/brussels-this-weekend" aria-label="What's on in Brussels this weekend" style="background-image:url('/img/cards/brussels-weekend.jpg')"></a>
+        <div class="body">
+          <h3><a href="https://shou.be/brussels-this-weekend">Brussels</a><span class="site">on shou.be</span></h3>
+          <p class="cnt" hidden></p>
+          <div class="wins">
+            <a class="btn primary" href="https://shou.be/brussels-tonight">Tonight</a>
+            <a class="btn" href="https://shou.be/brussels-this-weekend">This weekend</a>
+          </div>
+        </div>
+      </article>
+      <article class="city" data-city="antwerp">
+        <a class="photo" href="https://shou.be/antwerp-this-weekend" aria-label="What's on in Antwerp this weekend" style="background-image:url('/img/cards/antwerp-weekend.jpg')"></a>
+        <div class="body">
+          <h3><a href="https://shou.be/antwerp-this-weekend">Antwerp</a><span class="site">on shou.be</span></h3>
+          <p class="cnt" hidden></p>
+          <div class="wins">
+            <a class="btn primary" href="https://shou.be/antwerp-tonight">Tonight</a>
+            <a class="btn" href="https://shou.be/antwerp-this-weekend">This weekend</a>
+          </div>
+        </div>
+      </article>
+      <article class="city" data-city="ghent">
+        <a class="photo" href="https://shou.be/ghent-this-weekend" aria-label="What's on in Ghent this weekend" style="background-image:url('/img/cards/ghent-weekend.jpg')"></a>
+        <div class="body">
+          <h3><a href="https://shou.be/ghent-this-weekend">Ghent</a><span class="site">on shou.be</span></h3>
+          <p class="cnt" hidden></p>
+          <div class="wins">
+            <a class="btn primary" href="https://shou.be/ghent-tonight">Tonight</a>
+            <a class="btn" href="https://shou.be/ghent-this-weekend">This weekend</a>
+          </div>
+        </div>
+      </article>
       </div>
     </section>
 
     <section class="block" id="countries" aria-labelledby="countries-h">
       <h2 id="countries-h">Countries</h2>
       <p class="sub">Every city with events in one place: tonight, this weekend and the week ahead.</p>
-      <div class="be-grid two-up">
+      <div class="be-grid" id="countries-grid">
+        <a class="be" href="https://shou.be/belgium-events" style="background-image:url('/img/cards/brussels-weekend.jpg')"><span>Belgium<small>Brussels, Antwerp, Ghent and every other city, on shou.be</small></span></a>
         <a class="be" href="/uk" style="background-image:url('/img/cards/london.jpg')"><span>United Kingdom<small>London, Manchester, Bristol, Edinburgh and more</small></span></a>
         <a class="be" href="/netherlands" style="background-image:url('/img/cards/netherlands.jpg')"><span>Netherlands<small>Amsterdam, Rotterdam, Utrecht and more</small></span></a>
       </div>
     </section>
 
-    <section class="block" aria-labelledby="be-h">
-      <h2 id="be-h">Belgium</h2>
-      <p class="sub">Shou started in Belgium: every city, every day, on <a href="https://shou.be/belgium-events">shou.be</a>. <a href="https://shou.be/this-week">This week in Belgium</a>.</p>
-      <div class="be-grid">
-        <a class="be" href="https://shou.be/brussels-this-weekend" style="background-image:url('/img/cards/brussels-weekend.jpg')"><span>Brussels<small>This weekend on shou.be</small></span></a>
-        <a class="be" href="https://shou.be/antwerp-this-weekend" style="background-image:url('/img/cards/antwerp-weekend.jpg')"><span>Antwerp<small>This weekend on shou.be</small></span></a>
-        <a class="be" href="https://shou.be/ghent-this-weekend" style="background-image:url('/img/cards/ghent-weekend.jpg')"><span>Ghent<small>This weekend on shou.be</small></span></a>
-      </div>
-    </section>
 
     <section class="block" aria-labelledby="next-h">
       <h2 id="next-h">Coming next</h2>
       <p class="sub">Venues in these places are already being read; their pages open as soon as there is enough on.</p>
-      <ul class="next">
+      <ul class="next" id="next">
         <li>United Kingdom: Manchester, Bristol, Edinburgh</li>
         <li>Netherlands: Amsterdam, Rotterdam, Utrecht</li>
         <li>Germany: Hamburg, Munich</li>
@@ -442,6 +485,39 @@
     }).catch(function () { msg.textContent = 'Something went wrong. Please try again.'; })
       .finally(function () { btn.disabled = false; });
   });
+})();
+</script>
+<!-- Live numbers (shou-backend api/this-week.js ?format=home-stats; Belgium is one of the countries). Without them the page stays as written. -->
+<script>
+(function(){
+  var nf=function(n){try{return Number(n).toLocaleString('en-GB')}catch(e){return String(n)}};
+  var esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var here=function(u){return String(u||'').replace(/^https:\/\/(www\.)?theshou\.com(?=\/)/,'')};
+  var PH={BE:'brussels-weekend',GB:'london',NL:'netherlands',FR:'paris',DE:'berlin',PL:'warsaw'};
+  fetch('https://shou-backend.vercel.app/api/this-week?format=home-stats').then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!d.kpis)return;
+    var k=d.kpis, items=[[k.events7,'events this week'],[k.countries,'countries'],[k.cityPages,'city pages'],[k.venuePages,'venue pages'],[k.avgWeekend,'events per city this weekend, on average']]
+      .filter(function(x){return x[0]!=null&&x[0]>0});
+    var ul=document.getElementById('kpis');
+    if(ul&&items.length){ul.innerHTML=items.map(function(x){return '<li><b>'+nf(x[0])+'</b><span>'+x[1]+'</span></li>'}).join('');ul.hidden=false;
+      var at=document.getElementById('kpis-at');
+      if(at&&d.at){try{at.textContent='Updated '+new Date(d.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Brussels'})+' (Brussels time), from the venues’ own listings.';at.hidden=false}catch(e){}}}
+    (d.cities||[]).forEach(function(c){
+      var card=document.querySelector('article.city[data-city="'+c.key+'"]'); if(!card)return;
+      var parts=c.week!=null?[['This weekend',c.weekend],['This week',c.week]]:[['Tonight',c.tonight],['This weekend',c.weekend]];
+      parts=parts.filter(function(x){return x[1]!=null&&x[1]>0});
+      var p=card.querySelector('.cnt'); if(p&&parts.length){p.innerHTML=parts.map(function(x){return x[0]+' <b>'+nf(x[1])+'</b>'}).join(' · ');p.hidden=false}
+      var ch=card.querySelector('.chips');
+      if(ch&&c.interests&&c.interests.length)ch.innerHTML=c.interests.map(function(i){return '<a href="'+esc(here(i.url))+'">'+esc(i.label)+'</a>'}).join(' ');
+    });
+    var g=document.getElementById('countries-grid');
+    var cs=(d.countries||[]).filter(function(c){return c.href});
+    if(g&&cs.length){g.innerHTML=cs.map(function(c){
+      var small=nf(c.events7)+' events this week'+(c.cc==='BE'?', on shou.be':'');
+      return '<a class="be" href="'+esc(here(c.href))+'" style="background-image:url(\'/img/cards/'+(PH[c.cc]||'london')+'.jpg\')"><span>'+esc(c.name)+'<small>'+small+'</small></span></a>'}).join('')}
+    var nx=document.getElementById('next');
+    if(nx&&d.next&&d.next.length)nx.innerHTML=d.next.map(function(c){return '<li>'+esc(c.name)+': '+c.cities.map(function(x){return esc(x.name)}).join(', ')+'</li>'}).join('');
+  }).catch(function(){});
 })();
 </script>
 <!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
