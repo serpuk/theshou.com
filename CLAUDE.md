@@ -28,6 +28,13 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   shou-landing, which sync into "shou Apartments", always write `build#theshou/N` for these tasks.
   Editing the board itself needs the user's login.
 
+## llms.txt (2026-12-16, LLM / SEO fixes)
+- `/llms.txt` is a REWRITE to `shou-backend.vercel.app/api/this-week?format=llms&site=theshou` (shou-backend
+  `api/_shared/llms-txt.js`: the old file's text verbatim + a dated "Today" section of live numbers). No static `llms.txt` here
+  any more (a static file would win over the rewrite): every "llms.txt here" below now means a line in that backend module.
+  The backend's nightly SEO check reads it there. index.html's Organization JSON-LD: logo /apple-touch-icon.png,
+  parentOrganization ABSS Analytics, sameAs Instagram + shou.be + discover.theshou.com (the backend's `seo-entity.js` says the same).
+
 ## City pages (2026-12-03)
 - `/london`, `/london/this-weekend`, `/london/tonight` (same for `/paris`, `/berlin` since 2026-12-08, `/warsaw` since 2026-12-09 and `/the-hague` since 2026-12-13 — Den Haag; its photos `img/the-hague[-weekend|-tonight].jpg` + `img/cards/` since 2026-12-14) are REWRITES (`vercel.json`) to the backend
   (`shou-backend.vercel.app/api/global-city`): since 2026-12-04 the same page as shou.be's city pages (the backend's

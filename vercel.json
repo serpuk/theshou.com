@@ -70,6 +70,10 @@
   ],
   "rewrites": [
     {
+      "source": "/llms.txt",
+      "destination": "https://shou-backend.vercel.app/api/this-week?format=llms&site=theshou"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "https://shou-backend.vercel.app/api/this-week?format=sitemap&site=theshou"
     },
