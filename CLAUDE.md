@@ -135,6 +135,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
 - `hotels.html` (/hotels): Shou for hotels in English for visitors abroad: no prices, plans and sign-up link to shou.be
   (/hotels/pricing, /hotels/apply). Says only what is live (Belgium; events abroad from theshou.com's listings). Add it to
   the backend's `theshouPageUrls` to list it in the sitemap.
+- Sections added 2026-12-17 (hotels-page-revenue, copy only): "Weather-aware" + "Tours and tickets nearby" cards, "Turn questions
+  into revenue" (#revenue: the hotel's Extras — guest requests in a tap, the hotel charges its own way, no commission; Viator /
+  Tiqets), a "Brochure, hotel app or Shou?" table (.cmp), a trust row (built in Belgium, data in the EU = Supabase Frankfurt, no
+  app, no guest accounts, cancel anytime) and one Tip & Shou line ("coming soon" → tipshou.com; tipping is NOT built — never say it
+  works). Every claim there must stay true of shou-landing hotels/sample.html + the backend's hotel-portal.js.
 
 ## Home page (2026-12-07, owner: events first)
 - `index.html`: events-first hero (London / Paris tonight), city cards with photos (`img/cards/<city>.jpg`, Tonight · This
