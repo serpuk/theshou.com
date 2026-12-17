@@ -182,6 +182,27 @@
   .plans td small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
   .from { font: 650 clamp(26px, 3.4vw, 34px)/1.15 var(--serif); margin: 0 0 6px; }
   .vatl { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+  /* revenue / comparison / trust (hotels-page-revenue, 17 Dec 2026) */
+  .xt { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .xt li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); font-size: 15px; }
+  .xt li b { font-weight: 600; }
+  .xt li small { grid-column: 1; color: var(--muted); font-size: 13px; }
+  .xt li .pr { grid-row: 1 / span 2; grid-column: 2; font-weight: 600; color: var(--text); font-size: 14.5px; }
+  .xt-cap { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; }
+  .cmp { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .cmp th, .cmp td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+  .cmp th:first-child, .cmp td:first-child { text-align: left; width: 46%; color: var(--soft); }
+  .cmp thead th { font: 600 12.5px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
+  .cmp thead th.me, .cmp td.me { background: rgba(255,61,139,.06); color: var(--text); font-weight: 600; }
+  .cmp tr:last-child td { border-bottom: 0; }
+  .cmp .y { color: var(--pink); font-weight: 700; }
+  .cmp .n { color: var(--muted); }
+  .cmp .p { color: var(--soft); font-size: 13.5px; }
+  .trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+  .trust li { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14.5px; color: var(--soft); box-shadow: var(--shadow); }
+  .trust li span { font-size: 16px; }
+  .tipline { text-align: center; color: var(--soft); font-size: 15px; margin: 18px 0 0; }
+  .tipline a { color: var(--pink); font-weight: 600; }
   @media (max-width: 900px) {
     .chips, .types, .worth { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero-grid { grid-template-columns: 1fr; }
@@ -201,6 +222,9 @@
     .phone.r { transform: rotate(5deg) translateX(-26%); }
     .chips, .types, .worth, .voices { grid-template-columns: 1fr; }
     .bars li { grid-template-columns: 90px 1fr 26px; }
+    .cmp { font-size: 13.5px; }
+    .cmp th, .cmp td { padding: 10px 6px; }
+    .cmp thead th { font-size: 11px; letter-spacing: .04em; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -285,6 +309,16 @@
           <h3>Requests to reception</h3>
           <p>If you switch it on, guests can send a service request (late check-out, extra towels…) to reception from the same page. You manage everything in your dashboard.</p>
         </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true">☂</span>
+          <h3>Weather-aware</h3>
+          <p>A 7-day forecast for your hotel's location on the page, and on a wet day the concierge points guests to indoor ideas.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true">✦</span>
+          <h3>Tours and tickets nearby</h3>
+          <p>Guided tours, attractions and museum tickets near your hotel, from our partners Viator and Tiqets, on the same page.</p>
+        </div>
       </div>
     </section>
 
@@ -345,6 +379,30 @@
           </ul>
         </div>
         <img src="/img/hotels-picks.jpg" width="720" height="667" alt="Coffee on a café table" loading="lazy">
+      </div>
+    </section>
+
+    <section class="block" id="revenue" aria-labelledby="rev-h">
+      <div class="split">
+        <div>
+          <h2 id="rev-h" style="font:650 clamp(26px,3.4vw,34px)/1.15 var(--serif);margin:0 0 10px">Turn questions into revenue</h2>
+          <p class="sub" style="color:var(--soft)">Guests already ask about late check-out, breakfast or a taxi to the airport. Shou puts your own offers right where they are looking.</p>
+          <ul class="ticks">
+            <li><b>Your extras, your prices.</b> List what you offer: late check-out, breakfast in the room, a spa slot, an airport transfer. You set the offers and the prices.</li>
+            <li><b>Requested in a tap.</b> The guest picks an extra, adds a room number and sends it; reception gets the request straight away.</li>
+            <li><b>You charge your way.</b> On the bill, at the desk, however you already do it. Shou takes no commission.</li>
+            <li><b>Tours and tickets nearby.</b> Guided tours and attraction tickets from Viator and Tiqets sit on the same page, for guests planning their days.</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="xt" aria-label="Example extras">
+            <li><b>Late check-out until 2 pm</b><small>Subject to availability</small><span class="pr">Your price</span></li>
+            <li><b>Breakfast in the room</b><small>Served 7–10 am</small><span class="pr">Your price</span></li>
+            <li><b>Spa slot for two</b><small>45 minutes</small><span class="pr">Your price</span></li>
+            <li><b>Airport transfer</b><small>Booked by reception</small><span class="pr">Your price</span></li>
+          </ul>
+          <p class="xt-cap">Example extras: you choose which ones guests see.</p>
+        </div>
       </div>
     </section>
 
@@ -427,6 +485,24 @@
       </table>
     </section>
 
+    <section class="block" aria-labelledby="cmp-h">
+      <h2 id="cmp-h">Brochure, hotel app or Shou?</h2>
+      <p class="sub">What each one gives your guests.</p>
+      <table class="cmp">
+        <thead><tr><th scope="col"><span class="sr" style="position:absolute;left:-9999px">Feature</span></th><th scope="col">Printed brochure</th><th scope="col">Hotel app</th><th scope="col" class="me">Shou</th></tr></thead>
+        <tbody>
+          <tr><td>Opens from one QR code, nothing to install</td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">–</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>In 7 languages, replies in the guest's own</td><td><span class="n" aria-label="No">–</span></td><td><span class="p">Some</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>Answers questions about your hotel</td><td><span class="n" aria-label="No">–</span></td><td><span class="p">Some</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>What's on tonight nearby</td><td><span class="n" aria-label="No">–</span></td><td><span class="n" aria-label="No">–</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>Always current</td><td><span class="n" aria-label="No">–</span></td><td><span class="y" aria-label="Yes">✓</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>Requests to reception</td><td><span class="n" aria-label="No">–</span></td><td><span class="p">Some</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>Your extras, requested in a tap</td><td><span class="n" aria-label="No">–</span></td><td><span class="p">Some</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>What your guests asked, in a dashboard</td><td><span class="n" aria-label="No">–</span></td><td><span class="n" aria-label="No">–</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
     <section class="block" aria-labelledby="types-h">
       <h2 id="types-h">Every hotel gets its own concierge</h2>
       <p class="sub">You choose the sections your guests see first.</p>
@@ -505,6 +581,17 @@
         <a class="btn primary" href="https://shou.be/hotels/pricing">See plans and start a free trial</a>
         <a class="btn" href="https://shou.be/hotels/apply">Sign up</a>
       </div>
+    </section>
+
+    <section class="block" aria-label="Why hotels trust Shou" style="margin-top:32px">
+      <ul class="trust">
+        <li><span aria-hidden="true">🇧🇪</span>Built in Belgium</li>
+        <li><span aria-hidden="true">🇪🇺</span>Data hosted in the EU</li>
+        <li><span aria-hidden="true">📱</span>No app to install</li>
+        <li><span aria-hidden="true">🙋</span>No guest accounts</li>
+        <li><span aria-hidden="true">↩</span>Cancel anytime from your dashboard</li>
+      </ul>
+      <p class="tipline">Digital tips for your team: coming soon. <a href="https://tipshou.com" rel="noopener">Join the Tip &amp; Shou list</a></p>
     </section>
   </div>
 </main>
