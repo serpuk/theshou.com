@@ -173,6 +173,15 @@
   .worth { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; padding: 0; list-style: none; }
   .worth li { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; font-size: 15.5px; box-shadow: var(--shadow); }
   .worth li span { display: block; font-size: 24px; margin-bottom: 6px; }
+  /* plans (hotels-page-pricing, 17 Dec 2026): filled from the backend's GET /api/hotel-portal?pricing=1, never typed here */
+  .plans { width: 100%; border-collapse: collapse; font-size: 15.5px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .plans th, .plans td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+  .plans tr:last-child td { border-bottom: 0; }
+  .plans th { font: 600 12.5px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
+  .plans td.n { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .plans td small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+  .from { font: 650 clamp(26px, 3.4vw, 34px)/1.15 var(--serif); margin: 0 0 6px; }
+  .vatl { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
   /* revenue / comparison / trust (hotels-page-revenue, 17 Dec 2026) */
   .xt { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
   .xt li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); font-size: 15px; }
@@ -248,7 +257,7 @@
           <a class="btn primary" href="https://shou.be/hotels/pricing">See plans and start a free trial</a>
           <a class="btn" href="#live">See a live sample</a>
         </div>
-        <p class="note">14-day free trial. Plans are priced by the number of rooms.</p>
+        <p class="note" id="heroNote">14-day free trial. Plans are priced by the number of rooms.</p>
       </div>
       <figure style="margin:0">
         <div class="phones">
@@ -517,6 +526,22 @@
       <p class="note" style="margin-top:0">Any one of these pays for it.</p>
     </section>
 
+    <section class="block" id="plans" aria-labelledby="plans-h">
+      <h2 id="plans-h">Plans</h2>
+      <p class="sub" id="plansSub">One plan with everything, priced by the number of rooms. 14 days free, then monthly or yearly; cancel anytime from your dashboard.</p>
+      <div id="plansBox" hidden>
+        <p class="from" id="plansFrom"></p>
+        <table class="plans" aria-describedby="plansSub">
+          <thead><tr><th scope="col">Your hotel</th><th scope="col">Monthly</th><th scope="col">Yearly</th></tr></thead>
+          <tbody id="plansRows"></tbody>
+        </table>
+        <p class="vatl" id="plansVat"></p>
+      </div>
+      <div class="links" style="margin-top:18px">
+        <a class="btn primary" href="https://shou.be/hotels/pricing">See plans and start a free trial</a>
+      </div>
+    </section>
+
     <section class="block faq" id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions</h2>
       <details>
@@ -578,6 +603,34 @@
     <span><a href="/privacy">Privacy</a> · <a href="/add-your-events">Add your events</a> · <a href="https://discover.theshou.com">News</a></span>
   </div>
 </footer>
+<script>
+// Plans (hotels-page-pricing, 17 Dec 2026): prices come ONLY from the backend (shou-backend api/_shared/hotel-pricing.js via
+// GET /api/hotel-portal?pricing=1); without an answer the page keeps its "priced by the number of rooms" text — never a guess.
+(function(){
+  var eur=function(c){var v=c/100;return '€'+(v%1?v.toFixed(2):v.toLocaleString('en-GB'));};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  try{
+    fetch('https://shou-backend.vercel.app/api/hotel-portal?pricing=1&site=theshou').then(function(r){return r.ok?r.json():null;}).then(function(d){
+      var p=d&&d.pricing; if(!p||!Array.isArray(p.bands)||!p.bands.length)return;
+      var bands=p.bands.filter(function(b){return b&&b.price_cents>0&&b.year_cents>0;}); if(!bands.length)return;
+      var low=bands.reduce(function(a,b){return b.price_cents<a.price_cents?b:a;});
+      var vat=(p.vat_note||'excl. VAT'), days=p.trial_days||14;
+      document.getElementById('plansFrom').textContent='From '+eur(low.price_cents)+' / month, '+vat;
+      document.getElementById('plansRows').innerHTML=bands.map(function(b){
+        return '<tr><td>'+esc(b.label)+'</td><td class="n">'+eur(b.price_cents)+'<small>per month</small></td><td class="n">'+eur(b.year_cents)+'<small>per year ('+p.year_months+' × monthly)</small></td></tr>';
+      }).join('')+(p.quote?'<tr><td>'+esc(p.quote.label)+'</td><td class="n" colspan="2">On quote</td></tr>':'');
+      var v=d.vat||{}, lines=[];
+      if(v.be)lines.push('Belgian businesses: '+v.be);
+      if(v.eu)lines.push('EU businesses with a valid VAT number: '+v.eu);
+      if(v.uk)lines.push('UK businesses: '+v.uk);
+      document.getElementById('plansVat').textContent='Prices '+vat+'. '+lines.join(' · ')+(lines.length?'.':'');
+      document.getElementById('plansSub').textContent='One plan with everything, priced by the number of rooms. '+days+' days free, then monthly or yearly ('+p.year_months+' × the monthly price); cancel anytime from your dashboard.';
+      document.getElementById('heroNote').textContent=days+'-day free trial. From '+eur(low.price_cents)+' / month '+vat+', priced by the number of rooms.';
+      document.getElementById('plansBox').hidden=false;
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 <!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
 <script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,d=JSON.stringify({site:"theshou.com",path:location.pathname,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
 function go(){if(s)return;s=1;clearTimeout(t);try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',d))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:d,keepalive:true,mode:'no-cors'})}catch(e){}}

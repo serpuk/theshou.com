@@ -132,8 +132,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   themselves. A new static page: paste the same script before `</body>`. Privacy: "Visitor count" line in privacy.html.
 
 ## Hotels page (2026-12-08, draft for the owner)
-- `hotels.html` (/hotels): Shou for hotels in English for visitors abroad: no prices, plans and sign-up link to shou.be
-  (/hotels/pricing, /hotels/apply). Says only what is live (Belgium; events abroad from theshou.com's listings). Add it to
+- `hotels.html` (/hotels): Shou for hotels in English for visitors abroad: plans and sign-up link to shou.be
+  (/hotels/pricing, /hotels/apply). Prices (2026-12-17, hotels-page-pricing): the "Plans" section (#plans) and the hero note are
+  filled AT LOAD from `shou-backend.vercel.app/api/hotel-portal?pricing=1&site=theshou` (the backend's hotel-pricing.js is the only
+  place prices live; its `vat` lines come from vat.js) — never type a price here; without the answer the page keeps "priced by the
+  number of rooms". Says only what is live (Belgium; events abroad from theshou.com's listings). Add it to
   the backend's `theshouPageUrls` to list it in the sitemap.
 - Sections added 2026-12-17 (hotels-page-revenue, copy only): "Weather-aware" + "Tours and tickets nearby" cards, "Turn questions
   into revenue" (#revenue: the hotel's Extras — guest requests in a tap, the hotel charges its own way, no commission; Viator /
