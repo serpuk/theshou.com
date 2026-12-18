@@ -27,7 +27,7 @@
   {"@type":"Question","name":"Does it cost anything?","acceptedAnswer":{"@type":"Answer","text":"No. Listing your events on Shou is free."}},
   {"@type":"Question","name":"How often are my events updated?","acceptedAnswer":{"@type":"Answer","text":"Every day. New events appear, changed events are updated, and events you remove from your calendar disappear from shou."}},
   {"@type":"Question","name":"Do you sell tickets?","acceptedAnswer":{"@type":"Answer","text":"No. Each event links back to your own page or ticket shop, where visitors book."}},
-  {"@type":"Question","name":"What if I don't have a calendar feed?","acceptedAnswer":{"@type":"Answer","text":"Most calendar tools, event plugins and ticketing systems can publish one (often called iCal, ICS, Subscribe or Export). If yours can't, write to us and we'll look at other options."}}
+  {"@type":"Question","name":"What if I don't have a calendar feed?","acceptedAnswer":{"@type":"Answer","text":"Most calendar tools, event plugins and ticketing systems can publish one (often called iCal, ICS, Subscribe or Export). If yours can't, send us your agenda page's address anyway and we'll look at it by hand, or write to us at events@theshou.com."}}
  ]}
 ]}
 </script>
@@ -243,7 +243,7 @@
       <details><summary>Does it cost anything?</summary><p>No. Listing your events on Shou is free.</p></details>
       <details><summary>How often are my events updated?</summary><p>Every day. New events appear, changed events are updated, and events you remove from your calendar disappear from shou. Mark an event as cancelled in its title, and Shou shows it as cancelled.</p></details>
       <details><summary>Do you sell tickets?</summary><p>No. Each event links back to your own page or ticket shop, where visitors book.</p></details>
-      <details><summary>What if I don't have a calendar feed?</summary><p>Most calendar tools, event plugins and ticketing systems can publish one — look for iCal, ICS, Subscribe or Export. If yours can't, write to us and we'll look at other options.</p></details>
+      <details><summary>What if I don't have a calendar feed?</summary><p>Most calendar tools, event plugins and ticketing systems can publish one — look for iCal, ICS, Subscribe or Export. If yours can't, send us your agenda page's address anyway and we'll look at it by hand, or write to us at <a href="mailto:events@theshou.com">events@theshou.com</a>.</p></details>
       <details><summary>Can I pause or remove my calendar?</summary><p>Yes, any time — email <a href="mailto:events@shou.be">events@shou.be</a> and we'll pause the import or remove your events.</p></details>
       <details><summary>My city isn't on Shou yet.</summary><p>Submit anyway. We review every calendar, and keep yours ready to switch on when Shou covers your area.</p></details>
     </section>
@@ -283,6 +283,12 @@
       .then(function (x) {
         var d = x.d || {};
         if (x.status === 200 && d.ok && d.duplicate) { show('ok', '<strong>We already have this calendar under review.</strong><p>We’ll be in touch by email once it’s reviewed.</p>'); return; }
+        if (x.status === 200 && d.ok && d.manual) {
+          show('ok', '<strong>Thank you — we’ve received your calendar.</strong><p>We couldn’t read it automatically, so we’ll look at it by hand and get back to you at ' + esc(body.contactEmail) + ' within a few working days.</p>');
+          form.querySelectorAll('input,select,textarea').forEach(function (el) { if (el.type !== 'checkbox') el.setAttribute('readonly', ''); });
+          btn.hidden = true;
+          return;
+        }
         if (x.status === 200 && d.ok && d.already) { show('ok', '<strong>This calendar is already connected to shou.</strong><p>Your events are imported every day.</p>'); return; }
         if (x.status === 200 && d.ok) {
           var list = (d.sample || []).map(function (s) { return '<li>' + esc(s.date) + (s.time ? ' ' + esc(s.time) : '') + ' · ' + esc(s.title) + '</li>'; }).join('');
