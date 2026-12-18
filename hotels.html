@@ -366,6 +366,75 @@
       </div>
     </section>
 
+    <!-- "Paste your hotel's website" (hotel-instant-preview, 18 Dec 2026): a 7-day preview of the hotel's own guest page,
+         no sign-up. shou-backend hotel-portal try_preview reads the link once (public addresses, robots.txt, no bot wall),
+         drafts the page by rules (no AI) and adds a few places nearby; "Make it yours" on the preview → the sign-up, pre-filled.
+         Kept in its own section (its CSS + script inside it). -->
+    <section class="block" id="try" aria-labelledby="try-h">
+      <style>
+        .try-box { max-width: 760px; margin: 0 auto; padding: 28px 26px 22px; border: 1px solid var(--line-2); border-radius: 24px; background: var(--panel-soft); text-align: center; }
+        .try-box h2 { margin-top: 0; }
+        .try-form { display: flex; gap: 10px; max-width: 620px; margin: 18px auto 0; }
+        .try-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 13px 16px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; color: var(--text); }
+        .try-form input:focus { outline: 2px solid var(--pink); outline-offset: 1px; border-color: transparent; }
+        .try-form .btn { flex: none; justify-content: center; cursor: pointer; font-family: inherit; }
+        .try-form .btn[disabled] { opacity: .7; cursor: wait; }
+        .try-note { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+        .try-out { max-width: 620px; margin: 16px auto 0; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line-2); text-align: left; font-size: 15px; }
+        .try-out[hidden] { display: none; }
+        .try-out p { margin: 0 0 10px; }
+        .try-out .row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .try-out.err { border-color: rgba(255,61,139,.45); }
+        @media (max-width: 600px) { .try-box { padding: 22px 16px 18px; } .try-form { flex-direction: column; } }
+      </style>
+      <div class="try-box">
+        <h2 id="try-h">See your own guest page in 30 seconds</h2>
+        <p class="sub">Paste your hotel's website, or its Booking.com, Tripadvisor or Google Maps link. We build a preview of your guest page with a few places nearby and what's on this week. No sign-up.</p>
+        <form class="try-form" id="hotelTry" novalidate>
+          <label for="tryUrl" class="visually-hidden" style="position:absolute;left:-9999px">Your hotel's website</label>
+          <input id="tryUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://www.your-hotel.com" required>
+          <button class="btn primary" id="tryGo" type="submit">Build my preview</button>
+        </form>
+        <div class="try-out" id="tryOut" role="status" aria-live="polite" hidden></div>
+        <p class="try-note">The preview is private (not indexed) and is deleted after 7 days.</p>
+      </div>
+      <script>
+      (function(){
+        var f=document.getElementById('hotelTry'); if(!f)return;
+        var out=document.getElementById('tryOut'), btn=document.getElementById('tryGo'), inp=document.getElementById('tryUrl');
+        var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+        var SIGNUP='https://shou.be/hotels/apply';
+        function show(html,err){out.innerHTML=html;out.className='try-out'+(err?' err':'');out.hidden=false;}
+        function fail(msg,v){
+          show('<p>'+esc(msg||'Something went wrong building the preview. Please try again.')+'</p><div class="row"><a class="btn" href="'+SIGNUP+(v?'?website='+encodeURIComponent(v):'')+'">Sign up instead, it takes 2 minutes</a></div>',true);
+        }
+        f.addEventListener('submit',function(e){
+          e.preventDefault();
+          var v=inp.value.trim();
+          if(v&&!/^https?:\/\//i.test(v))v='https://'+v;
+          if(!/^https?:\/\/[^\s\/]+\.[^\s]+/i.test(v)){show('<p>Paste a link to your hotel, for example https://www.your-hotel.com.</p>',true);inp.focus();return;}
+          var label=btn.textContent; btn.disabled=true; btn.textContent='Building your preview…';
+          show('<p>Reading your page and finding places nearby… this takes up to 30 seconds.</p>');
+          fetch('https://shou-backend.vercel.app/api/hotel-portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'try_preview',url:v.slice(0,500)})})
+            .then(function(r){return r.json().catch(function(){return {};});})
+            .then(function(j){
+              if(j&&j.ok&&j.slug&&/^try-[a-z0-9-]+$/.test(j.slug)){
+                var page='https://shou.be/hotels/'+j.slug;
+                var mine=/^https:\/\/shou\.be\/hotels\/apply(\?|$)/.test(j.apply||'')?j.apply:SIGNUP;
+                show('<p><b>'+esc(j.name||'Your hotel')+'</b>: your preview is ready'+(j.reused?' (you made it earlier)':'')+'. Open it on your phone and ask it something.</p>'
+                  +'<div class="row"><a class="btn primary" id="tryOpen" href="'+esc(page)+'" target="_blank" rel="noopener">Open my guest page →</a>'
+                  +'<a class="btn" id="tryMine" href="'+esc(mine)+'">Make it yours</a></div>');
+                return;
+              }
+              fail(j&&j.error,v);
+            })
+            .catch(function(){fail('',v);})
+            .then(function(){btn.disabled=false;btn.textContent=label;});
+        });
+      })();
+      </script>
+    </section>
+
     <section class="block" aria-labelledby="picks-h">
       <div class="split">
         <div>
