@@ -122,6 +122,10 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=the-hague"
     },
     {
+      "source": "/amsterdam",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam"
+    },
+    {
       "source": "/london/this-weekend",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=london&window=weekend"
     },
@@ -140,6 +144,10 @@
     {
       "source": "/the-hague/this-weekend",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=the-hague&window=weekend"
+    },
+    {
+      "source": "/amsterdam/this-weekend",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&window=weekend"
     },
     {
       "source": "/london/tonight",
@@ -162,11 +170,15 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=the-hague&window=tonight"
     },
     {
+      "source": "/amsterdam/tonight",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&window=tonight"
+    },
+    {
       "source": "/cities",
       "destination": "https://shou-backend.vercel.app/api/this-week?format=place&gtopic=cities"
     },
     {
-      "source": "/:city(london|paris|berlin|warsaw|the-hague)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets|musicals|date-night|in-english|outdoor|sports|lgbtq|christmas-markets|nightlife)",
+      "source": "/:city(london|paris|berlin|warsaw|the-hague|amsterdam)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets|musicals|date-night|in-english|outdoor|sports|lgbtq|christmas-markets|nightlife)",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
     },
     {
