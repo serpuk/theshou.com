@@ -36,7 +36,7 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   parentOrganization ABSS Analytics, sameAs Instagram + shou.be + discover.theshou.com (the backend's `seo-entity.js` says the same).
 
 ## City pages (2026-12-03)
-- `/london`, `/london/this-weekend`, `/london/tonight` (same for `/paris`, `/berlin` since 2026-12-08, `/warsaw` since 2026-12-09 and `/the-hague` since 2026-12-13 — Den Haag; its photos `img/the-hague[-weekend|-tonight].jpg` + `img/cards/` since 2026-12-14) are REWRITES (`vercel.json`) to the backend
+- `/london`, `/london/this-weekend`, `/london/tonight` (same for `/paris`, `/berlin` since 2026-12-08, `/warsaw` since 2026-12-09 and `/the-hague` since 2026-12-13 — Den Haag; `/amsterdam` since 2026-12-18, photos already here; its photos `img/the-hague[-weekend|-tonight].jpg` + `img/cards/` since 2026-12-14) are REWRITES (`vercel.json`) to the backend
   (`shou-backend.vercel.app/api/global-city`): since 2026-12-04 the same page as shou.be's city pages (the backend's
   this-week.js), from the venues' own listings; photos from `img/<city>[-tonight|-weekend].jpg` + `img/cards/` here.
   A city with too few listings answers 404 "coming soon" (noindex). A new city = a row in the backend's
@@ -121,7 +121,7 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   www → apex redirect, security headers).
 - Same brand as shou.be: violet near-black ground `#0b0810`, pink→orange gradient
   (`#ff3d8b` → `#ff9b3d`), Fraunces (display) + Inter (text), the gradient-bars icon.
-- Only claim what is live: city pages for London, Paris, Berlin (2026-12-08), Warsaw (2026-12-09) and The Hague (2026-12-13), Belgium on shou.be, the hotel / apartment concierge live in
+- Only claim what is live: city pages for London, Paris, Berlin (2026-12-08), Warsaw (2026-12-09), The Hague (2026-12-13) and Amsterdam (2026-12-18), Belgium on shou.be, the hotel / apartment concierge live in
   Belgium. No prices on the home page, no invented testimonials or customer logos.
 - No third-party analytics and no cookies. `privacy.html` (/privacy, 2026-12-07) is theshou.com's own notice: keep it in step with any
   change (tracking, a new form, a new partner).
