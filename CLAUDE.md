@@ -80,6 +80,13 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   with theshou.com's brand and URLs, posting to the same backend (`shou-backend.vercel.app/api/add-your-events`, which allows
   the theshou.com origin and tells the owner which site a submission came from). Privacy = theshou.com/privacy (since 2026-12-07). Keep the two forms in step. Linked from the home footer and llms.txt.
 
+## Hotel instant preview (2026-12-18)
+- `hotels.html` section `#try` ("See your own guest page in 30 seconds", its own CSS + script inside the section): a link to a hotel
+  (own site, Booking.com, Tripadvisor, Google Maps…) → shou-backend `hotel-portal` `try_preview` (CORS for theshou.com on that action
+  only) → a 7-day preview guest page on shou.be/hotels/try-… with "Make it yours" (the sign-up, pre-filled). Errors show the backend's
+  message + "Sign up instead". Checked nightly by the backend's smoke ("hotel instant preview…": the box is on the page). Merge the
+  backend first; until its schema-hotel-previews.sql runs the box answers "not switched on yet".
+
 ## News link (2026-12-10)
 - The footers of the home, /hotels, /add-your-events and /privacy link "News" → https://discover.theshou.com (Shou's
   Knowledge catalog; posts are drafted in Strybai and published by the owner), and llms.txt has a line for it. Not on the
