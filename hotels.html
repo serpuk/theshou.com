@@ -618,7 +618,9 @@
       document.getElementById('plansFrom').textContent='From '+eur(low.price_cents)+' / month, '+vat;
       document.getElementById('plansRows').innerHTML=bands.map(function(b){
         return '<tr><td>'+esc(b.label)+'</td><td class="n">'+eur(b.price_cents)+'<small>per month</small></td><td class="n">'+eur(b.year_cents)+'<small>per year ('+p.year_months+' × monthly)</small></td></tr>';
-      }).join('')+(p.quote?'<tr><td>'+esc(p.quote.label)+'</td><td class="n" colspan="2">On quote</td></tr>':'');
+      }).join('')+(p.quote?'<tr><td>'+esc(p.quote.label)+'</td><td class="n" colspan="2">On quote</td></tr>'
+        // Groups (owner, 15 Dec 2026): from 5 hotels a quote, as on shou.be/hotels/pricing and the FAQ below.
+        +'<tr><td>5 hotels or more</td><td class="n" colspan="2">On quote</td></tr>':'');
       var v=d.vat||{}, lines=[];
       if(v.be)lines.push('Belgian businesses: '+v.be);
       if(v.eu)lines.push('EU businesses with a valid VAT number: '+v.eu);
