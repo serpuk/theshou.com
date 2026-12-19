@@ -102,6 +102,78 @@
       "destination": "https://shou-backend.vercel.app/api/this-week?format=venue&slug=:slug&site=theshou"
     },
     {
+      "source": "/london.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=london&format=feed"
+    },
+    {
+      "source": "/paris.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=paris&format=feed"
+    },
+    {
+      "source": "/berlin.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=berlin&format=feed"
+    },
+    {
+      "source": "/warsaw.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=warsaw&format=feed"
+    },
+    {
+      "source": "/the-hague.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=the-hague&format=feed"
+    },
+    {
+      "source": "/amsterdam.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&format=feed"
+    },
+    {
+      "source": "/london/this-weekend.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=london&window=weekend&format=feed"
+    },
+    {
+      "source": "/paris/this-weekend.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=paris&window=weekend&format=feed"
+    },
+    {
+      "source": "/berlin/this-weekend.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=berlin&window=weekend&format=feed"
+    },
+    {
+      "source": "/warsaw/this-weekend.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=warsaw&window=weekend&format=feed"
+    },
+    {
+      "source": "/the-hague/this-weekend.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=the-hague&window=weekend&format=feed"
+    },
+    {
+      "source": "/amsterdam/this-weekend.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&window=weekend&format=feed"
+    },
+    {
+      "source": "/london/tonight.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=london&window=tonight&format=feed"
+    },
+    {
+      "source": "/paris/tonight.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=paris&window=tonight&format=feed"
+    },
+    {
+      "source": "/berlin/tonight.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=berlin&window=tonight&format=feed"
+    },
+    {
+      "source": "/warsaw/tonight.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=warsaw&window=tonight&format=feed"
+    },
+    {
+      "source": "/the-hague/tonight.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=the-hague&window=tonight&format=feed"
+    },
+    {
+      "source": "/amsterdam/tonight.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&window=tonight&format=feed"
+    },
+    {
       "source": "/london",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=london"
     },

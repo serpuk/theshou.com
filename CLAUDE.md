@@ -53,6 +53,11 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   names) by the backend's "Generate city photos (Fly)" workflow. Same file name = every page using it updates.
   The backend shows them only once its `CITIES[city].photos` is true — add the files here first.
 
+## City JSON feeds (2026-12-19, shou-backend city-json-feeds)
+- `/<city>.json`, `/<city>/this-weekend.json`, `/<city>/tonight.json` are REWRITES to the backend (`global-city.js ?format=feed`): the
+  city window page's own list as JSON for agents (CORS *, noindex; unknown / "coming soon" → 404 JSON). The page's head links it and
+  llms.txt (backend) lists it. A new city = these three rewrites too.
+
 ## Interest pages (2026-12-04)
 - `/<city>/<interest>` (concerts, theatre, exhibitions, cinema, kids, guided-tours, workshops, talks, markets, musicals — the last
   since 2026-12-12, musicals-pages; theatre photo until `img/interest-musicals.jpg` + `img/cards/` are added here) is a
