@@ -530,11 +530,14 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     : b.action === 'copy_to' ? { ok: true, updated: [2] } : null });
   // One sign-in for every place (/signin, shou-backend api/account.js, 2026-12-20). Every answer stubbed.
   const ACCT_PLACES = { ok: true, email: 'nightly@example.com', admin: true, hasApartmentAccount: true,
-    places: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', city: 'Ghent', status: 'trialing', access: 'edit', guestUrl: 'https://theshou.com/hotels/nightly', logo: 'https://theshou.com/apple-touch-icon.png' },
-      { kind: 'apartment', id: 'u1', name: 'Nightly Loft', city: 'Ghent', access: 'edit', guestUrl: 'https://theshou.com/apartments/u/nightly-loft' }],
-    samples: [{ kind: 'hotel', id: 2, name: 'Sample Hotel London', city: 'London', sample: true, access: 'edit', guestUrl: 'https://theshou.com/hotels/sample-london' }],
-    results: [{ kind: 'hotel', id: 3, name: 'Real Hotel', city: 'Brussels', access: 'view' }, { kind: 'apartment', id: 'u9', name: 'A Host Flat', access: 'guest', guestUrl: 'https://theshou.com/apartments/u/x' }] };
-  const signedIn = async (pg) => { await pg.evaluate(() => localStorage.setItem('shou_acct_sess', 'nightly-fixture')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); };
+    places: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', city: 'Ghent', status: 'trialing', state: 'live', trialEnds: '2027-01-03', slug: 'nightly', access: 'edit',
+        guestUrl: 'https://theshou.com/hotels/nightly', logo: 'https://theshou.com/apple-touch-icon.png', stats: { opens: 37, questions: 12, prevOpens: 20, prevQuestions: 15 } },
+      { kind: 'apartment', id: 'u1', name: 'Nightly Loft', city: 'Ghent', status: 'mandate_pending', state: 'draft', slug: 'nightly-loft', access: 'edit',
+        guestUrl: 'https://theshou.com/apartments/u/nightly-loft', stats: { opens: 0, questions: 0, prevOpens: 0, prevQuestions: 0 } }],
+    attention: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', text: '3 guest requests waiting' }, { kind: 'apartment', id: 'u1', name: 'Nightly Loft', text: 'Draft: not published yet' }],
+    samples: [{ kind: 'hotel', id: 2, name: 'Sample Hotel London', city: 'London', sample: true, state: 'sample', slug: 'sample-london', access: 'edit', guestUrl: 'https://theshou.com/hotels/sample-london' }],
+    results: [{ kind: 'hotel', id: 3, name: 'Real Hotel', city: 'Brussels', state: 'live', access: 'view' }, { kind: 'apartment', id: 'u9', name: 'A Host Flat', access: 'guest', guestUrl: 'https://theshou.com/apartments/u/x' }] };
+  const signedIn = async (pg) => { await pg.evaluate(() => { localStorage.setItem('shou_acct_sess', 'nightly-fixture'); localStorage.removeItem('shou_acct_recent'); }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); };
   await page(browser, 'sign-in: email form + "check your inbox" (stubbed)', '/signin.html', async pg => {
     await need(pg, '#authForm', 'sign-in form');
     await pg.fill('#email', 'not-an-email'); await pg.click('#authGo');
@@ -544,35 +547,72 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (posted.filter(b => b.action === 'login').length !== n0 + 1) throw new Error('login not sent');
     if (!/Check your inbox/.test(await pg.textContent('#authMsg'))) throw new Error('no "check your inbox"');
   });
-  await page(browser, 'sign-in: places, samples, admin search, open (stubbed)', '/signin.html', async pg => {
+  const overviewCheck = async pg => {
     let logoAsked = false; pg.on('request', r => { if (r.url() === 'https://theshou.com/apple-touch-icon.png') logoAsked = true; });
     await signedIn(pg);
     if (await pg.isVisible('#auth')) throw new Error('still on the form');
+    // 1. Needs attention
+    if (!(await pg.isVisible('#attn')) || (await pg.$$('#attnList li')).length !== 2) throw new Error('needs-attention list missing');
+    if (!/3 guest requests waiting/.test(await pg.textContent('#attnList'))) throw new Error('attention text');
+    // 2–3. Numbers, state, trial end, plain words
     if ((await pg.$$('#mine .pl')).length !== 2) throw new Error('own places not listed');
+    const mineTxt = await pg.textContent('#mine');
+    if (!/Last 7 days: 37 openings/.test(mineTxt) || !/12 questions/.test(mineTxt)) throw new Error('7-day numbers missing');
+    if (!/Free trial · ends 3 Jan/.test(mineTxt)) throw new Error('trial end missing');
+    if (!/Live/.test(mineTxt) || !/Draft/.test(mineTxt)) throw new Error('state pills missing');
+    if (/trialing|mandate_pending|none/.test(mineTxt)) throw new Error('raw status words shown');
     if (!logoAsked) throw new Error('logo not requested');
     if ((await pg.textContent('#mine .pl:nth-child(2) .lg')).trim() !== 'N') throw new Error('no letter badge without a logo');
-    const mineTxt = await pg.textContent('#mine');
-    if (!/Free trial/.test(mineTxt) || /trialing|none|mandate_pending/.test(mineTxt)) throw new Error('raw status words shown');
-    const [b1, b2] = await pg.$$eval('#mine .pl:first-child .row .btn', bs => bs.map(b => Math.round(b.getBoundingClientRect().top)));
-    if (b1 !== b2) throw new Error('card buttons not side by side');
-    if (!(await pg.isVisible('#admin')) || (await pg.$$('#samples .pl')).length !== 1) throw new Error('samples missing');
-    await pg.fill('#q', 'brussels'); await pg.click('#searchForm button'); await pg.waitForTimeout(600);
+    // 4. Quick actions
+    if (!(await pg.$('#mine [data-copy="https://theshou.com/hotels/nightly"]'))) throw new Error('copy link missing');
+    if (!(await pg.$('#mine a[href="/hotels/flyer?slug=nightly&name=Nightly%20Hotel"]')) || !(await pg.$('#mine a[href="/apartments/flyer?slug=nightly-loft"]'))) throw new Error('QR & flyer links missing');
+    // 5. Admin tabs: Samples, Every place (search), read-only real hotel, no dashboard for a host's flat
+    if (!(await pg.isVisible('#tabs'))) throw new Error('admin tabs missing');
+    if (await pg.isVisible('#samples')) throw new Error('samples shown before their tab');
+    await pg.click('[data-tab="samples"]');
+    if ((await pg.$$('#samples .pl')).length !== 1) throw new Error('samples missing');
+    await pg.click('[data-tab="every"]');
+    await pg.fill('#q', 'brussels'); await pg.click('#searchForm button'); await pg.waitForTimeout(700);
     if (!posted.some(b => b.action === 'places' && b.q === 'brussels')) throw new Error('search not sent');
     const res = await pg.textContent('#results');
     if (!/read-only/.test(res) || !/View dashboard/.test(res)) throw new Error('a real hotel is not read-only for the admin');
     if ((await pg.$$('#results [data-open="apartment"]')).length) throw new Error('a real host apartment offers its dashboard');
+    // Open (refused by the stub) → message + "Recently opened"
+    await pg.click('[data-tab="mine"]');
     await pg.click('#mine [data-open="hotel"]'); await pg.waitForTimeout(600);
     const o = posted.filter(b => b.action === 'open').pop();
     if (!o || o.kind !== 'hotel' || String(o.id) !== '1') throw new Error('open not sent right');
     if (!/stub refused/.test(await pg.textContent('#appMsg'))) throw new Error('open refusal not shown');
-  }, { apiStub: b => b.action === 'places' ? ACCT_PLACES : b.action === 'open' ? { _status: 403, error: 'stub refused' } : null });
+    if (!/Recently opened:\s*Nightly Hotel/.test(await pg.textContent('#recent'))) throw new Error('recently opened missing');
+  };
+  const acctStub = b => b.action === 'places' ? ACCT_PLACES : b.action === 'open' ? { _status: 403, error: 'stub refused' } : null;
+  await page(browser, 'sign-in: overview — attention, numbers, links, tabs, recent (stubbed)', '/signin.html', overviewCheck, { apiStub: acctStub });
+  await page(browser, 'sign-in: overview at desktop width — one button row, no overflow (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    const tops = await pg.$$eval('#mine .pl:first-child .lk a', as => as.map(a => Math.round(a.getBoundingClientRect().top)));
+    if (tops.length !== 3 || new Set(tops).size !== 1) throw new Error('card links not on one line: ' + tops.join(','));
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 1280) throw new Error('overflow ' + sw);
+  }, { apiStub: acctStub, mobile: false });
+  await page(browser, 'sign-in: many places → grouped by type with a filter (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (!(await pg.isVisible('#filterRow'))) throw new Error('no filter with 8 places');
+    const groups = await pg.$$eval('#mine [data-grp] h3', hs => hs.map(h => h.textContent.replace(/\s+/g, ' ').trim()));
+    if (groups.join('|') !== 'Hotels 3|Apartments 5') throw new Error('groups: ' + groups.join('|'));
+    await pg.fill('#filter', 'antwerp'); await pg.waitForTimeout(200);
+    const shown = await pg.$$eval('#mine .pl:not([hidden]) .n', ns => ns.map(n => n.textContent));
+    if (shown.join('|') !== 'Loft Antwerp') throw new Error('filter shows ' + shown.join('|'));
+    if (await pg.isVisible('#mine [data-grp]:first-child')) throw new Error('an empty group stays visible');
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'group@example.com', admin: false,
+    places: [...['Hotel C', 'Hotel A', 'Hotel B'].map((n, i) => ({ kind: 'hotel', id: 10 + i, name: n, city: 'Ghent', state: 'live', access: 'edit' })),
+      ...['Loft Antwerp', 'Flat 1', 'Flat 2', 'Flat 3', 'Flat 4'].map((n, i) => ({ kind: 'apartment', id: 'g' + i, name: n, city: i ? 'Ghent' : 'Antwerp', state: 'live', access: 'edit' }))] } : null });
   await page(browser, 'sign-in: no place yet → add a hotel / apartments (stubbed)', '/signin.html', async pg => {
     await signedIn(pg);
     if (!(await pg.isVisible('#empty'))) throw new Error('no empty state');
     if (!/manage a place yet/.test(await pg.textContent('#empty'))) throw new Error('empty text');
     if (!(await pg.$('#empty a[href="/hotels/apply"]')) || !(await pg.$('#empty [data-new-apt]'))) throw new Error('add links missing');
-    if (await pg.isVisible('#admin')) throw new Error('admin block for a non-admin');
-  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'new@example.com', admin: false, places: [] } : null });
+    if (await pg.isVisible('#tabs') || await pg.isVisible('#attn')) throw new Error('admin tabs or attention for a new account');
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'new@example.com', admin: false, places: [], attention: [] } : null });
   await page(browser, 'sign-in: the emailed link (?t=) signs in once and leaves the address bar (stubbed)', '/signin.html?t=nightly-link', async pg => {
     if (/[?&]t=/.test(pg.url())) throw new Error('token left in the URL');
     if (!posted.some(b => b.action === 'session' && b.loginToken === 'nightly-link')) throw new Error('link not exchanged');

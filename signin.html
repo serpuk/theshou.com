@@ -56,6 +56,24 @@
   .search input{flex:1}
   .note{font-size:13px;color:var(--dim);margin-top:6px}
   footer{border-top:1px solid var(--line);padding:22px 16px;text-align:center;font-size:13px;color:var(--dim)}
+  .pl .lk{font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:2px 0}
+  .pl .lk .sep{padding:4px 4px;color:var(--dim)}
+  .pl .lk a{color:var(--soft);text-decoration:underline;text-underline-offset:2px;padding:4px 0}
+  .pl .st{font-size:13px;color:var(--soft)} .pl .st b{color:var(--ink)} .up{color:var(--cyan);font-weight:700} .down{color:#c2185b;font-weight:700}
+  .state{flex:0 0 auto;margin-left:auto;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid var(--line)}
+  .s-live{background:#e9f8f5;color:var(--cyan);border-color:rgba(14,154,141,.25)} .s-draft{background:var(--panel-soft);color:var(--soft)}
+  .s-paused{background:#fff5e8;color:#b5651d;border-color:rgba(181,101,29,.25)} .s-sample{background:var(--panel-soft);color:var(--dim)}
+  .tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+  .tab{font:inherit;font-weight:700;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;color:var(--soft)}
+  .tab.on{color:var(--ink);border-bottom-color:var(--pink)}
+  .attn{border:1px solid rgba(255,61,139,.25);background:#fff7fa;border-radius:16px;padding:14px 16px;margin-bottom:18px}
+  .attn h2{margin:0 0 8px;font-size:19px}
+  .attn ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .attn li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+  .attn li .btn{font-size:13px;padding:6px 12px;flex:0 0 auto}
+  .recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;font-size:13px;color:var(--soft)}
+  .chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel-soft);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+  .grp h3{font-family:'Fraunces',serif;font-size:20px;margin:20px 0 10px;color:var(--ink)} .grp .cnt{font-family:Inter,sans-serif;font-size:13px;color:var(--dim);font-weight:600}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -80,34 +98,51 @@
       <button class="btn ghost" id="signout" type="button">Sign out</button>
     </div>
     <div id="appMsg" class="msg" role="status" hidden></div>
-    <div id="mine" class="grid"></div>
-    <div id="empty" class="empty" hidden>
-      <p><b>You don't manage a place yet.</b><br>Add a hotel, apartments or another place.</p>
-      <div class="row">
-        <a class="btn ghost" href="/hotels/apply">Add a hotel</a>
-        <button class="btn ghost" type="button" data-new-apt>Add apartments</button>
-        <a class="btn ghost" href="mailto:hello@theshou.com?subject=Another%20place%20on%20Shou">Another kind of place</a>
-      </div>
-    </div>
-    <p class="note" id="addMore" hidden>Add another: <a href="/hotels/apply">a hotel</a> · <a href="#" data-new-apt>apartments</a></p>
+    <nav class="tabs" id="tabs" hidden aria-label="Views">
+      <button type="button" class="tab on" data-tab="mine">Mine</button>
+      <button type="button" class="tab" data-tab="samples">Samples</button>
+      <button type="button" class="tab" data-tab="every">Every place</button>
+    </nav>
 
-    <section id="admin" hidden>
-      <h2>Samples</h2>
+    <div data-pane="mine">
+      <section id="attn" class="attn" hidden>
+        <h2>Needs attention</h2>
+        <ul id="attnList"></ul>
+      </section>
+      <div id="recent" class="recent" hidden></div>
+      <div id="filterRow" class="search" hidden><input id="filter" type="search" placeholder="Filter your places by name or city" aria-label="Filter your places"></div>
+      <div id="mine"></div>
+      <div id="empty" class="empty" hidden>
+        <p><b>You don't manage a place yet.</b><br>Add a hotel, apartments or another place.</p>
+        <div class="row">
+          <a class="btn ghost" href="/hotels/apply">Add a hotel</a>
+          <button class="btn ghost" type="button" data-new-apt>Add apartments</button>
+          <a class="btn ghost" href="mailto:hello@theshou.com?subject=Another%20place%20on%20Shou">Another kind of place</a>
+        </div>
+      </div>
+      <p class="note" id="addMore" hidden>Add another: <a href="/hotels/apply">a hotel</a> · <a href="#" data-new-apt>apartments</a></p>
+    </div>
+
+    <div data-pane="samples" hidden>
+      <p class="note">Sample pages anyone can open: edit them here, they never email anyone and are left out of reports.</p>
       <div id="samples" class="grid"></div>
-      <h2>Every place</h2>
+    </div>
+
+    <div data-pane="every" hidden>
       <form class="search" id="searchForm"><input id="q" type="search" placeholder="Search hotels and apartments by name or city" aria-label="Search places"><button class="btn ghost" type="submit">Search</button></form>
       <div id="results" class="grid"></div>
-      <p class="note">Admin: a real hotel opens read-only for one hour, and the visit is logged in its history. A real host's apartments show their guest page only.</p>
-    </section>
+      <p class="note">A real hotel opens read-only for one hour, and the visit is logged in its history. A real host's apartments show their guest page only.</p>
+    </div>
   </section>
 </main>
 <footer>© 2026 ABSS Analytics · <a href="/">theshou.com</a> · <a href="/privacy-guests">Privacy</a> · <a href="/terms">Terms</a></footer>
 <script>
 (function(){
-  var API='https://shou-backend.vercel.app/api/account', KEY='shou_acct_sess';
+  var API='https://shou-backend.vercel.app/api/account', KEY='shou_acct_sess', RECENT='shou_acct_recent';
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var token=''; try{token=localStorage.getItem(KEY)||'';}catch(e){}
+  var DATA=null;
   function msg(el,text,err){el.textContent=text;el.className='msg'+(err?' err':'');el.hidden=!text;}
   function api(body){
     var h={'Content-Type':'application/json'}; if(token)h.Authorization='Bearer '+token;
@@ -115,32 +150,90 @@
       .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
       .catch(function(){return {ok:false,status:0,j:{error:'Network error. Please try again.'}};});
   }
-  var KIND={hotel:'Hotel',apartment:'Apartment'};
+  var KIND={hotel:'Hotel',apartment:'Apartment'}, GROUP={hotel:'Hotels',apartment:'Apartments'};
   // Billing states in plain words; none / unknown = nothing shown.
   var STATUS={trialing:'Free trial',active:'Active',past_due:'Payment overdue',canceled:'Cancelled',cancelled:'Cancelled',paused:'Paused',mandate_pending:'Payment setup pending',pending:'Payment setup pending',expired:'Trial ended'};
+  var STATE={live:'Live',draft:'Draft',paused:'Not live',sample:'Sample'};
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function day(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?(+m[3])+' '+MON[+m[2]-1]:'';}
   // The place's own logo (https only, from its dashboard); else its first letter on a colour picked from its name.
   var HUES=['#ff3d8b','#ff9b3d','#0e9a8d','#9b5cff','#3d7bff','#e0457b'];
   function badge(p){
     var n=String(p.name||'?'), c=HUES[Array.prototype.reduce.call(n,function(s,ch){return s+ch.charCodeAt(0);},0)%HUES.length];
-    var letter='<span>'+esc(n.trim().charAt(0).toUpperCase()||'?')+'</span>';
-    if(p.logo&&/^https:\/\//.test(p.logo)) return '<span class="lg" style="background-color:'+c+'"><img src="'+esc(p.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'+'</span>';
-    return '<span class="lg" style="background-color:'+c+'">'+letter+'</span>';
+    if(p.logo&&/^https:\/\//.test(p.logo)) return '<span class="lg" style="background-color:'+c+'"><img src="'+esc(p.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>';
+    return '<span class="lg" style="background-color:'+c+'"><span>'+esc(n.trim().charAt(0).toUpperCase()||'?')+'</span></span>';
+  }
+  function trend(now,prev){ if(!prev&&!now)return ''; if(now>prev)return ' <span class="up" title="more than the week before">↑</span>'; if(now<prev)return ' <span class="down" title="fewer than the week before">↓</span>'; return ''; }
+  function statsLine(s){
+    if(!s)return '';
+    return '<div class="st">Last 7 days: <b>'+s.opens+'</b> '+(s.opens===1?'opening':'openings')+trend(s.opens,s.prevOpens)
+      +' · <b>'+s.questions+'</b> '+(s.questions===1?'question':'questions')+trend(s.questions,s.prevQuestions)+'</div>';
+  }
+  function flyerUrl(p){
+    if(!p.slug)return null;
+    return p.kind==='hotel'?'/hotels/flyer?slug='+encodeURIComponent(p.slug)+'&name='+encodeURIComponent(p.name||'')
+      :'/apartments/flyer?slug='+encodeURIComponent(p.slug);
   }
   function card(p){
-    var meta=[p.city,STATUS[p.status]||null].filter(Boolean).join(' · ');
+    var bill=p.trialEnds?('Free trial · ends '+day(p.trialEnds)):(STATUS[p.status]||null);
+    var meta=[p.city,bill].filter(Boolean).join(' · ');
+    var state=STATE[p.state]?'<span class="state s-'+esc(p.state)+'">'+STATE[p.state]+'</span>':'';
     var open=p.access==='edit'||p.access==='view'
-      ?'<button class="btn ghost" type="button" data-open="'+esc(p.kind)+'" data-id="'+esc(p.id)+'">'+(p.access==='view'?'View dashboard':'Open dashboard')+'</button>':'';
-    var guest=p.guestUrl?'<a class="btn ghost" href="'+esc(p.guestUrl)+'" target="_blank" rel="noopener">Guest page ↗</a>':'';
-    return '<div class="pl"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">sample</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
-      +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div></div>'+(meta?'<div class="m">'+esc(meta)+'</div>':'')+'<div class="row">'+open+guest+'</div></div>';
+      ?'<button class="btn ghost" type="button" data-open="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'">'+(p.access==='view'?'View dashboard':'Open dashboard')+'</button>':'';
+    var links=[];
+    if(p.guestUrl){ links.push('<a href="'+esc(p.guestUrl)+'" target="_blank" rel="noopener">Guest page ↗</a>');
+      links.push('<a href="#" data-copy="'+esc(p.guestUrl)+'">Copy link</a>'); }
+    var fl=flyerUrl(p); if(fl&&p.access!=='guest'&&p.access!=='none') links.push('<a href="'+esc(fl)+'" target="_blank" rel="noopener">QR &amp; flyer</a>');
+    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">sample</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
+      +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div>'+state+'</div>'
+      +(meta?'<div class="m">'+esc(meta)+'</div>':'')+statsLine(p.stats)
+      +'<div class="row">'+open+'</div>'+(links.length?'<div class="lk">'+links.join('<span class="sep" aria-hidden="true">·</span>')+'</div>':'')+'</div>';
+  }
+  // Own places: one grid, or grouped by type (then city, name) with a filter once there are more than 6.
+  var GROUP_FROM=6;
+  function renderMine(list){
+    var el=$('mine');
+    if(list.length<=GROUP_FROM){ el.innerHTML='<div class="grid">'+list.map(card).join('')+'</div>'; $('filterRow').hidden=true; return; }
+    $('filterRow').hidden=false;
+    var by={}; list.forEach(function(p){(by[p.kind]=by[p.kind]||[]).push(p);});
+    el.innerHTML=Object.keys(by).map(function(k){
+      var g=by[k].slice().sort(function(a,b){return String(a.city||'~').localeCompare(String(b.city||'~'))||String(a.name).localeCompare(String(b.name));});
+      return '<section class="grp" data-grp><h3>'+esc(GROUP[k]||k)+' <span class="cnt">'+g.length+'</span></h3><div class="grid">'+g.map(card).join('')+'</div></section>';
+    }).join('');
+  }
+  function applyFilter(){
+    var q=$('filter').value.trim().toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll('#mine .pl'),function(c){c.hidden=!!q&&c.getAttribute('data-q').indexOf(q)<0;});
+    Array.prototype.forEach.call(document.querySelectorAll('#mine [data-grp]'),function(g){g.hidden=!g.querySelector('.pl:not([hidden])');});
+  }
+  function recentList(){ try{return JSON.parse(localStorage.getItem(RECENT)||'[]')||[];}catch(e){return [];} }
+  function remember(kind,id,name){
+    var l=recentList().filter(function(x){return !(x.kind===kind&&String(x.id)===String(id));});
+    l.unshift({kind:kind,id:id,name:String(name||'').slice(0,80)}); l=l.slice(0,5);
+    try{localStorage.setItem(RECENT,JSON.stringify(l));}catch(e){}
+  }
+  function renderRecent(){
+    var l=recentList(); $('recent').hidden=!l.length;
+    $('recent').innerHTML=l.length?'<span class="rl">Recently opened:</span> '+l.map(function(x){return '<button type="button" class="chip" data-open="'+esc(x.kind)+'" data-id="'+esc(x.id)+'" data-name="'+esc(x.name)+'">'+esc(x.name)+'</button>';}).join(''):'';
+  }
+  function renderAttention(items){
+    $('attn').hidden=!items||!items.length;
+    $('attnList').innerHTML=(items||[]).map(function(a){
+      return '<li><span><b>'+esc(a.name)+'</b>: '+esc(a.text)+'</span><button type="button" class="btn ghost" data-open="'+esc(a.kind)+'" data-id="'+esc(a.id)+'" data-name="'+esc(a.name)+'">Open</button></li>';
+    }).join('');
+  }
+  function tab(name){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===name);});
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pane]'),function(p){p.hidden=p.getAttribute('data-pane')!==name;});
   }
   function render(j){
-    $('auth').hidden=true; $('app').hidden=false;
+    DATA=j; $('auth').hidden=true; $('app').hidden=false;
     $('who').textContent='Signed in as '+(j.email||'')+(j.admin?' · admin':'');
     var mine=j.places||[];
-    $('mine').innerHTML=mine.map(card).join('');
+    renderMine(mine); applyFilter();
     $('empty').hidden=mine.length>0; $('addMore').hidden=mine.length===0;
-    $('admin').hidden=!j.admin;
+    renderAttention(j.attention); renderRecent();
+    $('tabs').hidden=!j.admin;
     if(j.admin){ $('samples').innerHTML=(j.samples||[]).map(card).join('')||'<p class="note">No samples yet.</p>'; }
     if(j.results){ $('results').innerHTML=j.results.map(card).join('')||'<p class="note">Nothing found.</p>'; }
   }
@@ -163,21 +256,32 @@
       msg($('authMsg'),'Check your inbox: a sign-in link is on its way to '+v+'. It works once, for 20 minutes.',false);
     });
   };
-  $('searchForm').onsubmit=function(e){ e.preventDefault(); load($('q').value.trim()); };
+  $('searchForm').onsubmit=function(e){ e.preventDefault(); load($('q').value.trim()).then(function(){tab('every');}); };
+  $('filter').oninput=applyFilter;
   document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('[data-tab]');
+    if(t){ tab(t.getAttribute('data-tab')); return; }
+    var c=e.target.closest&&e.target.closest('[data-copy]');
+    if(c){ e.preventDefault(); var url=c.getAttribute('data-copy');
+      var done=function(){c.textContent='Copied';setTimeout(function(){c.textContent='Copy link';},1600);};
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done,function(){window.prompt('Copy this link:',url);});
+      else window.prompt('Copy this link:',url);
+      return; }
     var o=e.target.closest&&e.target.closest('[data-open]'), n=e.target.closest&&e.target.closest('[data-new-apt]');
     if(!o&&!n)return; e.preventDefault();
     var el=o||n; el.disabled=true;
+    if(o) remember(o.getAttribute('data-open'),o.getAttribute('data-id'),o.getAttribute('data-name'));
     api(o?{action:'open',kind:o.getAttribute('data-open'),id:o.getAttribute('data-id')}:{action:'open',kind:'apartments-new'}).then(function(r){
       el.disabled=false;
       if(r.ok&&r.j&&r.j.url&&/^https:\/\/theshou\.com\//.test(r.j.url)){ location.href=r.j.url; return; }
+      renderRecent();
       msg($('appMsg'),(r.j&&r.j.error)||'Could not open that dashboard.',true);
     });
   });
   // ?t= = the emailed link: exchange it once, strip it from the address bar first.
-  var u=new URL(location.href), t=u.searchParams.get('t');
-  if(t){ u.searchParams.delete('t'); history.replaceState({},'',u.pathname+(u.search||''));
-    api({action:'session',loginToken:t}).then(function(r){
+  var u=new URL(location.href), tk=u.searchParams.get('t');
+  if(tk){ u.searchParams.delete('t'); history.replaceState({},'',u.pathname+(u.search||''));
+    api({action:'session',loginToken:tk}).then(function(r){
       if(r.ok&&r.j&&r.j.token){ token=r.j.token; try{localStorage.setItem(KEY,token);}catch(e){} load(); }
       else msg($('authMsg'),(r.j&&r.j.error)||'That sign-in link is no longer valid. Please ask for a new one.',true);
     });
