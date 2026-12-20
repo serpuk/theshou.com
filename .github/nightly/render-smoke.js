@@ -274,6 +274,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.evaluate(() => { THX = { teams: [{ key: 'reception' }], people: [{ name: 'Ana', team: 'reception', photo: 'https://theshou.com/img/samples/staff/reception-1.jpg' }, { name: 'Ben', team: 'reception' }] }; renderThxCard(); });
     await pg.click('#thxCard');
     if ((await pg.$$('#thxPeople button img.thx-av')).length !== 1) throw new Error('expected one photo chip');
+    // photo cards (2026-12-20): with a photo in the team every person is a card, the photo ≥ 64 px wide
+    if (!(await pg.$eval('#thxPeople', e => e.classList.contains('cards')))) throw new Error('not shown as photo cards');
+    const w = await pg.$eval('#thxPeople img.thx-av', e => e.getBoundingClientRect().width);
+    if (w < 64) throw new Error('photo too small: ' + w + 'px');
+    if (!(await pg.$('#thxPeople .thx-ini'))) throw new Error('no initial for the person without a photo');
     if (!/Ben/.test(await pg.textContent('#thxPeople'))) throw new Error('name without photo missing');
   });
   // Tips PAID on the guest page (hotel-tips, 2026-12-20): the fee is shown BEFORE paying, the request names team / person /
