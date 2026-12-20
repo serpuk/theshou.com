@@ -163,6 +163,38 @@
   .bars li { display: grid; grid-template-columns: 110px 1fr 30px; gap: 10px; align-items: center; font-size: 14.5px; color: var(--soft); }
   .bars i { display: block; height: 10px; border-radius: 6px; background: var(--grad); }
   .bars em { font-style: normal; text-align: right; color: var(--text); font-weight: 600; }
+  /* Example view = the real hotel dashboard's panels, labels and numbers format (hotels/dashboard.html). */
+  .us-tiles { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin: 0 0 12px; }
+  .us-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .us-n { font: 600 22px/1.1 var(--serif); color: var(--text); }
+  .us-l { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .us-d { font-size: 11.5px; font-weight: 700; margin-top: 4px; color: #0e9a6d; }
+  .us-cap { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  .us-bars { display: flex; align-items: flex-end; gap: 6px; height: 54px; margin: 0 0 4px; }
+  .us-bars span { flex: 1; background: var(--grad); border-radius: 4px 4px 0 0; }
+  .ex-q { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start; }
+  .ex-q > div:first-child { flex: 1; min-width: 240px; }
+  .ex-cap { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 9px; }
+  .ex-pie { width: 104px; height: 104px; border-radius: 50%; }
+  .ex-leg { display: flex; align-items: center; gap: 7px; font-size: 12.5px; margin-top: 5px; color: var(--soft); }
+  .ex-leg i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .dash-more { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
+  .dash-more .dash { padding: 18px; }
+  .dash-more h3 { font-size: 17px; margin-bottom: 2px; }
+  .dash-more .small { margin-bottom: 10px; }
+  .ex-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-top: 1px solid var(--line); padding: 7px 0; font-size: 13.5px; color: var(--soft); }
+  .ex-row b { color: var(--text); font-weight: 600; }
+  .ex-row > span:last-child { white-space: nowrap; flex: none; }
+  .ex-q + .flag { margin-top: 14px; }
+  .rq-st { font-size: 11px; font-weight: 800; letter-spacing: .03em; padding: 3px 9px; border-radius: 999px; }
+  .rq-st.new { color: #a8560a; background: rgba(255,155,61,.16); } .rq-st.confirmed { color: #9b5cff; background: rgba(155,92,255,.12); }
+  .rq-st.done { color: #0e9a8d; background: rgba(14,154,141,.12); }
+  .th-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .th-pills span { font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--soft); }
+  .th-pills b { color: var(--text); }
+  .ex-msg { font-size: 13.5px; color: var(--soft); border-top: 1px solid var(--line); padding-top: 8px; }
+  .ex-msg em { font-style: normal; font-size: 12px; color: var(--muted); }
+  @media (max-width: 900px) { .dash-more { grid-template-columns: 1fr; } .us-tiles { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   .flag { font-size: 14px; color: var(--soft); background: rgba(255,155,61,.10); border: 1px solid rgba(255,155,61,.35); border-radius: 12px; padding: 10px 12px; margin: 0; }
   .ba { width: 100%; border-collapse: collapse; font-size: 15.5px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
   .ba th, .ba td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--line); }
@@ -523,19 +555,58 @@
 
     <section class="block" aria-labelledby="dash-h">
       <h2 id="dash-h">And a dashboard only you see</h2>
-      <p class="sub">What your guests asked about, your plan and your invoices. You sign in with your work email; there is no password to remember.</p>
+      <p class="sub">How guests use your page, what they asked, their requests and thanks, your plan and your invoices. You sign in with your work email; there is no password to remember.</p>
       <div class="dash">
         <span class="tag">Example view</span>
+        <h3>How guests use your page</h3>
+        <p class="small">Last 7 days · counts only, never who your guests are</p>
+        <div class="us-tiles">
+          <div class="us-tile"><div class="us-n">214</div><div class="us-l">page opens</div><div class="us-d">+18% vs before</div></div>
+          <div class="us-tile"><div class="us-n">96</div><div class="us-l">questions asked</div><div class="us-d">+9% vs before</div></div>
+          <div class="us-tile"><div class="us-n">63</div><div class="us-l">taps on picks &amp; events</div></div>
+          <div class="us-tile"><div class="us-n">11</div><div class="us-l">“Book a room” taps</div></div>
+          <div class="us-tile"><div class="us-n">7</div><div class="us-l">requests to reception</div></div>
+        </div>
+        <p class="us-cap">Page opens per day</p>
+        <div class="us-bars" aria-hidden="true"><span style="height:55%"></span><span style="height:78%"></span><span style="height:68%"></span><span style="height:88%"></span><span style="height:100%"></span><span style="height:72%"></span><span style="height:75%"></span></div>
+      </div>
+      <div class="dash" style="margin-top:14px">
         <h3>What your guests asked</h3>
-        <p class="small">Last 30 days, counted by topic only. The questions themselves are never stored.</p>
-        <ul class="bars">
-          <li>Dinner<i style="width:100%"></i><em>24</em></li>
-          <li>What's on<i style="width:75%"></i><em>18</em></li>
-          <li>Things to do<i style="width:50%"></i><em>12</em></li>
-          <li>Bars<i style="width:38%"></i><em>9</em></li>
-          <li>Pharmacy<i style="width:29%"></i><em>7</em></li>
-        </ul>
-        <p class="flag">Couldn't answer: Breakfast (9×) · Parking (5×). Fill these in and the next guest gets an answer.</p>
+        <p class="small">Last 30 days · counts only, never the questions themselves</p>
+        <div class="ex-q">
+          <div>
+            <p class="us-cap">70 questions in the last 30 days</p>
+            <ul class="bars"><li>Dinner<i style="width:100%"></i><em>24</em></li><li>What is on<i style="width:75%"></i><em>18</em></li><li>Things to do<i style="width:50%"></i><em>12</em></li><li>Bars<i style="width:38%"></i><em>9</em></li><li>Pharmacy<i style="width:29%"></i><em>7</em></li></ul>
+          </div>
+          <div style="flex:none">
+            <div class="ex-cap">By language</div>
+            <div class="ex-pie" role="img" aria-label="Questions by language: English 41%, Français 22%, Deutsch 15%, Español 9%, Nederlands 7%, Italiano 6%" style="background:conic-gradient(#ff3d8b 0% 41%,#ff9b3d 41% 63%,#9b5cff 63% 78%,#3d7ea6 78% 87%,#0e9a8d 87% 94%,#2f7d5b 94% 100%)"></div>
+            <div class="ex-leg"><i style="background:#ff3d8b"></i>English <span>41%</span></div><div class="ex-leg"><i style="background:#ff9b3d"></i>Français <span>22%</span></div><div class="ex-leg"><i style="background:#9b5cff"></i>Deutsch <span>15%</span></div><div class="ex-leg"><i style="background:#3d7ea6"></i>Español <span>9%</span></div><div class="ex-leg"><i style="background:#0e9a8d"></i>Nederlands <span>7%</span></div><div class="ex-leg"><i style="background:#2f7d5b"></i>Italiano <span>6%</span></div>
+          </div>
+        </div>
+        <p class="flag"><b>⚠️ Guests asked about things your page could not answer</b><br>Breakfast (9×) · Parking (5×). Add the answers to the “At the hotel” card and the concierge will reply with them.</p>
+      </div>
+      <div class="dash-more" aria-label="More of the dashboard, example views">
+        <div class="dash">
+          <h3>Guest requests</h3>
+          <p class="small">2 open · 3 in the last 90 days</p>
+          <div class="ex-row"><span><b>Late check-out</b> · Room 204 · EN</span><span class="rq-st new">new</span></div>
+          <div class="ex-row"><span><b>Airport transfer</b> · Room 310 · DE</span><span class="rq-st confirmed">confirmed</span></div>
+          <div class="ex-row"><span><b>Extra towels or pillows</b> · Room 112 · FR</span><span class="rq-st done">done</span></div>
+        </div>
+        <div class="dash">
+          <h3>Team thanks</h3>
+          <p class="small">13 in the last 90 days</p>
+          <div class="th-pills"><span>Reception <b>6</b></span><span>Housekeeping <b>4</b></span><span>Restaurant &amp; bar <b>3</b></span><span>Ana <b>3</b></span></div>
+          <div class="ex-msg"><b>Reception</b> · Ana · EN <em>· 2 days ago</em><br>“Ana made our anniversary so special.”</div>
+        </div>
+        <div class="dash">
+          <h3>Hotel system</h3>
+          <p class="small">Connected to Mews · arriving in the next 7 days</p>
+          <div class="ex-row"><span><b>Sophie</b> 2 nights · 2 guests · FR</span><span>Mon 21 Dec</span></div>
+          <div class="ex-row"><span><b>Daniel</b> 1 night · 1 guest · EN</span><span>Tue 22 Dec</span></div>
+          <div class="ex-row"><span><b>Lena</b> 4 nights · 3 guests · DE</span><span>Thu 24 Dec</span></div>
+        </div>
       </div>
       <div class="cards" style="margin-top:18px">
         <div class="card"><span class="ico" aria-hidden="true">✉</span><h3>A weekly email</h3><p>Every Monday: page opens, questions, requests and languages of the week before. Switch it off any time.</p></div>
