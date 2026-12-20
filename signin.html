@@ -78,6 +78,8 @@
   .attn li .btn{font-size:13px;padding:6px 12px;flex:0 0 auto}
   .recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;font-size:13px;color:var(--soft)}
   .chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel-soft);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+  .st-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
+  .st-tools .chip{font-size:12px;padding:5px 10px} .st-tools .chip[disabled]{opacity:.45;cursor:default}
   .grp h3{font-family:'Fraunces',serif;font-size:20px;margin:20px 0 10px;color:var(--ink)} .grp .cnt{font-family:Inter,sans-serif;font-size:13px;color:var(--dim);font-weight:600}
   [hidden]{display:none!important}
 </style>
@@ -106,6 +108,7 @@
     <nav class="tabs" id="tabs" hidden aria-label="Views">
       <button type="button" class="tab on" data-tab="mine">Mine</button>
       <button type="button" class="tab" data-tab="samples">Samples</button>
+      <button type="button" class="tab" data-tab="demos">Sales demos</button>
       <button type="button" class="tab" data-tab="every">Every place</button>
     </nav>
 
@@ -129,8 +132,14 @@
     </div>
 
     <div data-pane="samples" hidden>
-      <p class="note">Sample pages anyone can open: edit them here, they never email anyone and are left out of reports.</p>
-      <div id="samples" class="grid"></div>
+      <p class="note">Sample pages anyone can open: edit them here, they never email anyone and are left out of reports. <b>Save as reference</b> keeps a copy of a sample's page; <b>Reset</b> puts that copy back; <b>Duplicate</b> makes a new sample from it.</p>
+      <p class="note" id="marksOff" hidden>Save, Reset and Duplicate switch on once schema-place-samples.sql has run.</p>
+      <div id="samples"></div>
+    </div>
+
+    <div data-pane="demos" hidden>
+      <p class="note">Pages built for real hotels we pitch. Edit them like samples; they never email the hotel.</p>
+      <div id="demos"></div>
     </div>
 
     <div data-pane="every" hidden>
@@ -193,7 +202,7 @@
     return p.kind==='hotel'?'/hotels/flyer?slug='+encodeURIComponent(p.slug)+'&name='+encodeURIComponent(p.name||'')
       :'/apartments/flyer?slug='+encodeURIComponent(p.slug);
   }
-  function card(p){
+  function card(p,opt){
     var bill=p.trialEnds?('Free trial · ends '+day(p.trialEnds)):(STATUS[p.status]||null);
     var meta=[p.city,bill].filter(Boolean).join(' · ');
     // A sample already says so in its top row: no second "Sample" pill.
@@ -205,10 +214,30 @@
       // The link IS the guest page address (hover shows what gets copied, right-click → Copy link works); a click copies it.
       links.push('<a href="'+esc(p.guestUrl)+'" data-copy="'+esc(p.guestUrl)+'" title="Copy the guest page link">Copy link</a>'); }
     var fl=flyerUrl(p); if(fl&&p.access!=='guest'&&p.access!=='none') links.push('<a href="'+esc(fl)+'" target="_blank" rel="noopener">QR &amp; flyer</a>');
-    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">sample</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
+    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">'+(p.sampleKind==='sales'?'sales demo':'sample')+'</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
       +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div>'+state+'</div>'
       +(meta?'<div class="m">'+esc(meta)+'</div>':'')+statsLine(p.stats)+aiLine(p)
-      +'<div class="row">'+open+'</div>'+(links.length?'<div class="lk">'+links.join('<span class="sep" aria-hidden="true">·</span>')+'</div>':'')+'</div>';
+      +'<div class="row">'+open+'</div>'+(links.length?'<div class="lk">'+links.join('<span class="sep" aria-hidden="true">·</span>')+'</div>':'')
+      +(opt&&opt.sampleTools?sampleTools(p):'')+'</div>';
+  }
+  // Samples / sales demos (admin): Save as reference · Reset · Duplicate · move between the two lists.
+  function sampleTools(p){
+    var a='data-kind="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'"';
+    var other=p.sampleKind==='sales'?['public','Move to samples']:['sales','Move to sales demos'];
+    return '<div class="st-tools"><button type="button" class="chip" data-sample="save" '+a+'>Save as reference</button>'
+      +'<button type="button" class="chip" data-sample="reset" '+a+(p.savedAt?'':' disabled title="Save a reference copy first"')+'>Reset'+(p.savedAt?' to '+esc(day(p.savedAt)):'')+'</button>'
+      +'<button type="button" class="chip" data-sample="duplicate" '+a+'>Duplicate</button>'
+      +(p.kind==='hotel'?'<button type="button" class="chip" data-sample="mark" data-mark="'+other[0]+'" '+a+'>'+other[1]+'</button>':'')+'</div>';
+  }
+  // Grouped by country (Belgium first, then A–Z), the list's own order inside each group.
+  var REGION=null; try{ REGION=new Intl.DisplayNames(['en'],{type:'region'}); }catch(e){}
+  function countryName(cc){ cc=String(cc||'BE').toUpperCase(); try{ return (REGION&&REGION.of(cc))||cc; }catch(e){ return cc; } }
+  function byCountry(list,tools){
+    if(!list.length) return '';
+    var by={}, order=[]; list.forEach(function(p){ var c=String(p.country||'BE').toUpperCase(); if(!by[c]){by[c]=[];order.push(c);} by[c].push(p); });
+    order.sort(function(a,b){ return a==='BE'?-1:b==='BE'?1:countryName(a).localeCompare(countryName(b)); });
+    return order.map(function(c){ return '<section class="grp" data-country="'+esc(c)+'"><h3>'+esc(countryName(c))+' <span class="cnt">'+by[c].length+'</span></h3><div class="grid">'
+      +by[c].map(function(p){ return card(p,{sampleTools:!!tools}); }).join('')+'</div></section>'; }).join('');
   }
   // Own places: one grid, or grouped by type (then city, name) with a filter once there are more than 6.
   var GROUP_FROM=6;
@@ -255,7 +284,9 @@
     $('empty').hidden=mine.length>0; $('addMore').hidden=mine.length===0;
     renderAttention(j.attention); renderRecent();
     $('tabs').hidden=!j.admin;
-    if(j.admin){ $('samples').innerHTML=(j.samples||[]).map(card).join('')||'<p class="note">No samples yet.</p>'; }
+    if(j.admin){ $('marksOff').hidden=!!j.samplesOn;
+      $('samples').innerHTML=byCountry(j.samples||[],j.samplesOn)||'<p class="note">No samples yet.</p>';
+      $('demos').innerHTML=byCountry(j.demos||[],j.samplesOn)||'<p class="note">No sales demos yet.</p>'; }
     if(j.results){ $('results').innerHTML=j.results.map(card).join('')||'<p class="note">Nothing found.</p>'; }
   }
   function load(q){
@@ -277,6 +308,24 @@
       msg($('authMsg'),'Check your inbox: a sign-in link is on its way to '+v+'. It works once, for 20 minutes.',false);
     });
   };
+  // Sample actions: confirm what changes the page, then reload the lists (Duplicate opens the new sample's dashboard).
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-sample]'); if(!b)return; e.preventDefault();
+    var act=b.getAttribute('data-sample'), kind=b.getAttribute('data-kind'), id=b.getAttribute('data-id'), name=b.getAttribute('data-name');
+    var body={action:'sample_'+act,kind:kind,id:id};
+    if(act==='reset'&&!window.confirm('Reset "'+name+'" to its reference copy? Changes made since then are lost.'))return;
+    if(act==='save'&&!window.confirm('Save the current "'+name+'" as its reference copy? It replaces the previous one.'))return;
+    if(act==='duplicate'){ var nm=window.prompt('Name of the new sample (you can change everything after):','Sample '+name.replace(/^Sample\s+/i,'')+' copy'); if(!nm)return; body.name=nm; }
+    if(act==='mark') body.mark=b.getAttribute('data-mark');
+    b.disabled=true;
+    api(body).then(function(r){
+      b.disabled=false;
+      if(!r.ok){ msg($('appMsg'),(r.j&&r.j.error)||'That did not work.',true); return; }
+      msg($('appMsg'),act==='save'?'Reference copy saved.':act==='reset'?'Reset to the reference copy.':act==='mark'?'Moved.':'New sample created.',false);
+      if(act==='duplicate'&&r.j.id){ return api({action:'open',kind:kind,id:r.j.id}).then(function(o){ if(o.ok&&o.j&&/^https:\/\/theshou\.com\//.test(o.j.url||'')) location.href=o.j.url; else load(); }); }
+      load();
+    });
+  });
   $('searchForm').onsubmit=function(e){ e.preventDefault(); load($('q').value.trim()).then(function(){tab('every');}); };
   $('filter').oninput=applyFilter;
   document.addEventListener('click',function(e){
