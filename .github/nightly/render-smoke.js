@@ -531,9 +531,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   // One sign-in for every place (/signin, shou-backend api/account.js, 2026-12-20). Every answer stubbed.
   const ACCT_PLACES = { ok: true, email: 'nightly@example.com', admin: true, hasApartmentAccount: true,
     places: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', city: 'Ghent', status: 'trialing', state: 'live', trialEnds: '2027-01-03', slug: 'nightly', access: 'edit',
-        guestUrl: 'https://theshou.com/hotels/nightly', logo: 'https://theshou.com/apple-touch-icon.png', stats: { opens: 37, questions: 12, prevOpens: 20, prevQuestions: 15 } },
+        guestUrl: 'https://theshou.com/hotels/nightly', logo: 'https://theshou.com/apple-touch-icon.png', stats: { opens: 37, questions: 12, prevOpens: 20, prevQuestions: 15 },
+        ai: { used: 690, limit: 800, pct: 86, level: 'warn', month: '2026-12', bar: true } },
       { kind: 'apartment', id: 'u1', name: 'Nightly Loft', city: 'Ghent', status: 'mandate_pending', state: 'draft', slug: 'nightly-loft', access: 'edit',
-        guestUrl: 'https://theshou.com/apartments/u/nightly-loft', stats: { opens: 0, questions: 0, prevOpens: 0, prevQuestions: 0 } }],
+        guestUrl: 'https://theshou.com/apartments/u/nightly-loft', stats: { opens: 0, questions: 0, prevOpens: 0, prevQuestions: 0 },
+        ai: { used: 12, limit: 1000, pct: 1, level: 'ok', month: '2026-12', bar: false } }],
     attention: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', text: '3 guest requests waiting' }, { kind: 'apartment', id: 'u1', name: 'Nightly Loft', text: 'Draft: not published yet' }],
     samples: [{ kind: 'hotel', id: 2, name: 'Sample Hotel London', city: 'London', sample: true, state: 'sample', slug: 'sample-london', access: 'edit', guestUrl: 'https://theshou.com/hotels/sample-london' }],
     results: [{ kind: 'hotel', id: 3, name: 'Real Hotel', city: 'Brussels', state: 'live', access: 'view' }, { kind: 'apartment', id: 'u9', name: 'A Host Flat', access: 'guest', guestUrl: 'https://theshou.com/apartments/u/x' }] };
@@ -562,6 +564,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!/Live/.test(mineTxt) || !/Draft/.test(mineTxt)) throw new Error('state pills missing');
     if (/trialing|mandate_pending|none/.test(mineTxt)) throw new Error('raw status words shown');
     if (!logoAsked) throw new Error('logo not requested');
+    // AI use this month: the hotel's bar (86 % = amber, "Close to…"), the apartment's count only (under 50 %).
+    if (!/AI answers in December: 690 of 800/.test(mineTxt) || !(await pg.$('#mine .pl:first-child .ai.warn .barf'))) throw new Error('hotel AI usage bar missing');
+    if (!/Close to this month's allowance/.test(mineTxt)) throw new Error('hotel "close to" note missing');
+    if (!/AI searches in December: 12/.test(mineTxt) || (await pg.$('#mine .pl:nth-child(2) .barf'))) throw new Error('apartment AI count wrong (no bar under 50 %)');
+    if (!/for places/i.test(await pg.textContent('header .brand'))) throw new Error('header "shou for places" missing');
     if ((await pg.textContent('#mine .pl:nth-child(2) .lg')).trim() !== 'N') throw new Error('no letter badge without a logo');
     // 4. Quick actions
     if (!(await pg.$('#mine a[data-copy="https://theshou.com/hotels/nightly"][href="https://theshou.com/hotels/nightly"]'))) throw new Error('copy link missing or not the guest page address');
