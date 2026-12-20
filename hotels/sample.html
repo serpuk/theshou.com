@@ -2302,7 +2302,7 @@ async function loadPortal(){
   if(pseg==='sample'||pseg==='sample.html')pseg=null;
   const qslug=new URLSearchParams(location.search).get('slug');
   // Bare /hotels/sample (no path/query slug) defaults to the editable demo hotel
-  // 'sample-hotel' — configured from the dashboard by whoever holds hotels@shou.be.
+  // 'sample-hotel' — configured from the dashboard by whoever holds hotels@theshou.com.
   // Until that hotel is actually set up, the guard below keeps the hardcoded
   // marketing demo, so the public sample never regresses to an empty page.
   const explicit=!!(qslug||pseg);

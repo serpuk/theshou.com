@@ -44,6 +44,12 @@ const keyFiles = files.filter(f => /^[0-9a-f]{32}\.txt$/.test(f));
 if (keyFiles.length !== 1) errors.push(`IndexNow: expected one <key>.txt at the root, found ${keyFiles.length}`);
 else if (fs.readFileSync(keyFiles[0], 'utf8').trim() !== keyFiles[0].slice(0, 32)) errors.push(`IndexNow: ${keyFiles[0]} does not hold its key`);
 
+// 6b. No shou.be email address on a hotel / apartment page either (owner, 2026-12-20: hotels@, apartments@, privacy@theshou.com exist).
+for (const f of files.filter(x => x.endsWith('.html') && /^(hotels|apartments)(\.html$|\/)|^(terms|privacy-guests|privacy)\.html$/.test(x))) {
+  const m = fs.readFileSync(f, 'utf8').match(/[a-z0-9._-]+@shou\.be\b/i);
+  if (m) errors.push(`${f}: shows the shou.be address ${m[0]} (use the theshou.com one)`);
+}
+
 // 6. No shou.be pages (owner, 2026-12-20: hotels + apartments moved to theshou.com): no theshou.com page links or
 //    points (href, src, canonical, og:url, script strings) at a shou.be PAGE. Email addresses (…@shou.be), the
 //    Instagram handle, schema.org sameAs and code comments don't count. A Belgian EVENT page link (shou.be/e/…)

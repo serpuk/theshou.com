@@ -1442,7 +1442,7 @@ function renderBilling(){
   if(!terms){
     $('plans').innerHTML=banner+'<div class="muted" style="font-size:13.5px;line-height:1.6">'
       +(b.band==='quote'
-        ? 'For a hotel of more than 300 rooms we make you a quote — write to <a href="mailto:hotels@shou.be">hotels@shou.be</a>.'
+        ? 'For a hotel of more than 300 rooms we make you a quote — write to <a href="mailto:hotels@theshou.com">hotels@theshou.com</a>.'
         : 'Set your number of rooms to see your price and start the free trial. <a href="#" id="roomsEdit2" style="color:var(--pink);font-weight:600">Set rooms →</a>')
       +'</div>';
     const r2=$('roomsEdit2'); if(r2)r2.onclick=function(e){e.preventDefault();changeRooms();};
