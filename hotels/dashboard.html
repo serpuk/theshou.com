@@ -21,6 +21,10 @@
   .wrap{max-width:920px;margin:0 auto;padding:0 20px}
   header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
   .bar{max-width:920px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+  .allp{font-size:13px;font-weight:600;color:var(--soft);text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;flex:none}
+  .allp:hover{color:var(--pink);border-color:rgba(255,61,139,.45)}
+  .allp[hidden]{display:none}
+  @media(max-width:520px){.allp{padding:6px 9px;font-size:12px}.allp-w{display:none}}
   .brand{font-family:'Fraunces';font-weight:700;font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
   .brand small{font-family:'Inter';font-weight:600;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);-webkit-text-fill-color:var(--dim);margin-left:8px}
   .who{margin-left:auto;font-size:13px;color:var(--soft)}
@@ -310,11 +314,15 @@
 <body>
 <header><div class="bar">
   <a class="brand" href="/hotels">shou<small>Hotels</small></a>
+  <a class="allp" id="allPlaces" href="/signin" title="All my places" hidden>‹ <span class="allp-w">All my </span>places</a>
   <span class="who" id="who"></span>
   <button class="btn btn-primary btn-sm" id="hdrSave" style="display:none">Save</button>
   <button class="btn btn-ghost btn-sm" id="hdrPreview" style="display:none">Preview ↗</button>
   <button class="signout" id="signout" style="display:none">Sign out</button>
 </div></header>
+<script>/* "‹ All my places" (2026-12-20): back to the one sign-in (theshou.com/signin), only for someone signed in there —
+   a manager who signed in to this dashboard alone isn't sent to a page that asks to sign in again. */
+try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces').hidden=false;}catch(e){}</script>
 
 <div class="wrap">
   <!-- SIGN IN -->
@@ -785,9 +793,9 @@ async function enterApp(){
       +'font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
     b.innerHTML=DATA.is_demo
       ? '<b>🎬 Admin · demo hotel</b><span style="opacity:.75">You are editing '
-        +esc((DATA.hotel&&DATA.hotel.name)||'this hotel')+' — a demo. Picks &amp; branding save live; billing is disabled.</span>'
+        +esc((DATA.hotel&&DATA.hotel.name)||'this hotel')+' — a demo. Picks &amp; branding save live; billing is disabled.</span>'+'<a href="/signin" style="color:#fff;margin-left:auto;font-weight:700;text-decoration:none">‹ Back to all places</a>'
       : '<b>👁 Admin view — read-only</b><span style="opacity:.75">You are seeing '
-        +esc((DATA.hotel&&DATA.hotel.name)||'this hotel')+' exactly as they see it. Changes are disabled.</span>';
+        +esc((DATA.hotel&&DATA.hotel.name)||'this hotel')+' exactly as they see it. Changes are disabled.</span>'+'<a href="/signin" style="color:#fff;margin-left:auto;font-weight:700;text-decoration:none">‹ Back to all places</a>';
     $('app').insertBefore(b,$('app').firstChild);
     ['reqDown','reqCancel'].forEach(function(id){const el=$(id);if(el)el.style.display='none';});
     document.querySelectorAll('.up').forEach(function(el){el.style.display='none';});

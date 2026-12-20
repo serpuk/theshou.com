@@ -392,10 +392,23 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   }, { mobile: false });
   await page(browser, 'hotel dashboard: signed-in header fits a phone', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { ['hdrSave', 'hdrPreview', 'signout'].forEach(id => { document.getElementById(id).style.display = ''; });
+      document.getElementById('allPlaces').hidden = false;
       document.getElementById('who').textContent = 'Hotel Metropole Grand Brussels Centre'; });
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     if (sw > 375) throw new Error(`header overflows: ${sw}px`);
   });
+  // "‹ All my places" (2026-12-20): back to theshou.com/signin, only for someone signed in there (account session).
+  for (const [name, url] of [['hotel', '/hotels/dashboard.html'], ['apartment', '/apartments/dashboard.html']]) {
+    await page(browser, `${name} dashboard: "All my places" only with an account session`, url, async pg => {
+      if (await pg.isVisible('#allPlaces')) throw new Error('shown without an account session');
+      await pg.evaluate(() => localStorage.setItem('shou_acct_sess', 'nightly'));
+      await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(800);
+      if (!(await pg.isVisible('#allPlaces'))) throw new Error('missing with an account session');
+      if ((await pg.getAttribute('#allPlaces', 'href')) !== '/signin') throw new Error('wrong link');
+      await pg.evaluate(() => localStorage.removeItem('shou_acct_sess'));
+      return 'hidden → shown → /signin';
+    }, { mobile: false });
+  }
   await page(browser, 'hotel dashboard (signed out)', '/hotels/dashboard.html', async pg => need(pg, '#email', 'sign-in form'), { mobile: false });
   await page(browser, 'apartment guide (sample)', '/apartments/sample.html', async pg => need(pg, '.tab', 'tabs'));
   await page(browser, 'apartment guide: stay window', `/apartments/u.html?u=shou-sample&stay=${ymd(1)}_${ymd(3)}`, async pg => {
