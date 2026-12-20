@@ -1,0 +1,543 @@
+// Nightly render smoke for theshou.com's hotel and apartment pages (run by .github/workflows/nightly-pages.yml).
+// Moved from shou-landing on 2026-12-20 with the pages themselves (hotels + apartments now live on theshou.com).
+//   npm i --no-save playwright && npx playwright install --with-deps chromium
+//   node .github/nightly/render-smoke.js
+// Serves this folder locally and opens the key pages in headless Chromium at phone
+// width. Reads from shou-backend go to PRODUCTION (fetched by Node, so the backend's
+// CORS doesn't block localhost); every write is STUBBED — no POST reaches production
+// except the read-only public_content. Fails on a page error, a missing key element,
+// or horizontal overflow on the guest pages.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+
+const ROOT = path.resolve(__dirname, '../..'), PORT = 8899, API = 'https://shou-backend.vercel.app/api';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const srv = http.createServer((q, r) => {
+  let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); }
+  if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  r.setHeader('Content-Type', TYPES[path.extname(f)] || 'application/octet-stream');
+  fs.createReadStream(f).pipe(r);
+}).listen(PORT);
+
+const ymd = n => { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
+const results = [];
+const posted = [];   // stubbed write requests, for checks that inspect what a page sent
+// Test numbers for the dashboards' usage panels (the real endpoint needs a signed-in owner).
+const USAGE = { ok: true, usage: { days: 7, opens: 37, visitors: 37, questions: 12, unanswered: 1, requests: 2,
+  taps: { picks: 8, services: 2, tours: 1, book: 3, events: 4, map: 0, info: 5 },
+  byDay: [3, 5, 9, 4, 0, 8, 8].map((n, i) => ({ date: ymd(i - 6), opens: n })), topQuestions: [], langs: [],
+  perUnit: [{ unit_id: 'a', name: 'Loft', opens: 30, questions: 10, requests: 2, taps: 9 }] },
+  change: { opens: 15, questions: -20 }, weekly_digest: true };
+
+// apiStub(body): a fixture answer for one API action (signed-in pages), else null.
+async function page(browser, name, url, check, { mobile = true, apiStub = null, session = false } = {}) {
+  const pg = await browser.newPage({ viewport: mobile ? { width: 375, height: 800 } : { width: 1280, height: 900 } });
+  const errs = [];
+  pg.on('pageerror', e => errs.push(e.message));
+  if (session) await pg.addInitScript(() => { try { localStorage.setItem('shou_hotel_sess', 'nightly-fixture'); } catch (e) {} });
+  // A request still in flight when the page closes (an image, a passthrough read) must
+  // not crash the whole run: route errors after close are ignored (2026-11-27, a closed
+  // page's route.fetch threw "Request context disposed" and ended the nightly early).
+  await pg.route('**/*', async route => { try { await handleRoute(route); } catch (e) { if (!/disposed|closed|Target/i.test(e.message || '')) throw e; } });
+  async function handleRoute(route) {
+    const rq = route.request(), u = rq.url();
+    if (u.startsWith(`http://localhost:${PORT}`)) return route.continue();
+    if (u.startsWith(API)) {
+      if (rq.method() === 'GET') return route.fulfill({ response: await route.fetch() });
+      let body = {}; try { body = JSON.parse(rq.postData() || '{}'); } catch (e) { /* beacon text */ }
+      if (body.action !== 'track_event' && body.action !== 'public_content') posted.push(body);   // also when a fixture answers
+      const fx = apiStub && apiStub(body);
+      if (fx) return route.fulfill({ status: fx._status || 200, contentType: 'application/json', body: JSON.stringify(fx) });   // _status: a fixture's HTTP status (410…)
+      if (body.action === 'public_content') return route.fulfill({ response: await route.fetch() });
+      if (body.action === 'usage') return route.fulfill({ contentType: 'application/json', body: JSON.stringify(USAGE) });
+      return route.fulfill({ contentType: 'application/json', body: '{"ok":true,"requests":[],"items":[],"issues":[]}' });   // writes: stubbed
+    }
+    if (/googletagmanager|facebook|connect\.facebook|vercel-insights|_vercel\/insights/.test(u)) return route.abort();
+    return route.continue();
+  }
+  const t0 = Date.now();
+  let note = '', ok = true;
+  try {
+    await pg.goto(`http://localhost:${PORT}${url}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await pg.waitForTimeout(3500);
+    note = (await check(pg)) || '';
+    if (mobile) {
+      const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+      if (sw > 380) { ok = false; note += ` · overflow ${sw}px`; }
+    }
+  } catch (e) { ok = false; note = e.message.split('\n')[0]; }
+  if (errs.length) { ok = false; note += ' · page error: ' + errs.slice(0, 2).join(' | '); }
+  results.push({ name, ok, ms: Date.now() - t0, note });
+  await pg.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
+  await pg.close();
+}
+const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(`missing ${what || sel}`); };
+
+(async () => {
+  const browser = await chromium.launch();
+
+  await page(browser, 'apartments (marketing)', '/apartments.html', async pg => need(pg, 'h1', 'heading'));
+  await page(browser, 'hotel guest page (demo)', '/hotels/sample.html', async pg => {
+    await need(pg, '.hname'); await need(pg, '#tabWeekBtn', 'This week tab');
+    return (await pg.textContent('.hname')).trim();
+  });
+  await page(browser, 'hotel guest page: concierge answers Wi-Fi', '/hotels/sample.html', async pg => {
+    await pg.click('#tabAskBtn'); await pg.fill('#chatInput', 'what is the wifi password?'); await pg.press('#chatInput', 'Enter');
+    await pg.waitForTimeout(800);
+    const n = await pg.$$eval('#msgs .msg', m => m.length);
+    if (n < 2) throw new Error('no concierge reply');
+  });
+  // A hotel abroad (theshou, 2026-12-03): the backend stores a property's country + time zone from its
+  // coordinates; the guest page sends them with each search, so a Paris hotel gets Paris events and
+  // Paris time. Search is stubbed here (no request reaches /api/search); we read what the page sent.
+  await page(browser, 'hotel guest page abroad: search carries the hotel\'s country + time zone', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { HOTEL.country = 'FR'; HOTEL.tz = 'Europe/Paris'; HOTEL.lat = 48.8606; HOTEL.lng = 2.3376; });
+    const from = posted.length;
+    await pg.click('#tabAskBtn'); await pg.fill('#chatInput', 'concerts tonight'); await pg.press('#chatInput', 'Enter');
+    await pg.waitForTimeout(2500);
+    const sent = posted.slice(from).find(b => b && typeof b.query === 'string');
+    if (!sent) throw new Error('no search was sent for an events question');
+    if (sent.country !== 'FR' || sent.tz !== 'Europe/Paris') throw new Error(`search sent country=${sent.country} tz=${sent.tz}`);
+    return 'FR · Europe/Paris';
+  });
+  // The "This week near your hotel" rails abroad: /api/events reads Belgium unless the page sends the hotel's country
+  // (shou-backend events-near-country.js) — Sample Hotel London once listed Forest National. A read; we only look at the URLs.
+  await page(browser, 'hotel guest page abroad: week rails ask for the hotel\'s country', '/hotels/sample.html', async pg => {
+    const urls = []; pg.on('request', r => { if (/\/api\/events\?/.test(r.url())) urls.push(r.url()); });
+    await pg.evaluate(() => { HOTEL.country = 'FR'; HOTEL.tz = 'Europe/Paris'; HOTEL.lat = 48.8606; HOTEL.lng = 2.3376; return loadCatalog(); });
+    const rails = urls.filter(u => /category=/.test(u));
+    if (!rails.length) throw new Error('no rail request');
+    const bad = rails.filter(u => !/[?&]country=FR(&|$)/.test(u));
+    if (bad.length) throw new Error(`rail without country=FR: ${bad[0]}`);
+    return `${rails.length} rails · country=FR`;
+  });
+  // Sample Hotel London (a real portal hotel abroad, no picks): never the demo page's four Brussels places.
+  await page(browser, 'hotel guest page: Sample Hotel London shows no Brussels demo places', '/hotels/sample.html?slug=sample-london', async pg => {
+    await pg.waitForFunction(() => typeof HOTEL === 'object' && HOTEL.country === 'GB', null, { timeout: 15000 });
+    await pg.waitForTimeout(1500);
+    const txt = await pg.evaluate(() => document.body.innerText);
+    for (const n of ['La Pierre Bleue', 'Ristorante Bocconi', 'Bath & Barley']) if (txt.includes(n)) throw new Error(`demo place "${n}" on a real hotel`);
+    return 'GB · no demo places';
+  });
+  // Some feeds send their description as HTML text ("<p>London Christmas…"): event cards never show a tag.
+  await page(browser, 'hotel guest page: card descriptions without HTML tags', '/hotels/sample.html', async pg => {
+    const html = await pg.evaluate(() => evCard({ id: 'x', name: 'Test', desc: '<p>A walk beyond the crowds</p>\\n', date: '2026-12-15', categorySlug: 'other' }, '2026-12-15'));
+    if (/&lt;p&gt;|<p>A walk|\\n/.test(html)) throw new Error('a tag or an escaped newline in the card');
+    if (!/A walk beyond the crowds/.test(html)) throw new Error('description missing');
+    return 'tags stripped';
+  });
+  await page(browser, 'hotel guest page: arrival form (?arrive=1)', '/hotels/sample.html?arrive=1', async pg => {
+    const portal = await pg.evaluate(() => typeof PORTAL !== 'undefined' && PORTAL);
+    if (!portal) return 'demo hotel not set up (skipped)';
+    if (!(await pg.evaluate(() => document.getElementById('arrModal').classList.contains('on')))) throw new Error('arrival form did not open');
+  });
+  await page(browser, 'hotel guest page: feedback form (?fb=)', '/hotels/sample.html?fb=nightly', async pg => {
+    const portal = await pg.evaluate(() => typeof PORTAL !== 'undefined' && PORTAL);
+    if (!portal) return 'demo hotel not set up (skipped)';
+    if (!(await pg.evaluate(() => document.getElementById('fbModal').classList.contains('on')))) throw new Error('feedback form did not open');
+  });
+  // "Book direct next time" (hotel-book-direct, 2026-12-17): the after-stay block + the footer link, and the dashboard fields.
+  await page(browser, 'hotel guest page: "Book direct next time" (after stay + footer)', '/hotels/sample.html', async pg => {
+    if (await pg.isVisible('#bdFoot')) throw new Error('footer link shown for a hotel without one');
+    await pg.evaluate(() => { BOOKD = { url: 'https://hotel-example.com/book', code: 'DIRECT10', note: '10% off' }; renderBookDirect(); openFb(); });
+    if (!(await pg.isVisible('#fbBook'))) throw new Error('after-stay block not shown');
+    if (!/Book direct next time/.test(await pg.textContent('#fbBook')) || !/DIRECT10/.test(await pg.textContent('#fbBook'))) throw new Error('wording / code missing');
+    for (const sel of ['#fbBookGo', '#bdFootA']) {
+      const a = await pg.$eval(sel, e => [e.getAttribute('href'), e.target, e.rel]);
+      if (a[0] !== 'https://hotel-example.com/book' || a[1] !== '_blank' || !/noopener/.test(a[2])) throw new Error(`${sel}: ${a.join(' ')}`);
+    }
+  });
+  await page(browser, 'hotel dashboard: book-direct fields + copy option', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { after: { on: true }, bookDirect: { url: 'https://hotel-example.com/book', code: 'DIRECT10' } } } }; afterLoad(); });
+    if ((await pg.inputValue('#bdUrl')) !== 'https://hotel-example.com/book' || (await pg.inputValue('#bdCode')) !== 'DIRECT10') throw new Error('fields not filled');
+    const bd = await pg.evaluate(() => { document.getElementById('bdNote').value = 'Free breakfast'; return collectBookDirect(); });
+    if (!bd || bd.note !== 'Free breakfast' || bd.code !== 'DIRECT10') throw new Error('collect lost a field');
+    if (!(await pg.evaluate(() => GRP_PARTS.some(p => p[0] === 'bookdirect')))) throw new Error('copy option missing');
+  }, { mobile: false });
+  // "What your guests asked" by language (hotel-insight-languages, 2026-12-17): the topics bars + the "By language" pie.
+  await page(browser, 'hotel dashboard: guest questions by language', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, questions: { total: 6, intents: [{ intent: 'dinner', count: 4, unanswered: 0 }, { intent: 'wifi', count: 2, unanswered: 2 }],
+      langs: [{ lang: 'fr', count: 3 }, { lang: 'de', count: 2 }, { lang: 'en', count: 1 }] } }; renderQuestions(); });
+    const txt = await pg.textContent('#qBody');
+    if (!/By language/.test(txt) || !/Français/.test(txt) || !/50%/.test(txt) || !/Deutsch/.test(txt)) throw new Error('languages missing: ' + txt.slice(0, 120));
+    if (!/conic-gradient/.test(await pg.innerHTML('#qBody'))) throw new Error('no language pie');
+  }, { mobile: false });
+  // "Thank the team" (hotel-thank-team, 2026-12-17): the card, the form and what it sends (stubbed), the after-stay link.
+  await page(browser, 'hotel guest page: "Thank the team" card + form (stubbed)', '/hotels/sample.html', async pg => {
+    if (await pg.isVisible('#thxCard')) throw new Error('card shown for a hotel without thanks');
+    await pg.evaluate(() => { THX = { teams: [{ key: 'reception', label: 'Front desk' }, { key: 'housekeeping' }, { key: 'team' }] }; renderThxCard(); });
+    if (!(await pg.isVisible('#thxCard'))) throw new Error('card not shown');
+    await pg.click('#thxCard');
+    if ((await pg.$$('#thxTeams button')).length !== 3) throw new Error('teams missing');
+    if (!/Front desk/.test(await pg.textContent('#thxTeams'))) throw new Error('custom team name not shown');
+    await pg.click('#thxSend');
+    if (!/Choose who/.test(await pg.textContent('#thxMsg'))) throw new Error('no "choose a team" message');
+    await pg.click('#thxTeams button >> nth=1');
+    await pg.fill('#thxName', 'Anna'); await pg.fill('#thxText', 'Spotless room, thank you! <b>x</b>');
+    await pg.click('#thxSend'); await pg.waitForTimeout(500);
+    const b = posted.filter(x => x.action === 'guest_request' && x.kind === 'thanks').pop();
+    if (!b || b.team !== 'housekeeping' || b.staffName !== 'Anna' || !/Spotless/.test(b.message || '')) throw new Error('thanks not sent as expected');
+    if (/tip|€|\$|£/i.test(await pg.textContent('#thxModal'))) throw new Error('money / tip wording on the thanks form');
+    await pg.evaluate(() => openFb());
+    if (!(await pg.isVisible('#fbThx'))) throw new Error('after-stay link to thank the team missing');
+    return 'sent (stubbed): housekeeping · Anna';
+  });
+  // Tips through the hotel's own provider (2026-12-18, step 1): "Leave a tip" opens the provider's page; the tap is counted (stubbed).
+  await page(browser, 'hotel guest page: "Leave a tip" (hotel\'s own tipping link, stubbed)', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { THX = { teams: [{ key: 'reception', tipUrl: 'https://tips.example.com/team' }, { key: 'housekeeping' }],
+      people: [{ name: 'Anna', team: 'reception', tipUrl: 'https://tips.example.com/anna' }, { name: 'Bo', team: 'reception' }] }; renderThxCard(); });
+    if (!/tip/i.test(await pg.textContent('#thxT'))) throw new Error('card title does not mention tips');
+    await pg.click('#thxCard');
+    await pg.click('#thxTeams button >> nth=1');
+    if (await pg.isVisible('#thxTip')) throw new Error('tip button shown for a team without a link');
+    await pg.click('#thxTeams button >> nth=0');
+    if ((await pg.$$('#thxPeople button')).length !== 2) throw new Error('people chips missing');
+    if (await pg.getAttribute('#thxTip', 'href') !== 'https://tips.example.com/team') throw new Error('team link not used');
+    await pg.click('#thxPeople button >> nth=0');
+    if (await pg.getAttribute('#thxTip', 'href') !== 'https://tips.example.com/anna') throw new Error('person link not used');
+    if (await pg.getAttribute('#thxTip', 'target') !== '_blank' || !/noopener/.test(await pg.getAttribute('#thxTip', 'rel'))) throw new Error('not a new tab / noopener');
+    if (!/tips\.example\.com/.test(await pg.textContent('#thxVia'))) throw new Error('provider host not named');
+    await pg.click('#thxPeople button >> nth=1');
+    if (await pg.getAttribute('#thxTip', 'href') !== 'https://tips.example.com/team') throw new Error('person without a link should use the team link');
+    await pg.click('#thxPeople button >> nth=0');
+    const [popup] = await Promise.all([pg.context().waitForEvent('page', { timeout: 3000 }).catch(() => null), pg.click('#thxTip')]);
+    if (popup) await popup.close().catch(() => {});
+    await pg.waitForTimeout(400);
+    const tap = posted.filter(x => x.action === 'guest_request' && x.kind === 'tip_tap').pop();
+    if (!tap || tap.team !== 'reception' || tap.staffName !== 'Anna') throw new Error('tap not counted as expected');
+    if (/€|\$|£/.test(await pg.textContent('#thxModal'))) throw new Error('an amount on the guest page');
+    return 'team + person links, new tab, tap sent (stubbed)';
+  });
+    // Hotel system (PMS, 2026-12-18): Mews read-only + "others are coming". Data stubbed; no API call reaches Mews.
+  await page(browser, 'hotel dashboard: "Hotel system" card (Mews; others coming)', '/hotels/dashboard.html', async pg => {
+    const txt = () => pg.textContent('#pmsCard');
+    await pg.evaluate(() => { DATA = { ro: false }; _pms = { enabled: false, connection: null, coming: ['cloudbeds', 'apaleo', 'opera', 'protel'] }; renderPms(null); });
+    if (!/coming soon/i.test(await txt()) || !/Cloudbeds/.test(await txt())) throw new Error('coming-soon state missing');
+    await pg.evaluate(() => { _pms = { enabled: true, connection: null }; renderPms(null); });
+    if (!(await pg.$('#pmsToken')) || !(await pg.$('#pmsConnect'))) throw new Error('connect form missing');
+    await pg.evaluate(() => { _pms = { enabled: true, connection: { provider: 'mews', enterprise_name: 'Test Hotel <b>x</b>' } };
+      renderPms({ arrivals: [{ first_name: 'Alice<script>', arrival: '2026-12-19', arrival_time: '15:00', nights: 2, guests: 3, lang: 'fr' }],
+        departures: [{ first_name: 'Ben', departure: '2026-12-19', departure_time: '11:00', nights: 1, guests: 1 }] }); });
+    const t = await txt();
+    if (!/Connected to Mews/.test(t) || !/Alice/.test(t) || !/Ben/.test(t) || !/2 nights/.test(t) || !/FR/.test(t)) throw new Error('stays missing');
+    if (await pg.$('#pmsCard script') || await pg.$('#pmsCard b b')) throw new Error('names not escaped');
+    await pg.evaluate(() => { DATA.ro = true; renderPms(null); });
+    if (!/visible to the hotel only/.test(await txt())) throw new Error('admin view shows guests');
+    if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('page overflows');
+    return 'coming soon · connect · connected + stays · admin hidden';
+  });
+  await page(browser, 'hotel dashboard: "Team thanks" panel', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, teams: { reception: { label: 'Front desk' }, restaurant: { hidden: true } } } } } };
+      renderThanksCard();
+      const m = new Date().toISOString().slice(0, 7);
+      _th = { total: 3, months: [{ month: m, total: 3, byTeam: { reception: 2, team: 1 }, byName: { Anna: 2 } }],
+        latest: [{ team: 'reception', teamLabel: 'Front desk', name: 'Anna', message: 'Great tips <script>x</script>', at: new Date().toISOString() }] };
+      renderThanks(); });
+    const txt = await pg.textContent('#thxCard');
+    if (!/Front desk/.test(txt) || !/Anna/.test(txt) || !/Great tips/.test(txt)) throw new Error('panel missing counts / messages');
+    if (await pg.$('#thBody script')) throw new Error('message not escaped');
+    if (!(await pg.$eval('#thOn', e => e.checked))) throw new Error('switch not on');
+    if (!(await pg.$eval('[data-thh="restaurant"]', e => e.checked))) throw new Error('hidden team not ticked');
+    if (!(await pg.$('#thxCard a[href="https://tipshou.com"]'))) throw new Error('Tip & Shou line missing');
+    const saved = await pg.evaluate(() => collectThanks());
+    await pg.evaluate(() => { DATA.hotel.content.thanks.teams.reception.tipUrl = 'https://tips.example.com/team';
+      DATA.hotel.content.thanks.people = [{ name: 'Anna', team: 'reception', tipUrl: 'https://tips.example.com/anna' }]; renderThanksCard();
+      const m = new Date().toISOString().slice(0, 7);
+      _th = { total: 0, taps: 4, months: [{ month: m, total: 0, byTeam: {}, byName: {}, taps: 4, tapsByTeam: { reception: 4 }, tapsByName: { Anna: 3 } }], latest: [] }; renderThanks(); });
+    if (await pg.$eval('[data-thu="reception"]', e => e.value) !== 'https://tips.example.com/team') throw new Error('team tip link not shown');
+    if ((await pg.$$('#thPeople [data-pi]')).length !== 1) throw new Error('people editor missing');
+    if (!/shown to your guests/.test(await pg.textContent('#thStaffNote'))) throw new Error('staff-names notice missing');
+    if (!/Leave a tip.*: 4/.test(await pg.textContent('#thBody'))) throw new Error('tip taps not shown');
+    await pg.evaluate(() => $('thAddP').click());
+    if ((await pg.$$('#thPeople [data-pi]')).length !== 2) throw new Error('add a person failed');
+        if (saved.on !== true || !saved.teams.restaurant || !saved.teams.restaurant.hidden || saved.teams.reception.label !== 'Front desk') throw new Error('collect lost settings');
+    const saved2 = await pg.evaluate(() => collectThanks());
+    if (saved2.teams.reception.tipUrl !== 'https://tips.example.com/team' || saved2.people.length !== 1 || saved2.people[0].tipUrl !== 'https://tips.example.com/anna') throw new Error('collect lost tip links / people');
+  }, { mobile: false });
+  // "Plan my stay" (hotel-stay-planner, 2026-12-18): ONE planner (/assets/stay-planner.js + .css) on the apartments guide
+  // AND the hotel guest page. The AI day summary is a POST (stubbed here, like every write): never a Gemini call.
+  await page(browser, 'hotel guest page: "Plan my stay" planner (shared script)', '/hotels/sample.html', async pg => {
+    if (!(await pg.evaluate(() => !!window.StayPlanner && typeof SPH === 'object' && SPH))) throw new Error('stay-planner.js not loaded');
+    if (await pg.isHidden('#tabPlanBtn')) throw new Error('"Plan my stay" tab hidden on the sample hotel');
+    await pg.evaluate(() => document.getElementById('tabPlanBtn').click());
+    await pg.waitForTimeout(400);
+    const cards = await pg.$$eval('#plan .ps-card', x => x.length);
+    if (cards !== 3) throw new Error(`overview shows ${cards} days, expected 3`);
+    if (!(await pg.isVisible('#plan .pt-prefs'))) throw new Error('planner controls missing');
+    const from = posted.length;
+    await pg.evaluate(() => document.querySelector('#plan .ps-card[data-view="0"]').click());
+    await pg.waitForTimeout(1200);
+    const slots = await pg.$$eval('#plan .pt-slabel', x => x.length);
+    if (!slots && !(await pg.$('#plan .pl-free'))) throw new Error('day view empty');
+    const sum = posted.slice(from).find(b => b && b.action === 'plan_summary');
+    if (sum && !sum.slug) throw new Error('day summary sent without the hotel slug');
+    // The hotel's switch (public_content planner:false, business hotels) hides the tab.
+    await pg.evaluate(() => { PLAN_OK = false; planInit(); });
+    if (!(await pg.evaluate(() => document.getElementById('tabPlanBtn').hidden && document.getElementById('plan').style.display === 'none'))) throw new Error('switched-off planner still shown');
+    return `${slots} slots${sum ? ' · summary asked (stubbed)' : ''}`;
+  });
+  await page(browser, 'hotel guest page: standalone planner (?view=plan)', '/hotels/sample.html?view=plan', async pg => {
+    if (await pg.evaluate(() => !(HOTEL.lat && HOTEL.lng))) return 'no hotel position (skipped)';
+    if (!(await pg.evaluate(() => document.body.classList.contains('planner')))) throw new Error('not in planner mode');
+    if (!(await pg.isVisible('#plan .pl-actions'))) throw new Error('share / print bar missing');
+    if (await pg.isVisible('.tabs')) throw new Error('tabs still shown in planner mode');
+  });
+  await page(browser, 'apartment guide: "Plan my stay" planner (shared script)', '/apartments/sample.html', async pg => {
+    if (!(await pg.evaluate(() => !!window.StayPlanner && !!SPL))) throw new Error('stay-planner.js not loaded');
+    if (!(await pg.$('#tPlan'))) return 'no Plan tab (unit without a position — skipped)';
+    await pg.evaluate(() => document.getElementById('tPlan').click());
+    await pg.waitForTimeout(400);
+    if (!(await pg.$('#plan .pt-tabs'))) throw new Error('planner did not render');
+    if (!/Plan my stay/.test(await pg.textContent('#tPlan'))) throw new Error('tab label (shared strings) missing');
+    await pg.evaluate(() => document.querySelector('#plan .ps-card[data-view="0"]').click());
+    await pg.waitForTimeout(600);
+    if (!(await pg.$('#plan .pt-dhead'))) throw new Error('day view missing');
+  });
+  await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
+    if (!(await pg.$eval('#plOn', e => e.checked))) throw new Error('planner should be on by default');
+    const from = posted.length;
+    await pg.evaluate(() => { $('plOn').checked = false; return savePlanner(); });
+    const sent = posted.slice(from).find(b => b.action === 'save_planner');
+    if (!sent || !sent.planner || sent.planner.off !== true) throw new Error('switch-off not sent');
+  }, { mobile: false });
+  await page(browser, 'hotel guest page: room types + rooms answer', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { ROOMS = [{ name: 'Family room', beds: '1 double + 2 single', guests: 4 }]; renderInfoCard(); openInfo(); });
+    if (!/Family room/.test(await pg.textContent('#infoList'))) throw new Error('rooms missing in the card');
+    await pg.evaluate(() => closeInfo());
+    await pg.click('#tabAskBtn'); await pg.fill('#chatInput', 'do you have a family room?'); await pg.press('#chatInput', 'Enter');
+    await pg.waitForTimeout(600);
+    if (!/Family room/.test(await pg.textContent('#msgs'))) throw new Error('concierge did not answer from the rooms');
+  });
+  await page(browser, 'hotel dashboard: rooms editor + webhook', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { rooms: [{ name: 'Twin', guests: 2 }], webhook: { url: 'https://example.com/h', secret: 'whsec_test' } } } }; renderRooms(); renderWebhook(); });
+    if ((await pg.$$('#rmList .rm-row')).length !== 1) throw new Error('rooms editor did not render');
+    if (!/whsec_test/.test(await pg.textContent('#whInfo'))) throw new Error('webhook secret not shown');
+  }, { mobile: false });
+  await page(browser, 'hotel dashboard: signed-in header fits a phone', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { ['hdrSave', 'hdrPreview', 'signout'].forEach(id => { document.getElementById(id).style.display = ''; });
+      document.getElementById('who').textContent = 'Hotel Metropole Grand Brussels Centre'; });
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 375) throw new Error(`header overflows: ${sw}px`);
+  });
+  await page(browser, 'hotel dashboard (signed out)', '/hotels/dashboard.html', async pg => need(pg, '#email', 'sign-in form'), { mobile: false });
+  await page(browser, 'apartment guide (sample)', '/apartments/sample.html', async pg => need(pg, '.tab', 'tabs'));
+  await page(browser, 'apartment guide: stay window', `/apartments/u.html?u=shou-sample&stay=${ymd(1)}_${ymd(3)}`, async pg => {
+    const days = await pg.$$eval('.tl-day', x => x.length);
+    if (days && days !== 3) throw new Error(`timeline shows ${days} days, expected 3`);
+    return days ? '3 days' : 'no events in window';
+  });
+  await page(browser, 'apartment guide: feedback form', '/apartments/sample.html?fb=nightly', async pg => {
+    if (!(await pg.evaluate(() => document.getElementById('fbModal').classList.contains('on')))) throw new Error('feedback form did not open');
+  });
+  await page(browser, 'apartment dashboard (signed out)', '/apartments/dashboard.html', async pg => need(pg, 'body'), { mobile: false });
+  await page(browser, 'apartment guide: extras basket', '/apartments/sample.html', async pg => {
+    if (!(await pg.$('.xt-req'))) return 'sample has no extras (skipped)';
+    await pg.evaluate(() => document.querySelector('.xt-req').click());
+    await pg.waitForTimeout(300);
+    if (!(await pg.isVisible('#reqMore'))) return 'only one extra on the sample (skipped)';
+    await pg.check('#reqMore input >> nth=0');
+    await pg.fill('#reqName', 'Nightly check');
+    await pg.evaluate(() => document.getElementById('reqSend').click());
+    await pg.waitForTimeout(500);
+    const req = posted.filter(b => b.action === 'request_addon').pop();
+    if (!req || !Array.isArray(req.addons) || req.addons.length < 2) throw new Error('basket request did not carry 2+ extras');
+    return req.addons.length + ' extras in one request (stubbed)';
+  });
+  await page(browser, 'apartment dashboard: usage panel', '/apartments/dashboard.html', async pg => {
+    await pg.evaluate(() => loadUsage()); await pg.waitForTimeout(600);
+    if (!(await pg.evaluate(() => document.getElementById('usPanel').style.display !== 'none'))) throw new Error('usage panel hidden');
+    const txt = await pg.textContent('#usPanel');
+    if (!/37/.test(txt) || !/Loft/.test(txt)) throw new Error('usage panel missing numbers');
+  });
+  await page(browser, 'hotel dashboard: usage panel', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = DATA || { ro: false }; loadUsage(); }); await pg.waitForTimeout(600);
+    const txt = await pg.textContent('#usBody');
+    if (!/37/.test(txt)) throw new Error('usage panel missing numbers');
+  });
+  await page(browser, 'hotel pricing: room bands + room picker', '/hotels/pricing.html', async pg => {
+    const n = await pg.$$eval('#bands .band', x => x.length);
+    if (n !== 5) throw new Error(`${n} band cards, expected 5`);
+    await pg.fill('#roomsIn', '45');
+    const on = await pg.$eval('.band.on', e => e.dataset.band).catch(() => null);
+    if (on !== 'r60') throw new Error(`45 rooms highlighted ${on}, expected r60`);
+    return (await pg.textContent('#roomsOut')).trim();
+  });
+  await page(browser, 'hotel pricing: several hotels are self-service', '/hotels/pricing.html', async pg => {
+    const q = await pg.textContent('#bands .band.q');
+    if (/several hotels/.test(q) || !/5\+ hotels/.test(q)) throw new Error(`quote band says "${q.trim()}"`);
+    return q.trim().replace(/\s+/g, ' ');
+  });
+  await page(browser, 'hotel sign-up form (stubbed)', '/hotels/apply.html', async pg => {
+    await pg.fill('#hotelName', 'Nightly Check Hotel'); await pg.fill('#contactName', 'Nightly'); await pg.fill('#email', 'nightly@example.com');
+    await pg.fill('#city', 'Ghent'); await pg.fill('#rooms', '45');
+    await pg.click('#submitBtn'); await pg.waitForTimeout(600);
+    const sent = posted.filter(b => b.action === 'signup').pop();
+    if (!sent || sent.rooms !== '45' || sent.city !== 'Ghent') throw new Error('sign-up did not post the form');
+    if (!(await pg.isVisible('#doneBox'))) throw new Error('no "check your inbox" panel');
+  });
+  await page(browser, 'hotel dashboard: free trial card (monthly / yearly)', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, legal: { complete: true }, billing: { status: 'none', self_signup: true, page_live: false, trialed: false, rooms: 45, band: 'r60', band_label: '21–60 rooms', vat_rate: 21, year_months: 10, trial_days: 14, terms: { plan: 'r60', monthly_cents: 7900 } } }; renderBilling(); });
+    if (!/Start your 14-day free trial — 21–60 rooms/.test(await pg.textContent('#plans'))) throw new Error('trial panel / band missing');
+    // The app panel is hidden while signed out: drive the controls from the page.
+    await pg.evaluate(() => { const r = document.querySelector('input[name="billIv"][value="year"]'); r.checked = true; r.onchange(); document.getElementById('startSub').click(); });
+    await pg.waitForTimeout(500);
+    const sent = posted.filter(b => b.action === 'start_checkout').pop();
+    if (!sent || sent.interval !== 'year') throw new Error('checkout did not carry the yearly choice');
+    await pg.evaluate(() => { DATA.billing = Object.assign(DATA.billing, { status: 'trialing', interval: 'year', trial_ends_at: '2030-01-08T00:00:00Z', page_live: true }); renderBilling(); });
+    if (!/Free trial running/.test(await pg.textContent('#plans'))) throw new Error('trialing state missing');
+    await pg.evaluate(() => { DATA.billing.answers_month = 412; DATA.billing.fair_use = 900; renderBilling(); });
+    if (!/412 of 900 included/.test(await pg.textContent('#billInfo'))) throw new Error('AI answers this month missing');
+  }, { mobile: false });
+  await page(browser, 'hotel guest page: paused notice', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => showPaused('Nightly Hotel'));
+    const t = await pg.textContent('#pausedOv');
+    if (!/not available/.test(t)) throw new Error('paused overlay missing');
+  });
+  await page(browser, 'hotel pricing: yearly switch', '/hotels/pricing.html', async pg => {
+    await pg.click('.ivt button[data-iv="year"]');
+    const t = await pg.textContent('#bands');
+    if (!/\/yr/.test(t)) throw new Error('yearly prices not shown');
+  });
+  await page(browser, 'hotel invoice: reverse charge (0%) with the legal mention', '/hotels/invoice.html?id=1', async pg => {
+    const t = await pg.textContent('#out');
+    if (!/Article 196/.test(t)) throw new Error('reverse-charge mention missing');
+    if (!/FR12345678901/.test(t)) throw new Error('buyer VAT number missing');
+    if (/21%/.test(t)) throw new Error('a 0% invoice shows 21%');
+    if (!/yearly subscription/.test(t)) throw new Error('yearly invoice described as monthly');
+  }, { session: true, apiStub: b => b.action === 'invoice' ? { ok: true, sellerReady: true,
+      seller: { name: 'ABSS Analytics', vat: 'BE0804852055', address: 'Brussels' },
+      buyer: { name: 'ACME SAS', address: '1 rue X, Lille', vat: 'FR12345678901', country: 'FR' },
+      invoice: { no: 'S-2026-0001', issued_at: '2026-12-08', paid_at: '2026-12-08', kind: 'subscription', interval: 'year',
+        net_cents: 79000, vat_cents: 0, gross_cents: 79000, vat_rate: 0, status: 'paid',
+        vat_mention: 'Reverse charge – Article 196, Directive 2006/112/EC' } } : null });
+  await page(browser, 'hotel dashboard: billing details country + reverse-charge price', '/hotels/dashboard.html', async pg => {
+    if (!(await pg.$('#lg-country option[value="FR"]'))) throw new Error('country select missing');
+    await pg.evaluate(() => { DATA = { ro: false, legal: { complete: true, country: 'FR', vat: 'FR12345678901', vat_verified: true }, billing: { status: 'none', vat_rate: 0, reverse_charge: true, rooms: 45, band: 'r60', band_label: '21–60 rooms', year_months: 10, trial_days: 14, terms: { plan: 'r60', monthly_cents: 7900 } } }; renderLegal(); renderBilling(); });
+    if (!/VIES/.test(await pg.textContent('#lg-vatnote'))) throw new Error('VIES note missing');
+    const t = await pg.textContent('#plans');
+    if (!/79,00 \/ month excl\. VAT \(reverse charge\)/.test(t)) throw new Error('0% price label wrong: ' + t.slice(0, 120));
+  }, { mobile: false });
+  // Card checkout in EUR outside Belgium (2026-12-09, uk-eur-billing; backend checkout-payment.js + vat.js):
+  // a UK company (no VAT number needed) sees "no Belgian VAT" (never "reverse charge") and pays by card;
+  // a Belgian hotel keeps the Bancontact text. start_checkout is stubbed — no payment is ever created.
+  await page(browser, 'hotel dashboard: UK company — card checkout in EUR, no Belgian VAT (stubbed)', '/hotels/dashboard.html', async pg => {
+    if (!(await pg.$('#lg-country option[value="GB"]'))) throw new Error('United Kingdom missing from the country select');
+    await pg.evaluate(() => { DATA = { ro: false, legal: { complete: true, country: 'GB', vat: '', name: 'Nightly Test Ltd', address: '1 Test Street, London' },
+      billing: { status: 'none', self_signup: true, trialed: false, vat_rate: 0, reverse_charge: false, vat_code: 'outside_eu_b2b', checkout_method: 'creditcard',
+        rooms: 45, band: 'r60', band_label: '21–60 rooms', year_months: 10, trial_days: 14, terms: { plan: 'r60', monthly_cents: 7900 } } }; renderLegal(); renderBilling(); });
+    if (!/optional/.test(await pg.textContent('#lg-vatnote'))) throw new Error('UK VAT-number note missing');
+    const t = await pg.textContent('#plans');
+    if (!/by card, in euros \(EUR\)/.test(t)) throw new Error('card checkout text missing: ' + t.slice(0, 160));
+    if (!/no Belgian VAT/.test(t) || /reverse charge|Bancontact|SEPA/i.test(t)) throw new Error('UK VAT / payment words wrong: ' + t.slice(0, 160));
+    if (!/€ 79,00 \/ month excl\. VAT \(no Belgian VAT — outside Belgium\)/.test(t)) throw new Error('UK price label wrong');
+    await pg.evaluate(() => document.getElementById('startSub').click());
+    await pg.waitForTimeout(500);
+    if (!posted.length || posted[posted.length - 1].action !== 'start_checkout') throw new Error('checkout not started (stubbed)');
+    await pg.evaluate(() => { DATA.legal.country = 'BE'; DATA.billing = Object.assign(DATA.billing, { vat_rate: 21, vat_code: 'be', checkout_method: 'bancontact' }); renderBilling(); });
+    const be = await pg.textContent('#plans');
+    if (!/\(Bancontact\)/.test(be) || /by card/.test(be)) throw new Error('Belgian checkout text changed');
+  }, { mobile: false });
+  await page(browser, 'apartment dashboard: card checkout in EUR outside Belgium', '/apartments/dashboard.html', async pg => {
+    const fr = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, billing: { billing_status: 'none' }, vat: { rate: 0, reverse_charge: true, code: 'reverse_charge' }, checkout_method: 'creditcard' });
+      return document.getElementById('billing').textContent; });
+    if (!/Payment by card, in euros \(EUR\)/.test(fr)) throw new Error('card note missing (EU host)');
+    if (!/reverse charge/.test(fr)) throw new Error('EU 0% words missing');
+    const uk = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, billing: { billing_status: 'none' }, vat: { rate: 0, reverse_charge: false, code: 'outside_eu_b2b' }, checkout_method: 'creditcard' });
+      return document.getElementById('billing').textContent; });
+    if (!/no Belgian VAT/.test(uk) || /reverse charge/i.test(uk)) throw new Error('UK host VAT words wrong');
+    const be = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, billing: { billing_status: 'none' }, vat: { rate: 21, reverse_charge: false, code: 'be' }, checkout_method: 'bancontact' });
+      return document.getElementById('billing').textContent; });
+    if (/by card/.test(be) || !/\+ VAT/.test(be)) throw new Error('Belgian billing step changed');
+  });
+  // URL importer drafts (backend url-importer-draft, 2026-12-15): a hotel link → the hotel sign-up, pre-filled (no
+  // apartment draft); an apartment link → the editor, filled, with the detected type noted. Answers stubbed.
+  await page(browser, 'apartment dashboard: import a hotel / an apartment link (stubbed)', '/apartments/dashboard.html', async pg => {
+    await pg.evaluate(() => { openImportModal(); document.getElementById('impUrl').value = 'https://hotel-nightly.example/'; document.getElementById('impGo').click(); });
+    await pg.waitForTimeout(600);
+    const href = await pg.$eval('#impHotelGo', a => a.getAttribute('href')).catch(() => null);
+    if (!href || !/^\/hotels\/apply\.html\?name=Nightly%20Hotel&city=Ghent&rooms=24&website=/.test(href)) throw new Error('hotel hand-off link: ' + href);
+    if (!(await pg.evaluate(() => document.getElementById('impModal').classList.contains('on')))) throw new Error('modal closed on a hotel link');
+    if (await pg.isVisible('#editor')) throw new Error('an apartment editor opened for a hotel');
+    await pg.evaluate(() => { document.getElementById('impUrl').value = 'https://lofts-nightly.example/'; document.getElementById('impGo').click(); });
+    await pg.waitForTimeout(600);
+    if ((await pg.inputValue('#f_name')) !== 'Nightly Lofts') throw new Error('apartment draft not applied');
+    if (!/serviced apartments/.test(await pg.textContent('#edMsg'))) throw new Error('detected type not noted');
+    return 'hotel → sign-up · apartment → editor';
+  }, { mobile: false, apiStub: b => b.action !== 'import_listing' ? null : /hotel-nightly/.test(b.url)
+      ? { ok: true, kind: 'hotel', type: 'hotel', saved: false, draft: { vertical: 'hotel' }, hotel: { name: 'Nightly Hotel', city: 'Ghent', rooms: 24, website: 'https://hotel-nightly.example' } }
+      : { ok: true, kind: 'apartment', type: 'serviced_apartments', fetched: true, fields: 1, proposal: { name: 'Nightly Lofts', area: 'Ghent', welcome: { checkout: 'By 10:00' } }, draft: { vertical: 'apartment' } } });
+  // Instant hotel previews (backend hotel-instant-preview, 2026-12-18): a preview's guest page shows "Make it yours" (→ the
+  // sign-up, pre-filled) instead of the marketing ribbon; past its 7 days (410) an "expired" screen links a new preview.
+  const PV_APPLY = 'https://theshou.com/hotels/apply?name=Nightly%20Preview%20Hotel&city=Ghent&website=https%3A%2F%2Fnightly-preview.example';
+  await page(browser, 'hotel guest page: instant preview + expired (stubbed)', '/hotels/sample.html?slug=try-nightly-preview-abc123', async pg => {
+    await need(pg, '#pvBar', 'preview bar');
+    if (!(await pg.isVisible('#pvBar'))) throw new Error('preview bar hidden');
+    const href = await pg.$eval('#pvMine', a => a.getAttribute('href'));
+    if (href !== PV_APPLY.replace('https://theshou.com', '')) throw new Error('Make it yours → ' + href);
+    if ((await pg.textContent('.hname')) !== 'Nightly Preview Hotel') throw new Error('hotel name not applied');
+    const robots = await pg.$eval('meta[name="robots"]', m => m.content);
+    if (!/noindex/.test(robots)) throw new Error('robots ' + robots);
+    if (await pg.$('#pausedOv')) throw new Error('a live preview shows the expired screen');
+    return 'bar + Make it yours';
+  }, { apiStub: b => b.action === 'public_content' ? { ok: true, hotel: { name: 'Nightly Preview Hotel', city: 'Ghent', lat: 51.05, lng: 3.72,
+      country: 'BE', tz: 'Europe/Brussels', website: 'https://nightly-preview.example', picks: {}, branding: {}, services: [], extras: [], info: [], rooms: [],
+      preview: { expiresAt: new Date(Date.now() + 5 * 864e5).toISOString(), apply: PV_APPLY } } } : null });
+  await page(browser, 'hotel guest page: expired instant preview (410, stubbed)', '/hotels/sample.html?slug=try-nightly-gone-abc123', async pg => {
+    await need(pg, '#pausedOv', 'expired screen');
+    const t = await pg.textContent('#pausedOv');
+    if (!/expired|expiré|verlopen|abgelaufen|caducado|scaduta|минув/.test(t)) throw new Error('not the expired text: ' + t.slice(0, 80));
+    const again = await pg.$eval('#pvAgain', a => a.getAttribute('href'));
+    if (again !== 'https://theshou.com/hotels#try') throw new Error('new preview link ' + again);
+  }, { apiStub: b => b.action === 'public_content' ? { _status: 410, error: 'expired', expired: true, name: 'Nightly Gone Hotel' } : null });
+  const signups0 = posted.filter(b => b.action === 'signup').length;
+  await page(browser, 'hotel sign-up: pre-filled from a listing import', '/hotels/apply.html?name=Nightly%20Hotel&city=Ghent&rooms=24&website=https%3A%2F%2Fhotel-nightly.example', async pg => {
+    const v = await pg.evaluate(() => ['hotelName', 'city', 'rooms', 'website'].map(id => document.getElementById(id).value).join('|'));
+    if (v !== 'Nightly Hotel|Ghent|24|https://hotel-nightly.example') throw new Error('prefill: ' + v);
+    if (posted.filter(b => b.action === 'signup').length !== signups0) throw new Error('a sign-up was sent');
+  });
+  await page(browser, 'hotel dashboard: fill the page from the website (stubbed)', '/hotels/dashboard.html', async pg => {
+    if (!(await pg.isVisible('#setupCard'))) throw new Error('quick-setup card hidden on an empty page');
+    await pg.click('#su_go'); await pg.waitForTimeout(500);
+    const ids = await pg.$$eval('#su_out input[type=checkbox]', x => x.map(e => e.id).join(','));
+    if (ids !== 'su_photo,su_logo,su_info,su_pin') throw new Error('draft rows: ' + ids);
+    await pg.click('#su_apply'); await pg.waitForTimeout(700);
+    const info = await pg.evaluate(() => collectInfo());
+    if (info.checkin !== 'From 15:00' || (await pg.inputValue('#f_photo')) !== 'https://example.com/hero.jpg') throw new Error('draft not applied to the editors');
+    const picks = await pg.evaluate(() => collectPicks());
+    if (!picks.dinner || !picks.dinner.length) throw new Error('nearby suggestions not added');
+  }, { session: true, apiStub: b => b.action === 'me' ? { ok: true, admin: false,
+      hotel: { id: 1, name: 'Nightly Hotel', portal_slug: 'nightly-hotel', website: 'https://example.com', contacts: [], content: {}, branding: {} },
+      billing: { status: 'none', rooms: 45, vat_rate: 21 }, legal: {}, invoices: [], questions: { total: 0, intents: [], langs: [] } }
+    : b.action === 'site_setup' ? { ok: true, source: 'schema.org', site: { name: 'Nightly Hotel' }, draft: { info: { checkin: 'From 15:00', checkout: 'Until 11:00' },
+      photos: ['https://example.com/hero.jpg'], logos: ['https://example.com/logo.png'], lat: 50.85, lng: 4.35, address: 'Grand-Place 1, 1000 Brussels' } }
+    : b.action === 'suggest_nearby' ? { ok: true, lat: 50.85, lng: 4.35, suggestions: { dinner: [{ n: 'Nightly Bistro', lat: 50.851, lng: 4.351, dist: '120 m' }] } }
+    : null });
+  await page(browser, 'hotel dashboard: your hotels — list, copy settings (stubbed)', '/hotels/dashboard.html', async pg => {
+    pg.on('dialog', d => d.accept());
+    const list = (await pg.textContent('#grpList')).replace(/\s+/g, ' ');
+    if (!/Nightly Hotel A/.test(list) || !/Nightly Hotel B/.test(list) || !(await pg.$('[data-open="2"]'))) throw new Error('group list wrong: ' + list.slice(0, 120));
+    await pg.evaluate(() => { document.querySelector('#grpParts input[value=look]').checked = true; document.querySelector('#grpTargets input[value="2"]').checked = true; document.getElementById('grpCopyBtn').click(); });
+    await pg.waitForTimeout(500);
+    const sent = posted.filter(b => b.action === 'copy_to').pop();
+    if (!sent || sent.parts.join() !== 'look' || sent.targetIds.join() !== '2') throw new Error('copy_to not sent right');
+    if (!(await pg.$('#ga_name'))) throw new Error('add-a-hotel form missing');
+  }, { session: true, mobile: false, apiStub: b => b.action === 'me' ? { ok: true, admin: false,
+      hotel: { id: 1, name: 'Nightly Hotel A', portal_slug: 'nightly-a', contacts: [], content: { picks: { dinner: [{ n: 'x' }] } }, branding: { photo: 'https://example.com/p.jpg' } },
+      billing: { status: 'trialing' }, legal: {}, invoices: [], questions: { total: 0, intents: [], langs: [] } }
+    : b.action === 'my_hotels' ? { ok: true, hotels: [{ id: 1, name: 'Nightly Hotel A', city: 'Ghent', billing_status: 'trialing', current: true }, { id: 2, name: 'Nightly Hotel B', city: 'Bruges', billing_status: 'none', current: false }] }
+    : b.action === 'copy_to' ? { ok: true, updated: [2] } : null });
+  await page(browser, 'hotels landing: every link stays on theshou.com', '/hotels.html', async pg => {
+    const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
+    if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));
+  });
+  await browser.close(); srv.close();
+
+  const failed = results.filter(r => !r.ok);
+  const out = `### Page render smoke — ${failed.length ? failed.length + ' failed' : 'all passed'}\n\n| | Page | Time | Note |\n|---|---|---|---|\n` +
+    results.map(r => `| ${r.ok ? '✅' : '❌'} | ${r.name} | ${r.ms} ms | ${String(r.note).replace(/\|/g, '/')} |`).join('\n') + '\n';
+  console.log(out);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out);
+  process.exit(failed.length ? 1 : 0);
+})();

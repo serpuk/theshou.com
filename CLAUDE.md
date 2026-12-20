@@ -128,6 +128,119 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   language) and the events abroad (`/e/<slug>`). The static sitemap.xml file is gone; add a new page in the backend's
   `theshouPageUrls`. robots.txt lists both.
 
+## Hotels + apartments live here (2026-12-20, owner: "all pages should be on theshou.com")
+Every page of Shou for hotels and Shou for apartments moved from shou-landing (shou.be) to this repo; shou.be redirects
+(301, path + query kept) `/hotels/*` (except the internal sales CRM `/hotels/crm`), `/apartments/*` and `/hosts` here.
+- Hotels: `hotels.html` (/hotels, the landing; shou.be's old /hotels/offer → here), `hotels/apply|pricing|dashboard|thanks|invoice|flyer|flyer-sample|sample.html`;
+  a guest page = `/hotels/<slug>` → `hotels/sample.html?slug=` (vercel.json rewrite; samples, instant previews, every real hotel).
+- Apartments: `apartments.html` (/apartments = the old shou.be/hosts; /hosts and /apartments/offer redirect to it), `apartments/*.html`
+  (dashboard, pricing, examples, start, preview, demo-generator, flyer, invoice, billing-test, sample, u = `/apartments/u/<slug>`), `apartments/img|video`.
+- Shared: `assets/stay-planner.js|css` (planner of BOTH guest pages), `assets/shou-analytics.js` (Vercel Web Analytics — needs Web Analytics
+  switched on for this Vercel project, else it loads nothing), `assets/shou-consent.js` (Meta Pixel, ONLY after Accept, apartment pages),
+  `img/` stock photos of the dashboards' theme pickers, `terms.html`, `privacy-guests.html` (the services' privacy notice, from shou.be's;
+  `privacy.html` points to it). The hit counter is on the public ones (not dashboards / invoices / flyers).
+- X-Frame-Options is SAMEORIGIN (+ CSP frame-ancestors 'self'): the apartment preview and the dashboards frame their own guest pages.
+- **Never link a shou.be page from these pages** (Belgian events on the guest pages come from the API, not shou.be links). Email addresses
+  (hotels@ / apartments@shou.be) stay. Nightly (`.github/workflows/nightly-pages.yml`, 01:52 UTC): `check-pages.js` (inline scripts, JSON-LD,
+  apartments u.html / sample.html drift, no shou.be link on a hotel / apartment page) + `render-smoke.js` (the hotel / apartment checks moved
+  from shou-landing: guest pages, dashboards, sign-up, pricing, invoices — reads from production, every write stubbed).
+- Sign-ins are per site: a manager signed in on shou.be signs in once more here (the old dashboard URL redirects).
+
+## Hotel + apartment page notes (moved from shou-landing CLAUDE.md, 2026-12-20)
+Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `/apartments`; "verify on shou.be" = verify on theshou.com).
+
+### Map (pages moved from shou-landing)
+- `apartments/` — `u.html` (guest guide, `/apartments/u/<slug>`), `sample.html`
+  (**byte-for-byte mirror of u.html** on the sample unit — change both identically),
+  `dashboard.html` (host editor, draft/publish, billing), `pricing.html`,
+  `examples.html`, `flyer.html` (printable guest card), `preview.html`, `start.html`.
+- `hotels/` — `sample.html` (guest page for every `/hotels/<slug>`), `dashboard.html`,
+  `offer.html`, `pricing.html`, `apply.html`, `flyer.html`.
+- `assets/stay-planner.js` + `assets/stay-planner.css` — **"Plan my stay"** (hotel-stay-planner, 2026-12-18): ONE day-by-day
+  planner (what's on + forecast + picks, who's travelling, shareable / printable `?view=plan`, 7-language strings in
+  `StayPlanner.STR`) moved verbatim out of apartments/u.html; `StayPlanner.create(ctx)` takes the page's unit / picks / extras /
+  events / weather and its card / map helpers. The apartments guide (u.html + sample.html: the `SPL` shim where the code was,
+  behaviour checked identical before / after) and the hotel guest page (`SPH`: third tab "Plan my stay", the hotel's picks +
+  Viator tours in the afternoon, its extras on the arrival / departure day open the request form) load it. Hotel AI day summary
+  = backend hotel-portal `plan_summary` (counted in the hotel's AI fair use); a hotel hides the tab with the dashboard switch
+  (public_content `planner: false`). Render checks: the "Plan my stay" planner (shared script) on both pages, the
+  standalone planner and the dashboard switch; check-pages.js compiles every `assets/*.js`.
+- `assets/shou-analytics.js` — cookieless Vercel Web Analytics + `shouEvent(name, data)`
+  (max 2 properties per event). `assets/shou-consent.js` — consent-gated Meta Pixel.
+  Analytics before 2026-11-09 is mostly bots (Tencent Cloud "Singapore", 96% Windows desktop);
+  judge real traffic by Belgium + referrers. Since 2026-11-09 backend `/e/` event pages don't load it.
+  Since 2026-12-14 (traffic-counter) they carry the backend's own cookieless counter instead (shou-backend `api/hit.js`, a
+  < 1 kB script in share.js; daily counts per page + referrer host in Redis, admin "Traffic"); privacy.html Section 9 says so.
+
+### Conventions (moved from shou-landing)
+- Guest pages speak 7 languages (en, fr, nl, de, es, it, uk); marketing pages use
+  `data-i` keys with `[fr, nl]` dictionaries. Add strings for every language.
+- Never hard-code apartment prices: read `GET /api/apt?pricing=1` (with the page's
+  `PRICING_FALLBACK`); prices live in the backend's `apt-pricing.js`.
+- Hotel prices are room bands (one plan, priced by rooms; 2026-11-24): read `GET /api/hotel-portal?pricing=1`
+  (`hotels/pricing.html`, `offer.html`, `dashboard.html`, `crm.html` keep only fallbacks); they live in the backend's
+  `hotel-pricing.js`. The old Lite / Pro / Enterprise tiers and "first month free" are gone (14-day trial now).
+- **Hotels are self-service (2026-11-24, no human validation):** `hotels/apply.html` is the SIGN-UP form (backend
+  `hotel-portal` `signup` → account + sign-in link); the dashboard's Subscription card starts the 14-day free trial
+  (monthly or yearly; €1 Bancontact check, refunded), shows trial dates, changes the room count and cancels. A
+  self-service hotel's guest page (`sample.html`) shows a neutral "not available" overlay (`showPaused`) until the
+  trial runs; its own manager (dashboard session in localStorage) can preview it.
+  **Instant previews (2026-12-18, hotel-instant-preview):** theshou.com/hotels' "Paste your hotel's website" box makes a 7-day
+  preview hotel (backend hotel-portal `try_preview`, slug `try-…`); `sample.html` shows it like any hotel, with the ribbon
+  turned into "Preview of your guest page — disappears on <date> · Make it yours →" (`#pvBar`, from public_content `preview`;
+  the link = hotels/apply pre-filled) and, past its 7 days (410), the paused overlay with "This preview has expired" + a link
+  to make a new one (`PV_GONE`). Render checks "hotel guest page: instant preview + expired (stubbed)" and "…(410, stubbed)"
+  (a fixture's `_status` sets its HTTP status in render-smoke.js).
+  **Outside Belgium (2026-12-09, uk-eur-billing):** the backend says `checkout_method` ('creditcard' outside Belgium
+  with its `vat_policy` switch on) and the VAT treatment (`vat_code` / `vat.code`): both dashboards then say the €1
+  check is paid by card in euros (EUR), and a UK company (country "United Kingdom" in the hotel select, VAT number
+  optional) reads "no Belgian VAT (outside Belgium)" — never "reverse charge". Belgium keeps the Bancontact text.
+  Render checks: "hotel dashboard: UK company…" and "apartment dashboard: card checkout…".
+- Copy features between apartments and hotels **verbatim** and rebind names
+  ("port, don't adapt"), so the two pages stay alike.
+- The printed guest card only promises features every plan has.
+
+### Concierge QA (moved from shou-landing with .github/qa)
+- **Concierge QA** (2026-11-27, `.github/qa/`, Actions → "Concierge QA", by hand only, never nightly): asks the guest
+  pages questions in 8 languages and scores them (`score.js`): facts / picks answered without the paid search, events
+  in the asked window and ≤ 25 km, reply in the guest's language (a Portuguese question on an English page →
+  Portuguese), no prompt leak. Hotel set: `hotels/sample.html` (sample-hotel, facts from `FIXTURE`), 101 questions,
+  ~60 searches. Apartment set (`--page=apartment`): `apartments/sample.html` (shou-sample, welcome book from
+  `APT_FIXTURE`), 49 questions, ~16 searches. ≈ €0.40–0.65 for both (`x-shou-caller: qa` → `search_src:qa`);
+  `--only=info|pick` is free, `--id=<id>` re-asks one question. Fails below 90%. First runs 2026-11-27: hotel 100/100,
+  apartment 49/49 after fixing the intent routers (German "auschecken" / "parken", "where can I park", a hotel bakery
+  intent, "leave my luggage" ≠ check-out). Add a question when a guest-page intent changes; the pure scoring tests
+  run in the nightly static job.
+  **Abroad set** (2026-12-08, `--page=hotel-abroad`, theshou plan I6): 32 London / Paris questions in EN + FR (`ABROAD_QUESTIONS`:
+  tonight / weekend / week / a weekday, kids, rain, "open now", and 4 `honest` ones where nothing should match), scored by
+  `scoreAbroad`: the usual window / 25 km / language checks in the CITY's own day (`localDay`), plus no Belgian event
+  (`isBelgianEvent`: country BE, a Belgian city, a shou.be link), the asked country, no "Belgium" / shou.be link in the reply,
+  and an honest "nothing listed" for `honest` questions. `ABROAD_HOTELS` = `sample-london` / `sample-paris`
+  (owner's picks 2026-12-08: invented "Sample Hotel London" / "Sample Hotel Paris", created by shou-backend
+  `seed-sample-hotels-abroad.js --write`); the runner first reads each one's `public_content` and refuses (nothing asked) unless it
+  loads with its city's country (~30 paid searches a run).
+
+### Hotel "Book direct next time" (2026-12-17, hotel-book-direct)
+- `hotels/dashboard.html` (Before arrival → After the stay): booking link (https), code, note → sent with `save_after` as `bookDirect`;
+  "Book-direct link" in the group copy options (`GRP_PARTS` `bookdirect`). `hotels/sample.html`: `#fbBook` in the after-stay form
+  ("Loved your stay? Book direct next time" + code + button) and `#bdFoot` small in the footer, only when public_content has
+  `bookDirect` (`BOOKD`, `BD_L` 7 languages); new tab, rel noopener. Render checks in render-smoke.js.
+
+### Hotel "Thank the team" (2026-12-17, hotel-thank-team)
+- `hotels/sample.html`: a "Thank the team" card (`#thxCard`, 💐) + form (`#thxModal`: team chips, optional first name, ≤ 280
+  characters) shown only when public_content has `thanks` (the hotel switched it on); also a link in the after-stay feedback form
+  (`#fbThx`). Posts `guest_request` kind `thanks` (backend api/_shared/hotel-thanks.js). 7 languages (`THX_L`, `THX_TEAM`).
+  No "tip" wording or amount on the guest page, except "Leave a tip" where the hotel set a tip link (below).
+- `hotels/dashboard.html`: "Team thanks" card (`#thxCard` there): on/off, team names / hide, this month's counts per team / name,
+  latest messages (escaped), and one line "Digital tips for your team — coming soon · Join the Tip & Shou list" (tipshou.com).
+  Saved with the global Save (`saveThanks` in the chain). Render checks in `.github/nightly/render-smoke.js`.
+- **Tips through the hotel's own provider (2026-12-18, step 1):** the dashboard's Team thanks card takes a tip link per team
+  (`data-thu`) and up to 30 people (first name, team, own tip link, hide; `thPeopleRender` / `thPeopleRead`), saved in `save_thanks`,
+  and shows "Taps on Leave a tip" per team / name. The guest page's thanks form shows person chips for the picked team and
+  "Leave a tip" (`#thxTip`, the person's link else the team's, new tab, noopener, the provider's host named in `#thxVia`, `THX_TIP`
+  7 languages); a tap posts `guest_request` kind `tip_tap`. Card title "Thank & tip the team" only when a link exists. Shou never
+  handles the money; never an amount on the guest page. Render checks: "Leave a tip" + the Team thanks panel.
+
 ## Rules
 - Static HTML, no build step. Vercel project serves the repo root (`vercel.json`: clean URLs,
   www → apex redirect, security headers).

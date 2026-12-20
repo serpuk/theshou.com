@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — Guest Companion for Serviced Apartments · shou</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="Pricing for shou — the guest companion for serviced apartments. Basic €9.90 or Advanced €19 per apartment per month, less from the 3rd and 10th apartment. Unlimited guests, no booking commission. 14 days free, + VAT, cancel anytime.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Pricing — Guest Experience Platform · shou">
+<meta property="og:description" content="Basic €9.90 · Advanced €19 per apartment per month, less from the 3rd apartment. One QR code: welcome book, AI concierge, live events, stay planner, 7 languages. 14 days free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theshou.com/apartments/pricing">
+<meta property="og:image" content="https://theshou.com/og.jpg">
+<link rel="canonical" href="https://theshou.com/apartments/pricing">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Service","name":"shou for apartments","serviceType":"Guest companion for serviced apartments","provider":{"@type":"Organization","name":"shou","url":"https://theshou.com"},"areaServed":"BE","url":"https://theshou.com/apartments/pricing",
+ "offers":[
+  {"@type":"Offer","name":"Basic","description":"Welcome book + AI concierge, per apartment per month (+ VAT). Lower from the 3rd and 10th apartment.","url":"https://theshou.com/apartments/pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":9.90,"priceCurrency":"EUR","unitText":"apartment per month","valueAddedTaxIncluded":false}},
+  {"@type":"Offer","name":"Advanced","description":"All five guest tabs: welcome book, AI concierge, this week's events, plan my stay, enhance your stay — per apartment per month (+ VAT). Lower from the 3rd and 10th apartment.","url":"https://theshou.com/apartments/pricing","priceSpecification":{"@type":"UnitPriceSpecification","price":19.00,"priceCurrency":"EUR","unitText":"apartment per month","valueAddedTaxIncluded":false}}
+ ]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15101b; --text:#1a1622; --text-soft:#5b5566; --text-dim:#8a8494;
+    --bg:#ffffff; --panel:#ffffff; --panel-soft:#faf8fc; --line:rgba(20,16,30,0.10);
+    --pink:#ff3d8b; --orange:#ff9b3d; --cyan:#0e9a8d; --violet:#9b5cff;
+    --grad:linear-gradient(105deg,var(--pink),var(--orange));
+    --shadow:0 1px 3px rgba(20,16,30,.06);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;line-height:1.6}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.015em;line-height:1.1;color:var(--ink)}
+  a{color:inherit}
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 560px at 14% -8%, rgba(255,61,139,0.06), transparent 60%),
+      radial-gradient(720px 540px at 98% 0%, rgba(255,155,61,0.05), transparent 58%),
+      radial-gradient(900px 700px at 50% 122%, rgba(70,224,210,0.05), transparent 62%);}
+  .wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 24px}
+  section{position:relative;z-index:2;padding:60px 0}
+
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(255,255,255,0.82);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:'Fraunces',serif;font-weight:700;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;letter-spacing:-0.02em}
+  .brand small{font-family:'Inter';font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim);margin-left:9px}
+  .nav-links{display:flex;align-items:center;gap:20px}
+  .nav-links a.txt{font-size:14px;font-weight:600;color:var(--text-soft);text-decoration:none}
+  .nav-links a.txt:hover{color:var(--pink)}
+  .nav-cta{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none;transition:transform .15s,filter .2s;white-space:nowrap;box-shadow:0 6px 16px -6px rgba(255,61,139,.5)}
+  .nav-cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
+
+  .btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15.5px;padding:15px 26px;border-radius:14px;text-decoration:none;cursor:pointer;border:none;transition:transform .15s,filter .2s,border-color .2s}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 24px -10px rgba(255,61,139,.55)}
+  .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:rgba(255,61,139,0.55);color:var(--pink);transform:translateY(-1px)}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-soft);border:1px solid var(--line);border-radius:999px;padding:7px 15px;background:#fff}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--grad);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,61,139,.5)}70%{box-shadow:0 0 0 8px rgba(255,61,139,0)}100%{box-shadow:0 0 0 0 rgba(255,61,139,0)}}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  .phead{text-align:center;max-width:720px;margin:0 auto;padding:56px 0 4px}
+  .phead h1{font-size:clamp(34px,5.4vw,54px);margin:20px 0 14px}
+  .phead p{color:var(--text-soft);font-size:18px}
+
+  .promo{max-width:820px;margin:26px auto 0;display:flex;gap:14px;align-items:flex-start;
+    background:linear-gradient(120deg,rgba(255,61,139,.09),rgba(255,155,61,.07));
+    border:1px solid rgba(255,61,139,.28);border-radius:16px;padding:16px 20px}
+  .promo .em{font-size:22px;line-height:1;flex:none}
+  .promo p{color:var(--text-soft);font-size:14.5px}
+  .promo b{color:var(--ink)}
+
+  /* Tiers */
+  .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1120px;margin:44px auto 0;align-items:stretch}
+  .tier{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .tier.feat{background:linear-gradient(170deg,rgba(255,61,139,.08),rgba(255,155,61,.05));border-color:rgba(255,61,139,.32);box-shadow:0 24px 60px -30px rgba(255,61,139,.42)}
+  .tbadge{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(14,154,141,.35);border-radius:999px;padding:5px 12px;background:#fff;margin-bottom:16px}
+  .tbadge.pink{color:var(--pink);border-color:rgba(255,61,139,.35)}
+  .tbadge.violet{color:var(--violet);border-color:rgba(155,92,255,.35)}
+  .tname{font-size:20px;margin-bottom:2px}
+  .tpos{color:var(--text-dim);font-size:12.5px;letter-spacing:.02em;margin-bottom:16px}
+  .tprice{font-family:'Fraunces';font-size:42px;font-weight:600;line-height:1;color:var(--ink)}
+  .tprice .cur{font-size:24px;vertical-align:top;margin-right:2px}
+  .tprice .permo{font-family:'Inter';font-size:16px;font-weight:500;color:var(--text-soft)}
+  .tprice.custom{font-size:30px}
+  .tfree{color:var(--cyan);font-size:13px;font-weight:700;margin-top:8px}
+  .tper{color:var(--text-dim);font-size:12.5px;font-weight:600;margin-top:6px}
+  .tyear{font-size:12px;color:var(--text-dim);margin-top:5px}
+  .tyear b{color:#1a8f5a;font-weight:700}
+  /* comparison table */
+  .cmp-sec{max-width:820px;margin:0 auto}
+  .cmp-sec h2{text-align:center;font-size:clamp(26px,4vw,36px);margin-bottom:8px}
+  .cmp-sec .lead{text-align:center;color:var(--text-soft);font-size:16px;margin-bottom:28px}
+  .cmp-wrap{overflow-x:auto}
+  .cmp{width:100%;min-width:520px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .cmp th,.cmp td{padding:14px 14px;text-align:center;font-size:14px;border-bottom:1px solid var(--line)}
+  .cmp thead th{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--text-soft);background:var(--panel-soft)}
+  .cmp th.feat,.cmp td.feat{text-align:left;font-weight:600;color:var(--ink)}
+  .cmp .shou{background:linear-gradient(180deg,rgba(255,61,139,.07),rgba(255,155,61,.03))}
+  .cmp thead th.shou{color:var(--pink);font-size:15px}
+  .cmp tbody tr:last-child td{border-bottom:none}
+  .yes{color:var(--cyan);font-weight:800}
+  .no{color:#c9c3d0;font-weight:700}
+  .lim{color:var(--text-dim);font-size:12.5px;font-weight:600}
+  .tier ul{list-style:none;margin:20px 0 22px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .tier li{font-size:13.5px;color:var(--text-soft);padding-left:22px;position:relative}
+  .tier li::before{content:'✓';position:absolute;left:0;color:var(--cyan);font-weight:800}
+  .tier li b{color:var(--ink);font-weight:600}
+  .tier .btn{width:100%;justify-content:center;margin-top:auto;font-size:14.5px;padding:13px 20px}
+  .monthly-line{max-width:820px;margin:28px auto 0;text-align:center;color:var(--text-soft);font-size:15.5px;line-height:1.6}
+  .monthly-line b{color:var(--ink)}
+  .includes{max-width:860px;margin:40px auto 0;text-align:center}
+  .inc-lbl{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px}
+  .inc-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .inc{font-size:14px;font-weight:600;color:var(--text-soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;box-shadow:var(--shadow)}
+  .inc b{color:var(--cyan);margin-right:2px}
+
+  .faq{max-width:760px;margin:0 auto}
+  .faq h2{text-align:center;font-size:clamp(26px,4vw,36px);margin-bottom:30px}
+  .faq details{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+  .faq summary{list-style:none;cursor:pointer;padding:18px 22px;font-weight:600;font-size:16px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';font-size:22px;color:var(--pink);font-weight:400;transition:transform .2s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq .a{padding:0 22px 20px;color:var(--text-soft);font-size:15px}
+
+  .cta{text-align:center;max-width:640px;margin:0 auto}
+  .cta h2{font-size:clamp(26px,4.4vw,40px);margin-bottom:14px}
+  .cta p{color:var(--text-soft);font-size:17px;margin-bottom:26px}
+
+  footer{position:relative;z-index:2;text-align:center;padding:40px 24px;color:var(--text-dim);font-size:13px;border-top:1px solid var(--line)}
+  footer a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--text-soft)}
+  .sep{margin:0 9px;opacity:.5}
+
+  .tiers.v2{grid-template-columns:1fr 1fr .85fr;max-width:1000px}
+  .tadd{font-size:12.5px;font-weight:700;color:var(--pink);margin:16px 0 -10px}
+  /* volume bands + calculator (pricing v2) */
+  .vol{max-width:820px;margin:46px auto 0}
+  .vol h2{text-align:center;font-size:clamp(24px,3.6vw,32px);margin-bottom:8px}
+  .vol .lead{text-align:center;color:var(--text-soft);font-size:15.5px;margin-bottom:22px}
+  .bands{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .bands th,.bands td{padding:13px 16px;font-size:14.5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+  .bands th:first-child,.bands td:first-child{text-align:left}
+  .bands thead th{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--text-soft);background:var(--panel-soft)}
+  .bands tbody tr:last-child td{border-bottom:none}
+  .bands td.adv,.bands th.adv{background:linear-gradient(180deg,rgba(255,61,139,.06),rgba(255,155,61,.03))}
+  .bands td b{color:var(--ink)}
+  .calc{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+  .calc-top{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between}
+  .calc-n{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)}
+  .calc-n button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font:inherit;font-size:18px;cursor:pointer;color:var(--ink)}
+  .calc-n button:disabled{opacity:.4;cursor:default}
+  .calc-n input{width:64px;text-align:center;font:inherit;font-size:18px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:6px 4px;font-variant-numeric:tabular-nums}
+  .ivt-row{display:inline-flex;gap:2px;background:var(--panel-soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .ivt-row button{font:inherit;font-size:13px;font-weight:700;border:none;background:transparent;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--text-soft)}
+  .ivt-row button.on{background:var(--ink);color:#fff}
+  .ivt-row .save{color:#1a8f5a;font-weight:700}
+  .ivt-row button.on .save{color:#8ff0bf}
+  .calc-res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .calc-box{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .calc-box.adv{border-color:rgba(255,61,139,.32);background:linear-gradient(170deg,rgba(255,61,139,.06),rgba(255,155,61,.04))}
+  .calc-box .nm{font-size:13px;font-weight:700;color:var(--text-soft)}
+  .calc-box .tot{font-family:'Fraunces';font-size:30px;font-weight:600;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums}
+  .calc-box .tot small{font-family:'Inter';font-size:14px;font-weight:500;color:var(--text-soft)}
+  .calc-box .per{font-size:12.5px;color:var(--text-dim);margin-top:2px}
+  .calc-note{font-size:13px;color:var(--text-dim);margin-top:12px;text-align:center}
+  @media(max-width:900px){ .tiers,.tiers.v2{grid-template-columns:1fr 1fr;max-width:640px} }
+  @media(max-width:520px){ .tiers,.tiers.v2{grid-template-columns:1fr;max-width:420px} .nav-links a.txt{display:none} .calc-res{grid-template-columns:1fr} }
+  /* Compact header on phones: the "shou" wordmark alone (as on /hosts) — the
+     descriptor + language switch + CTA overflowed a 375px screen by a few px. */
+  @media(max-width:480px){ .brand small{display:none} }
+  .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;margin-right:6px}
+  .langbtn{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--text-soft);background:transparent;border:none;padding:6px 10px;cursor:pointer;line-height:1}
+  .langbtn.on{background:var(--ink);color:#fff}
+  .langbtn:not(.on):hover{color:var(--ink)}
+  @media(max-width:520px){ .langbtn{padding:6px 8px;font-size:12px} }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="https://theshou.com">shou <small>for apartments</small></a>
+    <div class="nav-links">
+      <a class="txt" href="/apartments" data-i="pOverview">Overview</a>
+      <a class="txt" href="/apartments/examples" data-i="pExamples">Examples</a>
+      <a class="txt" href="https://discover.theshou.com" data-i="pGuides">Updates &amp; guides</a>
+      <div class="langsw" role="group" aria-label="Language"><button type="button" class="langbtn" data-lang="en">EN</button><button type="button" class="langbtn" data-lang="fr">FR</button><button type="button" class="langbtn" data-lang="nl">NL</button></div><a class="nav-cta" href="/apartments/dashboard" data-i="pStartFree">Start free →</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="phead">
+    <span class="eyebrow" data-i-html="pEyebrow"><span class="dot"></span>Guest experience platform</span>
+    <h1 data-i-html="pH1">The whole guest experience, <span class="grad-text">one subscription.</span></h1>
+    <p style="color:var(--ink);font-weight:500;font-size:18px;max-width:580px;margin:14px auto 0" data-i="pLead1">A multilingual guest companion that answers questions, cuts repetitive messages and helps guests discover your city — all through one QR code.</p>
+    <p style="margin-top:14px" data-i-html="pLead2">Priced <b>per apartment</b> — <b>unlimited guests</b>, no booking commission, no per-guest charge. Everything below is <b>+ VAT</b>, <b>14 days free</b>, cancel anytime.</p>
+  </div>
+
+  <div class="promo">
+    <span class="em">🎁</span>
+    <p data-i-html="pPromo"><b>Build your guide today. No payment needed to start.</b><br>
+    Sign up and build everything for free — you add a payment method only when you publish. Then you get <b>14 days of Advanced, free</b> — every tab — and choose the plan that continues afterwards. Cancel from your dashboard before the first payment and you’re never charged.</p>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section style="padding-top:20px"><div class="wrap">
+
+  <div class="tiers v2">
+
+    <!-- Basic -->
+    <div class="tier">
+      <span class="tbadge">Basic</span>
+      <h2 class="tname">Basic</h2>
+      <p class="tpos" data-i="bPos">Welcome book + AI concierge</p>
+      <div class="tprice"><span class="cur">€</span>9.90<span class="permo" data-i="pPermo"> /mo</span></div>
+      <div class="tper" data-i="pPerApt">per apartment · less from the 3rd</div>
+      <div class="tyear" data-i-html="bYear">or €99/yr per apartment · <b>2 months free</b></div>
+      <div class="tfree" data-i="pTFree">14 days free</div>
+      <ul>
+        <li data-i="bL1">Digital welcome book: Wi-Fi, check-in, house rules, your picks</li>
+        <li data-i="bL2">AI concierge that answers from your guide 24/7 — and knows what’s on nearby</li>
+        <li data-i-html="bL3"><b>7 languages</b>, auto-translated</li>
+        <li data-i="bL4">QR code, map links &amp; your brand</li>
+        <li data-i="bL5">Import from an Airbnb/Booking link</li>
+        <li data-i="bL6">Guest issue reporting + host inbox</li>
+      </ul>
+      <a class="btn btn-ghost" href="/apartments/dashboard?plan=basic" data-i="pStartFree">Start free →</a>
+    </div>
+
+    <!-- Advanced (featured) -->
+    <div class="tier feat">
+      <span class="tbadge pink" data-i="pAllTabs">All 5 tabs</span>
+      <h2 class="tname">Advanced</h2>
+      <p class="tpos" data-i="aPos">The whole guest experience</p>
+      <div class="tprice"><span class="cur">€</span>19<span class="permo" data-i="pPermo"> /mo</span></div>
+      <div class="tper" data-i="pPerApt">per apartment · less from the 3rd</div>
+      <div class="tyear" data-i-html="aYear">or €190/yr per apartment · <b>2 months free</b></div>
+      <div class="tfree" data-i="pTFree">14 days free</div>
+      <ul>
+        <li data-i-html="aL1"><b>Everything in Basic</b></li>
+        <li data-i-html="aL2"><b>This week</b> — live local events near the apartment</li>
+        <li data-i-html="aL3"><b>Plan my stay</b> — a day-by-day planner for each guest</li>
+        <li data-i-html="aL4"><b>Enhance your stay</b> — your extras, partner services, tours &amp; tickets</li>
+        <li data-i="aL5">The tab that earns: guests request your extras in a tap</li>
+      </ul>
+      <a class="btn btn-primary" href="/apartments/dashboard?plan=advanced" data-i="pStartFree">Start free →</a>
+    </div>
+
+    <!-- 25+ -->
+    <div class="tier">
+      <span class="tbadge violet" data-i="pBig">25+ apartments</span>
+      <h2 class="tname">Portfolio</h2>
+      <p class="tpos" data-i="portPos">For larger operators</p>
+      <div class="tprice custom" data-i="pTTalk">Let’s talk</div>
+      <div class="tper" data-i="portPer">volume pricing for your portfolio</div>
+      <ul>
+        <li data-i-html="portL1"><b>Everything in Advanced</b>, at scale</li>
+        <li data-i="portL2">A quote below the published bands</li>
+        <li data-i="portL3">Bulk import &amp; onboarding help</li>
+        <li data-i="portL4">Dedicated support</li>
+      </ul>
+      <a class="btn btn-ghost" href="/apartments/start" data-i="pTTalkBtn">Talk to us →</a>
+    </div>
+
+  </div>
+
+  <p class="monthly-line" data-i-html="pMonthly1">All prices are <b>per apartment, per month, + VAT</b> — no booking commission, no per-guest charge, cancel anytime. You only pay for apartments that are published.</p>
+  <p class="monthly-line" style="font-size:14px;margin-top:10px" data-i="pMonthly2">Your fee covers unlimited guest usage, the live events engine, auto-translation, updates and support.</p>
+
+  <!-- Volume bands + calculator -->
+  <div class="vol" id="volume">
+    <h2 data-i="vH2">More apartments, lower prices.</h2>
+    <p class="lead" data-i-html="vLead">Each apartment is priced in its own band, like tax brackets — so adding one never makes the others more expensive.</p>
+    <table class="bands">
+      <thead><tr><th data-i="vColApt">Apartments</th><th>Basic</th><th class="adv">Advanced</th></tr></thead>
+      <tbody>
+        <tr><td data-i="vRow1">1st – 2nd</td><td>€9.90</td><td class="adv"><b>€19</b></td></tr>
+        <tr><td data-i="vRow2">3rd – 9th</td><td>€7.90</td><td class="adv"><b>€15</b></td></tr>
+        <tr><td data-i="vRow3">10th and up</td><td>€6.50</td><td class="adv"><b>€12</b></td></tr>
+        <tr><td data-i="vRow4">25+ apartments</td><td colspan="2" style="text-align:center" data-i="vRow4v">Ask us for a quote</td></tr>
+      </tbody>
+    </table>
+    <p class="calc-note" data-i="vEx">Example: 5 apartments on Advanced = 2 × €19 + 3 × €15 = €83 a month.</p>
+
+    <div class="calc" id="calc">
+      <div class="calc-top">
+        <div class="calc-n">
+          <span data-i="cHow">How many apartments?</span>
+          <button type="button" id="cMinus" aria-label="−">−</button>
+          <input type="number" id="cN" min="1" max="200" value="3" inputmode="numeric" aria-label="Apartments">
+          <button type="button" id="cPlus" aria-label="+">+</button>
+        </div>
+        <div class="ivt-row" role="group">
+          <button type="button" class="on" data-civ="month" data-i="cMonthly">Monthly</button>
+          <button type="button" data-civ="year"><span data-i="cYearly">Yearly</span> <span class="save" data-i="cSave">2 months free</span></button>
+        </div>
+      </div>
+      <div class="calc-res">
+        <div class="calc-box"><div class="nm">Basic</div><div class="tot" id="cB"></div><div class="per" id="cBp"></div></div>
+        <div class="calc-box adv"><div class="nm">Advanced</div><div class="tot" id="cA"></div><div class="per" id="cAp"></div></div>
+      </div>
+      <p class="calc-note" id="cNote" data-i="cNote">+ VAT · billed for the apartments you publish · 14 days free</p>
+      <p class="calc-note" id="cQuote" hidden></p>
+    </div>
+  </div>
+
+</div></section>
+
+<!-- COMPARISON -->
+<section style="padding-top:14px"><div class="wrap cmp-sec">
+  <h2 data-i="pCmpH2">Your guests don’t need another guidebook.</h2>
+  <p class="lead" data-i-html="pCmpLead"><b>They need a local host.</b> A guidebook gives answers; shou acts like one — replacing the welcome book, house manual, FAQ, translation tool and QR generator, and going beyond what any of them do.</p>
+  <div class="cmp-wrap">
+  <table class="cmp">
+    <thead><tr><th class="feat"></th><th data-i="pCmpC1">A static PDF</th><th data-i="pCmpC2">A guidebook tool</th><th class="shou">shou</th></tr></thead>
+    <tbody>
+      <tr><td class="feat" data-i="pCmpR1">Digital welcome book</td><td class="yes">✓</td><td class="yes">✓</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="pCmpR2">One QR code</td><td class="no">—</td><td class="yes">✓</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="pCmpR3">Auto translation · 7 languages</td><td class="no">—</td><td class="yes">✓</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="pCmpR4">AI answers to any question</td><td class="no">—</td><td class="lim" data-i="pCmpLim">Limited</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="pCmpR5">Live local events</td><td class="no">—</td><td class="no">—</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="pCmpR6">Always up to date</td><td class="no">—</td><td class="no">—</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="pCmpR7">Personalised recommendations</td><td class="no">—</td><td class="lim" data-i="pCmpLim">Limited</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="pCmpR8">Day-by-day stay planner</td><td class="no">—</td><td class="no">—</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="pCmpR9">Guest issue reporting + host inbox</td><td class="no">—</td><td class="no">—</td><td class="shou yes">✓</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section style="padding-top:20px"><div class="wrap faq">
+  <h2 data-i="pFaqH2">Questions</h2>
+  <details>
+    <summary data-i="pFq1s">How does the 14-day free trial work?</summary>
+    <div class="a" data-i-html="pFq1a"><b>No payment needed to start.</b> Sign up, build your welcome book and preview everything for free — no card required. You add a payment method only when you <b>publish</b>; from then you get <b>14 days of Advanced, free</b>, with every tab. Before the trial ends, choose Basic or Advanced — if you don’t choose, you stay on Advanced. The first payment happens only after the 14 days, and if you cancel from your dashboard before then, you’re never charged.</div>
+  </details>
+  <details>
+    <summary data-i="pFqPs">What’s the difference between Basic and Advanced?</summary>
+    <div class="a" data-i-html="pFqPa"><b>Basic</b> gives guests your welcome book and the AI concierge — Wi-Fi, check-in, house rules and your recommendations, answered in seven languages; the concierge also tells guests what’s on nearby when they ask. <b>Advanced</b> adds three tabs guests can browse: <b>This week</b> (live local events), <b>Plan my stay</b> (a day-by-day planner) and <b>Enhance your stay</b> (your extras, partner services, tours and tickets). On Basic you can still preview every tab in your dashboard.</div>
+  </details>
+  <details>
+    <summary data-i="pFqTs">Can I choose which tabs guests see?</summary>
+    <div class="a" data-i="pFqTa">Yes. Within your plan you switch each tab on or off — all the way down to a concierge-only guide. If you move from Advanced to Basic, your tab settings are kept and come back as soon as you switch to Advanced again.</div>
+  </details>
+  <details>
+    <summary data-i="pFqVs">How do volume prices work?</summary>
+    <div class="a" data-i="pFqVa">Each apartment is priced in its own band, like tax brackets: the 1st and 2nd at the full price, the 3rd to 9th lower, the 10th and up lower again. So 5 apartments on Advanced cost 2 × €19 + 3 × €15 = €83 a month. You pay for the apartments that are published — unpublish one and it stops being billed from your next payment.</div>
+  </details>
+  <details>
+    <summary data-i="pFq2s">Do my guests need to install an app?</summary>
+    <div class="a" data-i="pFq2a">No — and they never will. Your guest scans the QR code and the guide opens straight in their phone's browser, in their own language. No download, no account, no login.</div>
+  </details>
+  <details>
+    <summary data-i="pFq3s">How long does setup take?</summary>
+    <div class="a" data-i="pFq3a">Minutes if you import — paste your Airbnb or Booking.com link and we draft the apartment for you to review (Wi-Fi and check-in you add yourself, since they're not on a public listing). Starting from scratch, an afternoon for your first apartment. You can publish with the basics and keep adding later; every change is live the moment you save.</div>
+  </details>
+  <details>
+    <summary data-i="pFq4s">Can I use my own logo and colours?</summary>
+    <div class="a" data-i="pFq4a">Yes. Add your logo, accent colour and a photo of the apartment — the guest page carries your brand, not ours.</div>
+  </details>
+  <details>
+    <summary data-i="pFq5s">Do I need a demo or a sales call?</summary>
+    <div class="a" data-i-html="pFq5a">No. It's fully self-service — sign up, add your apartment's details yourself, publish, and you're live. There's a <a href="/apartments/sample" style="color:var(--cyan)" target="_blank" rel="noopener">live sample</a> you can explore first.</div>
+  </details>
+  <details>
+    <summary data-i="pFq6s">Can I edit my apartment details later?</summary>
+    <div class="a" data-i="pFq6a">Anytime. Everything — Wi-Fi, check-out, house rules, recommendations, your branding — is editable from your dashboard, and changes go live instantly. You write it in one language and we translate it into all seven automatically.</div>
+  </details>
+  <details>
+    <summary data-i="pFq7s">Are prices including VAT?</summary>
+    <div class="a" data-i="pFq7a">Prices are excluding VAT (+ 21% Belgian VAT where applicable). You'll receive a proper monthly invoice from ABSS Analytics.</div>
+  </details>
+  <details>
+    <summary data-i="pFq8s">Is there a contract or lock-in?</summary>
+    <div class="a" data-i="pFq8a">No setup fee and no multi-year contract. Monthly plans are month-to-month — cancel anytime from your dashboard. Yearly plans (with two months free) run for the 12 months you prepay, then renew only if you choose.</div>
+  </details>
+  <details>
+    <summary data-i="pFq9s">What if I have more than 25 apartments?</summary>
+    <div class="a" data-i-html="pFq9a">From 25 apartments we quote volume pricing for your portfolio, with bulk import and onboarding help. <a href="/apartments/start" style="color:var(--cyan)">Get in touch</a> — until then, the published bands apply.</div>
+  </details>
+  <details>
+    <summary data-i="pFqFs">Is the concierge unlimited?</summary>
+    <div class="a" data-i="pFqFa">For your guests, yes — unlimited guests and questions in normal use. Most answers come straight from your welcome book. A generous fair-use limit of 1,000 live searches per apartment per month exists only to stop bots; real apartments never come close.</div>
+  </details>
+  <p style="text-align:center;margin-top:22px;font-size:15px"><a href="https://discover.theshou.com" style="color:var(--cyan);font-weight:600" data-i="pFaqMore">Questions? Read the FAQ</a></p>
+</div></section>
+
+<!-- LIFESTYLE BANNER -->
+<section style="padding-top:6px"><div class="wrap" style="max-width:920px">
+  <img src="/apartments/img/apt11.jpg" alt="A guest relaxing in their apartment, using the guest companion" loading="lazy" style="width:100%;border-radius:22px;aspect-ratio:16/7;object-fit:cover;box-shadow:0 20px 50px -22px rgba(20,16,30,.34);display:block">
+</div></section>
+
+<!-- CTA -->
+<section style="padding-top:20px"><div class="wrap cta">
+  <span class="eyebrow" data-i-html="pCtaEyebrow"><span class="dot"></span>14 days free</span>
+  <h2 style="margin-top:20px" data-i="pCtaH2">Start with one apartment.</h2>
+  <p data-i="pCtaP">Set it up yourself in minutes. 14 days free with every tab, cancel anytime.</p>
+  <a class="btn btn-primary" href="/apartments/dashboard" data-i="pStartFree">Start free →</a>
+</div></section>
+
+<footer>
+  <span>© 2026 ABSS Analytics · shou</span>
+  <span class="sep">·</span>
+  <a href="/apartments" data-i="pFootFor">For apartments</a>
+  <span class="sep">·</span>
+  <a href="https://discover.theshou.com" data-i="pGuides">Updates &amp; guides</a>
+  <span class="sep">·</span>
+  <a href="https://theshou.com">theshou.com</a>
+  <span class="sep">·</span>
+  <a href="https://theshou.com/privacy-guests" data-i="pFootPriv">Privacy</a>
+  <span class="sep">·</span>
+  <a href="/privacy-guests#cookies" data-cookie-choice data-i="pFootCookies">Cookie settings</a>
+</footer>
+<script>
+(function(){
+  var K={
+    pOverview:['Aper\u00e7u','Overzicht'],
+    pGuides:['Actualit\u00e9s & guides','Updates & gidsen'],
+    pFaqMore:['Des questions\u00a0? Lisez la FAQ','Vragen? Lees de FAQ'],
+    pExamples:['Exemples','Voorbeelden'],
+    pStartFree:['Commencer \u2192','Gratis starten \u2192'],
+    pEyebrow:['<span class="dot"></span>Plateforme d\u2019exp\u00e9rience voyageur','<span class="dot"></span>Gastervaringsplatform'],
+    pH1:['Toute l\u2019exp\u00e9rience voyageur, <span class="grad-text">un seul abonnement.</span>','De hele gastervaring, <span class="grad-text">\u00e9\u00e9n abonnement.</span>'],
+    pLead1:['Un compagnon de s\u00e9jour multilingue qui r\u00e9pond aux questions, r\u00e9duit les messages r\u00e9p\u00e9titifs et aide vos voyageurs \u00e0 d\u00e9couvrir votre ville \u2014 le tout via un seul QR code.','Een meertalige gastencompagnon die vragen beantwoordt, herhaalde berichten vermindert en gasten helpt je stad te ontdekken \u2014 allemaal via \u00e9\u00e9n QR-code.'],
+    pIncLbl:['Chaque formule inclut \u2014 rien ici n\u2019est un suppl\u00e9ment','Elk abonnement bevat \u2014 niets hier is een extra'],
+    pInc1:['📗 Livret d\u2019accueil','📗 Welkomstboekje'],
+    pInc2:['💬 Concierge IA','💬 AI-concierge'],
+    pInc3:['🎭 \u00c9v\u00e9nements en direct','🎭 Live evenementen'],
+    pInc4:['🗺\ufe0f Planificateur de s\u00e9jour','🗺\ufe0f Verblijfsplanner'],
+    pInc5:['📍 Liens carte','📍 Kaartlinks'],
+    pInc6:['🌍 7 langues','🌍 7 talen'],
+    pInc7:['🔑 QR & votre marque','🔑 QR & je merk'],
+    pInc8:['\u270f\ufe0f Modifiable \u00e0 tout moment','\u270f\ufe0f Altijd aanpasbaar'],
+    pInc9:['📱 Aucune appli','📱 Geen app'],
+    pLead2:['Tarif <b>par logement</b> \u2014 <b>voyageurs illimit\u00e9s</b>, sans commission sur les r\u00e9servations, sans frais par voyageur. Tout ci-dessous est <b>+ TVA</b>, <b>14 jours offerts</b>, annulable \u00e0 tout moment.','Prijs <b>per appartement</b> \u2014 <b>onbeperkt gasten</b>, geen commissie op boekingen, geen kosten per gast. Alles hieronder is <b>+ btw</b>, <b>14 dagen gratis</b>, altijd opzegbaar.'],
+    pPromo:['<b>Construisez votre guide aujourd\u2019hui. Aucun paiement pour commencer.</b><br>Inscrivez-vous et construisez tout gratuitement \u2014 vous ajoutez un moyen de paiement seulement \u00e0 la publication. Vous profitez alors de <b>14 jours d\u2019Advanced, offerts</b> \u2014 tous les onglets \u2014 et choisissez la formule qui suit. Annulez depuis votre tableau de bord avant le premier paiement et vous ne serez jamais d\u00e9bit\u00e9.','<b>Bouw je gids vandaag. Geen betaling nodig om te starten.</b><br>Meld je aan en bouw alles gratis \u2014 je voegt pas een betaalmethode toe bij het publiceren. Daarna krijg je <b>14 dagen Advanced, gratis</b> \u2014 alle tabbladen \u2014 en kies je het abonnement dat daarna doorloopt. Zeg op vanuit je dashboard v\u00f3\u00f3r de eerste betaling en je betaalt niets.'],
+    bPos:['Livret d\u2019accueil + concierge IA','Welkomstboek + AI-concierge'],
+    aPos:['Toute l\u2019exp\u00e9rience voyageur','De hele gastervaring'],
+    pPermo:[' /mois',' /mnd'],
+    pPerApt:['par logement \u00b7 moins cher d\u00e8s le 3e','per appartement \u00b7 goedkoper vanaf het 3e'],
+    bYear:['ou 99 \u20ac/an par logement \u00b7 <b>2 mois offerts</b>','of \u20ac99/jr per appartement \u00b7 <b>2 maanden gratis</b>'],
+    aYear:['ou 190 \u20ac/an par logement \u00b7 <b>2 mois offerts</b>','of \u20ac190/jr per appartement \u00b7 <b>2 maanden gratis</b>'],
+    pTFree:['14 jours offerts','14 dagen gratis'],
+    pAllTabs:['Les 5 onglets','Alle 5 tabbladen'],
+    pBig:['25+ logements','25+ appartementen'],
+    portPos:['Pour les grands exploitants','Voor grotere beheerders'],
+    pTTalk:['Parlons-en','Even overleggen'],
+    pTTalkBtn:['Contactez-nous \u2192','Neem contact op \u2192'],
+    portPer:['tarif volume pour votre parc','volumetarief voor je portfolio'],
+    bL1:['Livret d\u2019accueil num\u00e9rique : Wi-Fi, arriv\u00e9e, r\u00e8glement, vos adresses','Digitaal welkomstboek: wifi, check-in, huisregels, je tips'],
+    bL2:['Concierge IA qui r\u00e9pond \u00e0 partir de votre guide, 24h/24 \u2014 et conna\u00eet les sorties du coin','AI-concierge die antwoordt vanuit je gids, 24/7 \u2014 en weet wat er in de buurt te doen is'],
+    bL3:['<b>7 langues</b>, traduites automatiquement','<b>7 talen</b>, automatisch vertaald'],
+    bL4:['QR code, liens carte & votre marque','QR-code, kaartlinks & je merk'],
+    bL5:['Import depuis un lien Airbnb/Booking','Import vanaf een Airbnb/Booking-link'],
+    bL6:['Signalement de probl\u00e8mes + bo\u00eete de r\u00e9ception','Probleemmelding + host-inbox'],
+    aL1:['<b>Tout de Basic</b>','<b>Alles van Basic</b>'],
+    aL2:['<b>Cette semaine</b> \u2014 les \u00e9v\u00e9nements locaux en direct autour du logement','<b>Deze week</b> \u2014 live lokale evenementen rond het appartement'],
+    aL3:['<b>Planifier le s\u00e9jour</b> \u2014 un programme jour par jour pour chaque voyageur','<b>Plan je verblijf</b> \u2014 een dag-per-dagplanning voor elke gast'],
+    aL4:['<b>Enrichir le s\u00e9jour</b> \u2014 vos extras, services partenaires, visites & billets','<b>Verrijk je verblijf</b> \u2014 je extra\u2019s, partnerdiensten, tours & tickets'],
+    aL5:['L\u2019onglet qui rapporte : vos voyageurs demandent vos extras en un geste','Het tabblad dat opbrengt: gasten vragen je extra\u2019s aan met \u00e9\u00e9n tik'],
+    portL1:['<b>Tout d\u2019Advanced</b>, \u00e0 grande \u00e9chelle','<b>Alles van Advanced</b>, op schaal'],
+    portL2:['Un devis sous les tarifs publi\u00e9s','Een offerte onder de gepubliceerde tarieven'],
+    portL3:['Import group\u00e9 & aide \u00e0 l\u2019onboarding','Bulkimport & hulp bij onboarding'],
+    portL4:['Support d\u00e9di\u00e9','Dedicated support'],
+    pMonthly1:['Tous les prix sont <b>par logement, par mois, + TVA</b> \u2014 sans commission sur les r\u00e9servations, sans frais par voyageur, annulable \u00e0 tout moment. Vous ne payez que les logements publi\u00e9s.','Alle prijzen zijn <b>per appartement, per maand, + btw</b> \u2014 geen commissie op boekingen, geen kosten per gast, altijd opzegbaar. Je betaalt alleen voor gepubliceerde appartementen.'],
+    vH2:['Plus de logements, des prix plus bas.','Meer appartementen, lagere prijzen.'],
+    vLead:['Chaque logement est factur\u00e9 dans sa propre tranche, comme un bar\u00e8me \u2014 en ajouter un ne rend jamais les autres plus chers.','Elk appartement wordt in zijn eigen schijf geprijsd, zoals belastingschijven \u2014 een extra appartement maakt de andere nooit duurder.'],
+    vColApt:['Logements','Appartementen'],
+    vRow1:['1er \u2013 2e','1e \u2013 2e'],
+    vRow2:['3e \u2013 9e','3e \u2013 9e'],
+    vRow3:['10e et plus','10e en verder'],
+    vRow4:['25+ logements','25+ appartementen'],
+    vRow4v:['Demandez-nous un devis','Vraag ons een offerte'],
+    vEx:['Exemple : 5 logements en Advanced = 2 \u00d7 19 \u20ac + 3 \u00d7 15 \u20ac = 83 \u20ac par mois.','Voorbeeld: 5 appartementen op Advanced = 2 \u00d7 \u20ac19 + 3 \u00d7 \u20ac15 = \u20ac83 per maand.'],
+    cHow:['Combien de logements ?','Hoeveel appartementen?'],
+    cMonthly:['Mensuel','Maandelijks'],
+    cYearly:['Annuel','Jaarlijks'],
+    cSave:['2 mois offerts','2 maanden gratis'],
+    cNote:['+ TVA \u00b7 factur\u00e9 pour les logements publi\u00e9s \u00b7 14 jours offerts','+ btw \u00b7 gefactureerd voor de gepubliceerde appartementen \u00b7 14 dagen gratis'],
+    pFq1s:['Comment fonctionne l\u2019essai gratuit de 14 jours ?','Hoe werkt de gratis proefperiode van 14 dagen?'],
+    pFq1a:['<b>Aucun paiement pour commencer.</b> Inscrivez-vous, construisez votre livret et pr\u00e9visualisez tout gratuitement \u2014 sans carte. Vous ajoutez un moyen de paiement seulement \u00e0 la <b>publication</b> ; vous profitez alors de <b>14 jours d\u2019Advanced, offerts</b>, avec tous les onglets. Avant la fin de l\u2019essai, choisissez Basic ou Advanced \u2014 sans choix, vous restez en Advanced. Le premier paiement n\u2019a lieu qu\u2019apr\u00e8s les 14 jours, et si vous annulez avant depuis votre tableau de bord, vous n\u2019\u00eates jamais d\u00e9bit\u00e9.','<b>Geen betaling nodig om te starten.</b> Meld je aan, bouw je welkomstboek en bekijk alles gratis \u2014 geen kaart nodig. Je voegt pas een betaalmethode toe bij het <b>publiceren</b>; daarna krijg je <b>14 dagen Advanced, gratis</b>, met alle tabbladen. Kies v\u00f3\u00f3r het einde van de proefperiode Basic of Advanced \u2014 kies je niet, dan blijf je op Advanced. De eerste betaling gebeurt pas na de 14 dagen, en zeg je daarv\u00f3\u00f3r op vanuit je dashboard, dan betaal je niets.'],
+    pFqPs:['Quelle est la diff\u00e9rence entre Basic et Advanced ?','Wat is het verschil tussen Basic en Advanced?'],
+    pFqPa:['<b>Basic</b> donne \u00e0 vos voyageurs votre livret d\u2019accueil et le concierge IA \u2014 Wi-Fi, arriv\u00e9e, r\u00e8glement et vos recommandations, en sept langues ; le concierge indique aussi ce qui se passe dans le coin quand on le lui demande. <b>Advanced</b> ajoute trois onglets \u00e0 parcourir : <b>Cette semaine</b> (\u00e9v\u00e9nements locaux en direct), <b>Planifier le s\u00e9jour</b> (un programme jour par jour) et <b>Enrichir le s\u00e9jour</b> (vos extras, services partenaires, visites et billets). En Basic, vous pouvez toujours pr\u00e9visualiser tous les onglets dans votre tableau de bord.','<b>Basic</b> geeft gasten je welkomstboek en de AI-concierge \u2014 wifi, check-in, huisregels en je tips, in zeven talen; de concierge vertelt gasten ook wat er in de buurt te doen is als ze het vragen. <b>Advanced</b> voegt drie tabbladen toe om door te bladeren: <b>Deze week</b> (live lokale evenementen), <b>Plan je verblijf</b> (een dag-per-dagplanning) en <b>Verrijk je verblijf</b> (je extra\u2019s, partnerdiensten, tours en tickets). Op Basic kun je alle tabbladen nog steeds bekijken in je dashboard.'],
+    pFqTs:['Puis-je choisir les onglets que voient mes voyageurs ?','Kan ik kiezen welke tabbladen gasten zien?'],
+    pFqTa:['Oui. Dans votre formule, vous activez ou d\u00e9sactivez chaque onglet \u2014 jusqu\u2019\u00e0 un guide avec le concierge seul. Si vous passez d\u2019Advanced \u00e0 Basic, vos r\u00e9glages d\u2019onglets sont conserv\u00e9s et reviennent d\u00e8s que vous repassez \u00e0 Advanced.','Ja. Binnen je abonnement zet je elk tabblad aan of uit \u2014 tot een gids met alleen de concierge. Stap je over van Advanced naar Basic, dan blijven je tabbladinstellingen bewaard en komen ze terug zodra je weer naar Advanced gaat.'],
+    pFqVs:['Comment fonctionnent les prix d\u00e9gressifs ?','Hoe werken de volumeprijzen?'],
+    pFqVa:['Chaque logement est factur\u00e9 dans sa propre tranche, comme un bar\u00e8me : le 1er et le 2e au plein tarif, du 3e au 9e moins cher, \u00e0 partir du 10e moins cher encore. 5 logements en Advanced co\u00fbtent donc 2 \u00d7 19 \u20ac + 3 \u00d7 15 \u20ac = 83 \u20ac par mois. Vous payez les logements publi\u00e9s \u2014 d\u00e9publiez-en un et il n\u2019est plus factur\u00e9 d\u00e8s le paiement suivant.','Elk appartement wordt in zijn eigen schijf geprijsd, zoals belastingschijven: het 1e en 2e aan de volle prijs, het 3e tot 9e lager, vanaf het 10e nog lager. 5 appartementen op Advanced kosten dus 2 \u00d7 \u20ac19 + 3 \u00d7 \u20ac15 = \u20ac83 per maand. Je betaalt voor de gepubliceerde appartementen \u2014 haal er een offline en die wordt vanaf je volgende betaling niet meer gefactureerd.'],
+    pFq8a:['Aucuns frais d\u2019installation et aucun engagement pluriannuel. Les formules mensuelles sont au mois \u2014 annulables \u00e0 tout moment depuis votre tableau de bord. Les formules annuelles (avec deux mois offerts) couvrent les 12 mois pr\u00e9pay\u00e9s, puis ne se renouvellent que si vous le d\u00e9cidez.','Geen setupkosten en geen meerjarig contract. Maandabonnementen zijn per maand \u2014 altijd opzegbaar vanuit je dashboard. Jaarabonnementen (met twee maanden gratis) lopen voor de 12 vooruitbetaalde maanden en verlengen alleen als je dat wilt.'],
+    pFq9s:['Et si j\u2019ai plus de 25 logements ?','En als ik meer dan 25 appartementen heb?'],
+    pFq9a:['\u00c0 partir de 25 logements, nous \u00e9tablissons un tarif volume pour votre parc, avec import group\u00e9 et aide \u00e0 l\u2019onboarding. <a href="/apartments/start" style="color:var(--cyan)">Contactez-nous</a> \u2014 d\u2019ici l\u00e0, les tranches publi\u00e9es s\u2019appliquent.','Vanaf 25 appartementen maken we een volumeprijs voor je portfolio, met bulkimport en hulp bij onboarding. <a href="/apartments/start" style="color:var(--cyan)">Neem contact op</a> \u2014 tot dan gelden de gepubliceerde schijven.'],
+    pFqFs:['Le concierge est-il illimit\u00e9 ?','Is de concierge onbeperkt?'],
+    pFqFa:['Pour vos voyageurs, oui \u2014 voyageurs et questions illimit\u00e9s en usage normal. La plupart des r\u00e9ponses viennent directement de votre livret. Une limite d\u2019usage raisonnable de 1\u202f000 recherches en direct par logement et par mois existe uniquement contre les robots ; un vrai logement n\u2019en approche jamais.','Voor je gasten wel \u2014 onbeperkt gasten en vragen bij normaal gebruik. De meeste antwoorden komen rechtstreeks uit je welkomstboek. Een ruime fair-use-limiet van 1.000 live zoekopdrachten per appartement per maand bestaat alleen om bots tegen te houden; echte appartementen komen daar nooit in de buurt.'],
+    pCtaEyebrow:['<span class="dot"></span>14 jours offerts','<span class="dot"></span>14 dagen gratis'],
+    pCtaP:['Configurez-le vous-m\u00eame en quelques minutes. 14 jours offerts avec tous les onglets, annulable \u00e0 tout moment.','Zet het zelf op in enkele minuten. 14 dagen gratis met alle tabbladen, altijd opzegbaar.'],
+    pMonthly2:['Votre abonnement couvre l\u2019usage voyageur illimit\u00e9, le moteur d\u2019\u00e9v\u00e9nements en direct, la traduction automatique, les mises \u00e0 jour et le support.','Je abonnement dekt onbeperkt gastgebruik, de live-evenementenmotor, autovertaling, updates en support.'],
+    pCmpH2:['Vos voyageurs n’ont pas besoin d’un énième guide.','Je gasten hebben geen zoveelste gids nodig.'],
+    pCmpLead:['<b>Ils ont besoin d’un hôte local.</b> Un guide donne des réponses ; shou agit comme un hôte — il remplace le livret d’accueil, le manuel de la maison, la FAQ, l’outil de traduction et le générateur de QR, et va au-delà de chacun d’eux.','<b>Ze hebben een lokale host nodig.</b> Een gids geeft antwoorden; shou gedraagt zich als een host — vervangt het welkomstboekje, huishandboek, de FAQ, de vertaaltool en de QR-generator, en gaat verder dan elk daarvan.'],
+    pCmpC1:['Un PDF statique','Een statische pdf'],
+    pCmpC2:['Un outil de guide','Een gidstool'],
+    pCmpR1:['Livret d\u2019accueil num\u00e9rique','Digitaal welkomstboekje'],
+    pCmpR2:['Un seul QR code','\u00c9\u00e9n QR-code'],
+    pCmpR3:['Traduction auto \u00b7 7 langues','Autovertaling \u00b7 7 talen'],
+    pCmpR4:['R\u00e9ponses IA \u00e0 toute question','AI-antwoorden op elke vraag'],
+    pCmpR5:['\u00c9v\u00e9nements locaux en direct','Live lokale evenementen'],
+    pCmpR6:['Toujours \u00e0 jour','Altijd actueel'],
+    pCmpR7:['Recommandations personnalis\u00e9es','Gepersonaliseerde aanbevelingen'],
+    pCmpR8:['Planificateur de s\u00e9jour','Verblijfsplanner'],
+    pCmpR9:['Signalement de probl\u00e8mes + bo\u00eete de r\u00e9ception','Probleemmelding + host-inbox'],
+    pCmpLim:['Limit\u00e9','Beperkt'],
+    pFaqH2:['Questions','Vragen'],
+    pFq2s:['Mes voyageurs doivent-ils installer une appli ?','Moeten mijn gasten een app installeren?'],
+    pFq2a:['Non \u2014 et jamais. Votre voyageur scanne le QR code et le guide s\u2019ouvre directement dans le navigateur de son t\u00e9l\u00e9phone, dans sa langue. Aucun t\u00e9l\u00e9chargement, aucun compte, aucune connexion.','Nee \u2014 en dat hoeft ook nooit. Je gast scant de QR-code en de gids opent direct in de browser van hun telefoon, in hun eigen taal. Geen download, geen account, geen login.'],
+    pFq3s:['Combien de temps prend la configuration ?','Hoe lang duurt het opzetten?'],
+    pFq3a:['Quelques minutes en important \u2014 collez votre lien Airbnb ou Booking.com et nous r\u00e9digeons l\u2019appartement \u00e0 v\u00e9rifier (le Wi-Fi et l\u2019arriv\u00e9e, vous les ajoutez, car ils ne figurent pas sur une annonce publique). En partant de z\u00e9ro, comptez une apr\u00e8s-midi pour le premier. Vous pouvez publier avec l\u2019essentiel et compl\u00e9ter ensuite ; chaque changement est en ligne d\u00e8s l\u2019enregistrement.','Enkele minuten met import \u2014 plak je Airbnb- of Booking.com-link en wij stellen het appartement op om na te kijken (wifi en check-in voeg je zelf toe, die staan niet in een openbare advertentie). Vanaf nul is het een namiddag voor je eerste. Je kunt publiceren met de basis en later aanvullen; elke wijziging is live zodra je opslaat.'],
+    pFq4s:['Puis-je utiliser mon logo et mes couleurs ?','Kan ik mijn eigen logo en kleuren gebruiken?'],
+    pFq4a:['Oui. Ajoutez votre logo, votre couleur d\u2019accent et une photo de l\u2019appartement \u2014 la page voyageur porte votre marque, pas la n\u00f4tre.','Ja. Voeg je logo, accentkleur en een foto van het appartement toe \u2014 de gastenpagina draagt jouw merk, niet het onze.'],
+    pFq5s:['Ai-je besoin d\u2019une d\u00e9mo ou d\u2019un appel commercial ?','Heb ik een demo of verkoopgesprek nodig?'],
+    pFq5a:['Non. C\u2019est enti\u00e8rement en self-service \u2014 inscrivez-vous, saisissez les d\u00e9tails vous-m\u00eame, publiez, et vous \u00eates en ligne. Il y a un <a href="/apartments/sample" style="color:var(--cyan)" target="_blank" rel="noopener">exemple en direct</a> \u00e0 explorer d\u2019abord.','Nee. Het is volledig self-service \u2014 meld je aan, vul de details zelf in, publiceer en je bent live. Er is een <a href="/apartments/sample" style="color:var(--cyan)" target="_blank" rel="noopener">live voorbeeld</a> om eerst te bekijken.'],
+    pFq6s:['Puis-je modifier les d\u00e9tails plus tard ?','Kan ik de details later aanpassen?'],
+    pFq6a:['\u00c0 tout moment. Tout \u2014 Wi-Fi, d\u00e9part, r\u00e8glement, adresses, votre marque \u2014 se modifie depuis votre tableau de bord, et les changements sont instantan\u00e9s. Vous \u00e9crivez dans une langue et nous traduisons dans les sept, automatiquement.','Altijd. Alles \u2014 wifi, uitchecken, huisregels, tips, je merk \u2014 pas je aan vanuit je dashboard, en wijzigingen gaan meteen live. Je schrijft het in \u00e9\u00e9n taal en wij vertalen het automatisch naar alle zeven.'],
+    pFq7s:['Les prix sont-ils TVA comprise ?','Zijn de prijzen inclusief btw?'],
+    pFq7a:['Les prix sont hors TVA (+ 21\u00a0% de TVA belge le cas \u00e9ch\u00e9ant). Vous recevez une facture mensuelle en bonne et due forme d\u2019ABSS Analytics.','De prijzen zijn exclusief btw (+ 21% Belgische btw waar van toepassing). Je ontvangt een correcte maandelijkse factuur van ABSS Analytics.'],
+    pFq8s:['Y a-t-il un contrat ou un engagement ?','Is er een contract of vaste looptijd?'],
+    pCtaH2:['Commencez avec un appartement.','Begin met \u00e9\u00e9n appartement.'],
+    pFootFor:['Pour les appartements','Voor appartementen'],
+    pFootPriv:['Confidentialit\u00e9','Privacy'],
+    pFootCookies:['Param\u00e8tres des cookies','Cookie-instellingen']
+  };
+  var T={fr:{},nl:{}}; for(var k in K){T.fr[k]=K[k][0];T.nl[k]=K[k][1];}
+  var ORIG={},HORIG={};
+  document.querySelectorAll('[data-i]').forEach(function(el){var k=el.getAttribute('data-i');if(ORIG[k]==null)ORIG[k]=el.textContent;});
+  document.querySelectorAll('[data-i-html]').forEach(function(el){var k=el.getAttribute('data-i-html');if(HORIG[k]==null)HORIG[k]=el.innerHTML;});
+  function apply(lang){
+    var d=(lang==='en')?null:(T[lang]||null);
+    document.querySelectorAll('[data-i]').forEach(function(el){var k=el.getAttribute('data-i');el.textContent=(d&&d[k]!=null)?d[k]:ORIG[k];});
+    document.querySelectorAll('[data-i-html]').forEach(function(el){var k=el.getAttribute('data-i-html');el.innerHTML=(d&&d[k]!=null)?d[k]:HORIG[k];});
+    document.documentElement.lang=lang;
+    document.querySelectorAll('.langbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang);});
+    try{localStorage.setItem('shou_lang',lang);}catch(e){}
+    try{document.dispatchEvent(new CustomEvent('shou:lang',{detail:lang}));}catch(e){}
+  }
+  var saved=null; try{saved=localStorage.getItem('shou_lang');}catch(e){}
+  var nav=(navigator.language||'en').slice(0,2).toLowerCase();
+  var lang=(saved&&['en','fr','nl'].indexOf(saved)>=0)?saved:(nav==='fr'?'fr':(nav==='nl'?'nl':'en'));
+  document.querySelectorAll('.langbtn').forEach(function(b){b.addEventListener('click',function(){apply(b.getAttribute('data-lang'));});});
+  apply(lang);
+})();
+</script>
+<script>
+// Pricing calculator (build#172). The bands come from the API — the same table
+// billing charges from (api/_shared/apt-pricing.js via GET /api/apt?pricing=1);
+// the copy below only renders until it answers. Graduated: each apartment is
+// priced in its own band, exactly like the backend's quote().
+(function(){
+  var P={year_months:10,quote_from:25,plans:[
+    {key:'basic',bands:[{from:1,to:2,net_cents:990},{from:3,to:9,net_cents:790},{from:10,to:null,net_cents:650}]},
+    {key:'advanced',bands:[{from:1,to:2,net_cents:1900},{from:3,to:9,net_cents:1500},{from:10,to:null,net_cents:1200}]}]};
+  var L={en:{mo:'/month',yr:'/year',per:'≈ {p} per apartment per month',quote:'25+ apartments? Ask us for a quote — until then these prices apply.'},
+         fr:{mo:'/mois',yr:'/an',per:'≈ {p} par logement et par mois',quote:'25 logements ou plus ? Demandez-nous un devis — d’ici là, ces prix s’appliquent.'},
+         nl:{mo:'/maand',yr:'/jaar',per:'≈ {p} per appartement per maand',quote:'25+ appartementen? Vraag ons een offerte — tot dan gelden deze prijzen.'}};
+  var iv='month';
+  function lang(){var l=document.documentElement.lang;return L[l]?l:'en';}
+  function eur(c,l){var v=(c%100?(c/100).toFixed(2):String(c/100));return l==='en'?'€'+v:v.replace('.',',')+' €';}
+  function monthly(k,n){var m=0;P.plans.forEach(function(p){if(p.key!==k)return;p.bands.forEach(function(b){if(n<b.from)return;var to=b.to==null?n:Math.min(n,b.to),c=to-b.from+1;if(c>0)m+=c*b.net_cents;});});return m;}
+  var inp=document.getElementById('cN');
+  function n(){var v=parseInt(inp.value,10);return isFinite(v)&&v>0?Math.min(v,200):1;}
+  function render(){
+    var l=lang(),c=L[l],k=n(),y=iv==='year';
+    [['basic','cB','cBp'],['advanced','cA','cAp']].forEach(function(r){
+      var m=monthly(r[0],k),tot=y?m*P.year_months:m;
+      document.getElementById(r[1]).innerHTML=eur(tot,l)+' <small>'+(y?c.yr:c.mo)+'</small>';
+      document.getElementById(r[2]).textContent=c.per.replace('{p}',eur(Math.round(m/k),l));
+    });
+    document.getElementById('cMinus').disabled=k<=1;
+    var qn=document.getElementById('cQuote');
+    qn.textContent=c.quote; qn.hidden=k<(P.quote_from||25);
+  }
+  document.getElementById('cMinus').onclick=function(){inp.value=Math.max(1,n()-1);render();};
+  document.getElementById('cPlus').onclick=function(){inp.value=Math.min(200,n()+1);render();};
+  inp.addEventListener('input',render);
+  document.querySelectorAll('[data-civ]').forEach(function(b){b.onclick=function(){iv=b.getAttribute('data-civ');document.querySelectorAll('[data-civ]').forEach(function(x){x.classList.toggle('on',x===b);});render();};});
+  document.addEventListener('shou:lang',render);
+  render();
+  try{fetch('https://shou-backend.vercel.app/api/apt?pricing=1').then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.plans&&d.plans.length){P=d;render();}}).catch(function(){});}catch(e){}
+})();
+</script>
+<script src="/assets/shou-analytics.js"></script>
+<script src="/assets/shou-consent.js" defer></script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+
+</body>
+</html>

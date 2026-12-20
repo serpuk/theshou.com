@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guest companion for apartment hosts · shou</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="An AI guest companion for apartment hosts: Wi-Fi, check-out, the neighbourhood and what’s on, in every language, behind one QR code. From €9.90 a month.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Give every guest their own local host · shou">
+<meta property="og:description" content="An AI guest companion for apartments. From €9.90 per apartment per month — 14 days free, no demo, no setup fee.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theshou.com/apartments">
+<meta property="og:image" content="https://theshou.com/og-hosts.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="shou — an AI guest companion for apartments, shown on a phone beside a QR welcome card.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Give every guest their own local host · shou">
+<meta name="twitter:description" content="An AI guest companion for apartments. From €9.90 per apartment per month — 14 days free, no demo, no setup fee.">
+<meta name="twitter:image" content="https://theshou.com/og-hosts.jpg">
+<link rel="canonical" href="https://theshou.com/apartments">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"shou for apartment hosts","serviceType":"AI guest companion and digital guidebook for holiday apartments","url":"https://theshou.com/apartments","areaServed":"BE","availableLanguage":["en","fr","nl","de","es","it","uk"],"provider":{"@type":"Organization","name":"Shou","url":"https://theshou.com/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15101b; --text:#1a1622; --text-soft:#5b5566; --text-dim:#8a8494;
+    --bg:#ffffff; --panel:#ffffff; --panel-soft:#faf8fc; --line:rgba(20,16,30,0.10);
+    --pink:#ff3d8b; --orange:#ff9b3d; --cyan:#0e9a8d; --violet:#9b5cff;
+    --grad:linear-gradient(105deg,var(--pink),var(--orange));
+    --grad-cool:linear-gradient(120deg,var(--violet),var(--pink));
+    --shadow:0 1px 3px rgba(20,16,30,.06);
+    --shadow-lift:0 14px 34px -14px rgba(20,16,30,.22);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;line-height:1.6}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.015em;line-height:1.1;color:var(--ink)}
+  a{color:inherit}
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 560px at 14% -8%, rgba(255,61,139,0.06), transparent 60%),
+      radial-gradient(720px 540px at 98% 0%, rgba(255,155,61,0.05), transparent 58%),
+      radial-gradient(900px 700px at 50% 122%, rgba(70,224,210,0.05), transparent 62%);}
+  .wrap{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:0 24px}
+  section{position:relative;z-index:2;padding:58px 0}
+
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(255,255,255,0.82);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1080px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:'Fraunces',serif;font-weight:700;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;letter-spacing:-0.02em}
+  .brand small{font-family:'Inter';font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim);margin-left:9px}
+  /* Compact header on phones: the "shou" wordmark alone; drop the descriptor. */
+  @media (max-width:480px){ .brand small{display:none} }
+  .nav-links{display:flex;align-items:center;gap:20px}
+  .nav-links a.txt{font-size:14px;font-weight:600;color:var(--text-soft);text-decoration:none}
+  .nav-links a.txt:hover{color:var(--pink)}
+  .nav-cta{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none;transition:transform .15s,filter .2s;white-space:nowrap;box-shadow:0 6px 16px -6px rgba(255,61,139,.5)}
+  .nav-cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
+
+  .btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15.5px;padding:15px 26px;border-radius:14px;text-decoration:none;cursor:pointer;border:none;transition:transform .15s,filter .2s,border-color .2s}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 24px -10px rgba(255,61,139,.55)}
+  .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:rgba(255,61,139,0.55);color:var(--pink);transform:translateY(-1px)}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-soft);border:1px solid var(--line);border-radius:999px;padding:7px 15px;background:#fff}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--grad);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,61,139,.5)}70%{box-shadow:0 0 0 8px rgba(255,61,139,0)}100%{box-shadow:0 0 0 0 rgba(255,61,139,0)}}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  /* HERO */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:56px 0 20px}
+  .hero h1{font-size:clamp(34px,5vw,54px);margin:20px 0 16px}
+  .hero .sub{color:var(--text-soft);font-size:18px;max-width:520px;margin-bottom:14px}
+  .hero .emo{color:var(--ink);font-size:18.5px;font-weight:500;max-width:520px;margin-bottom:26px}
+  .hero .emo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-note{color:var(--text-dim);font-size:13.5px;margin-top:16px}
+
+  /* Phone mockup */
+  .phone-stage{display:flex;justify-content:center;position:relative}
+  .phone-stage::before{content:'';position:absolute;inset:-6% -10%;background:radial-gradient(closest-side,rgba(155,92,255,.18),transparent 70%);z-index:-1}
+  .phone{width:290px;background:#0f0b16;border-radius:40px;padding:11px;box-shadow:0 30px 70px -24px rgba(20,16,30,.5);position:relative}
+  .phone::before{content:'';position:absolute;top:20px;left:50%;transform:translateX(-50%);width:96px;height:20px;background:#0f0b16;border-radius:0 0 14px 14px;z-index:3}
+  .screen{background:#f4f1f8;border-radius:30px;overflow:hidden;height:560px;display:flex;flex-direction:column}
+  .ph-head{background:#fff;padding:26px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+  .ph-logo{width:30px;height:30px;border-radius:9px;background:var(--grad-cool);display:grid;place-items:center;font-size:15px;flex:none}
+  .ph-htx b{font-family:'Fraunces';font-size:14px;color:var(--ink);display:block;line-height:1.1}
+  .ph-htx span{font-size:10px;color:var(--text-dim)}
+  .ph-body{padding:13px;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+  .ph-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow)}
+  .ph-card .i{font-size:16px;flex:none}
+  .ph-card .k{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-dim)}
+  .ph-card .v{font-size:12px;color:var(--ink);font-weight:500;line-height:1.35}
+  .ph-chat{margin-top:2px;display:flex;flex-direction:column;gap:7px}
+  .ph-q{align-self:flex-end;background:var(--grad);color:#fff;font-size:11.5px;font-weight:500;padding:8px 12px;border-radius:13px;border-bottom-right-radius:4px;max-width:82%}
+  .ph-a{align-self:flex-start;background:#fff;border:1px solid var(--line);font-size:11.5px;color:var(--text);padding:8px 12px;border-radius:13px;border-bottom-left-radius:4px;max-width:86%;box-shadow:var(--shadow)}
+  .ph-a b{color:var(--ink)}
+  .ph-a .m{color:var(--cyan);font-weight:700}
+  /* hero photo */
+  .hero-visual{position:relative}
+  .hero-photo{width:100%;height:auto;border-radius:26px;aspect-ratio:5/4;object-fit:cover;box-shadow:0 26px 64px -26px rgba(20,16,30,.42);display:block}
+  .hf-chat{align-items:center;justify-content:center}
+  .hf-chat .phone{margin:0 auto}
+  /* lifestyle strip */
+  .life-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:0 auto}
+  .life{border-radius:18px;overflow:hidden;position:relative;box-shadow:var(--shadow-lift)}
+  .life img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform .4s}
+  .life:hover img{transform:scale(1.04)}
+  .life .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 13px;color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:16px;background:linear-gradient(to top,rgba(20,16,30,.78),transparent)}
+  @media(max-width:680px){ .life-strip{grid-template-columns:1fr} }
+
+  /* Trust strip */
+  .trust{text-align:center}
+  .trust .lbl{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px}
+  .trust-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .trust-chip{font-size:14px;font-weight:600;color:var(--text-soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 17px;box-shadow:var(--shadow)}
+  .trust-chip b{color:var(--cyan);margin-right:6px}
+
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 40px}
+  .sec-head h2{font-size:clamp(28px,4.4vw,40px);margin-bottom:12px}
+  .sec-head p{color:var(--text-soft);font-size:17px}
+
+  /* Compare table */
+  .compare{max-width:720px;margin:0 auto;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+  .compare .crow{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .compare .crow+.crow{border-top:1px solid var(--line)}
+  .compare .ch{background:var(--panel-soft);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .compare .cell{padding:15px 20px;font-size:15px}
+  .compare .cell.old{color:var(--text-dim)}
+  .compare .cell.old::before{content:'✕';color:#c9c3d0;font-weight:700;margin-right:10px}
+  .compare .cell.new{color:var(--ink);font-weight:600;border-left:1px solid var(--line);background:linear-gradient(90deg,rgba(255,61,139,.04),transparent)}
+  .compare .cell.new::before{content:'✓';color:var(--cyan);font-weight:800;margin-right:10px}
+  .compare .ch.old::before,.compare .ch.new::before{content:none}
+
+  /* Big concierge showcase */
+  .hero-feat{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:960px;margin:0 auto;background:linear-gradient(160deg,rgba(155,92,255,.07),rgba(255,61,139,.05));border:1px solid rgba(155,92,255,.22);border-radius:24px;overflow:hidden;box-shadow:var(--shadow-lift)}
+  .hf-text{padding:38px 34px}
+  .hf-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);border:1px solid rgba(155,92,255,.35);border-radius:999px;padding:5px 12px;background:#fff;margin-bottom:16px}
+  .hf-text h3{font-size:26px;margin-bottom:10px}
+  .hf-text p{color:var(--text-soft);font-size:15px}
+  .hf-chat{padding:30px 30px;background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:10px;justify-content:center}
+  .cbub{font-size:14px;line-height:1.4;padding:11px 15px;border-radius:15px;max-width:90%}
+  .cbub.q{align-self:flex-end;background:var(--grad);color:#fff;font-weight:500;border-bottom-right-radius:5px}
+  .cbub.a{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--text);border-bottom-left-radius:5px;box-shadow:var(--shadow)}
+  .cbub.a b{color:var(--ink);font-family:'Fraunces';font-weight:600}
+  .cbub.a .meta{color:var(--cyan);font-weight:700;font-size:13px}
+
+  /* Feature grid */
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;max-width:1000px;margin:22px auto 0}
+  .feat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 20px;box-shadow:var(--shadow)}
+  .feat .ic{font-size:26px;margin-bottom:11px}
+  .feat h3{font-size:16px;margin-bottom:6px}
+  .feat p{color:var(--text-soft);font-size:13.5px}
+
+  /* Why owners choose shou — Top 5 (tangible owner benefits) */
+  .reasons{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:0 auto}
+  .reason{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 22px 20px;box-shadow:var(--shadow);overflow:hidden}
+  .reason .rn{position:absolute;top:12px;right:18px;font-family:'Fraunces',serif;font-weight:700;font-size:46px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;opacity:.9}
+  .reason .ric{font-size:28px;margin-bottom:10px}
+  .reason h3{font-size:18px;margin-bottom:7px;padding-right:40px}
+  .reason p{color:var(--text-soft);font-size:14px}
+  .reason .rben{margin-top:13px;font-size:12.5px;font-weight:700;color:var(--cyan);display:inline-flex;align-items:center;gap:7px}
+  .reason .rben::before{content:'✓';font-weight:800}
+  .cap-strip{margin:26px auto 0;max-width:860px;text-align:center}
+  .cap-strip .cl{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px}
+  .cap-chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+  .cap-chips span{font-size:13px;font-weight:600;color:var(--text-soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;box-shadow:var(--shadow)}
+  @media(max-width:860px){ .reasons{grid-template-columns:1fr 1fr} }
+  @media(max-width:560px){ .reasons{grid-template-columns:1fr} }
+  /* "Where the revenue comes from" — example upsell plays (illustrative) */
+  .plays{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:0 auto}
+  .play{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .play .pic{font-size:26px;margin-bottom:10px}
+  .play .pmoment{font-size:12.5px;color:var(--text-dim);font-style:italic;margin-bottom:9px}
+  .play h3{font-size:17px;margin-bottom:6px}
+  .play p{color:var(--text-soft);font-size:14px;flex:1 0 auto}
+  .play .pben{margin-top:14px;font-size:12.5px;font-weight:700;color:var(--cyan);display:inline-flex;align-items:center;gap:7px}
+  .play .pben::before{content:'↑';font-weight:800}
+  @media(max-width:860px){ .plays{grid-template-columns:1fr 1fr} }
+  @media(max-width:560px){ .plays{grid-template-columns:1fr} }
+  .playnote{text-align:center;color:var(--text-dim);font-size:13px;margin:22px auto 0;max-width:640px}
+  /* concierge-upsell mockup (Extras surfaced in the chat) */
+  .upsell-demo{max-width:500px;margin:26px auto 4px;display:flex;flex-direction:column;gap:9px;background:var(--panel-soft);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:var(--shadow)}
+  .req-chip{display:inline-block;margin-top:8px;background:var(--grad);color:#fff;font-weight:700;font-size:12.5px;padding:7px 13px;border-radius:999px}
+  .upsell-cap{text-align:center;color:var(--text-dim);font-size:12.5px;margin:12px auto 0;max-width:520px}
+
+  /* Ask flow (multilingual) */
+  .ask-flow{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .ask{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow)}
+  /* Inline SVG flags — Windows renders regional-indicator emoji (🇩🇪) as bare
+     letters ("DE"), so the emoji version silently degraded there. */
+  .ask .flag{flex:none;line-height:0}
+  .ask .flag svg{width:30px;height:20px;border-radius:3px;box-shadow:0 1px 4px rgba(20,16,30,.22);display:block}
+  .ask .qa{min-width:0;flex:1}
+  .ask .q{font-size:15px;color:var(--ink);font-weight:600}
+  .ask .a{font-size:13.5px;color:var(--text-soft);margin-top:2px}
+  .ask .a b{color:var(--cyan);font-weight:700}
+  .ask .arr{color:var(--text-dim);font-size:18px;flex:none}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:0 auto}
+  .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;box-shadow:var(--shadow);position:relative}
+  .step .si{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,rgba(255,61,139,.12),rgba(255,155,61,.1));display:grid;place-items:center;margin-bottom:14px}
+  .step .si svg{width:22px;height:22px;stroke:var(--pink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .step .sn{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:5px}
+  .step h3{font-size:16px;margin-bottom:6px}
+  .step p{color:var(--text-soft);font-size:13.5px}
+
+  /* Scale */
+  .scale{max-width:820px;margin:0 auto;text-align:center}
+  .scale-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px}
+  .scale-chip{font-family:'Fraunces';font-weight:600;font-size:18px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 22px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}
+  .scale-chip::before{content:'✓';color:var(--cyan);font-weight:800;font-size:16px}
+  .scale-chip .u{font-family:'Inter';font-size:13px;font-weight:500;color:var(--text-dim)}
+
+  /* Price banner */
+  .price-band{max-width:760px;margin:0 auto;text-align:center;background:linear-gradient(165deg,rgba(255,61,139,.08),rgba(255,155,61,.05));border:1px solid rgba(255,61,139,.28);border-radius:26px;padding:44px 30px;box-shadow:var(--shadow-lift)}
+  .price-band .from{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-soft)}
+  .price-band .big{font-family:'Fraunces';font-weight:700;font-size:clamp(64px,13vw,110px);line-height:1;margin:8px 0 4px}
+  .price-band .big .cur{font-size:.5em;vertical-align:top}
+  .price-band .permo{font-family:'Inter';font-size:22px;font-weight:500;color:var(--text-soft)}
+  .price-band .free{color:var(--cyan);font-weight:700;font-size:17px;margin-top:6px}
+  .price-band .sub{color:var(--text-soft);font-size:15px;margin:14px 0 24px}
+
+  /* Narrative closer */
+  .story{max-width:560px;margin:0 auto;text-align:center}
+  .story h2{font-size:clamp(26px,4vw,38px);margin-bottom:26px}
+  .story-flow{display:flex;flex-direction:column;align-items:center;gap:0}
+  .story-flow .s{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 22px;font-size:15.5px;color:var(--ink);font-weight:500;box-shadow:var(--shadow);width:100%;max-width:360px}
+  .story-flow .s b{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+  .story-flow .down{color:var(--text-dim);font-size:20px;line-height:1;padding:7px 0}
+  .story .punch{font-family:'Fraunces';font-weight:600;font-size:clamp(22px,3.6vw,30px);color:var(--ink);margin:30px 0 24px;line-height:1.25}
+
+  .cta{text-align:center;max-width:640px;margin:0 auto}
+  .cta h2{font-size:clamp(28px,4.4vw,44px);margin-bottom:14px}
+  .cta p{color:var(--text-soft);font-size:18px;margin-bottom:26px}
+
+  footer{position:relative;z-index:2;text-align:center;padding:40px 24px;color:var(--text-dim);font-size:13px;border-top:1px solid var(--line)}
+  footer a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--text-soft)}
+  .sep{margin:0 9px;opacity:.5}
+
+  @media(max-width:860px){
+    .hero{grid-template-columns:1fr;gap:34px;text-align:center}
+    .hero .sub,.hero .emo{margin-left:auto;margin-right:auto}
+    .hero-cta{justify-content:center}
+    .hero-feat{grid-template-columns:1fr}
+    .feat-grid{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .nav-links a.txt{display:none}
+  }
+  @media(max-width:520px){ .feat-grid{grid-template-columns:1fr} .compare .cell{padding:13px 14px;font-size:14px} }
+  .cmp-sec{max-width:820px;margin:0 auto}
+  .cmp-sec h2{text-align:center;font-size:clamp(26px,4vw,36px);margin-bottom:8px}
+  .cmp-sec .lead{text-align:center;color:var(--text-soft);font-size:16px;margin-bottom:28px}
+  .cmp-wrap{overflow-x:auto}
+  /* Mobile: stack the 4-column comparison into labelled cards instead of a
+     side-scrolling table (labels copied from the live headers by labelCmp). */
+  @media(max-width:560px){
+    .cmp-wrap{overflow-x:visible}
+    table.cmp,table.cmp tbody,table.cmp tr,table.cmp td{display:block;width:auto;min-width:0}   /* min-width:0 — the desktop table's 520px floor otherwise widened the whole page to 545px on phones */
+    table.cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    table.cmp tr{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+    table.cmp td{border:0;padding:0;text-align:left}
+    table.cmp td.feat{font-weight:700;color:var(--ink);font-size:15px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+    table.cmp td:not(.feat){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}
+    table.cmp td:not(.feat)::before{content:attr(data-col);color:var(--text-soft);font-weight:500}
+    table.cmp td.shou{font-weight:700;color:var(--ink)}
+  }
+  .cmp{width:100%;min-width:520px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .cmp th,.cmp td{padding:14px 14px;text-align:center;font-size:14px;border-bottom:1px solid var(--line)}
+  .cmp thead th{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--text-soft);background:var(--panel-soft)}
+  .cmp th.feat,.cmp td.feat{text-align:left;font-weight:600;color:var(--ink)}
+  .cmp .shou{background:linear-gradient(180deg,rgba(255,61,139,.07),rgba(255,155,61,.03))}
+  .cmp thead th.shou{color:var(--pink);font-size:15px}
+  .cmp tbody tr:last-child td{border-bottom:none}
+  .cmp .yes{color:var(--cyan);font-weight:800}
+  .cmp .no{color:#c9c3d0;font-weight:700}
+  .cmp .lim{color:var(--text-dim);font-size:12.5px;font-weight:600}
+  .gi-grid{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:640px){ .gi-grid{grid-template-columns:1.5fr 1fr;align-items:center} }
+  .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;margin-right:6px}
+  .langbtn{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--text-soft);background:transparent;border:none;padding:6px 10px;cursor:pointer;line-height:1}
+  .langbtn.on{background:var(--ink);color:#fff}
+  .langbtn:not(.on):hover{color:var(--ink)}
+  @media(max-width:520px){ .langbtn{padding:6px 8px;font-size:12px} }
+  /* a11y: visible keyboard focus (mouse users unaffected) */
+  a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+  /* 30-second explainer videos (9:16). Captions are burned in, so they autoplay
+     muted while on screen; one tap turns the sound on. Source + poster follow the
+     page language (see the video script at the bottom). */
+  .vid-split{display:grid;grid-template-columns:1fr auto;gap:52px;align-items:center;max-width:900px;margin:0 auto}
+  .vid-split h2{font-size:clamp(28px,4.4vw,40px);margin:15px 0 12px;text-wrap:balance}
+  .vid-split .lead{color:var(--text-soft);font-size:17px;margin-bottom:18px}
+  .vid-beats{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:26px}
+  .vid-beats li{display:flex;gap:10px;font-size:15px;font-weight:500;color:var(--ink)}
+  .vid-beats li::before{content:'✓';color:var(--cyan);font-weight:800}
+  .vframe{position:relative;width:300px;max-width:78vw;aspect-ratio:9/16;border-radius:34px;overflow:hidden;background:#0f0b16;border:9px solid #0f0b16;box-shadow:0 30px 70px -24px rgba(20,16,30,.5)}
+  .vframe video{width:100%;height:100%;object-fit:cover;display:block;border-radius:25px}
+  .vsound{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font:inherit;font-size:13px;font-weight:700;color:#fff;background:rgba(15,11,22,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 14px;cursor:pointer}
+  .vsound:hover{background:rgba(15,11,22,.88)}
+  .vsound svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .rev-media{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;max-width:880px;margin:26px auto 30px}
+  .rev-media .upsell-demo{margin-top:0}
+  @media(max-width:760px){
+    .vid-split{grid-template-columns:1fr;gap:30px;text-align:center}
+    .vid-beats{display:inline-flex;text-align:left}
+    .vid-split .vframe,.rev-media .vframe{justify-self:center}
+    .rev-media{grid-template-columns:1fr;gap:26px}
+  }
+  /* "Already on Airbnb or Booking?" — paste a listing link; we build a live preview
+     (try_demo) with no sign-up; other sites fall back to the dashboard import. */
+  .hero-imp{margin-top:12px}
+  .hero-imp a{color:var(--cyan);font-weight:600;font-size:14.5px;text-decoration:none;border-bottom:1px solid var(--line)}
+  .imp-band{max-width:780px;margin:0 auto;text-align:center;border:1px solid rgba(14,154,141,.28);border-radius:24px;background:linear-gradient(165deg,rgba(14,154,141,.07),rgba(255,255,255,.92) 60%);padding:30px 28px 22px;box-shadow:var(--shadow-lift)}
+  .imp-band h2{font-size:clamp(24px,3.8vw,34px);margin:14px 0 8px;text-wrap:balance}
+  .imp-band .sub{color:var(--text-soft);font-size:16px;max-width:580px;margin:0 auto 20px}
+  .imp-form{display:flex;gap:10px;max-width:640px;margin:0 auto}
+  .imp-form input{flex:1;min-width:0;font:inherit;font-size:15.5px;padding:15px 16px;border:1px solid rgba(20,16,30,.18);border-radius:14px;background:#fff;color:var(--ink)}
+  .imp-form input:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:transparent}
+  .imp-form .btn{flex:none}
+  .imp-err{color:#c2277a;font-size:13.5px;font-weight:600;margin-top:10px}.imp-fail{max-width:640px;margin:14px auto 0;padding:14px 16px;border-radius:14px;background:#fff;border:1px solid rgba(183,121,31,.35);text-align:left;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.imp-fail p{margin:0;flex:1 1 260px;font-size:14.5px;line-height:1.5;color:var(--ink)}.imp-fail .btn{flex:none}.imp-fail[hidden]{display:none}
+  .imp-note{color:var(--text-dim);font-size:13px;margin-top:12px}
+  @media(max-width:600px){ .imp-band{padding:24px 18px 18px} .imp-form{flex-direction:column} .imp-form .btn{justify-content:center} }
+  /* PHONE HERO: most ad traffic is phones from Instagram, and 80% never scrolled
+     to the video (Vercel, 2026-09-30). On phones the 30-second explainer sits
+     right under the headline instead of the photo; desktop is unchanged. The
+     photo isn't even downloaded on phones (<picture> 1px source). */
+  .hero-vid{display:none}
+  @media(max-width:860px){
+    .hero-vid{display:flex;justify-content:center;margin:2px 0 22px}
+    .hero-vid .vframe{width:min(250px,66vw)}
+    .hero-visual{display:none}
+    .vid-split > .vframe{display:none}          /* same video already in the hero */
+  }
+
+  /* GUEST CARD — the printable QR card hosts leave in the apartment. Ported from
+     apartments/flyer.html with gc- prefixes (this page already uses .card/.feat/.top).
+     Links to the live example; desktop visitors can scan it with their phone. */
+  .gc-step{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;max-width:900px;margin:0 auto 34px}
+  .gc-card{width:340px;max-width:100%;background:#fff;border-radius:22px;box-shadow:0 18px 44px -18px rgba(20,16,30,.35);overflow:hidden;border:1px solid var(--line);display:block;text-decoration:none;color:var(--ink);transition:transform .2s}
+  .gc-card:hover{transform:translateY(-3px)}
+  .gc-top{background:linear-gradient(140deg,#2563eb,#4f83f0);padding:18px 22px;color:#fff}
+  .gc-row{display:flex;align-items:center;gap:13px}
+  .gc-logo{height:48px;width:48px;object-fit:cover;background:#fff;border-radius:11px;flex:none;display:none}
+  .gc-name{font-family:'Fraunces';font-weight:700;font-size:21px;line-height:1.12}
+  .gc-kicker{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;opacity:.85;margin-bottom:3px}
+  .gc-body{padding:20px 22px;text-align:center}
+  .gc-body .gc-h{font-family:'Fraunces';font-weight:600;font-size:18px;margin-bottom:5px;color:var(--ink)}
+  .gc-body .gc-p{color:var(--text-soft);font-size:12.5px;margin-bottom:14px;line-height:1.45}
+  .gc-qr{width:170px;height:170px;margin:0 auto;display:block;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+  .gc-url{font-size:11.5px;color:var(--text-dim);margin-top:10px}
+  .gc-feats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+  .gc-feat{font-size:10.5px;font-weight:600;color:var(--text-soft);background:#f4f1f8;border-radius:999px;padding:4px 10px}
+  .gc-langs{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:10.5px;font-weight:600;color:var(--text-soft)}
+  .gc-flags{display:inline-flex;gap:4px}
+  .gc-flags svg{width:20px;height:14px;border-radius:3px;border:1px solid rgba(20,16,30,.12);display:block}
+  .gc-foot{border-top:1px solid var(--line);padding:10px 22px;text-align:center;font-size:10.5px;color:var(--text-dim)}
+  .gc-n{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);margin-bottom:8px}
+  .gc-step h3{font-size:clamp(22px,3vw,28px);margin-bottom:10px;text-wrap:balance}
+  .gc-lead{color:var(--text-soft);font-size:15.5px;margin-bottom:16px;max-width:440px}
+  .gc-scan{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);font-size:14.5px}
+  .gc-tap{display:none}
+  /* Touch devices can't scan their own screen: the card and a button open it instead. */
+  @media(pointer:coarse){ .gc-scan{display:none} .gc-tap{display:inline-flex} }
+  @media(max-width:760px){ .gc-step{grid-template-columns:1fr;text-align:center;gap:22px} .gc-card{margin:0 auto} .gc-lead{margin-left:auto;margin-right:auto} }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="https://theshou.com">shou <small>for apartments</small></a>
+    <div class="nav-links">
+      <a class="txt" href="/apartments/examples" data-i="navExamples">Examples</a>
+      <a class="txt" href="/apartments/pricing" data-i="navPricing">Pricing</a>
+      <a class="txt" href="https://discover.theshou.com" data-i="navGuides">Updates &amp; guides</a>
+      <div class="langsw" role="group" aria-label="Language"><button type="button" class="langbtn" data-lang="en">EN</button><button type="button" class="langbtn" data-lang="fr">FR</button><button type="button" class="langbtn" data-lang="nl">NL</button></div><a class="nav-cta" href="/apartments/dashboard" data-i="navCta">Start free →</a>
+    </div>
+  </div>
+</nav>
+<!-- HERO -->
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <span class="eyebrow" data-i-html="heroEyebrow"><span class="dot"></span>AI guest companion for apartments</span>
+      <h1 data-i-html="heroH1">Give every guest <span class="grad-text">their own local host.</span></h1>
+      <div class="hero-vid">
+        <div class="vframe">
+          <video data-vid="callcentre" data-spot="hero" muted playsinline loop preload="none" poster="/apartments/video/hosts-callcentre-en.jpg" aria-label="30-second video: guests message you all night; shou answers them in their language"></video>
+          <button type="button" class="vsound" hidden></button>
+        </div>
+      </div>
+      <p class="sub" data-i="heroSub">An AI guest companion that answers questions about your apartment and neighbourhood, recommends what’s happening nearby and plans the guest’s stay — in 7 languages.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/apartments/dashboard" data-i="heroCta1">Build your guest companion free →</a>
+        <a class="btn btn-ghost" href="/apartments/sample" target="_blank" rel="noopener" data-i="heroCta2">See a live example →</a>
+      </div>
+      <p data-i="heroRisk" style="font-weight:700;color:var(--ink);font-size:14.5px;margin:14px 0 0">14 days free · No credit card until Publish</p>
+      <p class="hero-note" data-i="heroNote">No demo · No setup fee · No app for guests · Cancel anytime</p>
+      <p class="hero-imp"><a href="#import" data-i="heroImp">Already on Airbnb or Booking? Import your listing ↓</a></p>
+    </div>
+    <div class="hero-visual">
+      <picture><source media="(max-width:860px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img class="hero-photo" src="/apartments/img/hero-guest.jpg" alt="A guest using the shou app on their phone beside a QR welcome card in a bright serviced apartment with a city view" width="1402" height="1122" loading="eager" fetchpriority="high"></picture>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT: paste a listing link → drafted guest page right after sign-in -->
+<section id="import" style="padding-top:30px"><div class="wrap">
+  <div class="imp-band">
+    <span class="eyebrow" data-i-html="impEyebrow"><span class="dot"></span>Already on Airbnb or Booking?</span>
+    <h2 data-i-html="impH2">Paste your listing. <span class="grad-text">See your own guest page.</span></h2>
+    <p class="sub" data-i="impSub">In about 30 seconds we build a live preview from your Airbnb or Booking.com listing: your photo, your neighbourhood, tips nearby and the AI concierge. No sign-up to look — like it, and make it yours.</p>
+    <form class="imp-form" id="impForm" novalidate>
+      <input type="url" id="impUrlH" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.airbnb.com/rooms/…" aria-label="Link to your listing">
+      <button type="submit" class="btn btn-primary" id="impBtnH" data-i="impBtn">Show me my guest page →</button>
+    </form>
+    <p class="imp-err" id="impErrH" role="alert" hidden data-i="impErr">Paste the link to your listing (it starts with https://).</p>
+    <p class="imp-note" data-i="impNote">Free · no sign-up · the preview stays online for 7 days</p>
+    <div class="imp-fail" id="impFailH" role="status" hidden><p id="impFailMsg"></p><a class="btn btn-ghost" id="impFailGo" href="/apartments/dashboard"></a></div>
+    <p class="imp-note" id="impBusyH" hidden data-i="impBusy">Reading your listing, finding places nearby, translating… about 30 seconds.</p>
+  </div>
+</div></section>
+
+<!-- AUDIENCE -->
+<section style="padding-top:26px"><div class="wrap trust">
+  <div class="lbl" data-i="audLbl">Built for hosts and property managers</div>
+  <div style="text-align:center;font-family:'Fraunces';font-size:clamp(20px,3vw,26px);font-weight:600;color:var(--ink);margin:4px 0 14px" data-i="audBig">Whether you manage 1 apartment or 500+.</div>
+  <div class="trust-row">
+    <span class="trust-chip" data-i-html="audChip1"><b>✓</b>Serviced apartments</span>
+    <span class="trust-chip" data-i-html="audChip2"><b>✓</b>Airbnb hosts</span>
+    <span class="trust-chip" data-i-html="audChip3"><b>✓</b>Holiday rentals</span>
+    <span class="trust-chip" data-i-html="audChip4"><b>✓</b>Aparthotels</span>
+  </div>
+</div></section>
+
+<!-- 30-SECOND VIDEO: the "unpaid call centre" explainer -->
+<section style="padding-top:26px"><div class="wrap">
+  <div class="vid-split">
+    <div>
+      <span class="eyebrow" data-i-html="vidEyebrow"><span class="dot"></span>Watch · 30 seconds</span>
+      <h2 data-i-html="vidH2">Stop being your guests’ <span class="grad-text">call centre</span></h2>
+      <p class="lead" data-i="vidLead">Nobody reads the welcome book — so guests message you instead, at every hour. shou answers for you.</p>
+      <ul class="vid-beats">
+        <li data-i="vidB1">Wi-Fi, parking, check-out — answered instantly</li>
+        <li data-i="vidB2">One QR code, 7 languages, day and night</li>
+        <li data-i="vidB3">Your evenings back</li>
+      </ul>
+      <a class="btn btn-primary" href="/apartments/dashboard" data-i="heroCta1">Build your guest companion free →</a>
+    </div>
+    <div class="vframe">
+      <video data-vid="callcentre" muted playsinline loop preload="none" poster="/apartments/video/hosts-callcentre-en.jpg" aria-label="30-second video: guests message you all night; shou answers them in their language"></video>
+      <button type="button" class="vsound" hidden></button>
+    </div>
+  </div>
+</div></section>
+
+<!-- PRODUCT DEMO -->
+<section style="padding-top:26px"><div class="wrap">
+  <div class="sec-head">
+    <h2 data-i-html="pdH2">This is what your <span class="grad-text">guest sees</span></h2>
+    <p data-i="pdSub">One QR code opens a branded companion that just answers — in their language, with directions.</p>
+    <p data-i="pdRibbon" style="text-align:center;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);font-size:12.5px;margin-top:10px">Scan → Ask → Discover → Plan → Go</p>
+  </div>
+  <div class="gc-step">
+    <a class="gc-card" id="gcCard" href="/apartments/sample" target="_blank" rel="noopener" aria-label="Open the live example guest page">
+      <div class="gc-top"><div class="gc-row">
+        <img class="gc-logo" id="gcLogo" alt="Host logo" onerror="this.style.display='none'">
+        <div><div class="gc-kicker">Your local concierge</div><div class="gc-name" id="gcName">Apartment 32</div></div>
+      </div></div>
+      <div class="gc-body">
+        <div class="gc-h">Everything for your stay</div>
+        <div class="gc-p">Scan for your welcome book, local recommendations, what’s on nearby and a concierge for any question — all in your language.</div>
+        <img class="gc-qr" src="/apartments/img/sample-qr.png" width="170" height="170" alt="QR code to the live example guest page">
+        <div class="gc-url">theshou.com/apartments/sample</div>
+        <div class="gc-feats">
+          <span class="gc-feat">📖 Welcome book</span><span class="gc-feat">🤖 Ask anything</span><span class="gc-feat">📍 Local recommendations</span>
+          <span class="gc-feat">🎭 What is on nearby</span><span class="gc-feat">🔧 Report a problem</span><span class="gc-feat">📱 No app needed</span>
+        </div>
+        <div class="gc-langs">In your language <span class="gc-flags"><svg viewBox="0 0 60 30" preserveAspectRatio="none" role="img" aria-label="English"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30 M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
+          <svg viewBox="0 0 3 2" preserveAspectRatio="none" role="img" aria-label="Français"><rect width="1" height="2" x="0" fill="#002395"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#ED2939"/></svg>
+          <svg viewBox="0 0 3 2" preserveAspectRatio="none" role="img" aria-label="Nederlands"><rect width="3" height="1" y="0" fill="#AE1C28"/><rect width="3" height=".667" y="0.667" fill="#fff"/><rect width="3" height=".667" y="1.333" fill="#21468B"/></svg>
+          <svg viewBox="0 0 5 3" preserveAspectRatio="none" role="img" aria-label="Deutsch"><rect width="5" height="1" y="0" fill="#000"/><rect width="5" height="1" y="1" fill="#DD0000"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg>
+          <svg viewBox="0 0 3 2" preserveAspectRatio="none" role="img" aria-label="Español"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y=".5" fill="#F1BF00"/></svg>
+          <svg viewBox="0 0 3 2" preserveAspectRatio="none" role="img" aria-label="Italiano"><rect width="1" height="2" x="0" fill="#008C45"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CD212A"/></svg>
+          <svg viewBox="0 0 3 2" preserveAspectRatio="none" role="img" aria-label="Українська"><rect width="3" height="1" y="0" fill="#0057B7"/><rect width="3" height="1" y="1" fill="#FFDD00"/></svg></span></div>
+      </div>
+      <div class="gc-foot">powered by <b>shou</b> · theshou.com</div>
+    </a>
+    <div>
+      <div class="gc-n" data-i="gcN">Step 1 · In the apartment</div>
+      <h3 data-i="gcH">Leave this card on the counter.</h3>
+      <p class="gc-lead" data-i="gcP">Every apartment gets its own printable card with a QR code. Guests scan it on arrival — no app, no login — and the guide opens in their language.</p>
+      <span class="gc-scan" data-i="gcScan">📱 Scan it with your phone — it’s the live example.</span>
+      <a class="gc-tap btn btn-primary" href="/apartments/sample" target="_blank" rel="noopener" data-i="gcTap">Open the live example →</a>
+    </div>
+  </div>
+  <div class="hero-feat">
+    <div class="hf-text">
+      <span class="hf-badge" data-i="pdBadge">The concierge</span>
+      <h3 data-i="pdH3">Guests just ask.</h3>
+      <p data-i="pdP">No menus to dig through — they type a question in their own language and get a real answer, with directions. It's the difference between a document and a host. And when something isn't working, it offers to report it straight to you.</p>
+    </div>
+    <div class="hf-chat">
+      <div class="phone"><div class="screen">
+        <div class="ph-head"><div class="ph-logo">🔑</div><div class="ph-htx"><b>Apartment 32</b><span>Guest companion · powered by shou</span></div></div>
+        <div class="ph-body">
+          <div class="ph-card"><span class="i">📶</span><div><div class="k">Wi-Fi</div><div class="v">BXL-Dansaert-32 · welcome2026</div></div></div>
+          <div class="ph-card"><span class="i">🚪</span><div><div class="k" data-i="pdCoK">Check-out</div><div class="v" data-i="pdCoV">By 11:00 · keys in the lockbox</div></div></div>
+          <div class="ph-chat">
+            <div class="ph-q" data-i="pdQ1">Where can we buy groceries?</div>
+            <div class="ph-a" data-i-html="pdA1"><b>Delhaize Dansaert</b><br><span class="m">2-min walk · open until 21:00 · Directions ↗</span></div>
+            <div class="ph-q" data-i="pdQ2">Jazz tonight?</div>
+            <div class="ph-a" data-i-html="pdA2">The Music Village — live 20:30 <span class="m">· 5-min walk</span></div>
+            <div class="ph-q" data-i="pdQ3">What can we do today?</div>
+            <div class="ph-a" data-i-html="pdA3">☔ Rain until 3pm — a good day indoors. <b>MIMA museum</b><span class="m"> · 8-min walk</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:24px">
+    <a class="btn btn-primary" href="/apartments/sample" target="_blank" rel="noopener" data-i="pdCta">Try the live guest companion →</a>
+    <div style="margin-top:13px"><a href="/apartments/examples" style="color:var(--cyan);font-weight:600;font-size:14.5px;text-decoration:none;border-bottom:1px solid var(--line)" data-i="pdExamples">Or browse example styles →</a></div>
+    <p style="margin:14px auto 0;max-width:560px;color:var(--soft);font-size:14.5px;line-height:1.55" data-i-html="pdMinimal">Prefer it minimal? Choose per apartment which tabs guests see — down to just the concierge. <a href="/apartments/sample/concierge" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)">See the concierge-only version →</a></p>
+  </div>
+</div></section>
+
+<!-- PRICE TEASER -->
+<section style="padding-top:26px"><div class="wrap">
+  <div style="max-width:640px;margin:0 auto;text-align:center;border:1px solid var(--line);border-radius:18px;background:#fff;padding:22px 24px;box-shadow:var(--shadow)">
+    <div style="font-family:'Fraunces';font-size:clamp(24px,4vw,32px);font-weight:600;color:var(--ink)"><span style="font-family:'Inter';font-size:15px;font-weight:600;color:var(--text-soft)" data-i="teaseFrom">From</span> €9.90 <span style="font-family:'Inter';font-size:15px;font-weight:500;color:var(--text-soft)" data-i="prPermo">/ apartment / month</span></div>
+    <div style="font-weight:700;color:var(--ink);font-size:14.5px;margin-top:8px" data-i="teaseNote">14 days free · No card until Publish</div>
+    <div style="margin-top:12px"><a href="/apartments/pricing" style="color:var(--cyan);font-weight:600;font-size:14px;text-decoration:none;border-bottom:1px solid var(--line)" data-i="teaseLink">See full pricing →</a></div>
+  </div>
+</div></section>
+
+<!-- THREE REASONS -->
+<section style="padding-top:26px"><div class="wrap">
+  <div class="sec-head" style="max-width:680px">
+    <span class="eyebrow" data-i-html="trEyebrow"><span class="dot"></span>For owners &amp; operators</span>
+    <h2 style="margin-top:15px" data-i-html="trH2">Three reasons hosts choose <span class="grad-text">shou</span></h2>
+  </div>
+  <div class="reasons">
+    <div class="reason">
+      <div class="rn">1</div><div class="ric">🤫</div>
+      <h3 data-i="tr1H">Less guest messaging</h3>
+      <p data-i="tr1P">Guests self-serve 24/7 in seven languages — Wi-Fi, check-out, parking, the lot. No more answering the same questions at 11pm, on holiday, or for the tenth time this week.</p>
+      <div class="rben" data-i="tr1B">Hours back, every week</div>
+    </div>
+    <div class="reason">
+      <div class="rn">2</div><div class="ric">⭐</div>
+      <h3 data-i="tr2H">A better guest stay</h3>
+      <p data-i="tr2P">Local recommendations, live events, an AI concierge and a day-by-day planner — in the guest’s own language. The kind of stay that earns great reviews and repeat bookings.</p>
+      <div class="rben" data-i="tr2B">Reviews that drive occupancy</div>
+    </div>
+    <div class="reason">
+      <div class="rn">3</div><div class="ric">💸</div>
+      <h3 data-i="tr3H">More revenue</h3>
+      <p data-i="tr3P">Late check-out, extras and your own partner tips sit right where guests are already looking — and turn “what’s nearby?” into upsells and direct rebookings.</p>
+      <div class="rben" data-i="tr3B">Turn questions into income</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- KILLER FEATURE SET -->
+<section style="padding-top:26px"><div class="wrap">
+  <div class="sec-head" style="max-width:700px">
+    <span class="eyebrow" data-i-html="fgEyebrow"><span class="dot"></span>Not just a digital welcome book</span>
+    <h2 style="margin-top:15px" data-i-html="fgH2">Everything your guest needs — <span class="grad-text">in one QR code</span></h2>
+    <p data-i-html="fgP">Plenty of tools give you a digital welcome book. shou gives you that <b>and</b> a local concierge, live discovery and a stay planner — far harder for a host to compare to a PDF.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat"><div class="ic">📗</div><h3 data-i="fg1H">Welcome book</h3><p data-i="fg1P">Wi-Fi, check-out, heating, washing machine, parking, house rules — always current.</p></div>
+    <div class="feat"><div class="ic">📍</div><h3 data-i="fg2H">The neighbourhood</h3><p data-i="fg2P">Supermarket, bakery, pharmacy, tram, airport — each tappable to Google Maps.</p></div>
+    <div class="feat"><div class="ic">🎭</div><h3 data-i="fg3H">What's on tonight</h3><p data-i="fg3P">Live concerts, exhibitions and family activities near the apartment — never stale.</p></div>
+    <div class="feat"><div class="ic">🌍</div><h3 data-i="fg4H">Every language</h3><p data-i="fg4P">Write it once; guests read it in seven languages, automatically. Your brand throughout.</p></div>
+    <div class="feat"><div class="ic">🌦</div><h3 data-i="fg5H">Weather-aware</h3><p data-i="fg5P">A 7-day forecast for the apartment — and recommendations that factor it in: indoors on a wet day, out when it's fine.</p></div>
+    <div class="feat"><div class="ic">🗺️</div><h3 data-i="fg6H">Plan my stay</h3><p data-i="fg6P">One tap builds a day-by-day itinerary from what's on, the forecast and your picks — tuned to who's travelling (family, couple, business), and shareable or printable as its own page.</p></div>
+    <div class="feat"><div class="ic">🎟️</div><h3 data-i="fg7H">Tours &amp; tickets</h3><p data-i="fg7P">Top-rated experiences and skip-the-line attraction tickets near the apartment — a richer stay for your guests, booked in a tap.</p></div>
+    <div class="feat"><div class="ic">🔧</div><h3 data-i="fg8H">Guests report problems</h3><p data-i="fg8P">A broken heater, no hot water, a jammed lock — guests report it in a tap, or just tell the concierge, and you're notified instantly. Every report lands in one portfolio-wide inbox: open → in progress → resolved. Catch issues before they become reviews.</p></div>
+  </div>
+</div></section>
+<!-- COMPARISON: more than a guidebook -->
+<section style="padding-top:26px"><div class="wrap cmp-sec">
+  <h2 data-i="cmpH2">Your guests don’t need another guidebook.</h2>
+  <p class="lead" data-i-html="cmpLead"><b>They need a local host.</b> A guidebook gives answers; shou acts like one — replacing the welcome book, house manual, FAQ, translation tool and QR generator, and going beyond what any of them do.</p>
+  <div class="cmp-wrap">
+  <table class="cmp">
+    <thead><tr><th class="feat"></th><th data-i="cmpC1">A static PDF</th><th data-i="cmpC2">A guidebook tool</th><th class="shou">shou</th></tr></thead>
+    <tbody>
+      <tr><td class="feat" data-i="cmpR1">Digital welcome book</td><td class="yes">✓</td><td class="yes">✓</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="cmpR2">One QR code</td><td class="no">—</td><td class="yes">✓</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="cmpR3">Auto translation · 7 languages</td><td class="no">—</td><td class="yes">✓</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="cmpR4">AI answers to any question</td><td class="no">—</td><td class="lim" data-i="cmpLim">Limited</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="cmpR5">Live local events</td><td class="no">—</td><td class="no">—</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="cmpR6">Always up to date</td><td class="no">—</td><td class="no">—</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="cmpR7">Personalised recommendations</td><td class="no">—</td><td class="lim" data-i="cmpLim">Limited</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="cmpR8">Day-by-day stay planner</td><td class="no">—</td><td class="no">—</td><td class="shou yes">✓</td></tr>
+      <tr><td class="feat" data-i="cmpR9">Guest issue reporting + host inbox</td><td class="no">—</td><td class="no">—</td><td class="shou yes">✓</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></section>
+
+<section style="background:var(--panel-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <div class="sec-head">
+    <h2 data-i="askH2">What your guests actually ask</h2>
+    <p data-i="askP">Real questions, in their own language — answered without you lifting a finger.</p>
+  </div>
+  <div class="ask-flow">
+    <div class="ask"><span class="flag" role="img" aria-label="German"><svg viewBox="0 0 5 3" preserveAspectRatio="none"><rect width="5" height="1" y="0" fill="#000"/><rect width="5" height="1" y="1" fill="#DD0000"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg></span><div class="qa"><div class="q">„Wo kann man hier einkaufen?"</div><div class="a">→ <b>Delhaize Dansaert</b> · 2-min walk</div></div><span class="arr">↗</span></div>
+    <div class="ask"><span class="flag" role="img" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30 M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg></span><div class="qa"><div class="q">"How do we use the washing machine?"</div><div class="a">→ Under the counter · <b>Eco 40° ≈ 2 h</b></div></div><span class="arr">↗</span></div>
+    <div class="ask"><span class="flag" role="img" aria-label="French"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#002395"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#ED2939"/></svg></span><div class="qa"><div class="q">« Une bonne bière belge à proximité ? »</div><div class="a">→ <b>Le Cirio</b> · historic bar · 6-min walk</div></div><span class="arr">↗</span></div>
+    <div class="ask"><span class="flag" role="img" aria-label="Ukrainian"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#0057B7"/><rect width="3" height="1" y="1" fill="#FFDD00"/></svg></span><div class="qa"><div class="q">«Куди піти сьогодні ввечері?»</div><div class="a">→ <b>tonight's concerts &amp; expos</b> · a short walk away</div></div><span class="arr">↗</span></div>
+    <div class="ask"><span class="flag" role="img" aria-label="Spanish"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y=".5" fill="#F1BF00"/></svg></span><div class="qa"><div class="q">"¿Algo para hacer con niños mañana?"</div><div class="a">→ <b>live family events</b> near the apartment</div></div><span class="arr">↗</span></div>
+    <div class="ask"><span class="flag" role="img" aria-label="Italian"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#008C45"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CD212A"/></svg></span><div class="qa"><div class="q">"Dove posso parcheggiare?"</div><div class="a">→ <b>Interparking Dansaert</b> · 3-min walk</div></div><span class="arr">↗</span></div>
+    <div class="ask"><span class="flag" role="img" aria-label="Dutch"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#AE1C28"/><rect width="3" height=".667" y="0.667" fill="#fff"/><rect width="3" height=".667" y="1.333" fill="#21468B"/></svg></span><div class="qa"><div class="q">"Beste ontbijt in de buurt?"</div><div class="a">→ <b>Charli</b> · fresh croissants · 3-min walk</div></div><span class="arr">↗</span></div>
+  </div>
+</div></section>
+
+<!-- GUEST INTELLIGENCE (owner side) -->
+<section style="padding-top:26px"><div class="wrap">
+  <div class="sec-head">
+    <h2 data-i-html="anH2">Find out <span class="grad-text">what your guests need</span></h2>
+    <p data-i="anP">Every question your guests ask becomes a pattern you can act on — which topics, and which languages. Most digital guidebooks don’t show you this.</p>
+  </div>
+
+  <div style="max-width:720px;margin:0 auto;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow);padding:20px 22px">
+    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+      <b style="font-size:16px;color:var(--ink);font-family:'Fraunces'" data-i="anCardT">What your guests asked</b>
+      <span style="margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-soft);border:1px solid var(--line);border-radius:999px;padding:2px 8px" data-i="anEx">Example</span>
+    </div>
+    <div style="font-size:13px;color:var(--text-soft);margin-top:3px" data-i="anSub">Last 30 days · counts only, never the questions themselves</div>
+    <div style="font-size:13.5px;color:var(--ink);font-weight:600;margin-top:14px" data-i="anCount">45 questions</div>
+
+    <div class="gi-grid" style="margin-top:12px">
+      <div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:92px;font-size:13.5px;color:var(--ink)" data-i="anCat1">What’s on</span><div style="flex:1;height:9px;background:rgba(20,16,30,.08);border-radius:5px;overflow:hidden"><div style="height:100%;width:100.0%;background:linear-gradient(105deg,var(--pink),var(--orange))"></div></div><span style="font-size:12.5px;color:var(--text-soft);width:18px;text-align:right">29</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:92px;font-size:13.5px;color:var(--ink)" data-i="anCat2">Bars</span><div style="flex:1;height:9px;background:rgba(20,16,30,.08);border-radius:5px;overflow:hidden"><div style="height:100%;width:27.6%;background:linear-gradient(105deg,var(--pink),var(--orange))"></div></div><span style="font-size:12.5px;color:var(--text-soft);width:18px;text-align:right">8</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:92px;font-size:13.5px;color:var(--ink)" data-i="anCat3">Dinner</span><div style="flex:1;height:9px;background:rgba(20,16,30,.08);border-radius:5px;overflow:hidden"><div style="height:100%;width:13.8%;background:linear-gradient(105deg,var(--pink),var(--orange))"></div></div><span style="font-size:12.5px;color:var(--text-soft);width:18px;text-align:right">4</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:92px;font-size:13.5px;color:var(--ink)" data-i="anCat4">Pharmacy</span><div style="flex:1;height:9px;background:rgba(20,16,30,.08);border-radius:5px;overflow:hidden"><div style="height:100%;width:3.4%;background:linear-gradient(105deg,var(--pink),var(--orange))"></div></div><span style="font-size:12.5px;color:var(--text-soft);width:18px;text-align:right">1</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:92px;font-size:13.5px;color:var(--ink)" data-i="anCat5">Coffee</span><div style="flex:1;height:9px;background:rgba(20,16,30,.08);border-radius:5px;overflow:hidden"><div style="height:100%;width:3.4%;background:linear-gradient(105deg,var(--pink),var(--orange))"></div></div><span style="font-size:12.5px;color:var(--text-soft);width:18px;text-align:right">1</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:92px;font-size:13.5px;color:var(--ink)" data-i="anCat6">Check-out</span><div style="flex:1;height:9px;background:rgba(20,16,30,.08);border-radius:5px;overflow:hidden"><div style="height:100%;width:3.4%;background:linear-gradient(105deg,var(--pink),var(--orange))"></div></div><span style="font-size:12.5px;color:var(--text-soft);width:18px;text-align:right">1</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:92px;font-size:13.5px;color:var(--ink)" data-i="anCat7">Parking</span><div style="flex:1;height:9px;background:rgba(20,16,30,.08);border-radius:5px;overflow:hidden"><div style="height:100%;width:3.4%;background:linear-gradient(105deg,var(--pink),var(--orange))"></div></div><span style="font-size:12.5px;color:var(--text-soft);width:18px;text-align:right">1</span></div></div>
+      <div style="text-align:center">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px" data-i="anByLang">By language</div>
+        <div style="width:128px;height:128px;border-radius:50%;margin:0 auto;background:conic-gradient(#ff3d8b 0 68.9%,#c9a227 68.9% 82.2%,#ff9b3d 82.2% 95.6%,#3d7ea6 95.6% 100%)"></div>
+        <div style="display:inline-flex;flex-direction:column;gap:7px;margin-top:16px;text-align:left;font-size:13px;color:var(--ink)"><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#ff3d8b;margin-right:7px;vertical-align:middle"></span>English <b style="font-weight:600">69%</b></span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#c9a227;margin-right:7px;vertical-align:middle"></span>Українська <b style="font-weight:600">13%</b></span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#ff9b3d;margin-right:7px;vertical-align:middle"></span>Français <b style="font-weight:600">13%</b></span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#3d7ea6;margin-right:7px;vertical-align:middle"></span>Español <b style="font-weight:600">4%</b></span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(255,155,61,.10);border:1px solid rgba(255,155,61,.35)">
+      <b style="font-size:13.5px;color:var(--ink)" data-i="anWarnT">⚠️ Guests asked about things your welcome book doesn’t cover</b>
+      <div style="font-size:13.5px;margin-top:3px;color:var(--ink)">Coffee <span style="color:var(--text-soft)">(1×)</span> · Parking <span style="color:var(--text-soft)">(1×)</span></div>
+      <div style="color:var(--text-soft);font-size:12.5px;margin-top:5px" data-i="anWarnP">Add these to your welcome book and guests will stop asking.</div>
+    </div>
+  </div>
+
+  <p style="text-align:center;color:var(--text-soft);font-size:13.5px;max-width:560px;margin:16px auto 0" data-i="anFoot">
+    Counts only — never your guests’ questions, and nothing that identifies them. You see the pattern; they keep their privacy.
+  </p>
+</div></section>
+
+<!-- REVENUE -->
+<section style="padding-top:26px"><div class="wrap">
+  <div class="sec-head" style="max-width:680px">
+    <span class="eyebrow" data-i-html="revEyebrow"><span class="dot"></span>New revenue, not just savings</span>
+    <h2 style="margin-top:15px" data-i-html="revH2">Turn guest questions into <span class="grad-text">revenue</span></h2>
+    <p data-i-html="revP">You list these as tappable <b>Extras</b> — and the concierge points guests to the right one when they ask. A guest requests in a tap, you get an email, and you arrange and charge your way — cash, transfer or on the bill, commission-free. Paying right in the guide is coming soon.</p>
+  </div>
+  <div class="rev-media">
+    <div class="vframe">
+      <video data-vid="revenue" muted playsinline loop preload="none" poster="/apartments/video/hosts-revenue-en.jpg" aria-label="30-second video: guests would happily pay for late check-out and extras; shou lets them request them in a tap"></video>
+      <button type="button" class="vsound" hidden></button>
+    </div>
+    <div>
+      <div class="upsell-demo" aria-hidden="true">
+        <div class="cbub q" data-i="revB1q">Can I have a late check-out?</div>
+        <div class="cbub a" data-i-html="revB1a">Check-out is by 11:00 — want to stay until 2pm?<br><span class="req-chip">Request · Late check-out · €25</span></div>
+        <div class="cbub q" data-i="revB2q">Any chance of fresh towels?</div>
+        <div class="cbub a" data-i-html="revB2a">The host offers <b>Fresh towels &amp; linen</b>.<br><span class="req-chip">Request · €30</span></div>
+      </div>
+      <p class="upsell-cap" data-i="revCap">The concierge only surfaces the Extras you've switched on — one tap sends the request straight to your inbox.</p>
+    </div>
+  </div>
+  <div class="plays">
+    <div class="play">
+      <div class="pic">⏰</div>
+      <div class="pmoment" data-i="rp1m">"What time do we need to leave?"</div>
+      <h3 data-i="rp1h">Offer a late check-out</h3>
+      <p data-i="rp1p">A "Late check-out — €25" extra sits on the guest page; they tap to request, you get an email — instead of the free late leave you'd usually wave through.</p>
+      <div class="pben" data-i="rp1b">≈ €25 a stay</div>
+    </div>
+    <div class="play">
+      <div class="pic">🛏</div>
+      <div class="pmoment" data-i="rp2m">"Could we get fresh towels?"</div>
+      <h3 data-i="rp2h">Sell extra bed linen</h3>
+      <p data-i="rp2p">A "Fresh linen &amp; towels — €30" extra sits on the guest page; they tap to request mid-stay, you get an email — an easy comfort add-on, especially on longer stays.</p>
+      <div class="pben" data-i="rp2b">≈ €30 a stay</div>
+    </div>
+    <div class="play">
+      <div class="pic">🍽</div>
+      <div class="pmoment" data-i="rp5m">"Anything good nearby?"</div>
+      <h3 data-i="rp5h">Earn on partner tips</h3>
+      <p data-i="rp5p">Recommend trusted local experiences, restaurants and services right inside the guest companion — and earn referral income where partners offer it.</p>
+      <div class="pben" data-i="rp5b">Referral income</div>
+    </div>
+    <div class="play">
+      <div class="pic">🔑</div>
+      <div class="pmoment" data-i="rp6m">On their way out</div>
+      <h3 data-i="rp6h">Win the direct rebooking</h3>
+      <p data-i="rp6p">"Loved it? Book direct next time" with your own code — so their next stay skips the OTA commission entirely.</p>
+      <div class="pben" data-i="rp6b">Skip the OTA fee</div>
+    </div>
+  </div>
+  <p class="playnote" data-i="revNote">Illustrative — you set the offers and the prices. Guests request them in a tap; you get an email, then arrange and charge your way, and shou takes no cut (online payment in the guide is coming soon). Your extras, services and nearby tours also sit together in one “Enhance your stay” shop — and you can copy your whole set-up to every apartment at once.</p>
+</div></section>
+<!-- OPERATORS -->
+<section style="padding-top:26px"><div class="wrap">
+  <div class="sec-head" style="max-width:720px">
+    <span class="eyebrow" data-i-html="opEyebrow"><span class="dot"></span>For operators &amp; portfolios</span>
+    <h2 style="margin-top:15px" data-i-html="opH2">Run five apartments or five hundred — <span class="grad-text">from one dashboard</span></h2>
+    <p data-i="opP">Set your brand and your offers once, then roll them out across every apartment. shou is built to scale with you.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat"><div class="ic">🔁</div><h3 data-i="op1h">Copy across your portfolio</h3><p data-i="op1p">Set your theme, concierge voice, logo, extras, services and book-direct link once — then copy any of them to some or all of your other apartments in a tap.</p></div>
+    <div class="feat"><div class="ic">🪄</div><h3 data-i="op2h">Import in seconds</h3><p data-i="op2p">Paste an Airbnb or Booking.com link and we draft the whole apartment for you to review. A new unit can be live the same afternoon.</p></div>
+    <div class="feat"><div class="ic">🎨</div><h3 data-i="op3h">One brand, every unit</h3><p data-i="op3p">Per-apartment themes, your logo and your concierge’s voice — a consistent, white-label guide across the whole portfolio.</p></div>
+    <div class="feat"><div class="ic">🖨️</div><h3 data-i="op4h">QR codes &amp; printable cards</h3><p data-i="op4p">Every apartment gets its own QR code and a printable guest card to leave on the counter — no app for guests to install.</p></div>
+    <div class="feat"><div class="ic">📊</div><h3 data-i="op5h">See what guests ask</h3><p data-i="op5p">Per-apartment insight into the topics and languages guests ask about — and the gaps your welcome book doesn’t cover yet.</p></div>
+    <div class="feat"><div class="ic">📈</div><h3 data-i="op6h">Plans that scale</h3><p data-i="op6p">From one apartment to twenty and beyond — one flat per-apartment fee, no booking commission, no per-guest charge.</p></div>
+  </div>
+</div></section>
+<section><div class="wrap">
+  <div class="sec-head"><h2 data-i="stH2">Live in an afternoon — set up by you</h2><p data-i="stP">No demo call, no onboarding queue.</p></div>
+  <div class="steps">
+    <div class="step"><div class="si"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div class="sn" data-i="stN1">Step 1</div><h3 data-i="st1h">Start free</h3><p data-i="st1p">No payment needed — sign up and build your whole guide for free.</p></div>
+    <div class="step"><div class="si"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="sn" data-i="stN2">Step 2</div><h3 data-i="st2h">Add your apartment</h3><p data-i="st2p">Paste your Airbnb or Booking.com link and we draft it for you — or type the details yourself. Edit anything, anytime.</p></div>
+    <div class="step"><div class="si"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><div class="sn" data-i="stN3">Step 3</div><h3 data-i="st3h">Publish</h3><p data-i="st3p">Go live and get your QR codes. You add a payment method only now — 14 days free with every tab, no charge today, cancel anytime.</p></div>
+    <div class="step"><div class="si"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M20 20h.01M17 20h.01M20 17h.01"/></svg></div><div class="sn" data-i="stN4">Step 4</div><h3 data-i="st4h">Guests scan</h3><p data-i="st4p">They open it on arrival — and stop asking you the same questions.</p></div>
+  </div>
+</div></section>
+
+<!-- PRICING -->
+<section style="padding-top:20px"><div class="wrap">
+  <div class="price-band">
+    <div class="from" data-i="teaseFrom">From</div>
+    <div class="big"><span class="cur">€</span>9.90</div>
+    <div class="permo" data-i="prPermo">/ apartment / month</div>
+    <div class="free" data-i="prFree">14 days free · No card until Publish</div>
+    <p class="sub" data-i-html="prSub"><b>Basic</b> €9.90 or <b>Advanced</b> €19 per apartment, less from the 3rd apartment — <b>unlimited guests</b>, no booking commission, no per-guest charge. + VAT.</p>
+    <p data-i="prRoi" style="color:var(--ink);font-weight:600;font-size:14px;margin:2px 0 0">One extra late checkout can cover the whole month.</p>
+    <p style="color:var(--text-soft);font-size:14px;max-width:580px;margin:2px auto 4px;line-height:1.55" data-i-html="prBundle">One QR code gives every guest: <b>AI concierge</b> · <b>a day-by-day stay planner</b> · <b>live events</b> · local recommendations · 7 languages · your branded guide.</p>
+    <a class="btn btn-primary" href="/apartments/dashboard" data-i="prCta">Build your guest companion free →</a>
+    <p style="color:var(--text-dim);font-size:13.5px;margin-top:16px" data-i-html="prMore2">See the <a href="/apartments/pricing" style="color:var(--cyan);border-bottom:1px solid var(--line)">full pricing</a> and the calculator for your number of apartments</p>
+  </div>
+</div></section>
+<!-- PRICING TIERS (compact) — pricing v2: Basic / Advanced per apartment -->
+<section style="padding-top:4px"><div class="wrap">
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:720px;margin:0 auto">
+    <div style="flex:1;min-width:150px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px 18px;text-align:center;box-shadow:var(--shadow)">
+      <div style="font-size:13px;color:var(--text-soft);font-weight:600">Basic</div>
+      <div style="font-family:'Fraunces';font-size:30px;font-weight:600;color:var(--ink)">€9.90<span style="font-family:'Inter';font-size:14px;font-weight:500;color:var(--text-soft)" data-i="prPerAptMo">/apt/mo</span></div>
+      <div style="font-size:12.5px;color:var(--text-soft)" data-i="prU1">Welcome book + AI concierge (knows what’s on)</div>
+    </div>
+    <div style="flex:1;min-width:150px;border:1px solid rgba(255,61,139,.32);border-radius:16px;background:linear-gradient(170deg,rgba(255,61,139,.08),rgba(255,155,61,.05));padding:16px 18px;text-align:center;box-shadow:var(--shadow)">
+      <div style="font-size:13px;color:var(--pink);font-weight:700">Advanced</div>
+      <div style="font-family:'Fraunces';font-size:30px;font-weight:600;color:var(--ink)">€19<span style="font-family:'Inter';font-size:14px;font-weight:500;color:var(--text-soft)" data-i="prPerAptMo">/apt/mo</span></div>
+      <div style="font-size:12.5px;color:var(--text-soft)" data-i="prU2">All 5 tabs: + This week, stay planner, extras</div>
+    </div>
+    <div style="flex:1;min-width:150px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px 18px;text-align:center;box-shadow:var(--shadow)">
+      <div style="font-size:13px;color:var(--text-soft);font-weight:600" data-i="prVolT">More apartments</div>
+      <div style="font-family:'Fraunces';font-size:30px;font-weight:600;color:var(--ink)" data-i="prVolP">−20 to −37%</div>
+      <div style="font-size:12.5px;color:var(--text-soft)" data-i="prU3">from the 3rd and 10th apartment</div>
+    </div>
+  </div>
+  <p style="text-align:center;color:var(--text-dim);font-size:13.5px;margin-top:14px" data-i-html="prMore">More than 25 apartments? <b>Ask us for volume pricing</b> — <a href="/apartments/pricing" style="color:var(--cyan);border-bottom:1px solid var(--line)">see full pricing →</a></p>
+</div></section>
+<section style="padding-top:26px"><div class="wrap">
+  <div style="border:1px solid var(--line);border-radius:18px;background:#fff;padding:22px 24px;box-shadow:var(--shadow)">
+    <div style="display:flex;gap:12px 26px;flex-wrap:wrap;justify-content:center;font-size:14.5px;font-weight:600;color:var(--ink)">
+      <span data-i="trustB1">🇧🇪 Built in Belgium</span>
+      <span data-i="trustB2">🇪🇺 Hosted in Europe</span>
+      <span data-i="trustB3">📱 No app to install</span>
+      <span data-i="trustB4">🙈 No guest accounts, no tracking</span>
+      <span data-i="trustB5">↺ Cancel anytime</span>
+    </div>
+    <p style="text-align:center;color:var(--text-soft);font-size:13.5px;margin:12px 0 0" data-i="trustP">Your guests never download anything and never create an account — they scan a QR code and the guide opens in their browser.</p>
+  </div>
+</div></section>
+<!-- TESTIMONIAL — placeholder, intentionally empty until a real customer quote exists.
+     Drop the quote + attribution in and remove style="display:none".
+<section style="padding-top:26px"><div class="wrap">
+  <blockquote style="max-width:680px;margin:0 auto;text-align:center;border:1px solid var(--line);border-radius:18px;background:#fff;padding:28px 26px;box-shadow:var(--shadow)">
+    <div style="color:#ffb100;font-size:18px;letter-spacing:2px">★★★★★</div>
+    <p style="font-size:19px;font-weight:600;color:var(--ink);margin:10px 0 12px">"QUOTE HERE"</p>
+    <cite style="font-size:13.5px;color:var(--text-soft);font-style:normal">NAME — PROPERTY, CITY</cite>
+  </blockquote>
+</div></section>
+-->
+
+<!-- FINAL CTA -->
+<section><div class="wrap story">
+  <h2 data-i-html="finH2">Give your guests a better stay.<br>Give yourself fewer messages.</h2>
+  <p style="color:var(--text-soft);font-size:15px;margin:-4px 0 18px" data-i="finP">Start in minutes — no demo, no setup fee, 14 days free.</p>
+  <a class="btn btn-primary" href="/apartments/dashboard" data-i="heroCta1">Build your guest companion free →</a>
+</div></section>
+<footer>
+  <span>© 2026 ABSS Analytics · shou</span>
+  <span class="sep">·</span>
+  <a href="/apartments/pricing">Pricing</a>
+  <span class="sep">·</span>
+  <a href="/apartments/examples">Examples</a>
+  <span class="sep">·</span>
+  <a href="/apartments/sample">Live sample</a>
+  <span class="sep">·</span>
+  <a href="/apartments/sample/concierge" data-i="footConcierge">Concierge-only sample</a>
+  <span class="sep">·</span>
+  <a href="https://discover.theshou.com" data-i="footNews">News &amp; updates</a>
+  <span class="sep">·</span>
+  <a href="https://theshou.com">theshou.com</a>
+  <span class="sep">·</span>
+  <a href="https://theshou.com/privacy-guests">Privacy</a>
+  <span class="sep">·</span>
+  <a href="/privacy-guests#cookies" data-cookie-choice data-i="footCookies">Cookie settings</a>
+</footer>
+<script src="/assets/shou-analytics.js"></script>
+<script>
+(function(){
+  // Host-facing pages are EN/FR/NL (shou's Belgian B2B market). English lives in
+  // the DOM and is captured on load, so K only carries FR + NL; a missing key
+  // falls back to English. data-i sets textContent; data-i-html sets innerHTML.
+  var K={
+    navExamples:['Exemples','Voorbeelden'],
+    navPricing:['Tarifs','Prijzen'],
+    navGuides:['Actualit\u00e9s & guides','Updates & gidsen'],
+    navCta:['Commencer \u2192','Gratis starten \u2192'],
+    heroEyebrow:['<span class="dot"></span>Compagnon de séjour IA pour appartements','<span class="dot"></span>AI-gastencompagnon voor appartementen'],
+    heroH1:['Offrez \u00e0 chaque voyageur <span class="grad-text">son h\u00f4te local.</span>','Geef elke gast <span class="grad-text">een eigen lokale host.</span>'],
+    heroSub:['Un compagnon de séjour IA qui répond aux questions sur votre appartement et le quartier, recommande ce qui se passe à proximité et planifie le séjour du voyageur — en 7 langues.','Een AI-gastencompagnon die vragen over je appartement en de buurt beantwoordt, aanraadt wat er in de buurt te doen is en het verblijf van de gast plant — in 7 talen.'],
+    heroCta1:['Créez votre compagnon gratuitement →','Bouw je gastencompagnon gratis →'],
+    heroCta2:['Voir un exemple en direct →','Bekijk een live voorbeeld →'],
+    heroNote:['Sans démo · Sans frais d’installation · Sans appli pour les voyageurs · Annulable à tout moment','Geen demo · Geen setupkosten · Geen app voor gasten · Altijd opzegbaar'],
+    heroRisk:['14 jours offerts · Aucune carte avant la publication','14 dagen gratis · Geen kaart tot publiceren'],
+    audLbl:['Conçu pour les hôtes et gestionnaires immobiliers','Gemaakt voor hosts en vastgoedbeheerders'],
+    audBig:['Que vous gériez 1 appartement ou 500+.','Of je nu 1 appartement of 500+ beheert.'],
+    teaseNote:['14 jours offerts · Aucune carte avant la publication','14 dagen gratis · Geen kaart tot publiceren'],
+    teaseLink:['Voir tous les tarifs →','Bekijk alle prijzen →'],
+    audChip1:['<b>\u2713</b>Appartements avec services','<b>\u2713</b>Serviced apartments'],
+    audChip2:['<b>\u2713</b>H\u00f4tes Airbnb','<b>\u2713</b>Airbnb-hosts'],
+    audChip3:['<b>\u2713</b>Locations de vacances','<b>\u2713</b>Vakantiewoningen'],
+    audChip4:['<b>\u2713</b>Apparth\u00f4tels','<b>\u2713</b>Aparthotels'],
+    pdH2:['Voici ce que voit <span class="grad-text">votre voyageur</span>','Dit ziet <span class="grad-text">je gast</span>'],
+    pdSub:['Un seul QR code ouvre un compagnon \u00e0 votre marque qui r\u00e9pond, tout simplement \u2014 dans leur langue, avec l\u2019itin\u00e9raire.','\u00c9\u00e9n QR-code opent een compagnon in jouw huisstijl die gewoon antwoordt \u2014 in hun taal, met routebeschrijving.'],
+    pdRibbon:['Scannez → Demandez → Découvrez → Planifiez → C’est parti','Scan → Vraag → Ontdek → Plan → Ga'],
+    pdBadge:['Le concierge','De concierge'],
+    pdH3:['Les voyageurs demandent, c\u2019est tout.','Gasten vragen het gewoon.'],
+    pdP:['Aucun menu \u00e0 fouiller \u2014 ils tapent une question dans leur langue et re\u00e7oivent une vraie r\u00e9ponse, avec l\u2019itin\u00e9raire. C\u2019est la diff\u00e9rence entre un document et un h\u00f4te. Et quand quelque chose ne fonctionne pas, il propose de vous le signaler directement.','Geen menu\u2019s om in te zoeken \u2014 ze typen een vraag in hun eigen taal en krijgen een echt antwoord, met route. Het verschil tussen een document en een host. En als er iets niet werkt, biedt hij aan het meteen bij jou te melden.'],
+    pdCoK:['D\u00e9part','Uitchecken'],
+    pdCoV:['Avant 11:00 \u00b7 cl\u00e9s dans la bo\u00eete','Voor 11:00 \u00b7 sleutels in de kluis'],
+    pdQ1:['O\u00f9 faire des courses ?','Waar kunnen we boodschappen doen?'],
+    pdA1:['<b>Delhaize Dansaert</b><br><span class="m">2 min \u00e0 pied \u00b7 ouvert jusqu\u2019\u00e0 21:00 \u00b7 Itin\u00e9raire \u2197</span>','<b>Delhaize Dansaert</b><br><span class="m">2 min lopen \u00b7 open tot 21:00 \u00b7 Route \u2197</span>'],
+    pdQ2:['Du jazz ce soir ?','Jazz vanavond?'],
+    pdA2:['The Music Village \u2014 en live \u00e0 20:30 <span class="m">\u00b7 5 min \u00e0 pied</span>','The Music Village \u2014 live om 20:30 <span class="m">\u00b7 5 min lopen</span>'],
+    pdQ3:['Que faire aujourd\u2019hui ?','Wat kunnen we vandaag doen?'],
+    pdA3:['\u2614 Pluie jusqu\u2019\u00e0 15h \u2014 une bonne journ\u00e9e en int\u00e9rieur. <b>Mus\u00e9e MIMA</b><span class="m"> \u00b7 8 min \u00e0 pied</span>','\u2614 Regen tot 15u \u2014 een goede dag voor binnen. <b>MIMA-museum</b><span class="m"> \u00b7 8 min lopen</span>'],
+    pdCta:['Essayez le compagnon en direct \u2192','Probeer de live gastencompagnon \u2192'],
+    pdExamples:['Ou parcourez des styles d\u2019exemple \u2192','Of bekijk voorbeeldstijlen \u2192'],
+    pdMinimal:['Vous pr\u00e9f\u00e9rez le minimum ? Choisissez par logement les onglets que vos voyageurs voient \u2014 jusqu\u2019au concierge seul. <a href="/apartments/sample/concierge" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)">Voir la version concierge seul \u2192</a>','Liever minimalistisch? Kies per appartement welke tabbladen je gasten zien \u2014 tot alleen de conci\u00ebrge. <a href="/apartments/sample/concierge" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)">Bekijk de versie met alleen de conci\u00ebrge \u2192</a>'],
+    trEyebrow:['<span class="dot"></span>Pour propri\u00e9taires & exploitants','<span class="dot"></span>Voor eigenaars & beheerders'],
+    trH2:['Trois raisons de choisir <span class="grad-text">shou</span>','Drie redenen om <span class="grad-text">shou</span> te kiezen'],
+    tr1H:['Moins de messages','Minder gastberichten'],
+    tr1P:['Les voyageurs se servent seuls 24h/24 en sept langues \u2014 Wi-Fi, d\u00e9part, parking, tout. Fini de r\u00e9pondre aux m\u00eames questions \u00e0 23h, en vacances ou pour la dixi\u00e8me fois cette semaine.','Gasten helpen zichzelf 24/7 in zeven talen \u2014 wifi, uitchecken, parkeren, alles. Geen dezelfde vragen meer om 23u, op vakantie of voor de tiende keer deze week.'],
+    tr1B:['Des heures gagn\u00e9es, chaque semaine','Elke week uren terug'],
+    tr2H:['Un meilleur s\u00e9jour','Een beter verblijf'],
+    tr2P:['Adresses locales, événements en direct, un concierge IA et un planificateur jour par jour — dans la langue du voyageur. Le genre de séjour qui vaut de très bons avis et des réservations répétées.','Lokale tips, live evenementen, een AI-concierge en een dagplanner — in de taal van de gast. Het soort verblijf dat topreviews en herhaalboekingen oplevert.'],
+    tr2B:['Des avis qui remplissent','Reviews die je bezetting verhogen'],
+    tr3H:['Plus de revenus','Meer inkomsten'],
+    tr3P:['D\u00e9part tardif, extras et vos propres bons plans partenaires s\u2019affichent l\u00e0 o\u00f9 les voyageurs regardent d\u00e9j\u00e0 \u2014 et transforment \u00ab\u00a0qu\u2019y a-t-il \u00e0 c\u00f4t\u00e9\u00a0?\u00bb en ventes additionnelles et r\u00e9servations directes.','Laat uitchecken, extra\u2019s en je eigen partnertips staan precies waar gasten al kijken \u2014 en maken van \u201cwat is er in de buurt?\u201d upsells en directe herboekingen.'],
+    tr3B:['Transformez les questions en revenus','Maak van vragen inkomsten'],
+    fgEyebrow:['<span class="dot"></span>Bien plus qu\u2019un livret d\u2019accueil','<span class="dot"></span>Meer dan een digitaal welkomstboekje'],
+    fgH2:['Tout ce dont votre voyageur a besoin \u2014 <span class="grad-text">en un seul QR code</span>','Alles wat je gast nodig heeft \u2014 <span class="grad-text">in \u00e9\u00e9n QR-code</span>'],
+    fgP:['Beaucoup d\u2019outils offrent un livret d\u2019accueil num\u00e9rique. shou vous donne \u00e7a <b>et</b> un concierge local, la d\u00e9couverte en direct et un planificateur de s\u00e9jour \u2014 bien plus difficile \u00e0 comparer \u00e0 un PDF.','Veel tools geven je een digitaal welkomstboekje. shou geeft je dat <b>\u00e9n</b> een lokale concierge, live ontdekking en een verblijfsplanner \u2014 veel moeilijker te vergelijken met een pdf.'],
+    fg1H:['Livret d\u2019accueil','Welkomstboekje'],
+    fg1P:['Wi-Fi, d\u00e9part, chauffage, machine \u00e0 laver, parking, r\u00e8glement \u2014 toujours \u00e0 jour.','Wifi, uitchecken, verwarming, wasmachine, parkeren, huisregels \u2014 altijd actueel.'],
+    fg2H:['Le quartier','De buurt'],
+    fg2P:['Supermarch\u00e9, boulangerie, pharmacie, tram, a\u00e9roport \u2014 chacun ouvre dans Google Maps.','Supermarkt, bakker, apotheek, tram, luchthaven \u2014 elk aantikbaar naar Google Maps.'],
+    fg3H:['Ce soir','Vanavond'],
+    fg3P:['Concerts, expositions et activit\u00e9s familiales pr\u00e8s de l\u2019appartement \u2014 jamais p\u00e9rim\u00e9.','Concerten, tentoonstellingen en gezinsactiviteiten bij het appartement \u2014 nooit verouderd.'],
+    fg4H:['Toutes les langues','Elke taal'],
+    fg4P:['\u00c9crivez une fois ; les voyageurs lisent en sept langues, automatiquement. Votre marque partout.','Schrijf het \u00e9\u00e9n keer; gasten lezen het in zeven talen, automatisch. Jouw merk overal.'],
+    fg5H:['Selon la m\u00e9t\u00e9o','Weerbewust'],
+    fg5P:['Une pr\u00e9vision sur 7 jours pour l\u2019appartement \u2014 et des recommandations qui en tiennent compte\u00a0: en int\u00e9rieur quand il pleut, dehors quand il fait beau.','Een 7-daagse voorspelling voor het appartement \u2014 en aanbevelingen die er rekening mee houden: binnen bij regen, buiten als het mooi is.'],
+    fg6H:['Organisez votre s\u00e9jour','Plan mijn verblijf'],
+    fg6P:['Un tap construit un itin\u00e9raire jour par jour \u00e0 partir de l\u2019agenda, de la m\u00e9t\u00e9o et de vos adresses \u2014 adapt\u00e9 au profil des voyageurs (famille, couple, affaires), partageable ou imprimable comme sa propre page.','\u00c9\u00e9n tik bouwt een dagplanning uit wat er te doen is, het weer en jouw tips \u2014 afgestemd op wie er reist (gezin, koppel, zaken), en deelbaar of afdrukbaar als eigen pagina.'],
+    fg7H:['Visites & billets','Tours & tickets'],
+    fg7P:['Excursions les mieux not\u00e9es et billets coupe-file pour les attractions pr\u00e8s de l\u2019appartement \u2014 un s\u00e9jour plus riche, r\u00e9serv\u00e9 en un tap.','Best beoordeelde tours en skip-the-line-tickets voor attracties bij het appartement \u2014 een rijker verblijf, in \u00e9\u00e9n tik geboekt.'],
+    fg8H:['Les voyageurs signalent les problèmes','Gasten melden problemen'],
+    fg8P:['Un chauffage en panne, pas d’eau chaude, une serrure bloquée — le voyageur le signale en un tap, ou le dit simplement au concierge, et vous êtes prévenu aussitôt. Chaque signalement arrive dans une seule boîte de réception pour tout votre parc : ouvert → en cours → résolu. Réglez les soucis avant qu’ils ne deviennent des avis.','Een kapotte verwarming, geen warm water, een klemmend slot — de gast meldt het in één tik, of zegt het gewoon tegen de concierge, en jij wordt meteen verwittigd. Elke melding komt in één inbox voor je hele portefeuille: open → in behandeling → opgelost. Los problemen op vóór ze reviews worden.'],
+    cmpH2:['Vos voyageurs n’ont pas besoin d’un énième guide.','Je gasten hebben geen zoveelste gids nodig.'],
+    cmpLead:['<b>Ils ont besoin d’un hôte local.</b> Un guide donne des réponses ; shou agit comme un hôte — il remplace le livret d’accueil, le manuel de la maison, la FAQ, l’outil de traduction et le générateur de QR, et va au-delà de chacun d’eux.','<b>Ze hebben een lokale host nodig.</b> Een gids geeft antwoorden; shou gedraagt zich als een host — vervangt het welkomstboekje, huishandboek, de FAQ, de vertaaltool en de QR-generator, en gaat verder dan elk daarvan.'],
+    cmpC1:['Un PDF statique','Een statische pdf'],
+    cmpC2:['Un outil de guide','Een gidstool'],
+    cmpR1:['Livret d\u2019accueil num\u00e9rique','Digitaal welkomstboekje'],
+    cmpR2:['Un seul QR code','\u00c9\u00e9n QR-code'],
+    cmpR3:['Traduction auto \u00b7 7 langues','Autovertaling \u00b7 7 talen'],
+    cmpR4:['R\u00e9ponses IA \u00e0 toute question','AI-antwoorden op elke vraag'],
+    cmpR5:['\u00c9v\u00e9nements locaux en direct','Live lokale evenementen'],
+    cmpR6:['Toujours \u00e0 jour','Altijd actueel'],
+    cmpR7:['Recommandations personnalis\u00e9es','Gepersonaliseerde aanbevelingen'],
+    cmpR8:['Planificateur de s\u00e9jour','Verblijfsplanner'],
+    cmpR9:['Signalement de problèmes + boîte de réception','Probleemmelding + host-inbox'],
+    cmpLim:['Limit\u00e9','Beperkt'],
+    askH2:['Ce que vos voyageurs demandent vraiment','Wat je gasten echt vragen'],
+    askP:['De vraies questions, dans leur langue \u2014 auxquelles on r\u00e9pond sans que vous leviez le petit doigt.','Echte vragen, in hun eigen taal \u2014 beantwoord zonder dat jij iets hoeft te doen.'],
+    anH2:['Découvrez <span class="grad-text">ce dont vos voyageurs ont besoin</span>','Ontdek <span class="grad-text">wat je gasten nodig hebben</span>'],
+    anP:['Chaque question devient une tendance exploitable — quels sujets, et quelles langues. La plupart des guides numériques ne vous montrent pas cela.','Elke vraag wordt een patroon waar je iets mee kunt — welke onderwerpen, en welke talen. De meeste digitale gidsen tonen je dit niet.'],
+    anCardT:['Ce que vos voyageurs ont demand\u00e9','Wat je gasten vroegen'],
+    anEx:['Exemple','Voorbeeld'],
+    anSub:['30 derniers jours \u00b7 comptages uniquement, jamais les questions','Laatste 30 dagen \u00b7 alleen aantallen, nooit de vragen'],
+    anCount:['45 questions','45 vragen'],
+    anCat1:['\u00c0 l\u2019affiche','Wat is er'],
+    anCat2:['Bars','Bars'],
+    anCat3:['D\u00eener','Diner'],
+    anCat4:['Pharmacie','Apotheek'],
+    anCat5:['Caf\u00e9','Koffie'],
+    anCat6:['D\u00e9part','Uitchecken'],
+    anCat7:['Parking','Parkeren'],
+    anByLang:['Par langue','Per taal'],
+    anWarnT:['\u26a0\ufe0f Vos voyageurs ont pos\u00e9 des questions non couvertes par votre livret','\u26a0\ufe0f Gasten vroegen naar dingen die je welkomstboekje niet dekt'],
+    anWarnP:['Ajoutez-les \u00e0 votre livret et ils cesseront de demander.','Voeg ze toe aan je welkomstboekje en gasten stoppen met vragen.'],
+    anFoot:['Comptages uniquement \u2014 jamais les questions de vos voyageurs, et rien qui les identifie. Vous voyez la tendance ; ils gardent leur vie priv\u00e9e.','Alleen aantallen \u2014 nooit de vragen van je gasten, en niets dat hen identificeert. Jij ziet het patroon; zij houden hun privacy.'],
+    revEyebrow:['<span class="dot"></span>De nouveaux revenus, pas seulement des \u00e9conomies','<span class="dot"></span>Nieuwe inkomsten, niet alleen besparing'],
+    revH2:['Transformez les questions en <span class="grad-text">revenus</span>','Maak van gastvragen <span class="grad-text">inkomsten</span>'],
+    revP:['Vous les listez comme <b>Extras</b> \u00e0 appuyer \u2014 et le concierge oriente le voyageur vers le bon au bon moment. Il demande en un tap, vous recevez un e-mail, et vous organisez et facturez \u00e0 votre fa\u00e7on \u2014 esp\u00e8ces, virement, sur la note \u2014 sans commission. Le paiement directement dans le guide arrive bient\u00f4t.','Je zet ze als aantikbare <b>Extra\u2019s</b> \u2014 en de concierge wijst de gast naar de juiste wanneer die vraagt. E\u00e9n tik en de aanvraag komt binnen; jij regelt en factureert op je eigen manier \u2014 cash, overschrijving, op de rekening \u2014 zonder commissie. Betalen rechtstreeks in de gids komt binnenkort.'],
+    revB1q:['Puis-je avoir un d\u00e9part tardif ?','Kan ik later uitchecken?'],
+    revB1a:['Le d\u00e9part est \u00e0 11:00 \u2014 rester jusqu\u2019\u00e0 14h ?<br><span class="req-chip">Demander \u00b7 D\u00e9part tardif \u00b7 25 \u20ac</span>','Uitchecken is om 11:00 \u2014 blijven tot 14u?<br><span class="req-chip">Aanvragen \u00b7 Laat uitchecken \u00b7 \u20ac25</span>'],
+    revB2q:['Des serviettes fra\u00eeches, c\u2019est possible ?','Kan ik verse handdoeken krijgen?'],
+    revB2a:['L\u2019h\u00f4te propose <b>serviettes & linge frais</b>.<br><span class="req-chip">Demander \u00b7 30 \u20ac</span>','De host biedt <b>verse handdoeken & linnen</b>.<br><span class="req-chip">Aanvragen \u00b7 \u20ac30</span>'],
+    revCap:['Le concierge ne montre que les Extras que vous avez activ\u00e9s \u2014 un tap envoie la demande droit dans votre bo\u00eete.','De concierge toont alleen de Extra\u2019s die je aanzet \u2014 \u00e9\u00e9n tik stuurt de aanvraag recht naar je inbox.'],
+    rp1m:['\u00ab\u00a0\u00c0 quelle heure doit-on partir\u00a0?\u00bb','\u201cHoe laat moeten we weg?\u201d'],
+    rp1h:['Proposez un d\u00e9part tardif','Bied laat uitchecken aan'],
+    rp1p:['Un extra \u00ab\u00a0D\u00e9part tardif \u2014 25 \u20ac\u00a0\u00bb s\u2019affiche sur la page ; ils demandent en un tap, vous recevez un e-mail \u2014 au lieu du d\u00e9part gratuit que vous auriez laiss\u00e9 passer.','Een extra \u201cLaat uitchecken \u2014 \u20ac25\u201d staat op de pagina; ze tikken om aan te vragen, jij krijgt een e-mail \u2014 in plaats van het gratis late vertrek dat je anders zou toestaan.'],
+    rp1b:['\u2248 25 \u20ac par s\u00e9jour','\u2248 \u20ac25 per verblijf'],
+    rp2m:['\u00ab\u00a0On peut avoir des serviettes propres\u00a0?\u00bb','\u201cKunnen we verse handdoeken krijgen?\u201d'],
+    rp2h:['Vendez du linge de lit en plus','Verkoop extra beddengoed'],
+    rp2p:['Un extra \u00ab\u00a0Linge & serviettes propres \u2014 30\u00a0\u20ac\u00bb s\u2019affiche sur la page voyageur\u00a0; ils le demandent d\u2019un tap en cours de s\u00e9jour, vous recevez un e-mail \u2014 un petit plus confort, surtout sur les longs s\u00e9jours.','Een extra \u201cVers linnen & handdoeken \u2014 \u20ac30\u201d staat op de gastenpagina; ze vragen het met \u00e9\u00e9n tik tijdens hun verblijf, jij krijgt een e-mail \u2014 een makkelijke comfort-add-on, zeker bij langere verblijven.'],
+    rp2b:['\u2248 30 \u20ac par s\u00e9jour','\u2248 \u20ac30 per verblijf'],
+    rp3m:['\u00ab\u00a0Qu\u2019y a-t-il ce week-end\u00a0?\u00bb','\u201cWat is er dit weekend?\u201d'],
+    rp3h:['Vendez la nuit en plus','Verkoop de extra nacht'],
+    rp3p:['Quand la r\u00e9ponse est \u00ab\u00a0plein de choses\u00a0\u00bb et que le calendrier est libre, un extra \u00ab\u00a0Une nuit de plus\u00a0?\u00bb les incite \u00e0 vous demander de rester le dimanche \u2014 plut\u00f4t que de rechercher sur une OTA.','Als het antwoord \u201cvan alles\u201d is en de kalender vrij, nudget een extra \u201cNog een nacht?\u201d hen om jou te vragen of ze zondag blijven \u2014 in plaats van opnieuw op een OTA te zoeken.'],
+    rp3b:['Une nuit enti\u00e8re en plus','Een hele extra nacht'],
+    rp4m:['S\u00e9jours plus longs, vers le 4e jour','Langere verblijven, rond dag vier'],
+    rp4h:['Ajoutez un rafra\u00eechissement en cours de s\u00e9jour','Voeg een opfrisbeurt tijdens het verblijf toe'],
+    rp4p:['Proposez un m\u00e9nage ou du linge frais en cours de s\u00e9jour en option payante ; le voyageur demande en un tap au bon moment, et vous vous en occupez.','Bied een schoonmaak of vers linnen tijdens het verblijf als betaalde optie; de gast tikt om aan te vragen precies wanneer het handig is, en jij regelt het.'],
+    rp4b:['Revenus d\u2019options','Add-on-inkomsten'],
+    rp5m:['\u00ab\u00a0Quelque chose de bien \u00e0 c\u00f4t\u00e9\u00a0?\u00bb','\u201cIets goeds in de buurt?\u201d'],
+    rp5h:['Gagnez sur vos bons plans partenaires','Verdien op je partnertips'],
+    rp5p:['Recommandez des expériences, restaurants et services locaux de confiance directement dans le compagnon — et gagnez une commission là où les partenaires en offrent une.','Beveel vertrouwde lokale ervaringen, restaurants en diensten direct in de compagnon aan — en verdien commissie waar partners die bieden.'],
+    rp5b:['Revenus de commissions','Commissie-inkomsten'],
+    rp6m:['Au moment de partir','Op weg naar buiten'],
+    rp6h:['Gagnez la r\u00e9servation directe','Win de directe herboeking'],
+    rp6p:['\u00ab\u00a0Vous avez aim\u00e9 ? R\u00e9servez en direct la prochaine fois\u00a0\u00bb avec votre propre code \u2014 leur prochain s\u00e9jour \u00e9vite enti\u00e8rement la commission de l\u2019OTA.','\u201cGenoten? Boek volgende keer rechtstreeks\u201d met je eigen code \u2014 hun volgende verblijf vermijdt de OTA-commissie volledig.'],
+    rp6b:['\u00c9vitez la commission OTA','Vermijd de OTA-commissie'],
+    revNote:['Illustratif \u2014 vous fixez les offres et les prix. Les voyageurs demandent en un tap ; vous recevez un e-mail, puis vous organisez et facturez \u00e0 votre fa\u00e7on, et shou ne prend aucune commission (le paiement en ligne dans le guide arrive bient\u00f4t). Vos extras, services et visites \u00e0 proximit\u00e9 se retrouvent aussi dans une seule boutique \u00ab\u00a0Sublimez votre s\u00e9jour\u00a0\u00bb \u2014 et vous pouvez copier toute votre configuration sur chaque appartement d\u2019un coup.','Illustratief \u2014 jij bepaalt de aanbiedingen en de prijzen. Gasten vragen in \u00e9\u00e9n tik aan; jij krijgt een e-mail en regelt en factureert op je eigen manier, en shou neemt geen deel (online betalen in de gids komt binnenkort). Je extra\u2019s, diensten en tours in de buurt staan ook samen in \u00e9\u00e9n \u201cVerrijk je verblijf\u201d-shop \u2014 en je kopieert je hele set-up in \u00e9\u00e9n keer naar elk appartement.'],
+    opEyebrow:['<span class="dot"></span>Pour exploitants & portefeuilles','<span class="dot"></span>Voor beheerders & portfolio\u2019s'],
+    opH2:['Cinq appartements ou cinq cents \u2014 <span class="grad-text">depuis un seul tableau de bord</span>','Vijf appartementen of vijfhonderd \u2014 <span class="grad-text">vanuit \u00e9\u00e9n dashboard</span>'],
+    opP:['D\u00e9finissez votre marque et vos offres une fois, puis d\u00e9ployez-les sur chaque appartement. shou est con\u00e7u pour \u00e9voluer avec vous.','Stel je merk en je aanbiedingen \u00e9\u00e9n keer in en rol ze uit naar elk appartement. shou is gebouwd om met je mee te groeien.'],
+    op1h:['Copiez sur tout votre portefeuille','Kopieer over je hele portfolio'],
+    op1p:['D\u00e9finissez th\u00e8me, voix du concierge, logo, extras, services et lien de r\u00e9servation directe une fois \u2014 puis copiez-les vers certains ou tous vos autres appartements en un tap.','Stel thema, conciergestem, logo, extra\u2019s, diensten en directe-boekingslink \u00e9\u00e9n keer in \u2014 en kopieer ze naar sommige of al je andere appartementen in \u00e9\u00e9n tik.'],
+    op2h:['Importez en quelques secondes','Importeer in seconden'],
+    op2p:['Collez un lien Airbnb ou Booking.com et nous r\u00e9digeons tout l\u2019appartement \u00e0 v\u00e9rifier. Un nouveau logement peut \u00eatre en ligne le jour m\u00eame.','Plak een Airbnb- of Booking.com-link en wij stellen het hele appartement op om na te kijken. Een nieuw pand kan dezelfde dag live zijn.'],
+    op3h:['Une marque, chaque logement','\u00c9\u00e9n merk, elk pand'],
+    op3p:['Th\u00e8mes par appartement, votre logo et la voix de votre concierge \u2014 un guide en marque blanche coh\u00e9rent sur tout le portefeuille.','Thema\u2019s per appartement, je logo en de stem van je concierge \u2014 een consistente white-label gids over het hele portfolio.'],
+    op4h:['QR codes & cartes imprimables','QR-codes & printbare kaarten'],
+    op4p:['Chaque appartement a son propre QR code et une carte voyageur imprimable \u00e0 laisser sur le comptoir \u2014 aucune appli \u00e0 installer pour les voyageurs.','Elk appartement krijgt zijn eigen QR-code en een printbare gastenkaart voor op het aanrecht \u2014 geen app voor gasten.'],
+    op5h:['Voyez ce que les voyageurs demandent','Zie wat gasten vragen'],
+    op5p:['Un aper\u00e7u par appartement des sujets et des langues des questions \u2014 et des lacunes que votre livret ne couvre pas encore.','Per-appartement inzicht in de onderwerpen en talen van de vragen \u2014 en de gaten die je welkomstboekje nog niet dekt.'],
+    op6h:['Des formules qui \u00e9voluent','Abonnementen die meegroeien'],
+    op6p:['D\u2019un appartement \u00e0 vingt et au-del\u00e0 \u2014 un tarif forfaitaire par appartement, sans commission sur les r\u00e9servations, sans frais par voyageur.','Van \u00e9\u00e9n appartement tot twintig en meer \u2014 \u00e9\u00e9n vast tarief per appartement, zonder commissie op boekingen, zonder kosten per gast.'],
+    stH2:['En ligne en une apr\u00e8s-midi \u2014 configur\u00e9 par vous','Live in een namiddag \u2014 zelf ingesteld'],
+    stP:['Sans appel de d\u00e9mo, sans file d\u2019attente d\u2019onboarding.','Geen demogesprek, geen onboardingwachtrij.'],
+    stN1:['\u00c9tape 1','Stap 1'], stN2:['\u00c9tape 2','Stap 2'], stN3:['\u00c9tape 3','Stap 3'], stN4:['\u00c9tape 4','Stap 4'],
+    st1h:['Commencez gratuitement','Start gratis'],
+    st1p:['Aucun paiement requis \u2014 inscrivez-vous et construisez tout votre guide gratuitement.','Geen betaling nodig \u2014 meld je aan en bouw je hele gids gratis.'],
+    st2h:['Ajoutez votre appartement','Voeg je appartement toe'],
+    st2p:['Collez votre lien Airbnb ou Booking.com et nous le r\u00e9digeons \u2014 ou saisissez les d\u00e9tails vous-m\u00eame. Modifiable \u00e0 tout moment.','Plak je Airbnb- of Booking.com-link en wij stellen het op \u2014 of typ de details zelf. Altijd aanpasbaar.'],
+    st3h:['Publiez','Publiceer'],
+    st3p:['Passez en ligne et obtenez vos QR codes. Vous n\u2019ajoutez un moyen de paiement qu\u2019\u00e0 ce moment \u2014 14 jours offerts avec tous les onglets, aucun d\u00e9bit aujourd\u2019hui, annulable \u00e0 tout moment.','Ga live en krijg je QR-codes. Pas nu voeg je een betaalmethode toe \u2014 14 dagen gratis met alle tabbladen, geen afschrijving vandaag, altijd opzegbaar.'],
+    st4h:['Les voyageurs scannent','Gasten scannen'],
+    st4p:['Ils l\u2019ouvrent \u00e0 l\u2019arriv\u00e9e \u2014 et arr\u00eatent de vous poser les m\u00eames questions.','Ze openen het bij aankomst \u2014 en stoppen met dezelfde vragen stellen.'],
+    prFrom:['\u00c0 partir de','Vanaf'],
+    prPermo:['/ appartement / mois','/ appartement / maand'],
+    prFree:['14 jours offerts · Aucune carte avant la publication','14 dagen gratis · Geen kaart tot publiceren'],
+    prSub:['<b>Basic</b> 9,90 € ou <b>Advanced</b> 19 € par logement, moins cher dès le 3e \u2014 <b>voyageurs illimit\u00e9s</b>, sans commission sur les r\u00e9servations, sans frais par voyageur. + TVA.','<b>Basic</b> €9,90 of <b>Advanced</b> €19 per appartement, goedkoper vanaf het 3e \u2014 <b>onbeperkt gasten</b>, geen commissie op boekingen, geen kosten per gast. + btw.'],
+    prRoi:['Un seul départ tardif peut couvrir tout le mois.','Eén extra laat uitchecken kan de hele maand dekken.'],
+    prBundle:['Un seul QR code offre \u00e0 chaque voyageur\u00a0: <b>concierge IA</b> \u00b7 <b>un planificateur de s\u00e9jour</b> \u00b7 <b>\u00e9v\u00e9nements en direct</b> \u00b7 adresses locales \u00b7 7 langues \u00b7 votre guide \u00e0 votre marque.','\u00c9\u00e9n QR-code geeft elke gast: <b>AI-concierge</b> \u00b7 <b>een verblijfsplanner</b> \u00b7 <b>live evenementen</b> \u00b7 lokale tips \u00b7 7 talen \u00b7 je eigen gids in huisstijl.'],
+    prCta:['Créez votre compagnon gratuitement →','Bouw je gastencompagnon gratis →'],
+    prMore:['Plus de 25 logements ? <b>Demandez-nous un tarif volume</b> \u2014 <a href="/apartments/pricing" style="color:var(--cyan);border-bottom:1px solid var(--line)">voir tous les tarifs \u2192</a>','Meer dan 25 appartementen? <b>Vraag ons een volumeprijs</b> \u2014 <a href="/apartments/pricing" style="color:var(--cyan);border-bottom:1px solid var(--line)">bekijk alle prijzen \u2192</a>'],
+    teaseFrom:['D\u00e8s','Vanaf'],
+    prPerAptMo:['/logt/mois','/appt/mnd'],
+    prVolT:['Plus de logements','Meer appartementen'],
+    prVolP:['\u221220 \u00e0 \u221237 %','\u221220 tot \u221237%'],
+    prMore2:['Voir les <a href="/apartments/pricing" style="color:var(--cyan);border-bottom:1px solid var(--line)">tarifs complets</a> et le calculateur pour votre nombre de logements','Bekijk de <a href="/apartments/pricing" style="color:var(--cyan);border-bottom:1px solid var(--line)">volledige prijzen</a> en de calculator voor je aantal appartementen'],
+    prU1:['Livret d\u2019accueil + concierge IA (conna\u00eet les sorties)','Welkomstboek + AI-concierge (weet wat er te doen is)'],
+    prU2:['Les 5 onglets : + Cette semaine, planning, extras','Alle 5 tabbladen: + Deze week, planner, extra\u2019s'],
+    prU3:['d\u00e8s le 3e et le 10e logement','vanaf het 3e en 10e appartement'],
+    trustB1:['🇧🇪 Con\u00e7u en Belgique','🇧🇪 Gemaakt in Belgi\u00eb'],
+    trustB2:['🇪🇺 H\u00e9berg\u00e9 en Europe','🇪🇺 Gehost in Europa'],
+    trustB3:['📱 Aucune appli \u00e0 installer','📱 Geen app te installeren'],
+    trustB4:['🙈 Pas de comptes voyageurs, pas de tracking','🙈 Geen gastaccounts, geen tracking'],
+    trustB5:['\u21ba Annulable \u00e0 tout moment','\u21ba Altijd opzegbaar'],
+    trustP:['Vos voyageurs ne t\u00e9l\u00e9chargent rien et ne cr\u00e9ent aucun compte \u2014 ils scannent un QR code et le guide s\u2019ouvre dans leur navigateur.','Je gasten downloaden niets en maken geen account \u2014 ze scannen een QR-code en de gids opent in hun browser.'],
+    finH2:['Offrez un meilleur s\u00e9jour \u00e0 vos voyageurs.<br>Offrez-vous moins de messages.','Geef je gasten een beter verblijf.<br>Geef jezelf minder berichten.'],
+    finP:['Prêt en quelques minutes — sans démo, sans frais d’installation, 14 jours offerts.','Klaar in enkele minuten — geen demo, geen setupkosten, 14 dagen gratis.'],
+    gcN:['Étape 1 · Dans l’appartement','Stap 1 · In het appartement'],
+    gcH:['Posez cette carte sur le comptoir.','Leg deze kaart op het aanrecht.'],
+    gcP:['Chaque appartement reçoit sa carte imprimable avec un QR code. Les voyageurs la scannent à l’arrivée — sans appli, sans compte — et le guide s’ouvre dans leur langue.','Elk appartement krijgt een eigen afdrukbare kaart met QR-code. Gasten scannen ze bij aankomst — geen app, geen account — en de gids opent in hun taal.'],
+    gcScan:['📱 Scannez-la avec votre téléphone — c’est l’exemple en direct.','📱 Scan ze met je gsm — het is het live voorbeeld.'],
+    gcTap:['Ouvrir l’exemple en direct →','Open het live voorbeeld →'],
+    footCookies:['Param\u00e8tres des cookies','Cookie-instellingen'],
+    footNews:['Actualit\u00e9s','Nieuws & updates'],
+    footConcierge:['Exemple concierge seul','Voorbeeld met alleen conci\u00ebrge'],
+    heroImp:['Déjà sur Airbnb ou Booking ? Importez votre annonce ↓','Al op Airbnb of Booking? Importeer je advertentie ↓'],
+    impEyebrow:['<span class="dot"></span>Déjà sur Airbnb ou Booking ?','<span class="dot"></span>Al op Airbnb of Booking?'],
+    impH2:['Collez votre annonce. <span class="grad-text">Découvrez votre page voyageurs.</span>','Plak je advertentie. <span class="grad-text">Zie je eigen gastenpagina.</span>'],
+    impSub:['En 30 secondes environ, nous créons un aperçu en ligne à partir de votre annonce Airbnb ou Booking.com : votre photo, votre quartier, les bonnes adresses autour et le concierge IA. Sans inscription pour regarder — s’il vous plaît, gardez-le.','In zo’n 30 seconden maken we een live voorbeeld van je Airbnb- of Booking.com-advertentie: je foto, je buurt, tips in de buurt en de AI-conciërge. Bekijken zonder account — bevalt het, maak het dan van jou.'],
+    impBtn:['Voir ma page voyageurs →','Toon mijn gastenpagina →'],
+    impBusy:['Lecture de votre annonce, recherche des adresses autour, traduction… environ 30 secondes.','We lezen je advertentie, zoeken plekken in de buurt, vertalen… zo’n 30 seconden.'],
+    impErr:['Collez le lien de votre annonce (il commence par https://).','Plak de link naar je advertentie (die begint met https://).'],
+    impNote:['Gratuit · sans inscription · l’aperçu reste en ligne 7 jours','Gratis · zonder account · het voorbeeld blijft 7 dagen online'],
+    vidEyebrow:['<span class="dot"></span>À voir · 30 secondes','<span class="dot"></span>Bekijk · 30 seconden'],
+    vidH2:['Arrêtez d’être le <span class="grad-text">call center</span> de vos voyageurs','Wees niet langer het <span class="grad-text">callcenter</span> van je gasten'],
+    vidLead:['Personne ne lit le livret d’accueil — alors les voyageurs vous écrivent, à toute heure. shou répond à votre place.','Niemand leest het welkomstboek — dus sturen gasten jou berichten, op elk uur. shou antwoordt in jouw plaats.'],
+    vidB1:['Wi-Fi, parking, départ — réponse immédiate','Wifi, parkeren, uitchecken — meteen beantwoord'],
+    vidB2:['Un seul QR code, 7 langues, jour et nuit','Eén QR-code, 7 talen, dag en nacht'],
+    vidB3:['Vos soirées retrouvées','Je avonden terug'],
+  };
+  var T={fr:{},nl:{}};
+  for(var k in K){ T.fr[k]=K[k][0]; T.nl[k]=K[k][1]; }
+
+  var ORIG={}, HORIG={};
+  document.querySelectorAll('[data-i]').forEach(function(el){ var k=el.getAttribute('data-i'); if(ORIG[k]==null) ORIG[k]=el.textContent; });
+  document.querySelectorAll('[data-i-html]').forEach(function(el){ var k=el.getAttribute('data-i-html'); if(HORIG[k]==null) HORIG[k]=el.innerHTML; });
+
+  // Copy the (translated) comparison-table headers onto each body cell so the
+  // mobile stacked layout can show them via CSS ::before. Re-run on each apply().
+  function labelCmp(){
+    var t=document.querySelector('table.cmp'); if(!t)return;
+    var th=t.querySelectorAll('thead th'); if(th.length<4)return;
+    var cols=[th[1].textContent.trim(),th[2].textContent.trim(),th[3].textContent.trim()];
+    t.querySelectorAll('tbody tr').forEach(function(tr){var c=tr.children;for(var i=1;i<=3;i++){if(c[i])c[i].setAttribute('data-col',cols[i-1]);}});
+  }
+  function apply(lang){
+    var d = (lang==='en') ? null : (T[lang]||null);
+    document.querySelectorAll('[data-i]').forEach(function(el){ var k=el.getAttribute('data-i'); el.textContent=(d&&d[k]!=null)?d[k]:ORIG[k]; });
+    document.querySelectorAll('[data-i-html]').forEach(function(el){ var k=el.getAttribute('data-i-html'); el.innerHTML=(d&&d[k]!=null)?d[k]:HORIG[k]; });
+    document.documentElement.lang=lang;
+    document.querySelectorAll('.langbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-lang')===lang); });
+    try{ localStorage.setItem('shou_lang', lang); }catch(e){}
+    labelCmp();
+  }
+  var saved=null; try{ saved=localStorage.getItem('shou_lang'); }catch(e){}
+  var nav=(navigator.language||'en').slice(0,2).toLowerCase();
+  var lang = saved || (nav==='fr'?'fr':(nav==='nl'?'nl':'en'));
+  document.querySelectorAll('.langbtn').forEach(function(b){ b.addEventListener('click', function(){ apply(b.getAttribute('data-lang')); }); });
+  apply(lang);
+})();
+</script>
+<script>
+// "Already on Airbnb or Booking?" → build a live preview of THEIR apartment, no
+// sign-up (api/apt.js try_demo), and open it; "Make it mine" there claims it into
+// the dashboard. Other sites, or a listing we can't read / the daily limit, fall
+// back to the old route: the dashboard import right after sign-in.
+(function(){
+  var f=document.getElementById('impForm'); if(!f) return;
+  var BUSY={en:'Building your preview…',fr:'Création de votre aperçu…',nl:'Je voorbeeld wordt gemaakt…'};
+  function lang(){var l=(document.documentElement.lang||'en').slice(0,2);return BUSY[l]?l:'en';}
+  function dashUrl(v){return '/apartments/dashboard?import='+encodeURIComponent(v.slice(0,500))+(window.shouAd?'&src='+encodeURIComponent(window.shouAd):'');}
+  // Why a link couldn't be previewed — said plainly, with the way forward: the
+  // dashboard import (free) still works after sign-in. Keyed by try_demo's code.
+  var FAIL={
+    en:{go:'Continue in the dashboard \u2192',unsupported:'We can preview Airbnb and Booking.com listings. For other sites, import your listing in the dashboard \u2014 it\u2019s free.',need_text:'We couldn\u2019t read that listing just now \u2014 Airbnb sometimes blocks it. Continue in the dashboard and paste the description instead; it takes a minute.',rate:'You\u2019ve made a few previews already. Continue in the dashboard to set up your own guest page \u2014 it\u2019s free.',cap:'Previews are busy today. Continue in the dashboard to import your listing \u2014 it\u2019s free.',error:'Something went wrong building the preview. Continue in the dashboard to import your listing \u2014 it\u2019s free.'},
+    fr:{go:'Continuer dans le tableau de bord \u2192',unsupported:'Nous pouvons pr\u00e9visualiser les annonces Airbnb et Booking.com. Pour les autres sites, importez votre annonce dans le tableau de bord \u2014 c\u2019est gratuit.',need_text:'Nous n\u2019avons pas pu lire cette annonce pour l\u2019instant \u2014 Airbnb la bloque parfois. Continuez dans le tableau de bord et collez plut\u00f4t la description ; cela prend une minute.',rate:'Vous avez d\u00e9j\u00e0 cr\u00e9\u00e9 quelques aper\u00e7us. Continuez dans le tableau de bord pour cr\u00e9er votre page voyageurs \u2014 c\u2019est gratuit.',cap:'Les aper\u00e7us sont tr\u00e8s demand\u00e9s aujourd\u2019hui. Continuez dans le tableau de bord pour importer votre annonce \u2014 c\u2019est gratuit.',error:'La cr\u00e9ation de l\u2019aper\u00e7u a \u00e9chou\u00e9. Continuez dans le tableau de bord pour importer votre annonce \u2014 c\u2019est gratuit.'},
+    nl:{go:'Verder in het dashboard \u2192',unsupported:'We maken voorbeelden van Airbnb- en Booking.com-advertenties. Voor andere sites importeer je je advertentie in het dashboard \u2014 gratis.',need_text:'We konden die advertentie nu niet lezen \u2014 Airbnb blokkeert dat soms. Ga verder in het dashboard en plak daar de beschrijving; dat duurt een minuutje.',rate:'Je hebt al een paar voorbeelden gemaakt. Ga verder in het dashboard om je eigen gastenpagina te maken \u2014 gratis.',cap:'Er worden vandaag veel voorbeelden gemaakt. Ga verder in het dashboard om je advertentie te importeren \u2014 gratis.',error:'Het voorbeeld maken is mislukt. Ga verder in het dashboard om je advertentie te importeren \u2014 gratis.'}
+  };
+  function showFail(code,v){
+    var L=FAIL[lang()]||FAIL.en, box=document.getElementById('impFailH');
+    document.getElementById('impFailMsg').textContent=L[code]||L.error;
+    var go=document.getElementById('impFailGo'); go.textContent=L.go; go.href=dashUrl(v);
+    box.hidden=false;
+  }
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var inp=document.getElementById('impUrlH'), err=document.getElementById('impErrH'), btn=document.getElementById('impBtnH'), busy=document.getElementById('impBusyH');
+    var v=inp.value.trim();
+    if(v && !/^https?:\/\//i.test(v) && /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+\//i.test(v)) v='https://'+v;   // "airbnb.com/rooms/…" pasted without the scheme
+    if(!/^https?:\/\/[^\s\/]+\.[^\s]+/i.test(v)){ err.hidden=false; inp.focus(); return; }
+    err.hidden=true; document.getElementById('impFailH').hidden=true;
+    var site=/airbnb\./i.test(v)?'airbnb':/booking\.com/i.test(v)?'booking':'other';
+    if(window.shouEvent) shouEvent('Import link submitted',{site:site,ad:window.shouAd||'none'});
+    if(site==='other'){ if(window.shouEvent) shouEvent('Try preview failed',{site:site,code:'unsupported'}); showFail('unsupported',v); return; }
+    var label=btn.textContent; btn.disabled=true; btn.textContent=BUSY[lang()]; busy.hidden=false;
+    fetch('https://shou-backend.vercel.app/api/apt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'try_demo',url:v.slice(0,500),lang:lang()})})
+      .then(function(r){return r.json().catch(function(){return {};});})
+      .then(function(j){
+        if(j&&j.ok&&j.slug){
+          if(window.shouEvent) shouEvent('Try preview ready',{site:site,reused:j.reused?'yes':'no'});
+          location.href='/apartments/preview?d='+encodeURIComponent(j.slug)+'&lang='+lang();
+          return;
+        }
+        if(window.shouEvent) shouEvent('Try preview failed',{site:site,code:(j&&j.code)||'error'});
+        showFail((j&&j.code)||'error',v);   // explain, and offer the dashboard import instead
+      })
+      .catch(function(){ showFail('error',v); })
+      .then(function(){ btn.disabled=false; btn.textContent=label; busy.hidden=true; });
+  });
+})();
+</script>
+<script>
+// Guest card: mirror the live sample unit's name, theme and logo, like the real
+// card in apartments/flyer.html does. Renders fine as-is if the fetch fails.
+(function(){
+  var THEME={ warm:'linear-gradient(140deg,#c2622f,#e0913f)', nordic:'linear-gradient(140deg,#3d7ea6,#6aa3c0)',
+    classic:'linear-gradient(140deg,#2563eb,#4f83f0)', botanical:'linear-gradient(140deg,#2f7d5b,#6fae74)',
+    mediterranean:'linear-gradient(140deg,#c1683f,#dda15e)', bold:'#17141d', boutique:'#191713' };
+  if(!document.getElementById('gcCard')) return;
+  fetch('https://shou-backend.vercel.app/api/apt?slug=shou-sample').then(function(r){return r.ok?r.json():null;}).then(function(d){
+    var h=d&&d.unit, b=(h&&h.branding)||{};
+    if(h&&h.name) document.getElementById('gcName').textContent=h.name;
+    if(THEME[b.theme]) document.querySelector('.gc-top').style.background=THEME[b.theme];
+    if(b.logo){ var lg=document.getElementById('gcLogo'); lg.src=b.logo; lg.style.display='inline-block'; }
+  }).catch(function(){});
+})();
+</script>
+<script>
+// 30-second explainer videos. Lazy: nothing downloads until a video is on screen.
+// On screen → plays muted on a loop (captions are burned in); off screen → paused.
+// Sound button restarts it from the top with sound, plays it once, then drops back
+// to the silent loop. Source + poster follow <html lang>, which apply() above sets.
+(function(){
+  var vids=[].slice.call(document.querySelectorAll('video[data-vid]'));
+  if(!vids.length) return;
+  var L={
+    en:{on:'Watch with sound',off:'Mute',play:'Play · 30s'},
+    fr:{on:'Regarder avec le son',off:'Couper le son',play:'Lecture · 30 s'},
+    nl:{on:'Bekijk met geluid',off:'Geluid uit',play:'Afspelen · 30 s'}
+  };
+  var SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var MUTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
+  var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+  var still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function lang(){ var l=document.documentElement.lang; return L[l]?l:'en'; }
+  // Event name per copy: "callcentre-hero" (phone hero) vs "callcentre" (section).
+  function vname(v){ var s=v.getAttribute('data-spot'); return v.getAttribute('data-vid')+(s?'-'+s:''); }
+  function base(v){ return '/apartments/video/hosts-'+v.getAttribute('data-vid')+'-'+lang(); }
+  function play(v){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  function load(v){ var src=base(v)+'.mp4'; if(v._src!==src){ v._src=src; v.src=src; } }
+  // Reduced motion: never autoplay; the button is a plain Play (with sound).
+  function canRun(v){ return !still||v._started; }
+  function label(v){
+    var b=v.nextElementSibling, t=L[lang()];
+    if(!canRun(v)) b.innerHTML=PLAY+'<span>'+t.play+'</span>';
+    else b.innerHTML=(v.muted?SPK:MUTE)+'<span>'+(v.muted?t.on:t.off)+'</span>';
+    b.hidden=false;
+  }
+  function sync(){
+    vids.forEach(function(v){
+      v.poster=base(v)+'.jpg';
+      if(v._src){ var was=!v.paused; load(v); if(was||(v._vis&&canRun(v))) play(v); }
+      label(v);
+    });
+  }
+  vids.forEach(function(v){
+    v.nextElementSibling.addEventListener('click',function(){
+      load(v);
+      if(v.muted||!v._started){
+        v._started=true; v.muted=false; v.loop=false; v.currentTime=0; play(v);
+        if(!v._tracked){ v._tracked=1; if(window.shouTrack) shouTrack('ViewContent',{content_name:'hosts_video_'+vname(v),content_type:'video'}); if(window.shouEvent) shouEvent('Video sound on',{video:vname(v),lang:lang()}); }
+      } else { v.muted=true; v.loop=true; if(v.paused) play(v); }
+      label(v);
+    });
+    v.addEventListener('ended',function(){ v.muted=true; v.loop=true; if(!still) play(v); label(v); });
+  });
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var v=e.target; v._vis=e.isIntersecting;
+        if(e.isIntersecting){
+          if(canRun(v)){ load(v); play(v); }
+          // Reach: how many visitors scroll far enough to see each video at all.
+          if(!v._seen){ v._seen=1; if(window.shouEvent) shouEvent('Video seen',{video:vname(v),ad:window.shouAd||'none'}); }
+        }
+        else if(!v.paused) v.pause();
+      });
+    },{threshold:.35});
+    vids.forEach(function(v){ io.observe(v); });
+  } else if(!still){ vids.forEach(function(v){ load(v); play(v); }); }
+  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  sync();
+})();
+</script>
+<script src="/assets/shou-consent.js" defer></script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+
+</body>
+</html>
