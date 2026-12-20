@@ -258,10 +258,17 @@
   .tone-sec .grp{border:none;padding:0}
 
   /* collapsible cards */
-  .sec-head{cursor:pointer}
-  .sec-head .chev{font-size:13px;line-height:1;color:var(--dim);flex:none;align-self:center;
-    user-select:none;transition:color .15s}
-  .sec-head:hover .chev{color:var(--pink)}
+  /* A round chevron button, as the apartments editor: points DOWN when open, RIGHT when collapsed. */
+  .sec-head{cursor:pointer;user-select:none}
+  .sec-head:focus-visible{outline:2px solid var(--pink);outline-offset:4px;border-radius:8px}
+  .sec-head .chev{align-self:center;position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg,#f7f5fa);border:1px solid rgba(20,16,30,.22);
+    font-size:0;color:transparent;transition:background .15s,border-color .15s}
+  .sec-head .chev::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;
+    border-right:2.5px solid #4a4458;border-bottom:2.5px solid #4a4458;
+    transform:translate(-50%,-65%) rotate(45deg);transition:transform .2s,border-color .15s}
+  .card.collapsed .sec-head .chev::after{transform:translate(-50%,-50%) rotate(-45deg)}
+  .sec-head:hover .chev{background:#fff;border-color:rgba(255,61,139,.5)}
+  .sec-head:hover .chev::after{border-color:var(--pink)}
   .card.collapsed>*:not(.sec-head){display:none!important}
   .card.collapsed .sec-head{margin-bottom:0}
 
@@ -691,15 +698,24 @@ function wireCollapse(){
     head.setAttribute('data-collapse','1');
     var h2=head.querySelector('h2'), key=h2?h2.textContent.trim():'';
     var chev=document.createElement('span');
-    chev.className='chev'; chev.textContent='▾';
+    chev.className='chev'; chev.setAttribute('aria-hidden','true');
     head.insertBefore(chev,head.firstChild);
-    if(key&&(key in saved)){ card.classList.toggle('collapsed',!!saved[key]); chev.textContent=saved[key]?'▸':'▾'; }
+    head.setAttribute('role','button'); head.setAttribute('tabindex','0');
+    var sync=function(){ var c=card.classList.contains('collapsed'); head.setAttribute('aria-expanded',c?'false':'true'); head.title=c?'Show this section':'Hide this section'; };
+    if(key&&(key in saved)) card.classList.toggle('collapsed',!!saved[key]);
+    sync();
+    var toggle=function(){
+      var collapsed=card.classList.toggle('collapsed'); sync();
+      if(key){ saved[key]=collapsed; try{ localStorage.setItem(KEY,JSON.stringify(saved)); }catch(e2){} }
+    };
     head.addEventListener('click',function(e){
       // don't collapse when interacting with a control inside the header
       if(e.target.closest('button,a,input,select,textarea,label'))return;
-      var collapsed=card.classList.toggle('collapsed');
-      chev.textContent=collapsed?'▸':'▾';
-      if(key){ saved[key]=collapsed; try{ localStorage.setItem(KEY,JSON.stringify(saved)); }catch(e2){} }
+      toggle();
+    });
+    head.addEventListener('keydown',function(e){
+      if(e.target!==head||(e.key!=='Enter'&&e.key!==' '))return;
+      e.preventDefault(); toggle();
     });
   });
 }
