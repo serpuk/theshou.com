@@ -122,6 +122,20 @@
   footer p{color:var(--text-dim);margin-bottom:6px}
   footer a{color:var(--text-dim);border-bottom-color:var(--panel-bd)}
   footer a:hover{color:var(--text)}
+  /* Get your badge (shou-backend venue-badge, 2026-12-20) */
+  .bdg{background:var(--panel);border:1px solid var(--panel-bd);border-radius:18px;padding:22px 18px;display:grid;gap:14px}
+  @media(min-width:600px){.bdg{padding:26px}}
+  .bdg-list{list-style:none;display:grid;gap:6px}
+  .bdg-list:empty{display:none}
+  .bdg-list button{width:100%;text-align:left;font:inherit;font-size:15px;font-weight:500;color:var(--text);background:var(--field);border:1px solid var(--panel-bd);border-radius:10px;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}
+  .bdg-list button:hover,.bdg-list button[aria-selected=true]{border-color:var(--cyan)}
+  .bdg-list small{color:var(--text-dim);font-weight:400}
+  .bdg-pick{font-weight:600;color:var(--text);overflow-wrap:anywhere}
+  .bdg-prev{border:1px dashed var(--panel-bd);border-radius:12px;padding:18px;display:flex;justify-content:center;align-items:center;min-height:80px;background:var(--ink)}
+  .bdg-prev.dark{background:#2a2433}
+  .bdg-prev a{border:0}
+  .bdg textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;min-height:110px}
+  .bdg-copy{justify-self:start;background:var(--grad);color:#fff;font:700 15px 'Inter',sans-serif;border:0;border-radius:999px;padding:11px 22px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -238,6 +252,28 @@
       </form>
     </section>
 
+    <section id="badge">
+      <h2>Get your badge</h2>
+      <p>Already on Shou? Show it on your website. Pick your venue below and copy a small badge that links your venue’s own page on Shou, with all your upcoming events — visitors find your programme, and the link helps search engines too.</p>
+      <div class="bdg" id="bdg" data-home="theshou">
+        <label><span class="lt">Your venue</span>
+          <input id="bdgQ" type="search" maxlength="80" autocomplete="off" placeholder="Start typing your venue’s name" aria-controls="bdgList">
+        </label>
+        <ul id="bdgList" class="bdg-list" role="listbox" aria-label="Matching venues"></ul>
+        <p class="hint" id="bdgMsg">Only venues with their own page on Shou are listed: at least 5 upcoming events in the next 60 days. Not there yet? <a href="#submit">Submit your calendar</a> first.</p>
+        <div id="bdgOut" hidden>
+          <p class="bdg-pick" id="bdgPick"></p>
+          <div class="row two">
+            <label><span class="lt">Language</span><select id="bdgLang"></select></label>
+            <label><span class="lt">Style</span><select id="bdgTheme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          </div>
+          <div class="bdg-prev" id="bdgPrev" aria-label="Preview"></div>
+          <label><span class="lt">HTML to paste into your website</span><textarea id="bdgCode" readonly spellcheck="false"></textarea></label>
+          <button type="button" class="bdg-copy" id="bdgCopy">Copy code</button>
+        </div>
+      </div>
+    </section>
+
     <section id="faq">
       <h2>Questions</h2>
       <details><summary>Does it cost anything?</summary><p>No. Listing your events on Shou is free.</p></details>
@@ -302,6 +338,79 @@
       })
       .catch(function () { show('err', 'We couldn’t reach shou. Please check your connection and try again.'); })
       .then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+<script>
+// Get your badge (shou-backend venue-badge, 2026-12-20): the indexed venues of shou.be + theshou.com, read ONCE
+// (this-week.js ?format=venue-badges, edge-cached) and filtered here; the snippet comes from ?format=venue-badge (the backend
+// escapes it and picks the venue's own site: Belgium → shou.be/v/<slug>, abroad → theshou.com/v/<slug>).
+(function () {
+  var API = 'https://shou-backend.vercel.app/api/this-week';
+  var box = document.getElementById('bdg'); if (!box) return;
+  var HOME = box.getAttribute('data-home');
+  var q = document.getElementById('bdgQ'), list = document.getElementById('bdgList'), msg = document.getElementById('bdgMsg');
+  var out = document.getElementById('bdgOut'), pick = document.getElementById('bdgPick'), lang = document.getElementById('bdgLang');
+  var theme = document.getElementById('bdgTheme'), prev = document.getElementById('bdgPrev'), code = document.getElementById('bdgCode');
+  var copy = document.getElementById('bdgCopy');
+  var NATIVE = { en: 'English', fr: 'Français', nl: 'Nederlands', de: 'Deutsch', es: 'Español', it: 'Italiano', uk: 'Українська', pl: 'Polski' };
+  var data = null, loading = null, chosen = null, seq = 0;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[łß]/g, function (c) { return c === 'ł' ? 'l' : 'ss'; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0400-\u04ff]+/g, ' ').trim(); }
+  function load() {
+    if (!loading) loading = fetch(API + '?format=venue-badges').then(function (r) { return r.json(); })
+      .then(function (d) { data = d; (d.venues || []).forEach(function (v) { v.k = norm(v[1] + ' ' + v[2]); v.n0 = norm(v[1]); }); return d; })
+      .catch(function () { loading = null; msg.textContent = 'We couldn’t load the venue list. Please try again later.'; return null; });
+    return loading;
+  }
+  function render() {
+    var words = norm(q.value).split(' ').filter(Boolean);
+    list.innerHTML = '';
+    if (!data || !words.length) return;
+    var hits = (data.venues || []).filter(function (v) { return words.every(function (w) { return v.k.indexOf(w) >= 0; }); });
+    hits.sort(function (a, b) {
+      var sa = a.n0.indexOf(words[0]) === 0 ? 0 : 1, sb = b.n0.indexOf(words[0]) === 0 ? 0 : 1;
+      return sa - sb || (a[3] === HOME ? 0 : 1) - (b[3] === HOME ? 0 : 1) || b[4] - a[4];
+    });
+    if (!hits.length) { list.innerHTML = '<li class="hint">No venue page matches “' + esc(q.value) + '” yet.</li>'; return; }
+    list.innerHTML = hits.slice(0, 8).map(function (v, i) {
+      return '<li><button type="button" role="option" aria-selected="false" data-i="' + data.venues.indexOf(v) + '">' + esc(v[1]) + ' <small>· ' + esc(v[2]) + ' · ' + esc(v[4]) + ' upcoming</small></button></li>';
+    }).join('');
+  }
+  function snippet() {
+    if (!chosen) return;
+    var my = ++seq;
+    code.value = 'Loading…'; prev.innerHTML = '';
+    prev.className = 'bdg-prev' + (theme.value === 'dark' ? ' dark' : '');
+    fetch(API + '?format=venue-badge&site=' + encodeURIComponent(chosen[3]) + '&slug=' + encodeURIComponent(chosen[0]) + '&lang=' + encodeURIComponent(lang.value) + '&theme=' + encodeURIComponent(theme.value))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (my !== seq) return;
+        if (!d || !d.ok) { code.value = ''; prev.textContent = 'This venue’s page isn’t available right now.'; return; }
+        code.value = d.html;
+        prev.innerHTML = d.html;   // built and escaped by the backend
+      })
+      .catch(function () { if (my === seq) { code.value = ''; prev.textContent = 'We couldn’t make the badge. Please try again later.'; } });
+  }
+  q.addEventListener('focus', load);
+  q.addEventListener('input', function () { load().then(render); });
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-i]'); if (!b || !data) return;
+    chosen = data.venues[+b.getAttribute('data-i')];
+    [].forEach.call(list.querySelectorAll('button'), function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    var langs = (data.langs && data.langs[chosen[3]]) || ['en'], keep = lang.value;
+    lang.innerHTML = langs.map(function (l) { return '<option value="' + esc(l) + '">' + esc(NATIVE[l] || l) + '</option>'; }).join('');
+    lang.value = langs.indexOf(keep) >= 0 ? keep : 'en';
+    pick.textContent = chosen[1] + ' · ' + chosen[2];
+    out.hidden = false;
+    snippet();
+  });
+  lang.addEventListener('change', snippet);
+  theme.addEventListener('change', snippet);
+  copy.addEventListener('click', function () {
+    var done = function () { copy.textContent = 'Copied ✓'; setTimeout(function () { copy.textContent = 'Copy code'; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code.value).then(done, function () { code.select(); });
+    else { code.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
   });
 })();
 </script>

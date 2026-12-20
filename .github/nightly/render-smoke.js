@@ -691,6 +691,43 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!(await pg.$('a[href="/signin"]'))) throw new Error('no link to theshou.com/signin');
     return 'stay · thanks · pms · signin';
   });
+  // Get your badge (shou-backend venue-badge, 2026-12-20): the section on add-your-events finds a venue in the backend's list
+  // (STUBBED here: the formats are new, and names are invented) and shows the backend's snippet — a Belgian venue links
+  // shou.be/v/<slug>, a venue abroad theshou.com/v/<slug>; a name is shown as text, never as HTML; the badge files are served here.
+  await page(browser, 'add-your-events: "Get your badge" (stubbed list + snippet)', '/add-your-events.html', async pg => {
+    await need(pg, '#badge #bdgQ', 'badge search box');
+    const VENUES = [['nightly-roma-antwerpen', 'Nightly Roma <b>&</b>', 'Antwerpen', 'shoube', 40], ['nightly-koko-london', 'Nightly Koko', 'London', 'theshou', 22]];
+    const LANGS = { shoube: ['en', 'fr', 'nl', 'de', 'es', 'it', 'uk'], theshou: ['en', 'fr', 'nl', 'de', 'es', 'it', 'uk', 'pl'] };
+    const HOST = { shoube: 'https://shou.be', theshou: 'https://theshou.com' };
+    await pg.route('**/api/this-week?format=venue-badges*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ready: true, langs: LANGS, venues: VENUES }) }));
+    await pg.route('**/api/this-week?format=venue-badge&*', r => {
+      const u = new URL(r.request().url()), site = u.searchParams.get('site'), slug = u.searchParams.get('slug'), l = u.searchParams.get('lang'), t = u.searchParams.get('theme');
+      const url = `${HOST[site]}/v/${slug}${l === 'en' ? '' : '?lang=' + l}`, img = `${HOST[site]}/badge/listed-${l}-${t}.svg`;
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, site, slug, url, img, html: `<a href="${url}" title="x"><img src="${img}" alt="Listed on" width="150" height="40" loading="lazy" style="border:0"></a>` }) });
+    });
+    const out = [];
+    for (const [word, site] of [['roma', 'shoube'], ['koko', 'theshou']]) {
+      await pg.fill('#bdgQ', word); await pg.waitForTimeout(500);
+      const btn = await pg.$('#bdgList button[data-i]');
+      if (!btn) throw new Error(`no match for "${word}"`);
+      if (await pg.$('#bdgList b')) throw new Error('a venue name was rendered as HTML');
+      await btn.click(); await pg.waitForTimeout(500);
+      await pg.selectOption('#bdgTheme', 'dark'); await pg.waitForTimeout(500);
+      const code = await pg.inputValue('#bdgCode');
+      const slug = VENUES.find(v => v[3] === site)[0];
+      if (!code.startsWith(`<a href="${HOST[site]}/v/${slug}"`) || !code.includes(`/badge/listed-en-dark.svg`)) throw new Error(`${site} snippet: ${code.slice(0, 120)}`);
+      await need(pg, `#bdgPrev a[href^="${HOST[site]}/v/"] img`, 'badge preview');
+      const n = await pg.$$eval('#bdgLang option', o => o.length);
+      if (n !== LANGS[site].length) throw new Error(`${site}: ${n} languages offered`);
+      out.push(`${site} → ${HOST[site]}/v/`);
+    }
+    // The badge images this site serves (made by shou-backend scripts/venue-badge-svgs.js).
+    const files = await pg.evaluate(async () => { const r = await fetch('/badge/listed-en-light.svg'); return r.ok ? (await r.text()).slice(0, 5) : String(r.status); });
+    if (files !== '<svg ') throw new Error(`/badge/listed-en-light.svg: ${files}`);
+    const have = fs.readdirSync(path.join(ROOT, 'badge')).filter(f => /^listed-[a-z]{2}-(light|dark)\.svg$/.test(f)).length;
+    if (have !== 16) throw new Error(`${have} badge files in badge/ (want 16)`);
+    return out.join(' · ') + ` · ${have} badge files`;
+  });
   await browser.close(); srv.close();
 
   const failed = results.filter(r => !r.ok);
