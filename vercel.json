@@ -103,56 +103,16 @@
   ],
   "rewrites": [
     {
-      "source": "/hotels",
-      "destination": "/hotels.html"
-    },
-    {
-      "source": "/apartments",
-      "destination": "/apartments.html"
-    },
-    {
       "source": "/apartments/sample/concierge",
-      "destination": "/apartments/sample.html"
+      "destination": "/apartments/sample"
     },
     {
       "source": "/apartments/u/:slug",
-      "destination": "/apartments/u.html?u=:slug"
-    },
-    {
-      "source": "/hotels/apply",
-      "destination": "/hotels/apply.html"
-    },
-    {
-      "source": "/hotels/pricing",
-      "destination": "/hotels/pricing.html"
-    },
-    {
-      "source": "/hotels/dashboard",
-      "destination": "/hotels/dashboard.html"
-    },
-    {
-      "source": "/hotels/thanks",
-      "destination": "/hotels/thanks.html"
-    },
-    {
-      "source": "/hotels/invoice",
-      "destination": "/hotels/invoice.html"
-    },
-    {
-      "source": "/hotels/flyer",
-      "destination": "/hotels/flyer.html"
-    },
-    {
-      "source": "/hotels/flyer-sample",
-      "destination": "/hotels/flyer-sample.html"
-    },
-    {
-      "source": "/hotels/sample",
-      "destination": "/hotels/sample.html"
+      "destination": "/apartments/u?u=:slug"
     },
     {
       "source": "/hotels/:slug",
-      "destination": "/hotels/sample.html?slug=:slug"
+      "destination": "/hotels/sample?slug=:slug"
     },
     {
       "source": "/llms.txt",
