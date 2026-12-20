@@ -689,7 +689,12 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (/tips for your team: coming soon/i.test(t)) throw new Error('old "tips coming soon" line is back');
     if (!/Early access/.test(await pg.textContent('#pms'))) throw new Error('Mews not worded as early access');
     if (!(await pg.$('a[href="/signin"]'))) throw new Error('no link to theshou.com/signin');
-    return 'stay · thanks · pms · signin';
+    // The example view mirrors the real dashboard's panels and labels (owner, 20 Dec 2026: "make sure it matches the real one").
+    const all = await pg.textContent('[aria-labelledby="dash-h"]');
+    for (const w of ['How guests use your page', 'page opens', 'questions asked', 'What your guests asked', 'By language', 'Guest requests', 'Team thanks', 'Hotel system'])
+      if (!all.includes(w)) throw new Error('dashboard example: "' + w + '" missing');
+    if ((await pg.$$('.dash-more .dash')).length !== 3) throw new Error('dashboard example: requests / thanks / hotel system panels missing');
+    return 'stay · thanks · pms · signin · dashboard example';
   });
   await browser.close(); srv.close();
 
