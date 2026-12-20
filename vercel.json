@@ -119,7 +119,39 @@
       "destination": "/apartments/u.html?u=:slug"
     },
     {
-      "source": "/hotels/:slug((?!apply$|dashboard$|thanks$|invoice$|flyer$|flyer-sample$|pricing$|sample$)[a-z0-9-]+)",
+      "source": "/hotels/apply",
+      "destination": "/hotels/apply.html"
+    },
+    {
+      "source": "/hotels/pricing",
+      "destination": "/hotels/pricing.html"
+    },
+    {
+      "source": "/hotels/dashboard",
+      "destination": "/hotels/dashboard.html"
+    },
+    {
+      "source": "/hotels/thanks",
+      "destination": "/hotels/thanks.html"
+    },
+    {
+      "source": "/hotels/invoice",
+      "destination": "/hotels/invoice.html"
+    },
+    {
+      "source": "/hotels/flyer",
+      "destination": "/hotels/flyer.html"
+    },
+    {
+      "source": "/hotels/flyer-sample",
+      "destination": "/hotels/flyer-sample.html"
+    },
+    {
+      "source": "/hotels/sample",
+      "destination": "/hotels/sample.html"
+    },
+    {
+      "source": "/hotels/:slug",
       "destination": "/hotels/sample.html?slug=:slug"
     },
     {
