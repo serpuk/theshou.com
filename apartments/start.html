@@ -161,7 +161,7 @@
       <span class="perk"><b>✓</b> <span data-i="perk3">We reply within 1 business day</span></span>
     </div>
 
-    <p class="foot-note" data-i-html="footNote">Prefer email? Write to <a href="mailto:apartments@shou.be">apartments@shou.be</a>.</p>
+    <p class="foot-note" data-i-html="footNote">Prefer email? Write to <a href="mailto:apartments@theshou.com">apartments@theshou.com</a>.</p>
     <p class="terms" data-i-html="terms">By continuing you agree we may contact you about the shou guest companion. No spam, ever. See our <a href="/privacy-guests" style="color:var(--text-soft)">privacy policy</a>.</p>
   </div>
 
@@ -206,7 +206,7 @@
     perk1:['Tarif volume','Volumetarief'],
     perk2:['Import groupé & onboarding','Bulkimport & onboarding'],
     perk3:['Réponse sous 1 jour ouvré','Antwoord binnen 1 werkdag'],
-    footNote:['Vous préférez l’e-mail ? Écrivez à <a href="mailto:apartments@shou.be">apartments@shou.be</a>.','Liever mailen? Schrijf naar <a href="mailto:apartments@shou.be">apartments@shou.be</a>.'],
+    footNote:['Vous préférez l’e-mail ? Écrivez à <a href="mailto:apartments@theshou.com">apartments@theshou.com</a>.','Liever mailen? Schrijf naar <a href="mailto:apartments@theshou.com">apartments@theshou.com</a>.'],
     terms:['En continuant, vous acceptez que nous vous contactions au sujet du compagnon de séjour shou. Aucun spam, jamais. Voir notre <a href="/privacy-guests" style="color:var(--text-soft)">politique de confidentialité</a>.','Door verder te gaan ga je ermee akkoord dat we contact opnemen over de shou-gastcompanion. Nooit spam. Zie ons <a href="/privacy-guests" style="color:var(--text-soft)">privacybeleid</a>.'],
     doneH2:['Merci — nous revenons vers vous.','Bedankt — we nemen contact op.'],
     doneMsg:['Merci de nous avoir écrit — nous répondons sous un jour ouvré. Nous avons aussi envoyé un lien de connexion à <b id="doneEmail">votre e-mail</b> pour explorer votre tableau de bord en attendant.','Bedankt voor je bericht — we antwoorden binnen één werkdag. We stuurden ook een inloglink naar <b id="doneEmail">je e-mail</b> zodat je alvast je dashboard kunt bekijken.'],
@@ -214,9 +214,9 @@
   };
   // Messages the script writes at runtime (validation, sending, errors).
   var MSG = {
-    en:{ fill:'Please fill in your company name, your name, and email.', bademail:'That email doesn’t look right — please check it.', sending:'Sending…', wrong:'Something went wrong. Please email apartments@shou.be.', network:'Network error — please email apartments@shou.be.', linkfail:'Your account is created, but we could not email the sign-in link. Open your dashboard below and click “Email me a link”, or write to <a href="mailto:apartments@shou.be">apartments@shou.be</a>.' },
-    fr:{ fill:'Merci d’indiquer le nom de votre société, votre nom et votre e-mail.', bademail:'Cet e-mail semble incorrect — merci de le vérifier.', sending:'Envoi…', wrong:'Une erreur est survenue. Écrivez-nous à apartments@shou.be.', network:'Erreur réseau — écrivez-nous à apartments@shou.be.', linkfail:'Votre compte est créé, mais nous n’avons pas pu envoyer le lien de connexion. Ouvrez votre tableau de bord ci-dessous et cliquez sur « M’envoyer un lien », ou écrivez à <a href="mailto:apartments@shou.be">apartments@shou.be</a>.' },
-    nl:{ fill:'Vul je bedrijfsnaam, je naam en e-mail in.', bademail:'Dit e-mailadres lijkt niet te kloppen — controleer het even.', sending:'Verzenden…', wrong:'Er ging iets mis. Mail ons op apartments@shou.be.', network:'Netwerkfout — mail ons op apartments@shou.be.', linkfail:'Je account is aangemaakt, maar we konden de inloglink niet mailen. Open je dashboard hieronder en klik op “Stuur me een link”, of schrijf naar <a href="mailto:apartments@shou.be">apartments@shou.be</a>.' }
+    en:{ fill:'Please fill in your company name, your name, and email.', bademail:'That email doesn’t look right — please check it.', sending:'Sending…', wrong:'Something went wrong. Please email apartments@theshou.com.', network:'Network error — please email apartments@theshou.com.', linkfail:'Your account is created, but we could not email the sign-in link. Open your dashboard below and click “Email me a link”, or write to <a href="mailto:apartments@theshou.com">apartments@theshou.com</a>.' },
+    fr:{ fill:'Merci d’indiquer le nom de votre société, votre nom et votre e-mail.', bademail:'Cet e-mail semble incorrect — merci de le vérifier.', sending:'Envoi…', wrong:'Une erreur est survenue. Écrivez-nous à apartments@theshou.com.', network:'Erreur réseau — écrivez-nous à apartments@theshou.com.', linkfail:'Votre compte est créé, mais nous n’avons pas pu envoyer le lien de connexion. Ouvrez votre tableau de bord ci-dessous et cliquez sur « M’envoyer un lien », ou écrivez à <a href="mailto:apartments@theshou.com">apartments@theshou.com</a>.' },
+    nl:{ fill:'Vul je bedrijfsnaam, je naam en e-mail in.', bademail:'Dit e-mailadres lijkt niet te kloppen — controleer het even.', sending:'Verzenden…', wrong:'Er ging iets mis. Mail ons op apartments@theshou.com.', network:'Netwerkfout — mail ons op apartments@theshou.com.', linkfail:'Je account is aangemaakt, maar we konden de inloglink niet mailen. Open je dashboard hieronder en klik op “Stuur me een link”, of schrijf naar <a href="mailto:apartments@theshou.com">apartments@theshou.com</a>.' }
   };
   var T={fr:{},nl:{}}; for(var k in K){T.fr[k]=K[k][0];T.nl[k]=K[k][1];}
   var ORIG={},HORIG={},PHORIG={};

@@ -153,7 +153,7 @@
       <div class="err" id="errBox"></div>
     </form>
 
-    <p class="foot-note">Prefer email? Write to <a href="mailto:hotels@shou.be">hotels@shou.be</a>.</p>
+    <p class="foot-note">Prefer email? Write to <a href="mailto:hotels@theshou.com">hotels@theshou.com</a>.</p>
     <p class="terms">No card needed to sign up. Already have an account? <a href="/hotels/dashboard" style="color:var(--text-soft)">Sign in</a>. See our <a href="/privacy-guests" style="color:var(--text-soft)">privacy policy</a> and <a href="/terms" style="color:var(--text-soft)">terms</a>.</p>
   </div>
 
@@ -227,7 +227,7 @@
     }).then(function(res){
       if(!res.ok){
         btn.disabled = false; btn.textContent = original;
-        return showErr((res.j && res.j.error) || 'Something went wrong. Please email hotels@shou.be.');
+        return showErr((res.j && res.j.error) || 'Something went wrong. Please email hotels@theshou.com.');
       }
       // success — swap the card body for the success panel
       document.getElementById('head').style.display = 'none';
@@ -239,7 +239,7 @@
       window.scrollTo({ top:0, behavior:'smooth' });
     }).catch(function(){
       btn.disabled = false; btn.textContent = original;
-      showErr('Network error — please email hotels@shou.be.');
+      showErr('Network error — please email hotels@theshou.com.');
     });
   });
 </script>
