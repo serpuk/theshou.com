@@ -183,7 +183,8 @@
       ?'<button class="btn ghost" type="button" data-open="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'">'+(p.access==='view'?'View dashboard':'Open dashboard')+'</button>':'';
     var links=[];
     if(p.guestUrl){ links.push('<a href="'+esc(p.guestUrl)+'" target="_blank" rel="noopener">Guest page ↗</a>');
-      links.push('<a href="#" data-copy="'+esc(p.guestUrl)+'">Copy link</a>'); }
+      // The link IS the guest page address (hover shows what gets copied, right-click → Copy link works); a click copies it.
+      links.push('<a href="'+esc(p.guestUrl)+'" data-copy="'+esc(p.guestUrl)+'" title="Copy the guest page link">Copy link</a>'); }
     var fl=flyerUrl(p); if(fl&&p.access!=='guest'&&p.access!=='none') links.push('<a href="'+esc(fl)+'" target="_blank" rel="noopener">QR &amp; flyer</a>');
     return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">sample</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
       +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div>'+state+'</div>'
