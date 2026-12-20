@@ -122,6 +122,12 @@
   .th-team input[type=url]{grid-column:1/-1}
   .th-person{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
   .th-team label{font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:center;white-space:nowrap}
+  /* staff photo (owner, 20 Dec 2026): optional, only with the person's agreement */
+  .th-photo{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .th-av{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;background:var(--panel-soft);border:1px solid var(--line);
+    display:grid;place-items:center;font-weight:700;color:var(--soft);font-size:15px}
+  .th-photo label{white-space:normal}
+  .th-photo .th-pmsg{font-size:12.5px;color:#b42318}
   .th-month{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
   .th-pill{font-size:12.5px;background:var(--panel-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--text)}
   .th-pill b{color:var(--ink)}
@@ -437,8 +443,8 @@
       <p class="muted" style="font-size:13px;margin:0 0 6px">Rename a team (e.g. “Front desk”) or hide one you don’t have. Optional: paste the team’s tip link from your tipping service (e.g. GlobalTips) — guests then see “Leave a tip”, which opens that page. Shou never handles the money.</p>
       <div class="th-teams" id="thTeams"></div>
       <div class="grp">People (optional)</div>
-      <p class="muted" style="font-size:13px;margin:0 0 6px">Guests can pick a first name in a team. A person’s own tip link is used instead of the team’s. Up to 30.</p>
-      <p class="th-note" id="thStaffNote">These first names are shown to your guests. Add only staff who agreed, tell your team their name appears on your guest page, and remove anyone who asks. Tips, pay and tax stay between your team, your hotel and your tipping service.</p>
+      <p class="muted" style="font-size:13px;margin:0 0 6px">Guests can pick a first name in a team. A person’s own tip link is used instead of the team’s. A photo is optional and shows only once you tick that the person agreed. Up to 30.</p>
+      <p class="th-note" id="thStaffNote">These first names (and a photo, if you add one) are shown to your guests. Add only staff who agreed, tell your team their name appears on your guest page, and remove anyone who asks. Tips, pay and tax stay between your team, your hotel and your tipping service.</p>
       <div id="thPeople"></div>
       <button type="button" class="btn btn-ghost btn-sm" id="thAddP">+ Add a person</button>
       <p class="th-tip">Shou’s own tipping — coming later · <a href="https://tipshou.com" target="_blank" rel="noopener">Join the Tip &amp; Shou list</a></p>
@@ -860,12 +866,42 @@ function thPeopleRender(list){
       +'<select data-pt'+d+'>'+TH_TEAMS.map(function(k){return '<option value="'+k[0]+'"'+(p.team===k[0]?' selected':'')+'>'+esc(thLabel(k[0]))+'</option>';}).join('')+'</select>'
       +'<label><input type="checkbox" data-ph'+(p.hidden?' checked':'')+d+'> Hide</label>'
       +(DATA.ro?'':'<button type="button" class="btn btn-ghost btn-sm" data-px aria-label="Remove">✕</button>')
-      +'<input type="url" data-pu maxlength="300" placeholder="Own tip link (optional), https://…" value="'+esc(p.tipUrl||'')+'"'+d+' ></div>';}).join('');
+      +'<input type="url" data-pu maxlength="300" placeholder="Own tip link (optional), https://…" value="'+esc(p.tipUrl||'')+'"'+d+' >'
+      +'<div class="th-photo" data-pp="'+esc(p.photo||'')+'">'
+        +(p.photo?'<img class="th-av" src="'+esc(p.photo)+'" alt="">':'<span class="th-av" aria-hidden="true">'+esc(((p.name||'?').trim()[0]||'?').toUpperCase())+'</span>')
+        +(DATA.ro?'':'<button type="button" class="btn btn-ghost btn-sm" data-pup>'+(p.photo?'Change photo':'+ Photo (optional)')+'</button>'
+          +(p.photo?'<button type="button" class="btn btn-ghost btn-sm" data-pdel>Remove photo</button>':''))
+        +(p.photo?'<label><input type="checkbox" data-pok'+(p.photoOk?' checked':'')+d+'> This person agreed to show their photo to guests</label>':'')
+        +'<span class="th-pmsg" data-pmsg></span>'
+      +'</div></div>';}).join('');
   $('thPeople').querySelectorAll('[data-px]').forEach(function(b){b.onclick=function(){var l=thPeopleRead();l.splice(+b.closest('[data-pi]').getAttribute('data-pi'),1);thPeopleRender(l);};});
+  $('thPeople').querySelectorAll('[data-pdel]').forEach(function(b){b.onclick=function(){var l=thPeopleRead(),i=+b.closest('[data-pi]').getAttribute('data-pi');l[i].photo='';l[i].photoOk=false;thPeopleRender(l);};});
+  $('thPeople').querySelectorAll('[data-pup]').forEach(function(b){b.onclick=function(){
+    var i=+b.closest('[data-pi]').getAttribute('data-pi'), f=document.createElement('input'); f.type='file'; f.accept='image/jpeg,image/png,image/webp';
+    f.onchange=function(){var file=f.files&&f.files[0]; if(!file)return; var msg=b.parentNode.querySelector('[data-pmsg]'); b.disabled=true; msg.textContent='';
+      thSquare(file,400).then(function(u){return api('upload_photo',{data:u},true);}).then(function(r){
+        b.disabled=false;
+        if(r.ok&&r.j&&r.j.url){var l=thPeopleRead();l[i].photo=r.j.url;l[i].photoOk=false;thPeopleRender(l);}
+        else msg.textContent=(r.j&&r.j.error)||'Could not upload that image.';
+      }).catch(function(){b.disabled=false;msg.textContent='Could not upload that image.';});};
+    f.click();};});
+}
+// A staff photo: centre-cropped to a square in the browser (the guest page shows it in a circle).
+function thSquare(file,size){
+  return new Promise(function(res,rej){
+    var fr=new FileReader(); fr.onerror=function(){rej(new Error('read'));};
+    fr.onload=function(){var img=new Image(); img.onerror=function(){rej(new Error('decode'));};
+      img.onload=function(){var m=Math.min(img.width,img.height), c=document.createElement('canvas'); c.width=c.height=size;
+        c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size); res(c.toDataURL('image/jpeg',0.88));};
+      img.src=fr.result;};
+    fr.readAsDataURL(file);
+  });
 }
 function thPeopleRead(){
   return Array.prototype.map.call($('thPeople').querySelectorAll('[data-pi]'),function(r){
-    return {name:r.querySelector('[data-pn]').value.trim(),team:r.querySelector('[data-pt]').value,tipUrl:r.querySelector('[data-pu]').value.trim(),hidden:r.querySelector('[data-ph]').checked};});
+    var ph=r.querySelector('[data-pp]'), ok=r.querySelector('[data-pok]');
+    return {name:r.querySelector('[data-pn]').value.trim(),team:r.querySelector('[data-pt]').value,tipUrl:r.querySelector('[data-pu]').value.trim(),hidden:r.querySelector('[data-ph]').checked,
+      photo:ph?ph.getAttribute('data-pp'):'',photoOk:!!(ok&&ok.checked)};});
 }
 function thLabel(k){var it=((((DATA.hotel||{}).content||{}).thanks||{}).teams||{})[k]||{};var d=TH_TEAMS.filter(function(x){return x[0]===k;})[0];return it.label||(d?d[1]:k);}
 function renderThanks(){
@@ -950,10 +986,12 @@ function collectThanks(){
   TH_TEAMS.forEach(function(k){var l=((document.querySelector('[data-th="'+k[0]+'"]')||{}).value||'').trim(), hd=!!(document.querySelector('[data-thh="'+k[0]+'"]')||{}).checked;
     var u=((document.querySelector('[data-thu="'+k[0]+'"]')||{}).value||'').trim();
     if(l||hd||u)teams[k[0]]=Object.assign({},l?{label:l}:{},hd?{hidden:true}:{},u?{tipUrl:u}:{});});
-  var people=thPeopleRead().filter(function(p){return p.name;}).map(function(p){return Object.assign({name:p.name,team:p.team},p.tipUrl?{tipUrl:p.tipUrl}:{},p.hidden?{hidden:true}:{});});
+  var people=thPeopleRead().filter(function(p){return p.name;}).map(function(p){return Object.assign({name:p.name,team:p.team},p.tipUrl?{tipUrl:p.tipUrl}:{},p.photo?{photo:p.photo,photoOk:!!p.photoOk}:{},p.hidden?{hidden:true}:{});});
   return {on:$('thOn').checked,teams:teams,people:people};
 }
 function saveThanks(){
+  var noOk=thPeopleRead().filter(function(p){return p.name&&p.photo&&!p.photoOk;})[0];
+  if(noOk)return Promise.reject(new Error('Tick that '+noOk.name+' agreed to show their photo, or remove the photo.'));
   return api('save_thanks',{thanks:collectThanks()},true).then(function(r){
     if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save team thanks.');
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{thanks:r.j.thanks});

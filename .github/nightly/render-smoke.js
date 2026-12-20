@@ -255,6 +255,27 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const saved2 = await pg.evaluate(() => collectThanks());
     if (saved2.teams.reception.tipUrl !== 'https://tips.example.com/team' || saved2.people.length !== 1 || saved2.people[0].tipUrl !== 'https://tips.example.com/anna') throw new Error('collect lost tip links / people');
   }, { mobile: false });
+  // Staff photos (owner, 20 Dec 2026): a photo per person, only with the consent tick; the guest page shows it beside the name.
+  await page(browser, 'hotel dashboard: staff photo needs the consent tick', '/hotels/dashboard.html', async pg => {
+    const PH = 'https://theshou.com/img/samples/staff/reception-1.jpg';
+    await pg.evaluate(ph => { DATA = { ro: false, hotel: { content: { thanks: { on: true, teams: {}, people: [{ name: 'Ana', team: 'reception', photo: ph, photoOk: true }, { name: 'Ben', team: 'reception' }] } } } }; renderThanksCard(); }, PH);
+    if (!(await pg.$('#thPeople [data-pi="0"] img.th-av'))) throw new Error('photo not shown in the editor');
+    if (!(await pg.$('#thPeople [data-pi="1"] [data-pup]'))) throw new Error('no "+ Photo" button');
+    let c = await pg.evaluate(() => collectThanks());
+    if (c.people[0].photo !== PH || c.people[0].photoOk !== true || c.people[1].photo) throw new Error('collect lost the photo / consent');
+    await pg.evaluate(() => { document.querySelector('#thPeople [data-pi="0"] [data-pok]').checked = false; });
+    const err = await pg.evaluate(() => saveThanks().then(() => '', e => e.message));
+    if (!/agreed to show their photo/.test(err)) throw new Error('saved a photo without consent: ' + err);
+    await pg.evaluate(() => document.querySelector('#thPeople [data-pi="0"] [data-pdel]').click());
+    c = await pg.evaluate(() => collectThanks());
+    if (c.people[0].photo) throw new Error('remove photo did not clear it');
+  }, { mobile: false });
+  await page(browser, 'hotel guest page: staff photo beside the name', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { THX = { teams: [{ key: 'reception' }], people: [{ name: 'Ana', team: 'reception', photo: 'https://theshou.com/img/samples/staff/reception-1.jpg' }, { name: 'Ben', team: 'reception' }] }; renderThxCard(); });
+    await pg.click('#thxCard');
+    if ((await pg.$$('#thxPeople button img.thx-av')).length !== 1) throw new Error('expected one photo chip');
+    if (!/Ben/.test(await pg.textContent('#thxPeople'))) throw new Error('name without photo missing');
+  });
   // "Plan my stay" (hotel-stay-planner, 2026-12-18): ONE planner (/assets/stay-planner.js + .css) on the apartments guide
   // AND the hotel guest page. The AI day summary is a POST (stubbed here, like every write): never a Gemini call.
   await page(browser, 'hotel guest page: "Plan my stay" planner (shared script)', '/hotels/sample.html', async pg => {
