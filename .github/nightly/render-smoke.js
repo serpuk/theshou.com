@@ -537,7 +537,10 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         guestUrl: 'https://theshou.com/apartments/u/nightly-loft', stats: { opens: 0, questions: 0, prevOpens: 0, prevQuestions: 0 },
         ai: { used: 12, limit: 1000, pct: 1, level: 'ok', month: '2026-12', bar: false } }],
     attention: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', text: '3 guest requests waiting' }, { kind: 'apartment', id: 'u1', name: 'Nightly Loft', text: 'Draft: not published yet' }],
-    samples: [{ kind: 'hotel', id: 2, name: 'Sample Hotel London', city: 'London', sample: true, state: 'sample', slug: 'sample-london', access: 'edit', guestUrl: 'https://theshou.com/hotels/sample-london' }],
+    samplesOn: true,
+    samples: [{ kind: 'hotel', id: 2, name: 'Sample Hotel London', city: 'London', country: 'GB', sample: true, sampleKind: 'public', state: 'sample', slug: 'sample-london', access: 'edit', guestUrl: 'https://theshou.com/hotels/sample-london', savedAt: '2026-12-20T10:00:00Z' },
+      { kind: 'apartment', id: 'u5', name: 'Apartment 32', city: 'Brussels', country: 'BE', sample: true, sampleKind: 'public', state: 'sample', slug: 'shou-sample', access: 'edit', guestUrl: 'https://theshou.com/apartments/sample', savedAt: null }],
+    demos: [{ kind: 'hotel', id: 4, name: 'The Dominican', city: 'Brussels', country: 'BE', sample: true, sampleKind: 'sales', state: 'sample', slug: 'the-dominican', access: 'edit', guestUrl: 'https://theshou.com/hotels/the-dominican' }],
     results: [{ kind: 'hotel', id: 3, name: 'Real Hotel', city: 'Brussels', state: 'live', access: 'view' }, { kind: 'apartment', id: 'u9', name: 'A Host Flat', access: 'guest', guestUrl: 'https://theshou.com/apartments/u/x' }] };
   const signedIn = async (pg) => { await pg.evaluate(() => { localStorage.setItem('shou_acct_sess', 'nightly-fixture'); localStorage.removeItem('shou_acct_recent'); }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); };
   await page(browser, 'sign-in: email form + "check your inbox" (stubbed)', '/signin.html', async pg => {
@@ -577,7 +580,21 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!(await pg.isVisible('#tabs'))) throw new Error('admin tabs missing');
     if (await pg.isVisible('#samples')) throw new Error('samples shown before their tab');
     await pg.click('[data-tab="samples"]');
-    if ((await pg.$$('#samples .pl')).length !== 1) throw new Error('samples missing');
+    if ((await pg.$$('#samples .pl')).length !== 2) throw new Error('samples missing');
+    // Grouped by country, Belgium first; Save / Reset (only with a reference copy) / Duplicate / Move.
+    const groups = await pg.$$eval('#samples [data-country] h3', hs => hs.map(h => h.textContent.replace(/\s+/g, ' ').trim()));
+    if (groups.join('|') !== 'Belgium 1|United Kingdom 1') throw new Error('sample groups: ' + groups.join('|'));
+    if (!(await pg.$('#samples [data-sample="reset"][data-id="u5"][disabled]'))) throw new Error('Reset without a reference copy is not disabled');
+    if (!/Reset to 20 Dec/.test(await pg.textContent('#samples [data-sample="reset"][data-id="2"]'))) throw new Error('Reset date missing');
+    pg.once('dialog', d => d.accept());
+    await pg.click('#samples [data-sample="save"][data-id="2"]'); await pg.waitForTimeout(500);
+    if (!posted.some(b => b.action === 'sample_save' && String(b.id) === '2' && b.kind === 'hotel')) throw new Error('save not sent');
+    pg.once('dialog', d => d.accept('Sample Hotel Rome'));
+    await pg.click('#samples [data-sample="duplicate"][data-id="2"]'); await pg.waitForTimeout(700);
+    if (!posted.some(b => b.action === 'sample_duplicate' && b.name === 'Sample Hotel Rome')) throw new Error('duplicate not sent');
+    await pg.click('[data-tab="demos"]');
+    if ((await pg.$$('#demos .pl')).length !== 1 || !/sales demo/.test(await pg.textContent('#demos'))) throw new Error('sales demos tab wrong');
+    if (!(await pg.$('#demos [data-sample="mark"][data-mark="public"]'))) throw new Error('move to samples missing');
     if (await pg.$('#samples .state')) throw new Error('a sample shows a second Sample pill');
     await pg.click('[data-tab="every"]');
     await pg.fill('#q', 'brussels'); await pg.click('#searchForm button'); await pg.waitForTimeout(700);
@@ -593,7 +610,8 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!/stub refused/.test(await pg.textContent('#appMsg'))) throw new Error('open refusal not shown');
     if (!/Recently opened:\s*Nightly Hotel/.test(await pg.textContent('#recent'))) throw new Error('recently opened missing');
   };
-  const acctStub = b => b.action === 'places' ? ACCT_PLACES : b.action === 'open' ? { _status: 403, error: 'stub refused' } : null;
+  const acctStub = b => b.action === 'places' ? ACCT_PLACES : b.action === 'open' ? { _status: 403, error: 'stub refused' }
+    : b.action === 'sample_duplicate' ? { ok: true, id: 99, slug: 'sample-hotel-rome' } : null;
   await page(browser, 'sign-in: overview — attention, numbers, links, tabs, recent (stubbed)', '/signin.html', overviewCheck, { apiStub: acctStub });
   await page(browser, 'sign-in: overview at desktop width — one button row, no overflow (stubbed)', '/signin.html', async pg => {
     await signedIn(pg);
