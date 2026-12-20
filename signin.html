@@ -42,7 +42,10 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
   .pl{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px;min-width:0}
   .pl .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
-  .pl .n{font-weight:700;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+  .pl .n{font-weight:700;font-size:17px;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+  .pl .hd{display:flex;align-items:center;gap:10px}
+  .lg{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;overflow:hidden}
+  .lg img{width:100%;height:100%;object-fit:contain;background:#fff}
   .pl .m{font-size:13px;color:var(--soft)}
   .pl .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
   .pl .row .btn{font-size:13px;padding:8px 12px}
@@ -115,13 +118,21 @@
   var KIND={hotel:'Hotel',apartment:'Apartment'};
   // Billing states in plain words; none / unknown = nothing shown.
   var STATUS={trialing:'Free trial',active:'Active',past_due:'Payment overdue',canceled:'Cancelled',cancelled:'Cancelled',paused:'Paused',mandate_pending:'Payment setup pending',pending:'Payment setup pending',expired:'Trial ended'};
+  // The place's own logo (https only, from its dashboard); else its first letter on a colour picked from its name.
+  var HUES=['#ff3d8b','#ff9b3d','#0e9a8d','#9b5cff','#3d7bff','#e0457b'];
+  function badge(p){
+    var n=String(p.name||'?'), c=HUES[Array.prototype.reduce.call(n,function(s,ch){return s+ch.charCodeAt(0);},0)%HUES.length];
+    var letter='<span>'+esc(n.trim().charAt(0).toUpperCase()||'?')+'</span>';
+    if(p.logo&&/^https:\/\//.test(p.logo)) return '<span class="lg" style="background-color:'+c+'"><img src="'+esc(p.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'+'</span>';
+    return '<span class="lg" style="background-color:'+c+'">'+letter+'</span>';
+  }
   function card(p){
     var meta=[p.city,STATUS[p.status]||null].filter(Boolean).join(' · ');
     var open=p.access==='edit'||p.access==='view'
       ?'<button class="btn ghost" type="button" data-open="'+esc(p.kind)+'" data-id="'+esc(p.id)+'">'+(p.access==='view'?'View dashboard':'Open dashboard')+'</button>':'';
     var guest=p.guestUrl?'<a class="btn ghost" href="'+esc(p.guestUrl)+'" target="_blank" rel="noopener">Guest page ↗</a>':'';
     return '<div class="pl"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">sample</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
-      +'<div class="n">'+esc(p.name)+'</div>'+(meta?'<div class="m">'+esc(meta)+'</div>':'')+'<div class="row">'+open+guest+'</div></div>';
+      +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div></div>'+(meta?'<div class="m">'+esc(meta)+'</div>':'')+'<div class="row">'+open+guest+'</div></div>';
   }
   function render(j){
     $('auth').hidden=true; $('app').hidden=false;
