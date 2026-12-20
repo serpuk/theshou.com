@@ -251,6 +251,14 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   7 languages); a tap posts `guest_request` kind `tip_tap`. Card title "Thank & tip the team" only when a link exists. Shou never
   handles the money; never an amount on the guest page. Render checks: "Leave a tip" + the Team thanks panel.
 
+- **Tips PAID on the page (2026-12-20, owner "go"; backend api/_shared/hotel-tips.js):** when public_content carries
+  `thanks.online` (the hotel switched it on, may offer it — test / sample hotels until TIPS_ONLINE=all — and connected Mollie), the
+  modal shows amounts (presets + Other) after a team is picked, the breakdown "Tip €5.00 + service fee €0.10 = €5.10" BEFORE paying,
+  and "Pay €5.10" → `tip_pay` (team, person, amount — no guest data) → Mollie checkout; back with `?tip=<id>` → `tip_status` → a
+  thank-you note. The provider link (step 1) is hidden while online tips are on. Dashboard (Team thanks card, `#tpDash`, only when
+  `tips_status.allowed`): Connect Mollie / create an account, "Offer tips paid on my guest page" (content.thanks.online, saved with
+  Save), the month's tips per person / team, "Download for payroll (CSV)", Shou's fee statement; TEST MODE badge. Render checks:
+  "hotel guest page: tip paid online…", "hotel dashboard: tips paid online…".
 ## Rules
 - Static HTML, no build step. Vercel project serves the repo root (`vercel.json`: clean URLs,
   www → apex redirect, security headers).

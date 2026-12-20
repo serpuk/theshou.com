@@ -276,6 +276,46 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if ((await pg.$$('#thxPeople button img.thx-av')).length !== 1) throw new Error('expected one photo chip');
     if (!/Ben/.test(await pg.textContent('#thxPeople'))) throw new Error('name without photo missing');
   });
+  // Tips PAID on the guest page (hotel-tips, 2026-12-20): the fee is shown BEFORE paying, the request names team / person /
+  // amount only, and the page goes to Mollie's checkout (stubbed — never a real payment).
+  await page(browser, 'hotel guest page: tip paid online — fee shown before paying (stubbed)', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { THX = { teams: [{ key: 'reception', label: 'Front desk' }, { key: 'team' }], people: [{ name: 'Ana', team: 'reception' }],
+      online: { currency: 'EUR', presets: [200, 500, 1000], min: 100, max: 20000, feePct: 2, feePayer: 'guest' } }; renderThxCard(); });
+    await pg.click('#thxCard');
+    if (await pg.isVisible('#tpBox')) throw new Error('amounts shown before a team is picked');
+    await pg.click('#thxTeams button >> nth=0');
+    await pg.click('#thxPeople button >> nth=0');
+    if (!(await pg.isVisible('#tpBox'))) throw new Error('tip amounts missing');
+    if (await pg.isVisible('#thxTip')) throw new Error('provider link shown next to online tips');
+    await pg.click('#tpAmts button >> nth=1');
+    const sum = await pg.textContent('#tpSum');
+    if (!/5\.00/.test(sum) || !/0\.10/.test(sum) || !/5\.10/.test(sum)) throw new Error('fee breakdown wrong: ' + sum);
+    if (!/5\.10/.test(await pg.textContent('#tpPay'))) throw new Error('pay button does not show the total');
+    const from = posted.length;
+    await pg.click('#tpPay');
+    await pg.waitForTimeout(600);
+    const sent = posted.slice(from).find(b => b.action === 'tip_pay');
+    if (!sent || sent.team !== 'reception' || sent.person !== 'Ana' || sent.amount !== 500) throw new Error('tip_pay request wrong: ' + JSON.stringify(sent));
+    if (Object.keys(sent).some(k => /email|name|card/i.test(k))) throw new Error('guest data sent');
+    return 'reception · Ana · 5.00 + 0.10 = 5.10';
+  }, { mobile: false, apiStub: b => b.action === 'tip_pay' ? { ok: true, id: '00000000-0000-0000-0000-000000000000', checkoutUrl: 'https://nightly.invalid/checkout' } : null });
+  await page(browser, 'hotel dashboard: tips paid online — connect, month, payroll (stubbed)', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, online: true } } } };
+      _tp = { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2, payer: 'guest' }, currency: 'EUR', online: true,
+        connection: { org: 'Nightly Hotel BV', canReceive: false, ready: true } };
+      _tpList = { ok: true, month: '2026-12', months: ['2026-12'], summary: { count: 2, tips: 1500, fees: 30, currency: 'EUR',
+        byPerson: [{ team: 'reception', name: 'Ana', count: 2, tips: 1500 }], byTeam: { reception: { team: 'reception', count: 2, tips: 1500 } } },
+        statement: { fees: 30, net: 25, vat: 5, rate: 21, testmode: true }, csv: 'month,team,person,tips,amount_eur\n' };
+      renderTips(); });
+    const txt = await pg.textContent('#tpDash');
+    for (const w of ['TEST MODE', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s invoice'])
+      if (!txt.includes(w)) throw new Error('missing: ' + w);
+    if (!(await pg.$eval('#tpOnline', e => e.checked))) throw new Error('online switch not ticked');
+    if (!(await pg.evaluate(() => collectThanks().online === true))) throw new Error('save loses the online switch');
+    await pg.evaluate(() => { _tp.connection = null; renderTips(); });
+    if (!(await pg.$('#tpConnect'))) throw new Error('no Connect Mollie button');
+    return 'connected · month · CSV · statement · connect';
+  }, { mobile: false });
   // "Plan my stay" (hotel-stay-planner, 2026-12-18): ONE planner (/assets/stay-planner.js + .css) on the apartments guide
   // AND the hotel guest page. The AI day summary is a POST (stubbed here, like every write): never a Gemini call.
   await page(browser, 'hotel guest page: "Plan my stay" planner (shared script)', '/hotels/sample.html', async pg => {
