@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sign in · Shou</title>
+<title>Your places · Shou for places</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
 <meta name="description" content="Sign in once to manage all your places on Shou: hotels, holiday apartments and more.">
 <meta name="robots" content="noindex,follow">
@@ -22,6 +22,11 @@
   header{border-bottom:1px solid var(--line)}
   .bar{max-width:880px;margin:0 auto;padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
   .brand{font-family:'Fraunces',serif;font-weight:700;font-size:26px;color:var(--pink);text-decoration:none}
+  .brand small{font-family:'Inter',sans-serif;font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-left:9px}
+  .ai{font-size:13px;color:var(--soft)} .ai b{color:var(--ink)}
+  .ai .barw{height:6px;border-radius:999px;background:var(--panel-soft);border:1px solid var(--line);margin-top:5px;overflow:hidden}
+  .ai .barf{height:100%;border-radius:999px;background:var(--cyan)} .ai.warn .barf{background:#e08a1e} .ai.over .barf{background:#c2185b}
+  .ai .why{display:block;font-size:12px;margin-top:3px} .ai.warn .why{color:#b5651d} .ai.over .why{color:#c2185b}
   .bar nav a{font-size:14px;font-weight:600;color:var(--soft);text-decoration:none;padding:8px 6px}
   main{max-width:880px;margin:0 auto;padding:40px 16px 60px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:28px;max-width:520px;margin:0 auto}
@@ -78,7 +83,7 @@
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="/">shou</a><nav><a href="/hotels">Hotels</a><a href="/apartments">Apartments</a></nav></div></header>
+<header><div class="bar"><a class="brand" href="/signin">shou<small>for places</small></a><nav><a href="/hotels">Hotels</a><a href="/apartments">Apartments</a></nav></div></header>
 <main>
   <section id="auth" class="card">
     <h1>Sign in</h1>
@@ -169,6 +174,20 @@
     return '<div class="st">Last 7 days: <b>'+s.opens+'</b> '+(s.opens===1?'opening':'openings')+trend(s.opens,s.prevOpens)
       +' · <b>'+s.questions+'</b> '+(s.questions===1?'question':'questions')+trend(s.questions,s.prevQuestions)+'</div>';
   }
+  // This month's AI use (owner, 2026-12-20): hotels = answers vs their fair-use allowance; apartments = AI searches vs the
+  // monthly limit, the bar only from 50 %; samples / demos = the count only (never limited).
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function aiLine(p){
+    var a=p.ai; if(!a)return '';
+    var mo=/^\d{4}-(\d{2})$/.exec(a.month||''), mname=mo?MONTHS[+mo[1]-1]:'this month';
+    var noun=p.kind==='hotel'?(a.used===1?'AI answer':'AI answers'):(a.used===1?'AI search':'AI searches');
+    if(a.sample||!a.limit||!a.bar) return '<div class="ai">'+noun.charAt(0).toUpperCase()+noun.slice(1)+' in '+mname+': <b>'+a.used+'</b></div>';
+    var why=a.level==='over'?(p.kind==='hotel'?'Over the allowance: extra answers are billed (we always tell you first).':'Limit reached: guests get the welcome book and your contact until next month.')
+      :a.level==='warn'?'Close to this month\'s '+(p.kind==='hotel'?'allowance':'limit')+'.':'';
+    return '<div class="ai '+esc(a.level)+'">'+noun.charAt(0).toUpperCase()+noun.slice(1)+' in '+mname+': <b>'+a.used+'</b> of '+a.limit
+      +'<div class="barw" role="img" aria-label="'+esc(Math.min(a.pct,100))+'% used"><div class="barf" style="width:'+Math.min(100,Math.max(2,a.pct))+'%"></div></div>'
+      +(why?'<span class="why">'+esc(why)+'</span>':'')+'</div>';
+  }
   function flyerUrl(p){
     if(!p.slug)return null;
     return p.kind==='hotel'?'/hotels/flyer?slug='+encodeURIComponent(p.slug)+'&name='+encodeURIComponent(p.name||'')
@@ -188,7 +207,7 @@
     var fl=flyerUrl(p); if(fl&&p.access!=='guest'&&p.access!=='none') links.push('<a href="'+esc(fl)+'" target="_blank" rel="noopener">QR &amp; flyer</a>');
     return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">sample</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
       +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div>'+state+'</div>'
-      +(meta?'<div class="m">'+esc(meta)+'</div>':'')+statsLine(p.stats)
+      +(meta?'<div class="m">'+esc(meta)+'</div>':'')+statsLine(p.stats)+aiLine(p)
       +'<div class="row">'+open+'</div>'+(links.length?'<div class="lk">'+links.join('<span class="sep" aria-hidden="true">·</span>')+'</div>':'')+'</div>';
   }
   // Own places: one grid, or grouped by type (then city, name) with a filter once there are more than 6.
