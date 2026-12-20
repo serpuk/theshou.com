@@ -548,6 +548,10 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await signedIn(pg);
     if (await pg.isVisible('#auth')) throw new Error('still on the form');
     if ((await pg.$$('#mine .pl')).length !== 2) throw new Error('own places not listed');
+    const mineTxt = await pg.textContent('#mine');
+    if (!/Free trial/.test(mineTxt) || /trialing|none|mandate_pending/.test(mineTxt)) throw new Error('raw status words shown');
+    const [b1, b2] = await pg.$$eval('#mine .pl:first-child .row .btn', bs => bs.map(b => Math.round(b.getBoundingClientRect().top)));
+    if (b1 !== b2) throw new Error('card buttons not side by side');
     if (!(await pg.isVisible('#admin')) || (await pg.$$('#samples .pl')).length !== 1) throw new Error('samples missing');
     await pg.fill('#q', 'brussels'); await pg.click('#searchForm button'); await pg.waitForTimeout(600);
     if (!posted.some(b => b.action === 'places' && b.q === 'brussels')) throw new Error('search not sent');

@@ -45,6 +45,7 @@
   .pl .n{font-weight:700;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
   .pl .m{font-size:13px;color:var(--soft)}
   .pl .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .pl .row .btn{font-size:13px;padding:8px 12px}
   .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--panel-soft);border:1px solid var(--line);color:var(--soft);margin-left:6px}
   .empty{border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--soft)}
   .empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
@@ -112,8 +113,10 @@
       .catch(function(){return {ok:false,status:0,j:{error:'Network error. Please try again.'}};});
   }
   var KIND={hotel:'Hotel',apartment:'Apartment'};
+  // Billing states in plain words; none / unknown = nothing shown.
+  var STATUS={trialing:'Free trial',active:'Active',past_due:'Payment overdue',canceled:'Cancelled',cancelled:'Cancelled',paused:'Paused',mandate_pending:'Payment setup pending',pending:'Payment setup pending',expired:'Trial ended'};
   function card(p){
-    var meta=[p.city,p.status&&p.status!=='null'?p.status:null].filter(Boolean).join(' · ');
+    var meta=[p.city,STATUS[p.status]||null].filter(Boolean).join(' · ');
     var open=p.access==='edit'||p.access==='view'
       ?'<button class="btn ghost" type="button" data-open="'+esc(p.kind)+'" data-id="'+esc(p.id)+'">'+(p.access==='view'?'View dashboard':'Open dashboard')+'</button>':'';
     var guest=p.guestUrl?'<a class="btn ghost" href="'+esc(p.guestUrl)+'" target="_blank" rel="noopener">Guest page ↗</a>':'';
