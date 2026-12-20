@@ -36,6 +36,8 @@ jobs:
           node-version: 22
       - name: Static page checks
         run: node .github/nightly/check-pages.js
+      - name: Concierge QA scoring tests (pure — the paid QA itself never runs nightly)
+        run: node --test .github/qa/score.test.js
 
   render:
     runs-on: ubuntu-latest

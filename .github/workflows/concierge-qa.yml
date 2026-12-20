@@ -1,0 +1,73 @@
+# Concierge QA — asks the live concierge guest questions in 8 languages on the real
+# guest pages (hotels/sample.html 'sample-hotel': 101 questions; apartments/sample.html
+# 'shou-sample': 49) and scores the
+# answers: right language, events in the asked window and near the hotel, hotel facts
+# answered locally (no paid search), nothing leaked. Report in the run summary +
+# artifact (qa-report-<page>.json).
+#
+# COSTS MONEY: the hotel set makes ~60 live AI searches, the apartment set ~16 (together
+# ≈ €0.40–0.65 of Gemini; counted
+# as search_src:qa in the admin AI-usage panel). Run by hand only — never scheduled:
+#   Actions → Concierge QA → Run workflow   (kind: info / pick are free)
+name: Concierge QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      page:
+        description: 'Which guest page'
+        type: choice
+        options: [hotel, apartment, both, hotel-abroad]   # hotel-abroad: the London + Paris test hotels (questions.js ABROAD_HOTELS); refused until seeded (shou-backend seed-sample-hotels-abroad.js --write)
+        default: hotel
+      kind:
+        description: 'Only one kind (info, pick, events, any) — empty = all 100'
+        required: false
+        default: ''
+      limit:
+        description: 'Ask at most N questions (empty = all)'
+        required: false
+        default: ''
+
+concurrency:
+  group: concierge-qa
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scoring unit tests
+        run: node --test .github/qa/score.test.js
+      - name: Install Playwright (not saved — this repo has no package.json)
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Ask the concierge
+        env:
+          PAGE: ${{ inputs.page }}
+          KIND: ${{ inputs.kind }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          ARGS=""
+          if [ -n "$KIND" ]; then ARGS="$ARGS --only=$KIND"; fi
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit=$LIMIT"; fi
+          FAIL=0
+          if [ "$PAGE" = "hotel-abroad" ]; then node .github/qa/concierge-qa.js --page=hotel-abroad $ARGS; exit $?; fi
+          if [ "$PAGE" != "apartment" ]; then node .github/qa/concierge-qa.js --page=hotel $ARGS || FAIL=1; fi
+          if [ "$PAGE" != "hotel" ]; then node .github/qa/concierge-qa.js --page=apartment $ARGS || FAIL=1; fi
+          exit $FAIL
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: concierge-qa-report
+          path: qa-report-*.json
+          if-no-files-found: ignore
