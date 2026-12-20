@@ -530,7 +530,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     : b.action === 'copy_to' ? { ok: true, updated: [2] } : null });
   // One sign-in for every place (/signin, shou-backend api/account.js, 2026-12-20). Every answer stubbed.
   const ACCT_PLACES = { ok: true, email: 'nightly@example.com', admin: true, hasApartmentAccount: true,
-    places: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', city: 'Ghent', status: 'trialing', access: 'edit', guestUrl: 'https://theshou.com/hotels/nightly' },
+    places: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', city: 'Ghent', status: 'trialing', access: 'edit', guestUrl: 'https://theshou.com/hotels/nightly', logo: 'https://theshou.com/apple-touch-icon.png' },
       { kind: 'apartment', id: 'u1', name: 'Nightly Loft', city: 'Ghent', access: 'edit', guestUrl: 'https://theshou.com/apartments/u/nightly-loft' }],
     samples: [{ kind: 'hotel', id: 2, name: 'Sample Hotel London', city: 'London', sample: true, access: 'edit', guestUrl: 'https://theshou.com/hotels/sample-london' }],
     results: [{ kind: 'hotel', id: 3, name: 'Real Hotel', city: 'Brussels', access: 'view' }, { kind: 'apartment', id: 'u9', name: 'A Host Flat', access: 'guest', guestUrl: 'https://theshou.com/apartments/u/x' }] };
@@ -545,9 +545,12 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!/Check your inbox/.test(await pg.textContent('#authMsg'))) throw new Error('no "check your inbox"');
   });
   await page(browser, 'sign-in: places, samples, admin search, open (stubbed)', '/signin.html', async pg => {
+    let logoAsked = false; pg.on('request', r => { if (r.url() === 'https://theshou.com/apple-touch-icon.png') logoAsked = true; });
     await signedIn(pg);
     if (await pg.isVisible('#auth')) throw new Error('still on the form');
     if ((await pg.$$('#mine .pl')).length !== 2) throw new Error('own places not listed');
+    if (!logoAsked) throw new Error('logo not requested');
+    if ((await pg.textContent('#mine .pl:nth-child(2) .lg')).trim() !== 'N') throw new Error('no letter badge without a logo');
     const mineTxt = await pg.textContent('#mine');
     if (!/Free trial/.test(mineTxt) || /trialing|none|mandate_pending/.test(mineTxt)) throw new Error('raw status words shown');
     const [b1, b2] = await pg.$$eval('#mine .pl:first-child .row .btn', bs => bs.map(b => Math.round(b.getBoundingClientRect().top)));
