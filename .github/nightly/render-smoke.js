@@ -564,7 +564,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!logoAsked) throw new Error('logo not requested');
     if ((await pg.textContent('#mine .pl:nth-child(2) .lg')).trim() !== 'N') throw new Error('no letter badge without a logo');
     // 4. Quick actions
-    if (!(await pg.$('#mine [data-copy="https://theshou.com/hotels/nightly"]'))) throw new Error('copy link missing');
+    if (!(await pg.$('#mine a[data-copy="https://theshou.com/hotels/nightly"][href="https://theshou.com/hotels/nightly"]'))) throw new Error('copy link missing or not the guest page address');
     if (!(await pg.$('#mine a[href="/hotels/flyer?slug=nightly&name=Nightly%20Hotel"]')) || !(await pg.$('#mine a[href="/apartments/flyer?slug=nightly-loft"]'))) throw new Error('QR & flyer links missing');
     // 5. Admin tabs: Samples, Every place (search), read-only real hotel, no dashboard for a host's flat
     if (!(await pg.isVisible('#tabs'))) throw new Error('admin tabs missing');
