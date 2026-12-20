@@ -2276,6 +2276,9 @@ async function tpGo(){
     throw new Error(j.error||'');
   }catch(e){mg.className='svmsg err';mg.textContent=thl('tpFail');pay.disabled=false;}
 }
+// From the after-stay email (?thx=1, 2026-12-20): open "Thank the team" straight away, then clean the URL.
+function handleThxParam(){try{const u=new URL(location.href); if(u.searchParams.get('thx')!=='1')return;
+  u.searchParams.delete('thx'); history.replaceState({},'',u.pathname+u.search+u.hash); if(THX)openThx();}catch(e){}}
 // Back from Mollie (?tip=<id>): a short thank-you, then the URL is cleaned.
 async function handleTipReturn(){try{
   const u=new URL(location.href),id=u.searchParams.get('tip'); if(!id||!/^[0-9a-f-]{36}$/i.test(id))return;
@@ -2617,7 +2620,7 @@ document.addEventListener('click',function(ev){const b=ev.target.closest&&ev.tar
   openSvc('extras');const l=b.getAttribute('data-xl');
   EXTRAS.forEach((o,i)=>{if(o.label===l){const c=document.querySelector('#svcXtras input[data-xi="'+i+'"]');if(c)c.checked=true;}});});
 
-async function boot(){ await loadPortal(); hTrack('page_open'); applyChrome(); try{handleArriveParam();}catch(e){} try{handleFbParam();}catch(e){} try{handleTipReturn();}catch(e){} fetchWeather(); wireRecent(); loadCatalog(); loadExperiences(); loadTiqets(); }
+async function boot(){ await loadPortal(); hTrack('page_open'); applyChrome(); try{handleArriveParam();}catch(e){} try{handleFbParam();}catch(e){} try{handleTipReturn();}catch(e){} try{handleThxParam();}catch(e){} fetchWeather(); wireRecent(); loadCatalog(); loadExperiences(); loadTiqets(); }
 boot();
 
 // Back-to-top: show after a screenful, smooth-scroll home on click.

@@ -299,6 +299,14 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (Object.keys(sent).some(k => /email|name|card/i.test(k))) throw new Error('guest data sent');
     return 'reception · Ana · 5.00 + 0.10 = 5.10';
   }, { mobile: false, apiStub: b => b.action === 'tip_pay' ? { ok: true, id: '00000000-0000-0000-0000-000000000000', checkoutUrl: 'https://nightly.invalid/checkout' } : null });
+  // The after-stay email's "Thank the team" button links the guest page with ?thx=1: the form opens by itself.
+  await page(browser, 'hotel guest page: ?thx=1 opens "Thank the team" (after-stay email)', '/hotels/sample.html?thx=1', async pg => {
+    // boot() already ran handleThxParam with the page's own (thanks-less) sample data; replay it with Thank the team on.
+    await pg.evaluate(() => { THX = { teams: [{ key: 'team' }] }; renderThxCard(); history.replaceState({}, '', location.pathname + '?thx=1'); handleThxParam(); });
+    if (!(await pg.evaluate(() => document.getElementById('thxModal').classList.contains('on')))) throw new Error('form not opened');
+    if (/[?&]thx=/.test(await pg.evaluate(() => location.search))) throw new Error('?thx=1 left in the URL');
+    return 'opened · URL cleaned';
+  });
   await page(browser, 'hotel dashboard: tips paid online — connect, month, payroll (stubbed)', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, online: true } } } };
       _tp = { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2, payer: 'guest' }, currency: 'EUR', online: true,
