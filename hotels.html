@@ -29,7 +29,9 @@
 {"@type":"Question","name":"Which languages does it speak?","acceptedAnswer":{"@type":"Answer","text":"The page itself comes in 7 languages: English, French, Dutch, German, Spanish, Italian and Ukrainian. The concierge replies in the language the guest writes in, which covers many more."}},
 {"@type":"Question","name":"Where does the events information come from?","acceptedAnswer":{"@type":"Answer","text":"From the venues' own public listings, read every day: the same event data as theshou.com, today in London, Paris, Manchester, Bristol, Edinburgh, Amsterdam, Rotterdam, Utrecht, Berlin, Hamburg, Munich, Warsaw and across Belgium, with more cities every month. Every event links to the venue's own page."}},
 {"@type":"Question","name":"Which countries does Shou work in?","acceptedAnswer":{"@type":"Answer","text":"Any country. Your page answers about your hotel and nearby places wherever you are, in your guests' languages, and shows what's on nearby from our event listings, which grow city by city."}},
-{"@type":"Question","name":"Can I run several hotels?","acceptedAnswer":{"@type":"Answer","text":"Yes. One sign-in covers all your hotels: add each one from the dashboard, switch between them in one click and copy the theme, voice, logo, guest services and extras from one hotel to the others. Each hotel keeps its own name, address, Wi-Fi and recommendations, and is priced by its own rooms, with one free trial for the group. For 5 hotels or more, we'll make you a quote."}},
+{"@type":"Question","name":"Can I run several hotels?","acceptedAnswer":{"@type":"Answer","text":"Yes. One sign-in covers all your hotels: add each one from the dashboard, switch between them in one click and copy the theme, voice, logo, guest services and extras from one hotel to the others. Each hotel keeps its own name, address, Wi-Fi and recommendations, and is priced by its own rooms, with one free trial for the group. For 5 hotels or more, we'll make you a quote. At theshou.com/signin one sign-in also shows every hotel and apartment you manage, with what needs your attention."}},
+{"@type":"Question","name":"Does it connect to my hotel system (PMS)?","acceptedAnswer":{"@type":"Answer","text":"Mews is in early access: connect it and your dashboard shows the next 7 days' arrivals and the coming departures, read-only, and Shou stores nothing about your guests. Ask us to switch it on. Cloudbeds, apaleo, Oracle OPERA and protel are next: tell us in your dashboard which one you use."}},
+{"@type":"Question","name":"Can guests tip my staff?","acceptedAnswer":{"@type":"Answer","text":"Guests can thank your team from the page. If you already use a tipping service, add its link per team or per person and guests get a “Leave a tip” button that opens your provider's page. Shou never handles the money, never sees an amount and takes no fee."}},
 {"@type":"Question","name":"How do I start, and what does it cost?","acceptedAnswer":{"@type":"Answer","text":"Sign up online, fill in your hotel's details in the dashboard and print the QR card. There is a 14-day free trial; plans are priced by the number of rooms and are listed on the plans page."}}
 ]}
 ]}
@@ -476,6 +478,32 @@
       </div>
     </section>
 
+    <section class="block" id="stay" aria-labelledby="stay-h">
+      <h2 id="stay-h">Before, during and after the stay</h2>
+      <p class="sub">The same page follows your guest from the booking to the trip home.</p>
+      <div class="cards">
+        <div class="card"><span class="ico" aria-hidden="true">✈</span><h3>Before arrival</h3><p>Send a guest your page now or 1 to 7 days before they arrive, in their language and in your hotel's name, with what's on during their stay. Or copy a ready message for your own emails. Guests can send their arrival time and wishes to reception.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true">▤</span><h3>Plan my stay</h3><p>During the stay, guests line up their days, morning to evening, from your picks, what's on and tours nearby. Their requests reach reception and, if you like, your own tools too (a secure webhook). You can hide the planner.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true">★</span><h3>After the stay</h3><p>The day after departure, a thank-you in your hotel's name, with a link to your review page and a private feedback form that comes to you rather than a review site.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true">↻</span><h3>Book direct next time</h3><p>Your own booking link and, if you like, a code for returning guests: after the stay and in the page footer, so the next booking comes to you without a commission.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="thanks" aria-labelledby="thanks-h">
+      <h2 id="thanks-h">Thank your team</h2>
+      <p class="sub">Guests can thank reception, housekeeping, the restaurant and bar or the whole team, by first name if they like, with a short message.</p>
+      <div class="cards">
+        <div class="card"><span class="ico" aria-hidden="true">♥</span><h3>Every thank-you in one place</h3><p>See them per month, per team and per person in your dashboard: a good read for the next team meeting. You choose which teams guests see.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true">€</span><h3>Tips through your own provider</h3><p>Already use a tipping service? Add its link for a team or a person, and guests get a “Leave a tip” button that opens your provider's page. Shou never handles the money, never sees an amount and takes no fee.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="pms" aria-labelledby="pms-h">
+      <h2 id="pms-h">Connects to your hotel system</h2>
+      <p class="sub">Connect Mews and your dashboard shows the next 7 days' arrivals and today's and tomorrow's departures, read-only: first name, dates, number of guests and language. Shou stores nothing about your guests.</p>
+      <p class="sub"><b>Early access:</b> ask us to switch Mews on for your hotel. Using Cloudbeds, apaleo, Oracle OPERA or protel? Tell us in your dashboard: they are next.</p>
+    </section>
+
     <section class="block" aria-labelledby="yours-h">
       <h2 id="yours-h">Make it unmistakably yours</h2>
       <p class="sub">Your page, your look, your voice: set once in the dashboard, live straight away. No designer, no code.</p>
@@ -508,6 +536,10 @@
           <li>Pharmacy<i style="width:29%"></i><em>7</em></li>
         </ul>
         <p class="flag">Couldn't answer: Breakfast (9×) · Parking (5×). Fill these in and the next guest gets an answer.</p>
+      </div>
+      <div class="cards" style="margin-top:18px">
+        <div class="card"><span class="ico" aria-hidden="true">✉</span><h3>A weekly email</h3><p>Every Monday: page opens, questions, requests and languages of the week before. Switch it off any time.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true">▦</span><h3>All your places, one sign-in</h3><p>Sign in once at <a href="/signin">theshou.com/signin</a> to see every hotel and apartment you manage: what needs your attention, guest activity this week and AI use per place.</p></div>
       </div>
     </section>
 
@@ -567,6 +599,8 @@
           <tr><td>What's on tonight nearby</td><td><span class="n" aria-label="No">–</span></td><td><span class="n" aria-label="No">–</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
           <tr><td>Always current</td><td><span class="n" aria-label="No">–</span></td><td><span class="y" aria-label="Yes">✓</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
           <tr><td>Requests to reception</td><td><span class="n" aria-label="No">–</span></td><td><span class="p">Some</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>Before-arrival message and after-stay feedback</td><td><span class="n" aria-label="No">–</span></td><td><span class="p">Some</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
+          <tr><td>Guests thank your team</td><td><span class="n" aria-label="No">–</span></td><td><span class="n" aria-label="No">–</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
           <tr><td>Your extras, requested in a tap</td><td><span class="n" aria-label="No">–</span></td><td><span class="p">Some</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
           <tr><td>What your guests asked, in a dashboard</td><td><span class="n" aria-label="No">–</span></td><td><span class="n" aria-label="No">–</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
         </tbody>
@@ -636,7 +670,15 @@
       </details>
       <details>
         <summary>Can I run several hotels?</summary>
-        <p>Yes. One sign-in covers all your hotels: add each one from the dashboard, switch between them in one click and copy the theme, voice, logo, guest services and extras from one hotel to the others. Each hotel keeps its own name, address, Wi-Fi and recommendations, and is priced by its own rooms, with one free trial for the group. For 5 hotels or more, we'll make you a quote.</p>
+        <p>Yes. One sign-in covers all your hotels: add each one from the dashboard, switch between them in one click and copy the theme, voice, logo, guest services and extras from one hotel to the others. Each hotel keeps its own name, address, Wi-Fi and recommendations, and is priced by its own rooms, with one free trial for the group. For 5 hotels or more, we'll make you a quote. At theshou.com/signin one sign-in also shows every hotel and apartment you manage, with what needs your attention.</p>
+      </details>
+      <details>
+        <summary>Does it connect to my hotel system (PMS)?</summary>
+        <p>Mews is in early access: connect it and your dashboard shows the next 7 days' arrivals and the coming departures, read-only, and Shou stores nothing about your guests. Ask us to switch it on. Cloudbeds, apaleo, Oracle OPERA and protel are next: tell us in your dashboard which one you use.</p>
+      </details>
+      <details>
+        <summary>Can guests tip my staff?</summary>
+        <p>Guests can thank your team from the page. If you already use a tipping service, add its link per team or per person and guests get a “Leave a tip” button that opens your provider's page. Shou never handles the money, never sees an amount and takes no fee.</p>
       </details>
       <details>
         <summary>How do I start, and what does it cost?</summary>
@@ -661,7 +703,7 @@
         <li><span aria-hidden="true">🙋</span>No guest accounts</li>
         <li><span aria-hidden="true">↩</span>Cancel anytime from your dashboard</li>
       </ul>
-      <p class="tipline">Digital tips for your team: coming soon. <a href="https://tipshou.com" rel="noopener">Join the Tip &amp; Shou list</a></p>
+      <p class="tipline">Guests can already <a href="#thanks">thank your team and tip through your own provider</a>. Tipping through Shou itself: <a href="https://tipshou.com" rel="noopener">join the Tip &amp; Shou list</a>.</p>
     </section>
   </div>
 </main>

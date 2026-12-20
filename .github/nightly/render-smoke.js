@@ -648,6 +648,14 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));
   });
+  await page(browser, 'hotels landing: stay, team thanks, PMS and one sign-in are described', '/hotels.html', async pg => {
+    for (const id of ['#stay', '#thanks', '#pms']) if (!(await pg.isVisible(id))) throw new Error(id + ' missing');
+    const t = await pg.textContent('body');
+    if (/tips for your team: coming soon/i.test(t)) throw new Error('old "tips coming soon" line is back');
+    if (!/Early access/.test(await pg.textContent('#pms'))) throw new Error('Mews not worded as early access');
+    if (!(await pg.$('a[href="/signin"]'))) throw new Error('no link to theshou.com/signin');
+    return 'stay · thanks · pms · signin';
+  });
   await browser.close(); srv.close();
 
   const failed = results.filter(r => !r.ok);
