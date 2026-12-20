@@ -24,6 +24,10 @@
   .wrap{max-width:920px;margin:0 auto;padding:0 20px}
   header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
   .bar{max-width:920px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+  .allp{font-size:13px;font-weight:600;color:var(--soft);text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;flex:none}
+  .allp:hover{color:var(--pink);border-color:rgba(255,61,139,.45)}
+  .allp[hidden]{display:none}
+  @media(max-width:520px){.allp{padding:6px 9px;font-size:12px}.allp-w{display:none}}
   .brand{font-family:'Fraunces';font-weight:700;font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
   .brand small{font-family:'Inter';font-weight:600;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);-webkit-text-fill-color:var(--dim);margin-left:8px}
   .who{margin-left:14px;font-size:13px;color:var(--soft);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -530,10 +534,14 @@
 <body>
 <header><div class="bar">
   <a class="brand" href="/apartments">shou <small>apartments</small></a>
+  <a class="allp" id="allPlaces" href="/signin" title="All my places" hidden>‹ <span class="allp-w">All my </span>places</a>
   <div class="uilang"><div class="langsw" role="group" aria-label="Language"><button type="button" class="langbtn" data-lang="en">EN</button><button type="button" class="langbtn" data-lang="fr">FR</button><button type="button" class="langbtn" data-lang="nl">NL</button></div></div>
   <span class="who" id="who"></span>
   <button class="signout" id="signout" style="display:none" data-i="signout">Sign out</button>
 </div></header>
+<script>/* "‹ All my places" (2026-12-20): back to the one sign-in (theshou.com/signin), only for someone signed in there —
+   a manager who signed in to this dashboard alone isn't sent to a page that asks to sign in again. */
+try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces').hidden=false;}catch(e){}</script>
 
 <!-- AUTH -->
 <div class="wrap">
