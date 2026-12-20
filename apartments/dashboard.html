@@ -159,8 +159,15 @@
   .gr-count{font-size:11px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:999px;color:#a8560a;background:rgba(255,155,61,.16)}
   .gr-count.zero{color:var(--cyan);background:rgba(14,154,141,.12)}
   .gr-count.urgent{color:#e11d48;background:rgba(225,29,72,.12)}
-  .gr-chev{margin-left:auto;color:var(--dim);font-size:15px;transition:transform .2s}
-  .gr-head[aria-expanded="false"] .gr-chev{transform:rotate(-90deg)}
+  /* Round chevron button, as the editor sections: DOWN when open, RIGHT when collapsed. */
+  .gr-chev,#lgHead .chev{margin-left:auto;align-self:center;position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg,#f7f5fa);border:1px solid rgba(20,16,30,.22);
+    font-size:0;color:transparent;transition:background .15s,border-color .15s}
+  .gr-chev,#lgHead .chev::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;
+    border-right:2.5px solid #4a4458;border-bottom:2.5px solid #4a4458;
+    transform:translate(-50%,-65%) rotate(45deg);transition:transform .2s,border-color .15s}
+  .gr-head[aria-expanded="false"] .gr-chev::after,#lgHead[aria-expanded="false"] .chev::after{transform:translate(-50%,-50%) rotate(-45deg)}
+  .gr-head:hover .gr-chev,#lgHead:hover .chev{background:#fff;border-color:rgba(255,61,139,.5)}
+  .gr-head:hover .gr-chev::after,#lgHead:hover .chev::after{border-color:var(--pink)}
   #grBody{margin-top:4px}
   /* guest usage panel (build#theshou/91) */
   .us-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:4px 0 14px}
@@ -317,10 +324,10 @@
   /* Bigger, clearer accordion toggle: a chevron inside a soft circular button
      that rotates — points DOWN when the section is open, RIGHT when collapsed. */
   #editor .sec>.grp::before{content:'';position:absolute;left:0;top:50%;width:30px;height:30px;
-    transform:translateY(-50%);border-radius:50%;background:var(--bg);border:1px solid var(--line);
+    transform:translateY(-50%);border-radius:50%;background:var(--bg);border:1px solid rgba(20,16,30,.22);
     transition:background .15s,border-color .15s}
   #editor .sec>.grp::after{content:'';position:absolute;left:15px;top:50%;width:8px;height:8px;
-    border-right:2.4px solid var(--dim);border-bottom:2.4px solid var(--dim);
+    border-right:2.5px solid #4a4458;border-bottom:2.5px solid #4a4458;
     transform:translate(-50%,-65%) rotate(45deg);transition:transform .2s,border-color .15s}
   #editor .sec.collapsed>.grp::after{transform:translate(-50%,-50%) rotate(-45deg)}
   #editor .sec>.grp:hover::before{background:#fff;border-color:rgba(255,61,139,.5)}
@@ -395,7 +402,6 @@
   .pk-list .w{color:var(--soft);font-size:11.5px}
   #lgHead{display:flex;align-items:baseline;gap:10px;width:100%;background:none;border:none;
     padding:0 0 4px;font:inherit;text-align:left;cursor:pointer}
-  #lgHead .chev{margin-left:auto;color:var(--dim);font-size:14px}
   #legalCard.shut > *:not(#lgHead){display:none}
   #legalCard.shut{padding-bottom:14px}
   .pk-dist{font-size:12.5px;font-weight:700;color:var(--muted,#5b5566);white-space:nowrap;
@@ -565,7 +571,7 @@
     <button type="button" id="lgHead" aria-expanded="true">
       <span class="bill-t" id="lgT" data-i="lgT">Billing details</span>
       <span class="muted" style="font-size:12.5px" id="lgState"></span>
-      <span class="chev" id="lgChev">▾</span>
+      <span class="chev" id="lgChev" aria-hidden="true"></span>
     </button>
     <div class="bill-s" id="lgS" data-i="lgS" style="margin-bottom:14px"></div>
     <div class="fields">
@@ -1372,7 +1378,6 @@ function countryOpts(sel,lang){
 function setLegalOpen(open){
   var c=$('legalCard'); if(!c)return;
   c.classList.toggle('shut',!open);
-  $('lgChev').textContent=open?'▾':'▸';
   $('lgHead').setAttribute('aria-expanded',open?'true':'false');
 }
 function renderLegal(L,keep){        // keep = leave what the owner typed alone (language switch)
@@ -1929,7 +1934,7 @@ function renderReports(){
     '<button class="gr-head" type="button" id="grHead" aria-expanded="'+(_grCol?'false':'true')+'" onclick="toggleReports()">'
       +'<h2>'+esc(t('grTitle'))+'</h2>'
       +'<span class="gr-count'+badgeCls+'">'+esc(badgeTxt)+'</span>'
-      +'<span class="gr-chev" aria-hidden="true">▾</span></button>'
+      +'<span class="gr-chev" aria-hidden="true"></span></button>'
     +'<div id="grBody"'+(_grCol?' hidden':'')+'>'
       +'<p class="gr-sub">'+esc(t('grSub'))+'</p>'
       +'<div class="gr-filters">'+chip('open','grFOpen')+chip('all','grFAll')+chip('resolved','grFDone')+'</div>'

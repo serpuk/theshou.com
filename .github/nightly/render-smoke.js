@@ -336,6 +336,20 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if ((await pg.$$('#rmList .rm-row')).length !== 1) throw new Error('rooms editor did not render');
     if (!/whsec_test/.test(await pg.textContent('#whInfo'))) throw new Error('webhook secret not shown');
   }, { mobile: false });
+  // Collapsible cards (owner 20 Dec 2026: "the arrows are not visible"): a round 30 px chevron button, keyboard-operable.
+  await page(browser, 'hotel dashboard: section toggles are visible buttons', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { document.getElementById('app').style.display = 'block'; document.querySelectorAll('#app > .card').forEach(c => { c.style.display = 'block'; }); wireCollapse(); });
+    const head = await pg.$('#app > .card .sec-head[role="button"]');
+    if (!head) throw new Error('no toggle header');
+    const box = await (await head.$('.chev')).boundingBox();
+    if (!box || box.width < 28 || box.height < 28) throw new Error('chevron too small: ' + JSON.stringify(box));
+    if ((await head.getAttribute('aria-expanded')) !== 'true') throw new Error('should start open');
+    await head.focus(); await pg.keyboard.press('Enter');
+    if ((await head.getAttribute('aria-expanded')) !== 'false') throw new Error('Enter did not collapse');
+    await head.click();
+    if ((await head.getAttribute('aria-expanded')) !== 'true') throw new Error('click did not reopen');
+    return Math.round(box.width) + ' px chevron · Enter / click';
+  }, { mobile: false });
   await page(browser, 'hotel dashboard: signed-in header fits a phone', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { ['hdrSave', 'hdrPreview', 'signout'].forEach(id => { document.getElementById(id).style.display = ''; });
       document.getElementById('who').textContent = 'Hotel Metropole Grand Brussels Centre'; });
