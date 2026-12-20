@@ -132,7 +132,9 @@ Strybai Build workspace "theshou.com" (pillar build#28).
 Every page of Shou for hotels and Shou for apartments moved from shou-landing (shou.be) to this repo; shou.be redirects
 (301, path + query kept) `/hotels/*` (except the internal sales CRM `/hotels/crm`), `/apartments/*` and `/hosts` here.
 - Hotels: `hotels.html` (/hotels, the landing; shou.be's old /hotels/offer → here), `hotels/apply|pricing|dashboard|thanks|invoice|flyer|flyer-sample|sample.html`;
-  a guest page = `/hotels/<slug>` → `hotels/sample.html?slug=` (vercel.json rewrite; samples, instant previews, every real hotel).
+  a guest page = `/hotels/<slug>` → `/hotels/sample?slug=` (vercel.json rewrite; samples, instant previews, every real hotel).
+  **cleanUrls trap (2026-12-20):** a rewrite destination must be the CLEAN name (`/hotels/sample`, `/apartments/u`), never `….html` —
+  that answered 404 for every guest page; and no regex lookahead in a `:param(...)` pattern (also never matched).
 - Apartments: `apartments.html` (/apartments = the old shou.be/hosts; /hosts and /apartments/offer redirect to it), `apartments/*.html`
   (dashboard, pricing, examples, start, preview, demo-generator, flyer, invoice, billing-test, sample, u = `/apartments/u/<slug>`), `apartments/img|video`.
 - Shared: `assets/stay-planner.js|css` (planner of BOTH guest pages), `assets/shou-analytics.js` (Vercel Web Analytics — needs Web Analytics
