@@ -571,6 +571,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (await pg.isVisible('#samples')) throw new Error('samples shown before their tab');
     await pg.click('[data-tab="samples"]');
     if ((await pg.$$('#samples .pl')).length !== 1) throw new Error('samples missing');
+    if (await pg.$('#samples .state')) throw new Error('a sample shows a second Sample pill');
     await pg.click('[data-tab="every"]');
     await pg.fill('#q', 'brussels'); await pg.click('#searchForm button'); await pg.waitForTimeout(700);
     if (!posted.some(b => b.action === 'places' && b.q === 'brussels')) throw new Error('search not sent');

@@ -177,7 +177,8 @@
   function card(p){
     var bill=p.trialEnds?('Free trial · ends '+day(p.trialEnds)):(STATUS[p.status]||null);
     var meta=[p.city,bill].filter(Boolean).join(' · ');
-    var state=STATE[p.state]?'<span class="state s-'+esc(p.state)+'">'+STATE[p.state]+'</span>':'';
+    // A sample already says so in its top row: no second "Sample" pill.
+    var state=STATE[p.state]&&!p.sample&&p.state!=='sample'?'<span class="state s-'+esc(p.state)+'">'+STATE[p.state]+'</span>':'';
     var open=p.access==='edit'||p.access==='view'
       ?'<button class="btn ghost" type="button" data-open="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'">'+(p.access==='view'?'View dashboard':'Open dashboard')+'</button>':'';
     var links=[];
