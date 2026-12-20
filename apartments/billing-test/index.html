@@ -1,0 +1,192 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>shou · Apartments billing test</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--ink:#15101b;--dim:#6b6675;--line:rgba(20,16,30,.14);--pink:#F2538D;--grad:linear-gradient(105deg,#F2538D,#FF8A61);--bg:#faf8fc;--ok:#0e9a8d;--red:#c81e5b;--amber:#e08a2b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.55}
+  .wrap{max-width:720px;margin:0 auto;padding:26px 20px}
+  h1{font-size:22px;margin:0 0 2px}.sub{color:var(--dim);font-size:13.5px;margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 10px 26px -18px rgba(20,16,30,.25);margin-bottom:14px}
+  input.f{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+  .btn{background:var(--grad);color:#fff;font-weight:700;border:none;border-radius:11px;padding:11px 20px;cursor:pointer;font-size:14px}
+  .btn:disabled{opacity:.5;cursor:default}.btn.ghost{background:#fff;color:#555;border:1px solid var(--line);font-weight:600}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(20,16,30,.07)}
+  .step:first-child{border-top:none}
+  .num{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(20,16,30,.06);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--dim)}
+  .step h3{margin:0 0 4px;font-size:14.5px}.step p{margin:0 0 8px;color:var(--dim);font-size:13px}
+  pre{background:#0f1020;color:#d7d9f0;border-radius:10px;padding:12px 14px;font-size:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+  .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px}
+  .pill.ok{background:rgba(14,154,141,.14);color:var(--ok)}.pill.bad{background:rgba(200,30,91,.12);color:var(--red)}.pill.warn{background:rgba(224,138,43,.14);color:var(--amber)}
+  a{color:var(--pink)}
+</style>
+
+<div class="wrap">
+  <h1>Apartments billing — test harness</h1>
+  <p class="sub">Sandbox only. Uses <code>MOLLIE_TEST_KEY</code> (a Mollie <code>test_…</code> key) — your live <code>MOLLIE_API_KEY</code> is never touched. Refuses to run on a live key. Throwaway owner: <code>billing-test@shou.be</code>.</p>
+
+  <div class="card" id="gate">
+    <p style="margin:0 0 8px">Enter the admin token to unlock.</p>
+    <input id="tok" class="f" type="password" placeholder="Admin token" autocomplete="current-password">
+    <div style="margin-top:10px"><button class="btn" id="unlock">Unlock</button></div>
+    <p id="gerr" style="color:var(--red);display:none;margin:10px 0 0">Wrong token.</p>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <div class="step">
+        <div class="num">1</div>
+        <div style="flex:1">
+          <h3>Check Mollie mode <span id="mode-pill"></span></h3>
+          <p>Confirms the key is a sandbox key before anything runs.</p>
+          <button class="btn ghost" id="btn-mode">Check mode</button>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div style="flex:1">
+          <h3>Start test — create mandate payment</h3>
+          <p>Creates the €1 Bancontact “first” payment (same params as real sign-up) and opens the Mollie checkout in a new tab. Complete it with <b>“Paid”</b>.</p>
+          <div class="row">
+            <button class="btn" id="btn-start">Start test (Advanced)</button>
+            <a id="checkout-link" href="#" target="_blank" style="display:none">↗ Open checkout again</a>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div style="flex:1">
+          <h3>Verify — mandate + subscription <span id="verdict"></span></h3>
+          <p>After completing checkout, the webhook should refund the €1 and create the subscription. Poll until it shows.</p>
+          <button class="btn ghost" id="btn-status">Read status</button>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <div style="flex:1">
+          <h3>Clean up</h3>
+          <p>Cancels the test subscription and deletes the throwaway owner.</p>
+          <button class="btn ghost" id="btn-cleanup">Cleanup</button>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">5</div>
+        <div style="flex:1">
+          <h3>Preview any owner email</h3>
+          <p>Renders the chosen email with its <b>real</b> builder and sends it to any address — no Mollie, no checkout, no money. (Invoice and dunning emails are English-only; the language picker applies to the rest.)</p>
+          <div class="row">
+            <select id="conf-kind" class="f" style="max-width:230px">
+              <option value="confirmation">Trial confirmation</option>
+              <option value="confirmation_paid">Subscription confirmation (paid)</option>
+              <option value="plan_change">Plan change (Basic→Advanced, 3 apartments)</option>
+              <option value="plan_yearly">Switch to yearly</option>
+              <option value="cancel">Cancellation</option>
+              <option value="offline">Pages now offline</option>
+              <option value="recovery">Payment recovered</option>
+              <option value="card_expiry">Card expiring soon</option>
+              <option value="invoice">Invoice</option>
+              <option value="dunning_trial">Dunning — trial ending</option>
+              <option value="dunning_failed">Dunning — payment failed</option>
+              <option value="dunning_grace">Dunning — goes offline tomorrow</option>
+              <option value="dunning_alldark">Dunning — all pages offline</option>
+            </select>
+            <select id="conf-lang" class="f" style="max-width:90px">
+              <option value="en">EN</option><option value="fr">FR</option><option value="nl">NL</option>
+            </select>
+            <input id="conf-email" class="f" type="email" value="test@shou.be" placeholder="recipient email" style="max-width:220px">
+            <button class="btn" id="btn-conf">Send</button>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">6</div>
+        <div style="flex:1">
+          <h3>Foolproof cycle checks <span id="cc-pill"></span></h3>
+          <p>Spins up a throwaway published unit and asserts the whole access cycle against the real public endpoint — live billing renders, a stopped subscription goes dark, drafts stay private, the slug is unique-constrained, the sample slug is reserved. Cleans up after itself.</p>
+          <button class="btn ghost" id="btn-checks">Run cycle checks</button>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">7</div>
+        <div style="flex:1">
+          <h3>Pricing v2 checks <span id="pv-pill"></span></h3>
+          <p>Basic / Advanced lifecycle against the live code and the Mollie <b>test</b> subscription: price table, reverse-trial and plan tab gating on the live guest page, the Shop gate, day-10/13 trial reminders, metering 3 → 2 apartments, Advanced → Basic, monthly → yearly → monthly, a charge recording plan × apartments, the accountant line, and Strybai skipping test accounts. For the Mollie steps run step 1 first and complete the test checkout. Restores the test owner afterwards; never touches real money or Strybai.</p>
+          <button class="btn ghost" id="btn-pv2">Run pricing v2 checks</button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><b style="font-size:13px">Output</b><pre id="out">—</pre></div>
+  </div>
+</div>
+
+<script>
+const API='https://shou-backend.vercel.app/api/apt-billing-test';
+const $=id=>document.getElementById(id);
+let token=localStorage.getItem('shou_crm_token')||'';
+function show(o){ $('out').textContent=typeof o==='string'?o:JSON.stringify(o,null,2); }
+async function call(action,extra){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Token':token},body:JSON.stringify({action,...(extra||{})})});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){throw new Error('Unauthorized');}
+  if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
+  return d;
+}
+function pill(el,text,cls){el.innerHTML=`<span class="pill ${cls}">${text}</span>`;}
+$('unlock').onclick=async()=>{
+  token=$('tok').value.trim();
+  try{ const d=await call('mode'); localStorage.setItem('shou_crm_token',token); $('gate').style.display='none'; $('app').style.display=''; applyMode(d); }
+  catch(e){ $('gerr').style.display='block'; $('gerr').textContent=e.message==='Unauthorized'?'Wrong token.':e.message; }
+};
+$('tok').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlock').click();});
+function applyMode(d){
+  if(d.mode==='test') pill($('mode-pill'),'test ✓','ok');
+  else if(d.mode==='live') pill($('mode-pill'),'LIVE — will not run','bad');
+  else pill($('mode-pill'),'no key','warn');
+  show(d);
+}
+$('btn-mode').onclick=async()=>{ try{ applyMode(await call('mode')); }catch(e){ show(e.message); } };
+$('btn-start').onclick=async()=>{
+  const b=$('btn-start');b.disabled=true;b.textContent='Creating…';
+  try{
+    const d=await call('start',{plan:'advanced'});
+    show(d);
+    if(d.checkoutUrl){ $('checkout-link').href=d.checkoutUrl; $('checkout-link').style.display=''; window.open(d.checkoutUrl,'_blank'); }
+  }catch(e){ show('❌ '+e.message); }
+  finally{ b.disabled=false; b.textContent='Start test (Advanced)'; }
+};
+$('btn-status').onclick=async()=>{
+  try{
+    const d=await call('status');
+    show(d);
+    const sub=d.subscription, mand=(d.mandates||[]).find(m=>m.status==='valid'||m.status==='pending');
+    if(d.owner&&d.owner.billing_status==='trialing'&&sub) pill($('verdict'),'✓ mandate + subscription fired','ok');
+    else if(mand&&!sub) pill($('verdict'),'mandate ok — waiting for subscription','warn');
+    else pill($('verdict'),'not yet — complete checkout & retry','warn');
+  }catch(e){ show(e.message); }
+};
+$('btn-cleanup').onclick=async()=>{ if(!confirm('Delete the test owner + cancel its test subscription?'))return; try{ show(await call('cleanup')); pill($('verdict'),'','') ; }catch(e){ show(e.message); } };
+$('btn-conf').onclick=async()=>{
+  const b=$('btn-conf');b.disabled=true;b.textContent='Sending…';
+  try{ show(await call('send_email',{kind:$('conf-kind').value,lang:$('conf-lang').value,email:$('conf-email').value.trim()})); }
+  catch(e){ show('❌ '+e.message); }
+  finally{ b.disabled=false;b.textContent='Send'; }
+};
+$('btn-checks').onclick=async()=>{
+  const b=$('btn-checks');b.disabled=true;b.textContent='Running…';
+  try{ const d=await call('cycle_checks'); show(d);
+    pill($('cc-pill'), d.ok?('✓ '+d.passed+'/'+d.total):('✗ '+d.passed+'/'+d.total), d.ok?'ok':'bad'); }
+  catch(e){ show('❌ '+e.message); pill($('cc-pill'),'error','bad'); }
+  finally{ b.disabled=false;b.textContent='Run cycle checks'; }
+};
+$('btn-pv2').onclick=async()=>{
+  const b=$('btn-pv2');b.disabled=true;b.textContent='Running…';
+  try{ const d=await call('pricing_v2_checks'); show(d);
+    const sk=d.skipped?(' · '+d.skipped+' skipped'):'';
+    pill($('pv-pill'), (d.ok?'✓ ':'✗ ')+d.passed+'/'+d.total+sk, d.ok?'ok':'bad'); }
+  catch(e){ show('❌ '+e.message); pill($('pv-pill'),'error','bad'); }
+  finally{ b.disabled=false;b.textContent='Run pricing v2 checks'; }
+};
+if(token){ /* pre-filled from CRM unlock; still require an explicit unlock click to fetch */ }
+</script>

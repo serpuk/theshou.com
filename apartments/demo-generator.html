@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo generator · shou for apartments</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Internal sales tool (build#159): turn a prospect's listing into a live demo
+     guide + a shareable preview link. ADMIN_TOKEN-gated by the backend. */
+  :root{--ink:#16141f;--soft:#57545f;--dim:#8a8795;--line:#e6e4ec;--bg:#f6f5f9;--card:#fff;--pink:#ff3d8b;--orange:#ff9b3d;--teal:#0e9a8d;--grad:linear-gradient(105deg,var(--pink),var(--orange));--err:#c0392b;--ok:#1a8f5a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 80px;display:flex;flex-direction:column;gap:18px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+  .brand + span{color:var(--dim);font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-left:8px}
+  header .who{font-size:13px;color:var(--dim)}
+  header .who button{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+  h1{font-family:'Fraunces',Georgia,serif;font-size:30px;line-height:1.15;margin:4px 0 0;text-wrap:balance}
+  .lead{color:var(--soft);margin:6px 0 0;max-width:62ch}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 14px;font-weight:700}
+  label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+  .f{display:flex;flex-direction:column}
+  .hint{font-size:12.5px;color:var(--dim);margin-top:5px}
+  input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+  textarea{min-height:110px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,61,139,.14)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid,.grid3{grid-template-columns:1fr}}
+  .stack{display:flex;flex-direction:column;gap:14px}
+  details summary{cursor:pointer;color:var(--soft);font-size:13.5px;font-weight:600}
+  details[open] summary{margin-bottom:8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;border-radius:12px;padding:12px 20px;cursor:pointer;border:1px solid transparent;text-decoration:none}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 20px -10px rgba(255,61,139,.6)}
+  .btn-primary:disabled{opacity:.6;cursor:progress}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink);font-weight:600;padding:8px 13px;font-size:13.5px;border-radius:10px}
+  .btn-ghost:hover{border-color:var(--pink);color:var(--pink)}
+  .btn:focus-visible,.btn-ghost:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .msg{font-size:14px;margin-top:10px}
+  .msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
+  .res-top{display:flex;gap:16px;align-items:center}
+  .res-photo{width:76px;height:76px;border-radius:14px;background:var(--grad);background-size:cover;background-position:center;flex:none}
+  .res-name{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:700;line-height:1.2}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#f1f0f5;color:var(--soft)}
+  .chip.good{background:#e3f4ee;color:var(--teal)} .chip.warn{background:#fdf1e2;color:#a5600b}
+  .links{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .link{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .link b{font-size:13px}
+  .link code{font-size:12.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media(max-width:640px){.link{grid-template-columns:1fr}}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:#fff;padding:7px 12px;cursor:pointer;color:var(--soft)}
+  .seg button.on{background:var(--ink);color:#fff}
+  #outText{min-height:150px;margin-top:10px;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700;padding:0 8px 8px 0}
+  td{border-top:1px solid var(--line);padding:10px 8px 10px 0;vertical-align:middle}
+  td .sub{color:var(--dim);font-size:12.5px}
+  tr.expired td{opacity:.5}
+  .tbl{overflow-x:auto}
+  .empty{color:var(--dim);font-size:14px}
+  .gate{max-width:460px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><a class="brand" href="/apartments">shou</a><span>Demo generator</span></div>
+    <div class="who" id="who" hidden>Signed in · <button type="button" id="signOut">Sign out</button></div>
+  </header>
+
+  <div>
+    <h1>Turn a prospect's listing into their own guest guide</h1>
+    <p class="lead">Paste their Airbnb or Booking.com link. In about 20 seconds you get a live guide built from their listing: house info, nearby places, events and the AI concierge in 7 languages. You also get a preview link to send them. Demos expire after 30 days.</p>
+  </div>
+
+  <!-- Token gate -->
+  <section class="card gate" id="gate">
+    <h2>Sign in</h2>
+    <div class="f"><label for="tok">Backend ADMIN_TOKEN</label>
+      <input id="tok" type="password" autocomplete="off" placeholder="ADMIN_TOKEN"></div>
+    <p class="hint">Kept only in this browser tab.</p>
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary" id="tokGo" type="button">Continue</button></div>
+    <div class="msg" id="tokMsg"></div>
+  </section>
+
+  <!-- Generator -->
+  <section class="card" id="genCard" hidden>
+    <h2>New demo</h2>
+    <form id="gen" class="stack" autocomplete="off">
+      <div class="f"><label for="g_url">Listing link</label>
+        <input id="g_url" type="url" inputmode="url" placeholder="https://www.airbnb.com/rooms/…  or  https://www.booking.com/hotel/be/…">
+        <span class="hint">Airbnb, Booking.com or the host's own site. Wi‑Fi and door codes are never imported.</span></div>
+      <details><summary>No link, or the link can't be read? Paste the listing description</summary>
+        <textarea id="g_text" placeholder="Title, description, amenities, house rules…"></textarea></details>
+      <div class="grid">
+        <div class="f"><label for="g_name">Apartment name <span class="hint">(optional)</span></label><input id="g_name" placeholder="Taken from the listing"></div>
+        <div class="f"><label for="g_addr">Address or area <span class="hint">(optional)</span></label><input id="g_addr" placeholder="e.g. Rue Dansaert 51, Brussels"></div>
+      </div>
+      <div class="grid3">
+        <div class="f"><label for="g_pros">Prospect <span class="hint">(internal note)</span></label><input id="g_pros" placeholder="e.g. Sophie — Dansaert Suites"></div>
+        <div class="f"><label for="g_lang">Guide language</label>
+          <select id="g_lang"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select></div>
+        <div class="f"><label for="g_theme">Look</label>
+          <select id="g_theme"><option value="">Shou (default)</option><option value="warm">Warm</option><option value="nordic">Nordic</option><option value="bold">Bold</option><option value="botanical">Botanical</option><option value="boutique">Boutique</option><option value="mediterranean">Mediterranean</option><option value="classic">Classic</option></select></div>
+      </div>
+      <div class="row"><button class="btn btn-primary" id="genGo" type="submit">Generate demo</button><span class="hint" id="genWait" hidden>Reading the listing, finding nearby places, translating… about 20 seconds.</span></div>
+      <div class="msg" id="genMsg"></div>
+    </form>
+  </section>
+
+  <!-- Result -->
+  <section class="card" id="resCard" hidden>
+    <h2>Demo ready</h2>
+    <div class="res-top"><div class="res-photo" id="resPhoto"></div>
+      <div><div class="res-name" id="resName"></div><div class="chips" id="resChips"></div></div></div>
+    <div class="links" id="resLinks"></div>
+    <div style="margin-top:20px">
+      <div class="row" style="justify-content:space-between"><b style="font-size:14px">Message to send</b>
+        <div class="seg" id="outLang"><button type="button" data-l="en" class="on">EN</button><button type="button" data-l="fr">FR</button><button type="button" data-l="nl">NL</button></div></div>
+      <textarea id="outText" aria-label="Message to send"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn btn-ghost" type="button" id="outCopy">Copy message</button><span class="hint">Copy it into your own email or message — nothing is sent from here.</span></div>
+    </div>
+  </section>
+
+  <!-- Existing demos -->
+  <section class="card" id="listCard" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Your demos</h2><button class="btn btn-ghost" type="button" id="reload">Refresh</button></div>
+    <div class="tbl" id="list"><p class="empty">Loading…</p></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var API='https://shou-backend.vercel.app/api/apt';
+  var SITE=location.origin.indexOf('theshou.com')>=0?location.origin:'https://theshou.com';
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var tok=function(){try{return sessionStorage.getItem('shou-bk-token')||'';}catch(e){return '';}};
+  function call(action,extra){
+    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:action,adminToken:tok()},extra||{}))})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {status:r.status,j:j};});});
+  }
+  function msg(el,t,kind){el.textContent=t||'';el.className='msg'+(kind?' '+kind:'');}
+  function showApp(on){$('gate').hidden=on;['genCard','listCard','who'].forEach(function(id){$(id).hidden=!on;});if(!on)$('resCard').hidden=true;}
+
+  // ---- sign in (same token key as the admin dashboard, this tab only) ----
+  function tryToken(t){
+    try{sessionStorage.setItem('shou-bk-token',t);}catch(e){}
+    return call('admin_demo_list').then(function(r){
+      if(r.status===401){try{sessionStorage.removeItem('shou-bk-token');}catch(e){} return false;}
+      renderList(r.j.demos||[]); return true;});
+  }
+  $('tokGo').onclick=function(){var t=$('tok').value.trim();if(!t)return;msg($('tokMsg'),'Checking…');
+    tryToken(t).then(function(ok){if(ok){$('tok').value='';msg($('tokMsg'),'');showApp(true);}else msg($('tokMsg'),'That token was refused.','err');})
+      .catch(function(){msg($('tokMsg'),'Could not reach the backend.','err');});};
+  $('tok').onkeydown=function(e){if(e.key==='Enter')$('tokGo').click();};
+  $('signOut').onclick=function(){try{sessionStorage.removeItem('shou-bk-token');}catch(e){}showApp(false);};
+  if(tok()){tryToken(tok()).then(function(ok){showApp(ok);}).catch(function(){showApp(false);});}
+
+  // ---- generate ----
+  var last=null, outL='en';
+  $('gen').onsubmit=function(e){e.preventDefault();
+    var url=$('g_url').value.trim(), text=$('g_text').value.trim(), name=$('g_name').value.trim(), addr=$('g_addr').value.trim();
+    if(!url&&!text&&!(name&&addr)){msg($('genMsg'),'Add a listing link, paste the description, or give a name and an address.','err');return;}
+    var b=$('genGo');b.disabled=true;b.textContent='Building…';$('genWait').hidden=false;msg($('genMsg'),'');
+    call('admin_demo_create',{url:url,text:text,name:name,address:addr,prospect:$('g_pros').value.trim(),lang:$('g_lang').value,theme:$('g_theme').value})
+      .then(function(r){
+        b.disabled=false;b.textContent='Generate demo';$('genWait').hidden=true;
+        if(r.status===401){showApp(false);msg($('tokMsg'),'Your token was refused — sign in again.','err');return;}
+        if(!r.j||!r.j.ok){msg($('genMsg'),(r.j&&r.j.error)||'Something went wrong.','err');return;}
+        last=Object.assign({},r.j,{prospect:$('g_pros').value.trim(),lang:$('g_lang').value});
+        renderResult(last);
+        ['g_url','g_text','g_name','g_addr','g_pros'].forEach(function(id){$(id).value='';});
+        call('admin_demo_list').then(function(x){renderList((x.j&&x.j.demos)||[]);});
+      })
+      .catch(function(){b.disabled=false;b.textContent='Generate demo';$('genWait').hidden=true;msg($('genMsg'),'Could not reach the backend.','err');});
+  };
+
+  function previewUrl(slug,ask){return SITE+'/apartments/preview?d='+encodeURIComponent(slug)+(ask?'&tabs=ask':'');}
+  function guideUrl(slug){return SITE+'/apartments/u/'+encodeURIComponent(slug);}
+  function fmtDay(iso){try{return new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return iso||'';}}
+  function linkRow(label,url){return '<div class="link"><b>'+esc(label)+'</b><code title="'+esc(url)+'">'+esc(url)+'</code><span class="row"><button type="button" class="btn btn-ghost" data-copy="'+esc(url)+'">Copy</button><a class="btn btn-ghost" href="'+esc(url)+'" target="_blank" rel="noopener">Open</a></span></div>';}
+
+  function renderResult(d){
+    $('resCard').hidden=false;
+    $('resName').textContent=d.name;
+    var photo=$('resPhoto');photo.style.backgroundImage='';
+    // Read the guide back for its photo (the create call doesn't echo branding).
+    fetch(API+'?slug='+encodeURIComponent(d.slug)).then(function(r){return r.json();}).then(function(x){var p=x&&x.unit&&x.unit.branding&&x.unit.branding.photo;if(p)photo.style.backgroundImage='url("'+p.replace(/"/g,'')+'")';}).catch(function(){});
+    $('resChips').innerHTML=
+      (d.located?'<span class="chip good">On the map · events & weather on</span>':'<span class="chip warn">No location found — add an address for events & map</span>')
+      +'<span class="chip'+(d.fields?' good':'')+'">'+d.fields+' house details from the listing</span>'
+      +(d.examples?'<span class="chip warn" title="Marked “(example)” in the guide — the host replaces them with their own">'+d.examples+' example details added</span>':'')
+      +'<span class="chip">'+d.picks+' nearby places</span>'
+      +'<span class="chip">Expires '+esc(fmtDay(d.expiresAt))+'</span>';
+    $('resLinks').innerHTML=linkRow('Preview (send this)',previewUrl(d.slug))+linkRow('Concierge-only preview',previewUrl(d.slug,true))+linkRow('Guest guide',guideUrl(d.slug));
+    outL=['fr','nl'].indexOf(d.lang)>=0?d.lang:'en';
+    paintOut();
+    $('resCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  // Outreach copy — the sales person sends it from their own mailbox.
+  var OUT={
+    en:'Hi,\n\nI built a quick demo of what your guests would get with shou at {name}:\n{link}\n\nOpen it on your phone: guests scan one QR code (no app) and get your house info, local tips, what’s on this week and an AI concierge that answers their questions 24/7 in 7 languages. You can add paid extras like late check-out too.\n\nThe demo stays online for 30 days. Happy to set it up properly if you like it.\n\nBest regards,',
+    fr:'Bonjour,\n\nJ’ai préparé une démo de ce que vos voyageurs auraient avec shou pour {name} :\n{link}\n\nOuvrez-la sur votre téléphone : vos voyageurs scannent un QR code (sans app) et trouvent vos infos pratiques, des bonnes adresses, l’agenda de la semaine et un concierge IA qui répond à leurs questions 24 h/24 en 7 langues. Vous pouvez aussi proposer des extras payants comme le départ tardif.\n\nLa démo reste en ligne 30 jours. Je la configure volontiers pour vous si elle vous plaît.\n\nBien à vous,',
+    nl:'Hallo,\n\nIk heb een korte demo gemaakt van wat je gasten met shou krijgen voor {name}:\n{link}\n\nOpen hem op je telefoon: gasten scannen één QR-code (geen app) en vinden je huisinfo, tips in de buurt, wat er deze week te doen is en een AI-conciërge die hun vragen 24/7 in 7 talen beantwoordt. Je kunt ook betaalde extra’s aanbieden, zoals een late check-out.\n\nDe demo blijft 30 dagen online. Ik zet hem graag voor je op als hij je bevalt.\n\nMet vriendelijke groet,'
+  };
+  function paintOut(){
+    if(!last)return;
+    document.querySelectorAll('#outLang button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-l')===outL);});
+    $('outText').value=OUT[outL].replace('{name}',last.name).replace('{link}',previewUrl(last.slug));
+  }
+  document.querySelectorAll('#outLang button').forEach(function(b){b.onclick=function(){outL=b.getAttribute('data-l');paintOut();};});
+  $('outCopy').onclick=function(){copy($('outText').value,$('outCopy'));};
+
+  function copy(text,btn){
+    var done=function(){var t=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=t;},1400);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}else fallback();
+    function fallback(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-copy]');if(b)copy(b.getAttribute('data-copy'),b);});
+
+  // ---- list ----
+  function renderList(demos){
+    var el=$('list');
+    if(!demos.length){el.innerHTML='<p class="empty">No demos yet.</p>';return;}
+    el.innerHTML='<table><thead><tr><th>Apartment</th><th>Prospect</th><th>Created</th><th>Expires</th><th></th></tr></thead><tbody>'
+      +demos.map(function(d){
+        return '<tr'+(d.expired?' class="expired"':'')+'><td><b>'+esc(d.name)+'</b>'+(d.address?'<div class="sub">'+esc(d.address)+'</div>':'')+'</td>'
+          +'<td>'+esc(d.prospect||'—')+'</td><td>'+esc(fmtDay(d.createdAt))+'</td><td>'+(d.expired?'Expired':esc(fmtDay(d.expiresAt)))+'</td>'
+          +'<td><span class="row" style="justify-content:flex-end">'
+          +(d.expired?'':'<button type="button" class="btn btn-ghost" data-copy="'+esc(previewUrl(d.slug))+'">Copy preview</button><a class="btn btn-ghost" href="'+esc(previewUrl(d.slug))+'" target="_blank" rel="noopener">Open</a>')
+          +'<button type="button" class="btn btn-ghost" data-del="'+esc(d.slug)+'" data-name="'+esc(d.name)+'">Delete</button></span></td></tr>';
+      }).join('')+'</tbody></table>';
+  }
+  $('reload').onclick=function(){call('admin_demo_list').then(function(r){renderList((r.j&&r.j.demos)||[]);});};
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-del]');if(!b)return;
+    if(!confirm('Delete the demo for "'+b.getAttribute('data-name')+'"? Its links stop working at once.'))return;
+    call('admin_demo_delete',{slug:b.getAttribute('data-del')}).then(function(){$('reload').click();});
+  });
+})();
+</script>
+</body>
+</html>

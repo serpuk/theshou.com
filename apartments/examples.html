@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examples — A Guest Companion in Every Style · shou</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="See shou live — the guest companion for serviced apartments. The same welcome book, AI concierge, live events and day-by-day "Plan my stay" planner, shown in six branded looks. Open any example.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Examples — A Guest Companion in Every Style · shou">
+<meta property="og:description" content="The same guest companion in six branded looks — welcome book, AI concierge, live events and a "Plan my stay" planner behind one QR code. Open any example live.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theshou.com/apartments/examples">
+<meta property="og:image" content="https://theshou.com/og.jpg">
+<link rel="canonical" href="https://theshou.com/apartments/examples">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15101b; --text:#1a1622; --text-soft:#5b5566; --text-dim:#8a8494;
+    --bg:#ffffff; --panel:#ffffff; --panel-soft:#faf8fc; --line:rgba(20,16,30,0.10);
+    --pink:#ff3d8b; --orange:#ff9b3d; --cyan:#0e9a8d; --violet:#9b5cff;
+    --grad:linear-gradient(105deg,var(--pink),var(--orange));
+    --shadow:0 1px 3px rgba(20,16,30,.06);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;line-height:1.6}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.015em;line-height:1.1;color:var(--ink)}
+  a{color:inherit}
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 560px at 14% -8%, rgba(255,61,139,0.06), transparent 60%),
+      radial-gradient(720px 540px at 98% 0%, rgba(255,155,61,0.05), transparent 58%),
+      radial-gradient(900px 700px at 50% 122%, rgba(70,224,210,0.05), transparent 62%);}
+  .wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 24px}
+  section{position:relative;z-index:2;padding:60px 0}
+
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(255,255,255,0.82);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:'Fraunces',serif;font-weight:700;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;letter-spacing:-0.02em}
+  .brand small{font-family:'Inter';font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim);margin-left:9px}
+  /* Compact header on phones: the "shou" wordmark alone (as on /hosts) — the
+     descriptor + language switch + CTA overflowed a 375px screen by a few px. */
+  @media(max-width:480px){ .brand small{display:none} }
+  .nav-links{display:flex;align-items:center;gap:20px}
+  .nav-links a.txt{font-size:14px;font-weight:600;color:var(--text-soft);text-decoration:none}
+  .nav-links a.txt:hover{color:var(--pink)}
+  .nav-cta{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none;transition:transform .15s,filter .2s;white-space:nowrap;box-shadow:0 6px 16px -6px rgba(255,61,139,.5)}
+  .nav-cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
+
+  .btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15.5px;padding:15px 26px;border-radius:14px;text-decoration:none;cursor:pointer;border:none;transition:transform .15s,filter .2s,border-color .2s}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 24px -10px rgba(255,61,139,.55)}
+  .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:rgba(255,61,139,0.55);color:var(--pink);transform:translateY(-1px)}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-soft);border:1px solid var(--line);border-radius:999px;padding:7px 15px;background:#fff}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--grad);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,61,139,.5)}70%{box-shadow:0 0 0 8px rgba(255,61,139,0)}100%{box-shadow:0 0 0 0 rgba(255,61,139,0)}}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  .phead{text-align:center;max-width:720px;margin:0 auto;padding:56px 0 4px}
+  .phead h1{font-size:clamp(34px,5.4vw,54px);margin:20px 0 14px}
+  .phead p{color:var(--text-soft);font-size:18px}
+
+  .promo{max-width:820px;margin:26px auto 0;display:flex;gap:14px;align-items:flex-start;
+    background:linear-gradient(120deg,rgba(255,61,139,.09),rgba(255,155,61,.07));
+    border:1px solid rgba(255,61,139,.28);border-radius:16px;padding:16px 20px}
+  .promo .em{font-size:22px;line-height:1;flex:none}
+  .promo p{color:var(--text-soft);font-size:14.5px}
+  .promo b{color:var(--ink)}
+
+  /* Tiers */
+  .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1120px;margin:44px auto 0;align-items:stretch}
+  .tier{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .tier.feat{background:linear-gradient(170deg,rgba(255,61,139,.08),rgba(255,155,61,.05));border-color:rgba(255,61,139,.32);box-shadow:0 24px 60px -30px rgba(255,61,139,.42)}
+  .tbadge{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(14,154,141,.35);border-radius:999px;padding:5px 12px;background:#fff;margin-bottom:16px}
+  .tbadge.pink{color:var(--pink);border-color:rgba(255,61,139,.35)}
+  .tbadge.violet{color:var(--violet);border-color:rgba(155,92,255,.35)}
+  .tname{font-size:20px;margin-bottom:2px}
+  .tpos{color:var(--text-dim);font-size:12.5px;letter-spacing:.02em;margin-bottom:16px}
+  .tprice{font-family:'Fraunces';font-size:42px;font-weight:600;line-height:1;color:var(--ink)}
+  .tprice .cur{font-size:24px;vertical-align:top;margin-right:2px}
+  .tprice .permo{font-family:'Inter';font-size:16px;font-weight:500;color:var(--text-soft)}
+  .tprice.custom{font-size:30px}
+  .tfree{color:var(--cyan);font-size:13px;font-weight:700;margin-top:8px}
+  .tper{color:var(--text-dim);font-size:12.5px;font-weight:600;margin-top:6px}
+  .tyear{font-size:12px;color:var(--text-dim);margin-top:5px}
+  .tyear b{color:#1a8f5a;font-weight:700}
+  /* comparison table */
+  .cmp-sec{max-width:820px;margin:0 auto}
+  .cmp-sec h2{text-align:center;font-size:clamp(26px,4vw,36px);margin-bottom:8px}
+  .cmp-sec .lead{text-align:center;color:var(--text-soft);font-size:16px;margin-bottom:28px}
+  .cmp-wrap{overflow-x:auto}
+  .cmp{width:100%;min-width:520px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .cmp th,.cmp td{padding:14px 14px;text-align:center;font-size:14px;border-bottom:1px solid var(--line)}
+  .cmp thead th{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--text-soft);background:var(--panel-soft)}
+  .cmp th.feat,.cmp td.feat{text-align:left;font-weight:600;color:var(--ink)}
+  .cmp .shou{background:linear-gradient(180deg,rgba(255,61,139,.07),rgba(255,155,61,.03))}
+  .cmp thead th.shou{color:var(--pink);font-size:15px}
+  .cmp tbody tr:last-child td{border-bottom:none}
+  .yes{color:var(--cyan);font-weight:800}
+  .no{color:#c9c3d0;font-weight:700}
+  .lim{color:var(--text-dim);font-size:12.5px;font-weight:600}
+  .tier ul{list-style:none;margin:20px 0 22px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .tier li{font-size:13.5px;color:var(--text-soft);padding-left:22px;position:relative}
+  .tier li::before{content:'✓';position:absolute;left:0;color:var(--cyan);font-weight:800}
+  .tier li b{color:var(--ink);font-weight:600}
+  .tier .btn{width:100%;justify-content:center;margin-top:auto;font-size:14.5px;padding:13px 20px}
+  .monthly-line{max-width:820px;margin:28px auto 0;text-align:center;color:var(--text-soft);font-size:15.5px;line-height:1.6}
+  .monthly-line b{color:var(--ink)}
+  .includes{max-width:860px;margin:40px auto 0;text-align:center}
+  .inc-lbl{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px}
+  .inc-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .inc{font-size:14px;font-weight:600;color:var(--text-soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;box-shadow:var(--shadow)}
+  .inc b{color:var(--cyan);margin-right:2px}
+
+  .faq{max-width:760px;margin:0 auto}
+  .faq h2{text-align:center;font-size:clamp(26px,4vw,36px);margin-bottom:30px}
+  .faq details{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+  .faq summary{list-style:none;cursor:pointer;padding:18px 22px;font-weight:600;font-size:16px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';font-size:22px;color:var(--pink);font-weight:400;transition:transform .2s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq .a{padding:0 22px 20px;color:var(--text-soft);font-size:15px}
+
+  .cta{text-align:center;max-width:640px;margin:0 auto}
+  .cta h2{font-size:clamp(26px,4.4vw,40px);margin-bottom:14px}
+  .cta p{color:var(--text-soft);font-size:17px;margin-bottom:26px}
+
+  footer{position:relative;z-index:2;text-align:center;padding:40px 24px;color:var(--text-dim);font-size:13px;border-top:1px solid var(--line)}
+  footer a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--text-soft)}
+  .sep{margin:0 9px;opacity:.5}
+
+  @media(max-width:900px){ .tiers{grid-template-columns:1fr 1fr;max-width:640px} }
+  @media(max-width:520px){ .tiers{grid-template-columns:1fr;max-width:420px} .nav-links a.txt{display:none} }
+  /* Examples gallery */
+  .ex-head{text-align:center;max-width:720px;margin:0 auto;padding:56px 0 4px}
+  .ex-head h1{font-size:clamp(34px,5.4vw,54px);margin:20px 0 14px}
+  .ex-head p{color:var(--text-soft);font-size:18px}
+  .ex-head p b{color:var(--ink)}
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1120px;margin:44px auto 0}
+  .gcard{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);text-decoration:none;transition:transform .15s,box-shadow .2s}
+  .gcard:hover{transform:translateY(-3px);box-shadow:0 22px 46px -22px rgba(20,16,30,.32)}
+  .gprev{background:var(--tbg);padding:20px 18px 22px;border-bottom:1px solid var(--line)}
+  .gph{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .glogo{width:38px;height:38px;border-radius:11px;background:var(--tac);color:#fff;display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:700;font-size:19px;flex:none}
+  .gname{font-family:'Fraunces',serif;font-weight:700;font-size:16px;color:var(--tink);line-height:1.1}
+  .gsub{font-size:11px;color:var(--tink);opacity:.62;margin-top:1px}
+  .gchips{display:flex;flex-wrap:wrap;gap:7px}
+  .gchips span{font-size:11.5px;font-weight:600;color:var(--tink);background:color-mix(in srgb,var(--tink) 9%,transparent);border:1px solid color-mix(in srgb,var(--tink) 20%,transparent);border-radius:999px;padding:5px 11px}
+  .gmeta{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px}
+  .gt{font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:var(--ink)}
+  .gv{color:var(--text-soft);font-size:14px;line-height:1.45}
+  .gopen{margin-top:9px;color:var(--pink);font-weight:700;font-size:14px}
+  .ex-note{text-align:center;color:var(--text-dim);font-size:13.5px;margin:22px auto 0;max-width:640px;line-height:1.55}
+  @media(max-width:900px){ .gal{grid-template-columns:1fr 1fr;max-width:720px} .nav-links a.txt{display:none} }
+  @media(max-width:560px){ .gal{grid-template-columns:1fr;max-width:420px} }
+  .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;margin-right:6px}
+  .langbtn{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--text-soft);background:transparent;border:none;padding:6px 10px;cursor:pointer;line-height:1}
+  .langbtn.on{background:var(--ink);color:#fff}
+  .langbtn:not(.on):hover{color:var(--ink)}
+  @media(max-width:520px){ .langbtn{padding:6px 8px;font-size:12px} }
+</style>
+</head>
+
+<body>
+<div class="bg"></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="https://theshou.com">shou <small>for apartments</small></a>
+    <div class="nav-links">
+      <a class="txt" href="/apartments" data-i="exOverview">Overview</a>
+      <a class="txt" href="/apartments/pricing" data-i="exPricing">Pricing</a>
+      <a class="txt" href="https://discover.theshou.com" data-i="exGuides">Updates &amp; guides</a>
+      <div class="langsw" role="group" aria-label="Language"><button type="button" class="langbtn" data-lang="en">EN</button><button type="button" class="langbtn" data-lang="fr">FR</button><button type="button" class="langbtn" data-lang="nl">NL</button></div><a class="nav-cta" href="/apartments/dashboard" data-i="exStartFree">Start free &rarr;</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="ex-head">
+    <span class="eyebrow" data-i-html="exEyebrow"><span class="dot"></span>See it live</span>
+    <h1 data-i-html="exH1">One guest companion, <span class="grad-text">every style.</span></h1>
+    <p data-i-html="exLead">Welcome book, AI concierge, live events and a day-by-day <b>Plan&nbsp;my&nbsp;stay</b> &mdash; all behind one QR code. Open any example to explore the real thing.</p>
+  </div>
+
+  <section style="padding-top:24px">
+    <div class="gal">
+      <a class="gcard" href="/apartments/sample?th=boutique" target="_blank" rel="noopener" style="--tbg:#241f18;--tink:#f4efe6;--tac:#c8a24a"><div class="gprev"><div class="gph"><span class="glogo">G</span><div><div class="gname">Grand Residence</div><div class="gsub" data-i="exSub">Your guest companion</div></div></div><div class="gchips"><span data-i="exWifi">Wi-Fi</span><span data-i="exCheckout">Check-out</span><span data-i="exWhatson">What&rsquo;s on</span><span data-i="exPlan">Plan my stay</span></div></div><div class="gmeta"><div class="gt">Grand Residence</div><div class="gv" data-i="exV1">Reads like a five-star stay — ideal for high-end, design-led apartments.</div><span class="gopen" data-i="exOpen">Open live &rarr;</span></div></a>
+      <a class="gcard" href="/apartments/sample?th=warm" target="_blank" rel="noopener" style="--tbg:#fdf6ef;--tink:#2b1b13;--tac:#e0906f"><div class="gprev"><div class="gph"><span class="glogo">M</span><div><div class="gname">Maison Claire</div><div class="gsub" data-i="exSub">Your guest companion</div></div></div><div class="gchips"><span data-i="exWifi">Wi-Fi</span><span data-i="exCheckout">Check-out</span><span data-i="exWhatson">What&rsquo;s on</span><span data-i="exPlan">Plan my stay</span></div></div><div class="gmeta"><div class="gt">Maison Claire</div><div class="gv" data-i="exV2">Feels like a home, not a rental. Ideal for family and Airbnb stays.</div><span class="gopen" data-i="exOpen">Open live &rarr;</span></div></a>
+      <a class="gcard" href="/apartments/sample?th=bold" target="_blank" rel="noopener" style="--tbg:#201c29;--tink:#f5f3f7;--tac:#ff3d8b"><div class="gprev"><div class="gph"><span class="glogo">C</span><div><div class="gname">City Loft</div><div class="gsub" data-i="exSub">Your guest companion</div></div></div><div class="gchips"><span data-i="exWifi">Wi-Fi</span><span data-i="exCheckout">Check-out</span><span data-i="exWhatson">What&rsquo;s on</span><span data-i="exPlan">Plan my stay</span></div></div><div class="gmeta"><div class="gt">City Loft</div><div class="gv" data-i="exV3">Bold and night-ready. Ideal for lofts and nightlife districts.</div><span class="gopen" data-i="exOpen">Open live &rarr;</span></div></a>
+      <a class="gcard" href="/apartments/sample?th=nordic" target="_blank" rel="noopener" style="--tbg:#f4f7f9;--tink:#1b2430;--tac:#4f7fa8"><div class="gprev"><div class="gph"><span class="glogo">N</span><div><div class="gname">Nordic Nest</div><div class="gsub" data-i="exSub">Your guest companion</div></div></div><div class="gchips"><span data-i="exWifi">Wi-Fi</span><span data-i="exCheckout">Check-out</span><span data-i="exWhatson">What&rsquo;s on</span><span data-i="exPlan">Plan my stay</span></div></div><div class="gmeta"><div class="gt">Nordic Nest</div><div class="gv" data-i="exV4">Calm and uncluttered. Ideal for business guests and long stays.</div><span class="gopen" data-i="exOpen">Open live &rarr;</span></div></a>
+      <a class="gcard" href="/apartments/sample?th=botanical" target="_blank" rel="noopener" style="--tbg:#f2f7f3;--tink:#152a20;--tac:#3f8f5a"><div class="gprev"><div class="gph"><span class="glogo">G</span><div><div class="gname">Garden House</div><div class="gsub" data-i="exSub">Your guest companion</div></div></div><div class="gchips"><span data-i="exWifi">Wi-Fi</span><span data-i="exCheckout">Check-out</span><span data-i="exWhatson">What&rsquo;s on</span><span data-i="exPlan">Plan my stay</span></div></div><div class="gmeta"><div class="gt">Garden House</div><div class="gv" data-i="exV5">A calm, premium feel. Perfect near parks or greenery.</div><span class="gopen" data-i="exOpen">Open live &rarr;</span></div></a>
+      <a class="gcard" href="/apartments/sample?th=classic" target="_blank" rel="noopener" style="--tbg:#ffffff;--tink:#141a24;--tac:#2563eb"><div class="gprev"><div class="gph"><span class="glogo">W</span><div><div class="gname">The Waverley</div><div class="gsub" data-i="exSub">Your guest companion</div></div></div><div class="gchips"><span data-i="exWifi">Wi-Fi</span><span data-i="exCheckout">Check-out</span><span data-i="exWhatson">What&rsquo;s on</span><span data-i="exPlan">Plan my stay</span></div></div><div class="gmeta"><div class="gt">The Waverley</div><div class="gv" data-i="exV6">Crisp, clean and professional &mdash; the trusted look guests know from booking sites.</div><span class="gopen" data-i="exOpen">Open live &rarr;</span></div></a>
+      
+    </div>
+    <p class="ex-note" data-i-html="exNote">Every example opens the <b>same live sample apartment</b> in a different branded look &mdash; the exact experience your guests would get. Try switching the language and opening the <b>Plan&nbsp;my&nbsp;stay</b> tab.</p>
+  </section>
+
+  <section>
+    <div class="cta">
+      <span class="eyebrow" data-i-html="exCtaEyebrow"><span class="dot"></span>Your turn</span>
+      <h2 data-i="exCtaH2">Build yours in an afternoon.</h2>
+      <p data-i-html="exCtaP">Add your apartment, pick a look, publish. 14 days free &mdash; nothing charged today.</p>
+      <a class="btn btn-primary" href="/apartments/dashboard" data-i="exStartFree">Start free &rarr;</a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <span>&copy; 2026 ABSS Analytics &middot; shou</span>
+  <span class="sep">&middot;</span>
+  <a href="/apartments" data-i="exFootFor">For apartments</a>
+  <span class="sep">&middot;</span>
+  <a href="https://discover.theshou.com" data-i="exGuides">Updates &amp; guides</a>
+  <span class="sep">&middot;</span>
+  <a href="https://theshou.com">theshou.com</a>
+  <span class="sep">&middot;</span>
+  <a href="https://theshou.com/privacy-guests" data-i="exFootPriv">Privacy</a>
+  <span class="sep">&middot;</span>
+  <a href="/privacy-guests#cookies" data-cookie-choice data-i="exFootCookies">Cookie settings</a>
+</footer>
+<script>
+(function(){
+  var K={
+    exOverview:['Aper\u00e7u','Overzicht'],
+    exGuides:['Actualit\u00e9s & guides','Updates & gidsen'],
+    exPricing:['Tarifs','Prijzen'],
+    exStartFree:['Commencer \u2192','Gratis starten \u2192'],
+    exEyebrow:['<span class="dot"></span>Voir en direct','<span class="dot"></span>Live bekijken'],
+    exH1:['Un seul compagnon, <span class="grad-text">tous les styles.</span>','\u00c9\u00e9n gastencompagnon, <span class="grad-text">elke stijl.</span>'],
+    exLead:['Livret d\u2019accueil, concierge IA, \u00e9v\u00e9nements en direct et un <b>Plan&nbsp;de&nbsp;s\u00e9jour</b> jour par jour &mdash; le tout derri\u00e8re un seul QR code. Ouvrez un exemple pour explorer le vrai produit.','Welkomstboekje, AI-concierge, live evenementen en een dag-per-dag <b>Verblijfsplan</b> &mdash; allemaal achter \u00e9\u00e9n QR-code. Open een voorbeeld om het echte ding te verkennen.'],
+    exSub:['Votre compagnon de s\u00e9jour','Je gastencompagnon'],
+    exWifi:['Wi-Fi','Wifi'],
+    exCheckout:['D\u00e9part','Uitchecken'],
+    exWhatson:['\u00c0 l\u2019affiche','Wat is er'],
+    exPlan:['Organisez votre s\u00e9jour','Plan je verblijf'],
+    exOpen:['Ouvrir en direct →','Live openen →'],
+    exV1:['Un air de cinq \u00e9toiles \u2014 id\u00e9al pour les appartements haut de gamme et design.','Als een vijfsterrenverblijf \u2014 ideaal voor high-end, design-appartementen.'],
+    exV2:['On s\u2019y sent chez soi, pas en location. Id\u00e9al en famille et sur Airbnb.','Voelt als een thuis, niet als een verhuur. Ideaal voor gezinnen en Airbnb.'],
+    exV3:['Audacieux et nocturne. Id\u00e9al pour les lofts et les quartiers festifs.','Gedurfd en avondklaar. Ideaal voor lofts en uitgaansbuurten.'],
+    exV4:['Calme et \u00e9pur\u00e9. Id\u00e9al pour les voyages d\u2019affaires et les longs s\u00e9jours.','Rustig en opgeruimd. Ideaal voor zakelijke gasten en lange verblijven.'],
+    exV5:['Une ambiance calme et haut de gamme. Parfait pr\u00e8s d\u2019un parc ou de la verdure.','Een rustige, premium sfeer. Perfect bij parken of groen.'],
+    exV6:['Net, \u00e9pur\u00e9 et professionnel \u2014 l\u2019allure de confiance que les voyageurs connaissent des sites de r\u00e9servation.','Strak, helder en professioneel \u2014 de vertrouwde look die gasten kennen van boekingssites.'],
+    exNote:['Chaque exemple ouvre le <b>m\u00eame appartement d\u00e9mo en direct</b> dans un habillage diff\u00e9rent &mdash; l\u2019exp\u00e9rience exacte de vos voyageurs. Essayez de changer de langue et d\u2019ouvrir l\u2019onglet <b>Plan&nbsp;de&nbsp;s\u00e9jour</b>.','Elk voorbeeld opent hetzelfde <b>live demo-appartement</b> in een andere huisstijl &mdash; net wat je gasten zouden zien. Wissel gerust van taal en open het tabblad <b>Verblijfsplan</b>.'],
+    exCtaEyebrow:['<span class="dot"></span>\u00c0 votre tour','<span class="dot"></span>Jouw beurt'],
+    exCtaH2:['Cr\u00e9ez le v\u00f4tre en une apr\u00e8s-midi.','Bouw het jouwe in een namiddag.'],
+    exCtaP:['Ajoutez votre appartement, choisissez un style, publiez. 14 jours offerts &mdash; rien n\u2019est d\u00e9bit\u00e9 aujourd\u2019hui.','Voeg je appartement toe, kies een stijl, publiceer. 14 dagen gratis &mdash; vandaag niets afgeschreven.'],
+    exFootFor:['Pour les appartements','Voor appartementen'],
+    exFootPriv:['Confidentialit\u00e9','Privacy'],
+    exFootCookies:['Param\u00e8tres des cookies','Cookie-instellingen']
+  };
+  var T={fr:{},nl:{}}; for(var k in K){T.fr[k]=K[k][0];T.nl[k]=K[k][1];}
+  var ORIG={},HORIG={};
+  document.querySelectorAll('[data-i]').forEach(function(el){var k=el.getAttribute('data-i');if(ORIG[k]==null)ORIG[k]=el.textContent;});
+  document.querySelectorAll('[data-i-html]').forEach(function(el){var k=el.getAttribute('data-i-html');if(HORIG[k]==null)HORIG[k]=el.innerHTML;});
+  function apply(lang){
+    var d=(lang==='en')?null:(T[lang]||null);
+    document.querySelectorAll('[data-i]').forEach(function(el){var k=el.getAttribute('data-i');el.textContent=(d&&d[k]!=null)?d[k]:ORIG[k];});
+    document.querySelectorAll('[data-i-html]').forEach(function(el){var k=el.getAttribute('data-i-html');el.innerHTML=(d&&d[k]!=null)?d[k]:HORIG[k];});
+    document.documentElement.lang=lang;
+    document.querySelectorAll('.langbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang);});
+    try{localStorage.setItem('shou_lang',lang);}catch(e){}
+  }
+  var saved=null; try{saved=localStorage.getItem('shou_lang');}catch(e){}
+  var nav=(navigator.language||'en').slice(0,2).toLowerCase();
+  var lang=(saved&&['en','fr','nl'].indexOf(saved)>=0)?saved:(nav==='fr'?'fr':(nav==='nl'?'nl':'en'));
+  document.querySelectorAll('.langbtn').forEach(function(b){b.addEventListener('click',function(){apply(b.getAttribute('data-lang'));});});
+  apply(lang);
+})();
+</script>
+<script src="/assets/shou-analytics.js"></script>
+<script src="/assets/shou-consent.js" defer></script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+
+</body>
+</html>

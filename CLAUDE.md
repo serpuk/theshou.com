@@ -128,6 +128,24 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   language) and the events abroad (`/e/<slug>`). The static sitemap.xml file is gone; add a new page in the backend's
   `theshouPageUrls`. robots.txt lists both.
 
+## Hotels + apartments live here (2026-12-20, owner: "all pages should be on theshou.com")
+Every page of Shou for hotels and Shou for apartments moved from shou-landing (shou.be) to this repo; shou.be redirects
+(301, path + query kept) `/hotels/*` (except the internal sales CRM `/hotels/crm`), `/apartments/*` and `/hosts` here.
+- Hotels: `hotels.html` (/hotels, the landing; shou.be's old /hotels/offer → here), `hotels/apply|pricing|dashboard|thanks|invoice|flyer|flyer-sample|sample.html`;
+  a guest page = `/hotels/<slug>` → `hotels/sample.html?slug=` (vercel.json rewrite; samples, instant previews, every real hotel).
+- Apartments: `apartments.html` (/apartments = the old shou.be/hosts; /hosts and /apartments/offer redirect to it), `apartments/*.html`
+  (dashboard, pricing, examples, start, preview, demo-generator, flyer, invoice, billing-test, sample, u = `/apartments/u/<slug>`), `apartments/img|video`.
+- Shared: `assets/stay-planner.js|css` (planner of BOTH guest pages), `assets/shou-analytics.js` (Vercel Web Analytics — needs Web Analytics
+  switched on for this Vercel project, else it loads nothing), `assets/shou-consent.js` (Meta Pixel, ONLY after Accept, apartment pages),
+  `img/` stock photos of the dashboards' theme pickers, `terms.html`, `privacy-guests.html` (the services' privacy notice, from shou.be's;
+  `privacy.html` points to it). The hit counter is on the public ones (not dashboards / invoices / flyers).
+- X-Frame-Options is SAMEORIGIN (+ CSP frame-ancestors 'self'): the apartment preview and the dashboards frame their own guest pages.
+- **Never link a shou.be page from these pages** (Belgian events on the guest pages come from the API, not shou.be links). Email addresses
+  (hotels@ / apartments@shou.be) stay. Nightly (`.github/workflows/nightly-pages.yml`, 01:52 UTC): `check-pages.js` (inline scripts, JSON-LD,
+  apartments u.html / sample.html drift, no shou.be link on a hotel / apartment page) + `render-smoke.js` (the hotel / apartment checks moved
+  from shou-landing: guest pages, dashboards, sign-up, pricing, invoices — reads from production, every write stubbed).
+- Sign-ins are per site: a manager signed in on shou.be signs in once more here (the old dashboard URL redirects).
+
 ## Rules
 - Static HTML, no build step. Vercel project serves the repo root (`vercel.json`: clean URLs,
   www → apex redirect, security headers).

@@ -12,6 +12,26 @@
       ],
       "destination": "https://theshou.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/hosts",
+      "destination": "/apartments",
+      "permanent": true
+    },
+    {
+      "source": "/apartments/offer",
+      "destination": "/apartments",
+      "permanent": true
+    },
+    {
+      "source": "/hotels/offer",
+      "destination": "/hotels",
+      "permanent": true
+    },
+    {
+      "source": "/hotels/sample/hotel-amigo",
+      "destination": "/hotels/sample",
+      "permanent": true
     }
   ],
   "headers": [
@@ -28,7 +48,7 @@
         },
         {
           "key": "X-Frame-Options",
-          "value": "DENY"
+          "value": "SAMEORIGIN"
         },
         {
           "key": "Permissions-Policy",
@@ -37,6 +57,10 @@
         {
           "key": "Strict-Transport-Security",
           "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'"
         }
       ]
     },
@@ -66,9 +90,38 @@
           "value": "public, max-age=86400"
         }
       ]
+    },
+    {
+      "source": "/(apartments/img|apartments/video|hotels)/(.*\\.(?:jpg|png|mp4))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/hotels",
+      "destination": "/hotels.html"
+    },
+    {
+      "source": "/apartments",
+      "destination": "/apartments.html"
+    },
+    {
+      "source": "/apartments/sample/concierge",
+      "destination": "/apartments/sample.html"
+    },
+    {
+      "source": "/apartments/u/:slug",
+      "destination": "/apartments/u.html?u=:slug"
+    },
+    {
+      "source": "/hotels/:slug((?!apply$|dashboard$|thanks$|invoice$|flyer$|flyer-sample$|pricing$|sample$)[a-z0-9-]+)",
+      "destination": "/hotels/sample.html?slug=:slug"
+    },
     {
       "source": "/llms.txt",
       "destination": "https://shou-backend.vercel.app/api/this-week?format=llms&site=theshou"

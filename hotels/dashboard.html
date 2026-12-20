@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — shou for hotels</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#15101b;--text:#1a1622;--soft:#5b5566;--dim:#8a8494;--bg:#f7f5fa;--panel:#fff;
+        --line:rgba(20,16,30,.10);--pink:#ff3d8b;--orange:#ff9b3d;--cyan:#0e9a8d;--violet:#9b5cff;
+        --grad:linear-gradient(105deg,var(--pink),var(--orange));--shadow:0 1px 3px rgba(20,16,30,.06);
+        --shadow-lift:0 14px 34px -14px rgba(20,16,30,.22)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-.015em;color:var(--ink);line-height:1.15}
+  a{color:inherit}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+  header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .bar{max-width:920px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+  .brand{font-family:'Fraunces';font-weight:700;font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
+  .brand small{font-family:'Inter';font-weight:600;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);-webkit-text-fill-color:var(--dim);margin-left:8px}
+  .who{margin-left:auto;font-size:13px;color:var(--soft)}
+  .signout{font-size:13px;font-weight:600;color:var(--soft);background:none;border:none;cursor:pointer;font-family:inherit;margin-left:14px}
+  .signout:hover{color:var(--pink)}
+  /* phones: the header (name, Save, Preview, Sign out) fits 375 px — Sign out stuck out 7 px */
+  .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media(max-width:520px){ .bar{padding:12px 14px;gap:8px} .brand small{display:none} .signout{margin-left:0;flex:none} }
+
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-weight:700;font-size:14px;padding:10px 18px;border-radius:11px;border:none;cursor:pointer;text-decoration:none;transition:filter .15s}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 20px -10px rgba(255,61,139,.55)}
+  .btn-primary:hover:not(:disabled){filter:brightness(1.05)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+  .btn-ghost:hover{border-color:rgba(255,61,139,.5);color:var(--pink)}
+  .btn-sm{padding:8px 13px;font-size:13px}
+
+  .auth{max-width:440px;margin:64px auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lift);padding:34px 30px;text-align:center}
+  .auth h1{font-size:26px;margin-bottom:8px}
+  .auth p{color:var(--soft);font-size:15px;margin-bottom:22px}
+  .auth input{width:100%;font-family:inherit;font-size:15px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;outline:none}
+  .auth input:focus{border-color:rgba(255,61,139,.55);box-shadow:0 0 0 3px rgba(255,61,139,.1)}
+  .auth .btn{width:100%;justify-content:center}
+  .msg{margin-top:14px;font-size:14px;padding:11px 14px;border-radius:12px;display:none}
+  .msg.show{display:block}
+  .msg.ok{color:var(--cyan);background:rgba(14,154,141,.07);border:1px solid rgba(14,154,141,.25)}
+  .msg.err{color:#c81e5b;background:rgba(255,61,139,.06);border:1px solid rgba(255,61,139,.25)}
+
+  #app{display:none}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{font-size:19px;margin-bottom:2px}
+  .card .sub{color:var(--soft);font-size:13.5px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .sec-head .sub{margin-left:auto}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  /* legal / billing details form */
+  .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .lfield.full{grid-column:1/-1}
+  .lfield{display:flex;flex-direction:column;gap:6px}
+  .lfield>span{font-size:13px;color:var(--soft);font-weight:600}
+  .lfield .req{color:var(--pink)}
+  .lfield input,.lfield textarea{font:inherit;font-size:14.5px;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:11px;padding:10px 13px;width:100%;resize:vertical}
+  .lfield input:focus,.lfield textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,61,139,.12)}
+  .lfield input:disabled,.lfield textarea:disabled{background:var(--panel-soft);color:var(--soft)}
+  .legal-warn{background:rgba(255,61,139,.08);border:1px solid rgba(255,61,139,.28);color:var(--ink);
+    border-radius:12px;padding:11px 14px;font-size:13.5px;margin:-4px 0 16px}
+  @media(max-width:620px){ .lgrid{grid-template-columns:1fr} }
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:14.5px}
+  .kv dt{color:var(--soft)}
+  .kv dd{color:var(--ink);font-weight:500}
+  .pill{font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:999px;text-transform:uppercase}
+  .pill.active{color:var(--cyan);background:rgba(14,154,141,.12)}
+  .pill.trial{color:#a06a00;background:rgba(255,155,61,.16)}
+  .pill.none{color:var(--dim);background:rgba(20,16,30,.06)}
+  .pill.bad{color:#c81e5b;background:rgba(200,30,91,.1)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px 9px 0;border-bottom:1px solid rgba(20,16,30,.06)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+  .plan{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+  .plan.cur{border-color:rgba(14,154,141,.5);background:rgba(14,154,141,.05)}
+  .plan .nm{font-family:'Fraunces';font-weight:600;font-size:16px}
+  .plan .pr{font-size:13.5px;color:var(--soft);margin:2px 0 10px}
+  .qrow{display:flex;align-items:center;gap:10px;margin:5px 0}
+  .qrow .lbl{width:130px;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qbar{flex:1;max-width:280px;height:8px;background:rgba(20,16,30,.08);border-radius:5px;overflow:hidden}
+  .qfill{height:100%;background:var(--grad)}
+  .gap{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,155,61,.10);border:1px solid rgba(255,155,61,.35);font-size:13.5px}
+  /* "At the hotel" card + usage (theshou P3.3 / #91) */
+  .in-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .in-grid textarea{min-height:58px;resize:vertical}
+  @media (max-width:640px){.in-grid{grid-template-columns:1fr}}
+  .us-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:6px 0 14px}
+  .us-tile{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:#fff}
+  .us-n{font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:var(--ink);line-height:1.1}
+  .us-l{font-size:12.5px;color:var(--soft);margin-top:2px}
+  .us-d{font-size:12px;font-weight:600}
+  .us-d.up{color:#1a7f37}.us-d.down{color:#b42318}
+  .us-bars{display:flex;align-items:flex-end;gap:3px;height:64px;margin:4px 0 2px}
+  .us-bars span{flex:1;min-width:3px;background:var(--grad);border-radius:3px 3px 0 0;opacity:.85}
+  .us-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .us-seg button{font:inherit;font-size:12.5px;border:0;background:#fff;padding:6px 11px;cursor:pointer;color:var(--soft)}
+  .us-seg button.on{background:var(--ink);color:#fff}
+  /* guest service requests (theshou P3.3) */
+  .sv-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}
+  .sv-item{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .sv-item:last-child{border-bottom:0}
+  .sv-item label{display:flex;gap:9px;align-items:center;font-size:14.5px;color:var(--ink);font-weight:600;cursor:pointer}
+  .sv-item input[type=text]{grid-column:2;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+  .lfield select{font:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .pa-msg{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-top:10px;background:var(--panel-soft)}
+  .rq-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px}
+  .th-teams{display:grid;gap:6px}
+  .th-team{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+  .th-team input[type=text]{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+  .th-team input[type=url],.th-team select{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+  .th-team input[type=url]{grid-column:1/-1}
+  .th-person{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .th-team label{font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:center;white-space:nowrap}
+  .th-month{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .th-pill{font-size:12.5px;background:var(--panel-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--text)}
+  .th-pill b{color:var(--ink)}
+  .th-note{font-size:12.5px;color:var(--soft);background:var(--panel-soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+  .th-tip{font-size:13px;color:var(--soft);margin:14px 0 0}
+  .rq-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+  .rq-k{font-weight:700;color:var(--ink);font-size:15px}
+  .rq-room{font-size:12px;font-weight:700;background:var(--panel-soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--soft)}
+  .rq-when{margin-left:auto;font-size:12px;color:var(--dim)}
+  .rq-b{font-size:13.5px;color:var(--text);white-space:pre-wrap;word-break:break-word}
+  .rq-f{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
+  .rq-st{font-size:11px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:999px}
+  .rq-st.new{color:#a8560a;background:rgba(255,155,61,.16)} .rq-st.confirmed{color:var(--violet);background:rgba(155,92,255,.12)}
+  .rq-st.done{color:var(--cyan);background:rgba(14,154,141,.12)} .rq-st.declined{color:var(--dim);background:var(--panel-soft)}
+  .rq-a{font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:34px}
+  .rq-done{opacity:.6}
+  .rm-row{display:grid;grid-template-columns:1fr 1fr 70px 34px;gap:6px;margin-bottom:10px;align-items:center}
+  .rm-row input{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+  .rm-row .rm-z,.rm-row .rm-n{grid-column:1/4}
+  .rm-row .xt-x{border:0;background:none;font-size:18px;color:var(--dim);cursor:pointer;grid-row:1/4;grid-column:4}
+  @media (max-width:520px){.rm-row{grid-template-columns:1fr 70px 34px}.rm-row .rm-b{grid-column:1/3}.rm-row .rm-z,.rm-row .rm-n{grid-column:1/3}.rm-row .xt-x{grid-row:1/5;grid-column:3}}
+  .wh-box{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--panel-soft);border:1px solid var(--line);border-radius:10px;padding:9px 11px;word-break:break-all;white-space:pre-wrap;margin-top:6px}
+  .xt-row{display:grid;grid-template-columns:1fr 110px 34px;gap:6px;margin-bottom:8px;align-items:center}
+  .xt-row input{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+  .xt-row .xt-n{grid-column:1/3}
+  .xt-row .xt-x{border:0;background:none;font-size:18px;color:var(--dim);cursor:pointer;grid-row:1/3;grid-column:3}
+  .muted{color:var(--soft)}
+  .empty{color:var(--dim);font-size:14px;padding:8px 0}
+  /* ---- host picks editor (ported from apartments/dashboard.html) ---- */
+  .geo{font-size:13px;color:var(--soft);background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;padding:9px 12px;margin-top:10px}
+  .map{margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line);display:none}
+  .map iframe{display:block;width:100%;height:190px;border:0}
+  .map .maplink{display:block;padding:7px 11px;font-size:12.5px;font-weight:600;color:var(--cyan);
+    text-decoration:none;border-top:1px solid var(--line);background:#fff}
+  .pick-row{position:relative}
+  .pk-n,.pk-note{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);
+    border-radius:9px;padding:8px 11px;width:100%}
+  .pk-n:focus,.pk-note:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,61,139,.12)}
+  .pk-list{position:absolute;left:0;right:33%;top:100%;z-index:25;background:#fff;border:1px solid var(--line);
+    border-radius:11px;box-shadow:var(--shadow-lift);margin-top:3px;overflow:hidden;display:none}
+  .pk-list button{display:block;width:100%;text-align:left;font:inherit;font-size:13px;background:none;border:none;
+    border-bottom:1px solid var(--line);padding:8px 11px;cursor:pointer;color:var(--ink)}
+  .pk-list button:last-child{border-bottom:none}
+  .pk-list button:hover{background:var(--bg);color:var(--pink)}
+  .pk-list .w{color:var(--soft);font-size:11.5px}
+  .pk-dist{font-size:12.5px;font-weight:700;color:var(--soft);white-space:nowrap;
+    min-width:54px;text-align:right}
+  .pk-thumb{width:38px;height:38px;flex:none;border-radius:9px;border:1px solid var(--line);
+    background-size:cover;background-position:center;cursor:pointer;padding:0;position:relative}
+  .pk-thumb::after{content:'×';position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(20,16,30,.55);color:#fff;font-size:17px;border-radius:8px}
+  .pk-thumb:hover::after{display:flex}
+  .pk-nothumb{width:38px;height:38px;flex:none;border-radius:9px;border:1px dashed var(--line);opacity:.5}
+
+  /* ---- branding editor: photo + theme + tone (ported from apartments/dashboard.html) ---- */
+  .grp{margin:24px 0 8px;font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:var(--ink);padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .ed-sub{color:var(--soft);font-size:14px;margin-bottom:16px}
+  .stock{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .stock img{width:84px;height:56px;object-fit:cover;border-radius:9px;border:2px solid transparent;cursor:pointer}
+  .stock img:hover{border-color:var(--line)}
+  .stock img.on{border-color:var(--pink)}
+  .photo-prev{margin-top:10px;aspect-ratio:16/7;max-height:360px;border-radius:12px;background-size:cover;background-position:center;display:none}
+  .logo-prev{margin-top:12px;width:60px;height:60px;border-radius:15px;background:linear-gradient(135deg,#ff3d8b,#8b5cf6);display:grid;place-items:center;overflow:hidden}
+  .logo-prev img{width:100%;height:100%;object-fit:cover;display:block}
+  .logo-prev span{font-family:'Fraunces',Georgia,serif;font-weight:700;color:#fff;font-size:26px}
+  .logo-none{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+  .logo-none.on{border-color:var(--pink);color:var(--pink)}
+  #f_photo{font:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1px solid var(--line);
+    border-radius:11px;padding:10px 13px;width:100%}
+  #f_photo:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,61,139,.12)}
+  .tones{display:flex;gap:9px;flex-wrap:wrap}
+  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px}
+  .th{border:2px solid var(--line);border-radius:18px;padding:0;cursor:pointer;background:#fff;
+    overflow:hidden;font:inherit;text-align:left;display:flex;flex-direction:column;position:relative;
+    transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .15s ease}
+  .th:hover{transform:translateY(-4px);box-shadow:0 16px 34px -14px rgba(20,16,30,.34)}
+  .th.on{border-color:var(--pink);border-width:3px;transform:translateY(-8px);
+    box-shadow:0 22px 46px -16px rgba(255,61,139,.55),0 0 0 6px rgba(255,61,139,.10)}
+  .th:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+  .th[disabled]{cursor:default}
+  .th[disabled]:hover{transform:none;box-shadow:none}
+  /* a miniature of the real guest page — every box needs an explicit display
+     because the card lives inside a <button> and is built from spans. */
+  /* mini is content-height; the white body (flex:1) soaks up any grid stretch */
+  .th .mini{display:flex;flex-direction:column;position:relative;overflow:hidden;flex:none}
+  .th .m-hero{display:block;position:relative;height:78px;flex:none;overflow:hidden}
+  .th .m-hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .th .m-tint{position:absolute;inset:0}
+  .th .m-name{position:absolute;left:9px;bottom:7px;right:9px;color:#fff;font-size:12px;font-weight:700;
+    line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.5);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .th .m-body{display:block;padding:2px 9px 14px;flex:none;min-height:0}
+  /* readable guest tabs + theme-coloured header — the palette, not a shared photo,
+     is what tells the themes apart (mirrors apartments/dashboard) */
+  .th .m-tabs{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+  .th .m-tabs i{font-style:normal;font-size:11px;font-weight:600;line-height:1;border-radius:999px;padding:5px 10px}
+  .th .m-head{display:flex;align-items:center;gap:10px;padding:34px 12px 12px;flex:none}
+  .th .m-logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;flex:none}
+  .th .m-id{min-width:0}
+  .th .m-nm{display:block;font-weight:700;font-size:13.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .th .m-sub{display:block;font-size:10.5px;opacity:.62;margin-top:1px}
+  .th .m-chips{display:flex;gap:3px;margin-bottom:7px}
+  .th .m-chips i{display:block;height:11px;border-radius:999px;flex:1}
+  .th .m-ev{display:flex;gap:5px;align-items:center;border-radius:6px;padding:4px 5px;margin-bottom:4px}
+  .th .m-ev u{display:block;width:20px;height:20px;border-radius:4px;flex:none;text-decoration:none;
+    background-size:cover;background-position:center}
+  .th .m-ev span{flex:1;display:flex;flex-direction:column;gap:2.5px}
+  .th .m-ev b{display:block;height:4px;border-radius:2px;width:82%}
+  .th .m-ev s{display:block;height:3px;border-radius:2px;width:46%;text-decoration:none;opacity:.6}
+  .th .m-chat{display:flex;align-items:center;gap:5px;border-radius:999px;padding:5px 8px;margin-top:6px}
+  .th .m-chat u{width:12px;height:12px;border-radius:50%;flex:none;text-decoration:none}
+  .th .m-chat b{display:block;height:4px;border-radius:2px;width:58%}
+  .th .body{display:block;padding:11px 12px 12px;border-top:1px solid rgba(20,16,30,.10);background:#fff;flex:1}
+  .th .nm{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.25}
+  .th .out{display:block;font-size:11.5px;color:var(--soft);line-height:1.4;margin-top:4px}
+  .th .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .th .chips i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--soft);
+    background:rgba(20,16,30,.05);border-radius:999px;padding:3px 8px}
+  .th .acts{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .th .acts .state{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--dim)}
+  .th.on .acts .state{color:var(--pink)}
+  .th .badge{position:absolute;top:8px;left:8px;z-index:2;font-size:9.5px;font-weight:800;letter-spacing:.02em;
+    padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.94);color:#15101b;box-shadow:0 2px 8px rgba(20,16,30,.22);
+    display:inline-block;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:520px){ .themes{grid-template-columns:1fr} }
+  .tn{border:1px solid var(--line);border-radius:999px;background:#fff;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;color:var(--soft);cursor:pointer}
+  .tn.on{border-color:var(--pink);color:var(--pink);background:rgba(255,61,139,.06)}
+  .tn[disabled]{cursor:default;opacity:.6}
+  .tone-demo{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:13.5px;display:none}
+  .tone-demo .q{color:var(--soft)}
+  .tone-demo .a{color:var(--ink);margin:4px 0 0}
+  .tone-sec{margin-top:24px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);
+    background:linear-gradient(135deg,rgba(155,92,255,.06),rgba(242,83,141,.05))}
+  .tone-sec .grp{border:none;padding:0}
+
+  /* collapsible cards */
+  .sec-head{cursor:pointer}
+  .sec-head .chev{font-size:13px;line-height:1;color:var(--dim);flex:none;align-self:center;
+    user-select:none;transition:color .15s}
+  .sec-head:hover .chev{color:var(--pink)}
+  .card.collapsed>*:not(.sec-head){display:none!important}
+  .card.collapsed .sec-head{margin-bottom:0}
+
+  /* global save/error toast */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);z-index:60;
+    max-width:calc(100vw - 32px);font-size:14px;font-weight:700;padding:12px 18px;border-radius:12px;
+    color:#fff;box-shadow:var(--shadow-lift);opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.ok{background:linear-gradient(105deg,var(--cyan),#12b3a3)}
+  .toast.err{background:linear-gradient(105deg,#c81e5b,var(--pink))}
+
+  /* back-to-top */
+  .totop{position:fixed;right:22px;bottom:22px;z-index:55;width:46px;height:46px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;
+    box-shadow:var(--shadow-lift);display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transform:translateY(10px);
+    transition:opacity .2s ease,transform .2s ease,visibility .2s}
+  .totop.show{opacity:1;visibility:visible;transform:translateY(0)}
+  .totop:hover{color:var(--pink);border-color:rgba(255,61,139,.5)}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="/hotels">shou<small>Hotels</small></a>
+  <span class="who" id="who"></span>
+  <button class="btn btn-primary btn-sm" id="hdrSave" style="display:none">Save</button>
+  <button class="btn btn-ghost btn-sm" id="hdrPreview" style="display:none">Preview ↗</button>
+  <button class="signout" id="signout" style="display:none">Sign out</button>
+</div></header>
+
+<div class="wrap">
+  <!-- SIGN IN -->
+  <div id="authWrap">
+    <div class="auth">
+      <h1>Your dashboard</h1>
+      <p>Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.</p>
+      <input id="email" type="email" placeholder="you@hotel.com" autocomplete="email">
+      <button class="btn btn-primary" id="loginBtn">Email me a link →</button>
+      <div class="msg" id="authMsg"></div>
+      <p style="font-size:14px;margin-top:16px">New to shou? <a href="/hotels/apply" style="color:var(--pink);font-weight:600;text-decoration:none">Create your hotel's account — 14-day free trial →</a></p>
+      <p class="muted" style="font-size:13px;margin-top:8px">Access is tied to the contacts on your account.</p>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <!-- QUICK SETUP from the hotel's own website (theshou P3.1; backend site_setup) -->
+    <div class="card" id="setupCard" style="display:none;border-color:rgba(255,61,139,.35);background:linear-gradient(170deg,rgba(255,61,139,.06),rgba(255,155,61,.04))">
+      <div class="sec-head"><h2>✨ Fill your page from your website</h2><span class="sub">About a minute</span></div>
+      <p class="muted" style="font-size:13.5px;margin:-4px 0 12px">We read your hotel's own website — photo, logo, check-in and check-out, amenities and your address — and suggest places nearby. You check everything before saving.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="su_web" placeholder="https://your-hotel.com" style="flex:1;min-width:0;font:inherit;font-size:14.5px;padding:10px 12px;border:1px solid var(--line);border-radius:12px">
+        <button class="btn btn-primary btn-sm" id="su_go">Read my website →</button>
+      </div>
+      <div id="su_out" style="margin-top:12px"></div>
+      <div class="msg" id="su_msg"></div>
+    </div>
+    <!-- HOTEL -->
+    <div class="card">
+      <div class="sec-head"><h2 id="hName">—</h2><span class="sub" id="hSub"></span></div>
+      <dl class="kv" id="hInfo"></dl>
+    </div>
+
+    <!-- GUEST PAGE / QR -->
+    <div class="card" id="qrCard" style="display:none">
+      <div class="sec-head"><h2>Your guest page</h2><span class="sub">Print the QR and leave it where guests will see it</span></div>
+      <div class="row" style="gap:22px;align-items:flex-start">
+        <img id="qrImg" alt="QR code to your guest page" width="150" height="150"
+             style="width:150px;height:150px;border:1px solid var(--line);border-radius:14px;padding:8px;background:#fff;flex:none">
+        <div style="flex:1;min-width:220px">
+          <div style="font-size:14px;word-break:break-all"><a id="qrUrl" href="#" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:600"></a></div>
+          <p class="muted" style="font-size:13px;margin:6px 0 14px">Guests scan it and the page opens in their browser — no app, no login, in their own language.</p>
+          <div class="row">
+            <a class="btn btn-primary btn-sm" id="flyerBtn" target="_blank" rel="noopener">🖨 Printable guest card</a>
+            <a class="btn btn-ghost btn-sm" id="qrDl" download="shou-qr.png">Download QR</a>
+            <a class="btn btn-ghost btn-sm" id="viewLive" target="_blank" rel="noopener">View live ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEFORE ARRIVAL (theshou P3.4, ported from apartments) -->
+    <div class="card" id="paCard">
+      <div class="sec-head"><h2>Before arrival</h2><span class="sub" id="paSub">Send your guest page before they arrive</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 12px">Guests get your page with check-in, Wi-Fi, breakfast, what’s on during their stay and the concierge — and can tell reception their arrival time. Paste the message yourself, or let shou email it in your hotel’s name (replies go to reception).</p>
+      <div class="lgrid">
+        <label class="lfield"><span>Guest first name (optional)</span><input id="paName" maxlength="80" autocomplete="off"></label>
+        <label class="lfield"><span>Guest’s language</span><select id="paLang"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select></label>
+        <label class="lfield"><span>Arrival date</span><input id="paArrival" type="date"></label>
+        <label class="lfield"><span>Departure date (optional)</span><input id="paDeparture" type="date"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="paCopy">Copy message</button><span class="muted" style="font-size:12.5px">for your booking platform, WhatsApp, SMS or your own email</span></div>
+      <textarea class="pa-msg" id="paText" rows="7" readonly hidden></textarea>
+      <div class="grp">Or let shou email it</div>
+      <div class="lgrid">
+        <label class="lfield"><span>Guest email</span><input id="paEmail" type="email" maxlength="254" autocomplete="off"></label>
+        <label class="lfield"><span>Send</span><select id="paWhen"><option value="3">3 days before arrival</option><option value="1">1 day before arrival</option><option value="2">2 days before arrival</option><option value="7">7 days before arrival</option><option value="now">Now</option></select></label>
+      </div>
+      <label class="row" style="margin-top:12px;font-size:13.5px;gap:8px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="paConsent" style="margin-top:3px"> <span>My guest agreed to receive emails from the hotel before and after the stay. The address is deleted 30 days after the stay.</span></label>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" id="paSend">Schedule email</button></div>
+      <div class="msg" id="paMsg"></div>
+      <div class="grp">After the stay</div>
+      <p class="muted" style="font-size:13px;margin:0 0 8px">The day after departure, guests you emailed (with a departure date) get a thank-you: your review link, a private feedback form only you see, and “Book your next stay direct” to your website.</p>
+      <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="afOn" checked> Send the thank-you email</label>
+      <label class="lfield full" style="margin-top:10px"><span>Review link (optional)</span><input id="afReview" maxlength="500" placeholder="https://g.page/r/… or your Booking.com / Tripadvisor page"></label>
+      <div class="grp">Book direct next time</div>
+      <p class="muted" style="font-size:13px;margin:0 0 8px">Your own booking page, so a returning guest skips the booking sites. Shown after the stay (“Loved your stay? Book direct next time”) and small at the bottom of your guest page; the thank-you email links it too (else your website).</p>
+      <label class="lfield full"><span>Your booking link (https://…)</span><input id="bdUrl" maxlength="500" placeholder="https://yourhotel.com/book" autocomplete="off"></label>
+      <div class="row" style="gap:10px;margin-top:8px;flex-wrap:wrap">
+        <label class="lfield" style="flex:1 1 160px"><span>Code (optional)</span><input id="bdCode" maxlength="40" placeholder="e.g. DIRECT10" autocomplete="off"></label>
+        <label class="lfield" style="flex:2 1 220px"><span>Note for guests (optional)</span><input id="bdNote" maxlength="140" placeholder="e.g. 10% off and free breakfast" autocomplete="off"></label>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Saved with the <b>Save</b> button at the top.</p>
+      <div class="grp">Guests</div>
+      <div id="paList"><p class="muted" style="font-size:13px">No guests yet.</p></div>
+    </div>
+
+    <!-- GUEST REQUESTS (theshou P3.3 "Hotel actions") -->
+    <div class="card" id="svcCard">
+      <div class="sec-head"><h2>Guest requests</h2><span class="sub" id="rqSub">Late check-out, breakfast, housekeeping…</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 10px">Guests ask from your page; reception gets an email and handles it here. Requests only — you arrange and charge as you normally do, shou takes no payment.</p>
+      <div class="grp" style="margin-top:6px">Inbox</div>
+      <div id="rqList"><p class="muted" style="font-size:13px">No requests yet.</p></div>
+      <div class="grp">What guests can ask for</div>
+      <p class="muted" style="font-size:13px;margin:0 0 6px">Tick what you offer. The note is shown to the guest (for example “€25, until 14:00”).</p>
+      <div class="sv-list" id="svItems"></div>
+      <label class="lfield full" style="margin-top:12px"><span>Reception email (requests are sent here)</span>
+        <input id="svEmail" type="email" maxlength="254" placeholder="reception@yourhotel.com" autocomplete="off"></label>
+      <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:13.5px">Also send requests to your own system (webhook, optional)</summary>
+        <p class="muted" style="font-size:13px;margin:8px 0 6px">Every guest request and arrival time is also POSTed as JSON to this address — e.g. your PMS, ticketing or chat tool. The email to reception still goes out.</p>
+        <label class="lfield full"><span>Webhook address (https)</span><input id="whUrl" maxlength="500" placeholder="https://…" autocomplete="off"></label>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="whSave">Save webhook</button><button type="button" class="btn btn-ghost btn-sm" id="whTest">Send a test</button></div>
+        <div class="msg" id="whMsg"></div>
+        <div id="whInfo"></div>
+      </details>
+      <div class="grp">Extras guests can request</div>
+      <p class="muted" style="font-size:13px;margin:0 0 6px">Things you sell on top of the room — champagne on arrival, spa access, a picnic basket. Guests pick one or more and send one request; you confirm and charge as you normally do.</p>
+      <div id="xtList"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="xtAdd" style="margin-top:8px">＋ Add an extra</button>
+      <p class="muted" style="font-size:12.5px;margin:12px 0 0">Saved with the <b>Save</b> button at the top.</p>
+    </div>
+
+    <!-- HOTEL SYSTEM (PMS, 2026-12-18): Mews read-only — arrivals / departures read live, never stored. Others coming. -->
+    <div class="card" id="pmsCard">
+      <div class="sec-head"><h2>Hotel system</h2><span class="sub" id="pmsSub">Connect your PMS</span></div>
+      <div id="pmsBody"><p class="muted" style="font-size:13px">Loading…</p></div>
+      <p class="muted" id="pmsComing" style="font-size:12.5px;margin:12px 0 0">More systems are coming: Cloudbeds, Apaleo, Oracle Opera and protel. Tell us which one you use and we’ll let you know when it’s ready.</p>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+        <select id="pmsWanted" style="max-width:220px"><option value="">Which system do you use?</option><option value="mews">Mews</option><option value="cloudbeds">Cloudbeds</option><option value="apaleo">Apaleo</option><option value="opera">Oracle Opera</option><option value="protel">protel</option><option value="other">Another system</option></select>
+        <button type="button" class="btn btn-ghost btn-sm" id="pmsWantedBtn">Save</button>
+        <span class="muted" id="pmsWantedMsg" style="font-size:12.5px"></span>
+      </div>
+    </div>
+
+    <!-- PLAN MY STAY (hotel-stay-planner, 2026-12-18): the day-by-day planner tab on the guest page; a business hotel can hide it. -->
+    <div class="card" id="planCard">
+      <div class="sec-head"><h2>Plan my stay</h2><span class="sub">Day-by-day ideas for your guests</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 10px">A “Plan my stay” tab on your guest page: a day-by-day plan from what’s on nearby, the weather forecast, your picks and tours, tuned to who’s travelling (couple, family, business…). Guests can share or print it. Its one-line AI day summary counts as one AI answer in your plan’s fair use.</p>
+      <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="plOn"> Show “Plan my stay” on my guest page</label>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Mostly business guests? Switch it off. Saved with the <b>Save</b> button at the top.</p>
+    </div>
+
+    <!-- TEAM THANKS (hotel-thank-team, 2026-12-17): guests thank the team from the guest page; only you read it here. -->
+    <div class="card" id="thxCard">
+      <div class="sec-head"><h2>Team thanks</h2><span class="sub" id="thSub">Guests thank your team from your page</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 10px">A “Thank the team” card on your guest page (and after the stay): guests pick a team, may add a first name and a short message. Only you see it here — nothing is emailed to staff, and there is no money involved. Share the kind words with your team.</p>
+      <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="thOn"> Show “Thank the team” on my guest page</label>
+      <div class="grp">This month</div>
+      <div id="thBody"><p class="muted" style="font-size:13px">No thanks yet.</p></div>
+      <div class="grp">Teams guests can thank</div>
+      <p class="muted" style="font-size:13px;margin:0 0 6px">Rename a team (e.g. “Front desk”) or hide one you don’t have. Optional: paste the team’s tip link from your tipping service (e.g. GlobalTips) — guests then see “Leave a tip”, which opens that page. Shou never handles the money.</p>
+      <div class="th-teams" id="thTeams"></div>
+      <div class="grp">People (optional)</div>
+      <p class="muted" style="font-size:13px;margin:0 0 6px">Guests can pick a first name in a team. A person’s own tip link is used instead of the team’s. Up to 30.</p>
+      <p class="th-note" id="thStaffNote">These first names are shown to your guests. Add only staff who agreed, tell your team their name appears on your guest page, and remove anyone who asks. Tips, pay and tax stay between your team, your hotel and your tipping service.</p>
+      <div id="thPeople"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="thAddP">+ Add a person</button>
+      <p class="th-tip">Shou’s own tipping — coming later · <a href="https://tipshou.com" target="_blank" rel="noopener">Join the Tip &amp; Shou list</a></p>
+      <p class="muted" style="font-size:12.5px;margin:12px 0 0">Saved with the <b>Save</b> button at the top.</p>
+    </div>
+
+    <!-- AT THE HOTEL (theshou P3.3 "Hotel knowledge model") -->
+    <div class="card" id="infoCard">
+      <div class="sec-head"><h2>At the hotel</h2><span class="sub" id="inSub">Wi-Fi, breakfast, check-out, parking…</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 10px">Guests see this as an “At the hotel” card on your page, and the concierge answers from it (“what’s the Wi-Fi password?”, “until when is breakfast?”). Fill in only what applies; empty fields stay hidden. Write it in your own words — the page shows it as you type it.</p>
+      <div id="inGap"></div>
+      <div class="in-grid" id="inFields"></div>
+      <div class="grp">Room types</div>
+      <p class="muted" style="font-size:13px;margin:0 0 8px">Shown in the same card; the concierge answers “do you have family rooms?” from them.</p>
+      <div id="rmList"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="rmAdd">＋ Add a room type</button>
+      <p class="muted" style="font-size:12.5px;margin:12px 0 0">Saved with the <b>Save</b> button at the top.</p>
+    </div>
+
+    <!-- YOUR RECOMMENDATIONS / HOST PICKS -->
+    <div class="card" id="picksCard">
+      <div class="sec-head"><h2>Your recommendations</h2><span class="sub">The places you would actually send a guest to</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 14px">Your concierge answers guests with these instead of a generic map search. Set your hotel location, then add the spots you love nearby.</p>
+
+      <label class="lfield full"><span>Hotel location</span>
+        <input id="p_address" placeholder="Start typing — street, number, postcode" autocomplete="off"></label>
+      <div class="geo" id="geoNote" style="display:none"></div>
+      <div class="map" id="addrMap"></div>
+
+      <div class="row" style="margin:18px 0 14px">
+        <button type="button" class="btn btn-ghost btn-sm" id="suggestBtn">✨ Suggest nearby places</button>
+        <span class="muted" id="suggestMsg" style="font-size:13px"></span>
+      </div>
+
+      <div id="picksBody"></div>
+      <div class="msg" id="picksMsg"></div>
+    </div>
+
+    <!-- YOUR PAGE LOOK / BRANDING -->
+    <div class="card" id="brandCard">
+      <div class="sec-head"><h2>Your page look</h2><span class="sub">Photo, theme &amp; concierge voice</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 14px">The cover photo, colour theme and the voice your concierge answers guests in. Changes go live the moment you save.</p>
+
+      <div class="grp" style="margin-top:0">Cover photo</div>
+      <p class="ed-sub">Shown at the top of your guest page. Upload your own, paste a link, or pick one below.</p>
+      <div class="row" style="margin-bottom:8px">
+        <button type="button" class="btn btn-ghost btn-sm" id="upBtn">⬆ Upload a photo</button>
+        <input type="file" id="upFile" accept="image/jpeg,image/png,image/webp" style="display:none">
+        <span class="muted" id="upMsg" style="font-size:13px"></span>
+      </div>
+      <label class="lfield full"><span>…or paste a link</span>
+        <input id="f_photo" placeholder="https://…"></label>
+      <div class="stock" id="stockRow"></div>
+      <div class="photo-prev" id="photoPrev"></div>
+
+      <div class="grp" style="margin-top:26px">Logo</div>
+      <p class="ed-sub">The little badge beside your hotel name. Pull it from your website, or upload one — leave it empty to use your hotel's initial.</p>
+      <div class="row" style="margin-bottom:8px">
+        <button type="button" class="btn btn-ghost btn-sm" id="logoFetch">✨ Fetch from our website</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="logoUpBtn">⬆ Upload</button>
+        <input type="file" id="logoFile" accept="image/jpeg,image/png,image/webp" style="display:none">
+        <span class="muted" id="logoMsg" style="font-size:13px"></span>
+      </div>
+      <div class="stock" id="logoRow"></div>
+      <div class="logo-prev" id="logoPrev"></div>
+
+      <div class="grp" style="margin-top:26px">Brand theme</div>
+      <p class="ed-sub">The personality of your guest page. Colours, typography, cards and background all change together — pick the one that feels like your hotel.</p>
+      <div class="themes" id="themeRow"></div>
+
+      <div class="tone-sec">
+        <div class="grp" style="margin-top:0">Concierge voice</div>
+        <p class="ed-sub">How the concierge phrases its suggestions. The facts never change — only the wording.</p>
+        <div class="tones" id="toneRow"></div>
+        <div class="tone-demo" id="toneDemo"></div>
+      </div>
+      <div class="msg" id="brandMsg"></div>
+    </div>
+
+    <!-- YOUR HOTELS — groups (backend my_hotels / switch_hotel / add_hotel / copy_to) -->
+    <div class="card" id="groupCard" style="display:none">
+      <div class="sec-head"><h2>Your hotels</h2><span class="sub" id="grpSub"></span></div>
+      <div id="grpList"></div>
+      <div id="grpCopy" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+        <div style="font-weight:600;font-size:14.5px">Copy settings from this hotel to others</div>
+        <p class="muted" style="font-size:12.5px;margin:4px 0 8px">Never copied: names, addresses, Wi-Fi, photos, recommendations, review links or billing. Facts only fill empty fields.</p>
+        <div id="grpParts" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px"></div>
+        <div style="font-size:13px;font-weight:600;margin-top:10px">To:</div>
+        <div id="grpTargets" style="display:flex;flex-direction:column;gap:4px;font-size:14px;margin-top:4px"></div>
+        <button class="btn btn-ghost btn-sm" id="grpCopyBtn" style="margin-top:10px">Copy now</button>
+      </div>
+      <details id="grpAdd" style="margin-top:14px">
+        <summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--pink)">+ Add another hotel</summary>
+        <div class="lgrid" style="margin-top:10px">
+          <label class="lfield full"><span>Hotel name</span><input id="ga_name" maxlength="120"></label>
+          <label class="lfield"><span>City</span><input id="ga_city" maxlength="80"></label>
+          <label class="lfield"><span>Number of rooms</span><input id="ga_rooms" type="number" min="1" max="100000"></label>
+          <label class="lfield full"><span>Website (optional)</span><input id="ga_web" maxlength="300" placeholder="https://…"></label>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:6px 0 0">Each hotel has its own page, QR codes and subscription (priced by its rooms). The free trial is once per account.</p>
+        <button class="btn btn-primary btn-sm" id="ga_go" style="margin-top:10px">Add this hotel →</button>
+      </details>
+      <div class="msg" id="grpMsg"></div>
+    </div>
+
+    <!-- SUBSCRIPTION -->
+    <div class="card">
+      <div class="sec-head"><h2>Subscription</h2><span class="sub" id="billStatus"></span></div>
+      <dl class="kv" id="billInfo"></dl>
+      <div class="plans" id="plans"></div>
+      <div class="row" style="margin-top:16px" id="planActions">
+        <button class="btn btn-ghost btn-sm" id="reqDown">Change number of rooms</button>
+        <button class="btn btn-ghost btn-sm" id="reqCancel">Cancel subscription</button>
+      </div>
+      <p class="muted" id="planNote" style="font-size:12.5px;margin-top:10px">One plan with everything; the price follows your number of rooms (a new band applies from the next payment). Cancel any time: no further charges, and your page stays live until the end of the period already started.</p>
+      <div class="msg" id="billMsg"></div>
+    </div>
+
+    <!-- LEGAL / BILLING DETAILS -->
+    <div class="card" id="legalCard">
+      <div class="sec-head"><h2>Billing details</h2><span class="sub" id="legalSub">Required on every invoice</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 16px">These appear on your invoices exactly as entered. Your accountant needs them to reclaim the VAT, so please use the registered company details — not the trading name.</p>
+      <div class="lgrid">
+        <label class="lfield full"><span>Legal company name <b class="req">*</b></span>
+          <input id="lg-name" maxlength="200" placeholder="e.g. Hotel Louise SA" autocomplete="organization"></label>
+        <label class="lfield full"><span>Registered address <b class="req">*</b></span>
+          <textarea id="lg-addr" maxlength="300" rows="3" placeholder="Rue Veydt 40&#10;1050 Ixelles&#10;Belgium"></textarea></label>
+        <label class="lfield"><span>Country of the company <b class="req">*</b></span>
+          <select id="lg-country"><option value="BE">Belgium</option><option value="AT">Austria</option><option value="BG">Bulgaria</option><option value="HR">Croatia</option><option value="CY">Cyprus</option><option value="CZ">Czechia</option><option value="DK">Denmark</option><option value="EE">Estonia</option><option value="FI">Finland</option><option value="FR">France</option><option value="DE">Germany</option><option value="GR">Greece</option><option value="HU">Hungary</option><option value="IE">Ireland</option><option value="IT">Italy</option><option value="LV">Latvia</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MT">Malta</option><option value="NL">Netherlands</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="RO">Romania</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="ES">Spain</option><option value="SE">Sweden</option><option value="GB">United Kingdom</option></select></label>
+        <label class="lfield"><span>VAT number <b class="req">*</b></span>
+          <input id="lg-vat" maxlength="20" placeholder="BE0123456789" autocomplete="off" spellcheck="false">
+          <span class="muted" id="lg-vatnote" style="font-size:12px;font-weight:400"></span></label>
+        <label class="lfield"><span>Invoice email <span class="muted" style="font-weight:400">— optional</span></span>
+          <input id="lg-email" maxlength="160" type="email" placeholder="accounting@…" autocomplete="off"></label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-primary btn-sm" id="lgSave">Save billing details</button>
+      </div>
+      <div class="msg" id="lgMsg"></div>
+    </div>
+
+    <!-- INVOICES -->
+    <div class="card">
+      <div class="sec-head"><h2>Invoices</h2><span class="sub" id="invSub"></span>
+        <a class="btn btn-ghost btn-sm" href="/hotels/invoice?preview=1" target="_blank" rel="noopener"
+           title="See how your invoice looks — sample figures, nothing issued">Preview layout</a></div>
+      <div id="invBody"></div>
+    </div>
+
+    <!-- GUEST PAGE USAGE (build#theshou/91) -->
+    <div class="card" id="usageCard">
+      <div class="sec-head"><h2>How guests use your page</h2><span class="sub" id="usSub">Counts only — never who your guests are</span></div>
+      <div class="row" style="margin:-2px 0 10px"><span class="us-seg" id="usSeg"><button type="button" data-d="7" class="on">7 days</button><button type="button" data-d="30">30 days</button></span></div>
+      <div id="usBody"><div class="empty">Loading…</div></div>
+      <label class="row" style="margin-top:14px;font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="usDigest"> Email me these numbers every Monday</label>
+    </div>
+
+    <!-- GUEST QUESTIONS -->
+    <div class="card">
+      <div class="sec-head"><h2>What your guests asked</h2><span class="sub">Last 30 days · counts only, never the questions themselves</span></div>
+      <div id="qBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="totop" id="toTop" aria-label="Back to top" title="Back to top">↑</button>
+
+<script>
+const API='https://shou-backend.vercel.app/api/hotel-portal';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=c=>(((c||0)/100).toFixed(2)).replace('.',',');
+let token=localStorage.getItem('shou_hotel_sess')||'';
+let DATA=null;
+
+function msg(el,txt,cls){el.textContent=txt;el.className='msg show '+(cls||'');}
+function clearMsg(el){el.className='msg';el.textContent='';}
+// Floating global toast — used by the header Save/Preview (msg() writes into a
+// card's own message box; the header controls are not tied to a card).
+function toast(txt,cls){
+  var t=$('toast'); if(!t)return;
+  t.textContent=txt; t.className='toast show '+(cls==='err'?'err':'ok');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(function(){ t.className='toast'; },3400);
+}
+
+async function api(action,body,auth){
+  const h={'Content-Type':'application/json'};
+  if(auth&&token)h['Authorization']='Bearer '+token;
+  const r=await fetch(API,{method:'POST',headers:h,body:JSON.stringify(Object.assign({action:action},body||{}))});
+  const j=await r.json().catch(()=>({}));
+  return {ok:r.ok,status:r.status,j:j};
+}
+
+/* ---------- auth ---------- */
+$('loginBtn').onclick=async function(){
+  const email=$('email').value.trim();
+  clearMsg($('authMsg'));
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){return msg($('authMsg'),'Please enter a valid email address.','err');}
+  $('loginBtn').disabled=true;$('loginBtn').textContent='Sending…';
+  const r=await api('login',{email:email});
+  $('loginBtn').disabled=false;$('loginBtn').textContent='Email me a link →';
+  if(!r.ok){return msg($('authMsg'),(r.j&&r.j.error)||'Something went wrong.','err');}
+  if(r.j&&r.j.emailed===false){
+    // Deliberately identical wording whether or not the address is on file,
+    // so this page can't be used to discover who our customers are.
+    return msg($('authMsg'),'If that address is on a shou account, a sign-in link is on its way to '+email+'.','ok');
+  }
+  msg($('authMsg'),'Check your inbox — we sent a sign-in link to '+email+'.','ok');
+};
+$('email').addEventListener('keydown',function(e){if(e.key==='Enter')$('loginBtn').click();});
+$('signout').onclick=function(){try{localStorage.removeItem('shou_hotel_sess');}catch(e){}location.href='/hotels/dashboard';};
+
+/* ---------- global header actions (one Save + Preview for the whole page) ---------- */
+// Global Save persists BOTH the recommendations and the page look in one click,
+// reusing the same collect/coords/photo/theme/tone logic the cards used to save.
+function saveAll(){
+  if(!DATA||DATA.ro)return;                          // content read-only (admin viewing a real customer)
+  var btn=$('hdrSave'); var old=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='Saving…';}
+  // savePicks()/saveBranding() with no button return a promise and throw on failure.
+  // Picks, request settings, extras and the "At the hotel" card all write the hotel's content: run them one after
+  // another, or a later write can put back an older copy of what the first one saved.
+  Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
+    if(btn){btn.disabled=false;btn.textContent=old;}
+    toast('Saved — live now','ok');
+  }).catch(function(err){
+    if(btn){btn.disabled=false;btn.textContent=old;}
+    toast((err&&err.message)||'Could not save. Please try again.','err');
+  });
+}
+function hdrPreview(){
+  var slug=(DATA&&DATA.hotel&&DATA.hotel.portal_slug)||'';
+  if(!slug){ toast('No guest-page link yet — ask us to enable it.','err'); return; }
+  window.open('/hotels/sample?slug='+encodeURIComponent(slug),'_blank','noopener');
+}
+$('hdrSave').onclick=saveAll;
+$('hdrPreview').onclick=hdrPreview;
+
+/* ---------- collapsible cards ---------- */
+// Generic: wire every dashboard card so clicking its header toggles the body.
+function wireCollapse(){
+  // Remember which sections are collapsed across reloads (keyed by section title).
+  var KEY='shou_hotel_collapse', saved={};
+  try{ saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){}
+  document.querySelectorAll('#app > .card').forEach(function(card){
+    var head=card.querySelector('.sec-head');
+    if(!head||head.getAttribute('data-collapse'))return;
+    head.setAttribute('data-collapse','1');
+    var h2=head.querySelector('h2'), key=h2?h2.textContent.trim():'';
+    var chev=document.createElement('span');
+    chev.className='chev'; chev.textContent='▾';
+    head.insertBefore(chev,head.firstChild);
+    if(key&&(key in saved)){ card.classList.toggle('collapsed',!!saved[key]); chev.textContent=saved[key]?'▸':'▾'; }
+    head.addEventListener('click',function(e){
+      // don't collapse when interacting with a control inside the header
+      if(e.target.closest('button,a,input,select,textarea,label'))return;
+      var collapsed=card.classList.toggle('collapsed');
+      chev.textContent=collapsed?'▸':'▾';
+      if(key){ saved[key]=collapsed; try{ localStorage.setItem(KEY,JSON.stringify(saved)); }catch(e2){} }
+    });
+  });
+}
+
+/* ---------- back-to-top ---------- */
+(function(){
+  var b=$('toTop'); if(!b)return;
+  b.onclick=function(){ window.scrollTo({top:0,behavior:'smooth'}); };
+  window.addEventListener('scroll',function(){
+    if(window.pageYOffset>400)b.classList.add('show'); else b.classList.remove('show');
+  },{passive:true});
+})();
+
+async function enterApp(){
+  const r=await api('me',{},true);
+  if(!r.ok){
+    try{localStorage.removeItem('shou_hotel_sess');}catch(e){}
+    token='';
+    if(r.status===403)msg($('authMsg'),'Your access to this account has been removed.','err');
+    return;
+  }
+  DATA=r.j;
+  // Back from Mollie's checkout: the webhook starts the trial within seconds.
+  if(/[?&]billing=return/.test(location.search)){
+    try{history.replaceState({},'',location.pathname);}catch(e){}
+    setTimeout(function(){msg($('billMsg'),'Payment setup received — your plan appears here in a moment.','ok');},300);
+    let tries=0; const poll=setInterval(async function(){
+      tries++; await reloadBilling();
+      if(['trialing','active'].indexOf((DATA.billing||{}).status)>=0||tries>=6)clearInterval(poll);
+    },4000);
+  }
+  // An admin session on a DEMO hotel gets full CONTENT edit access (picks,
+  // branding, photo, legal) — the backend allows those writes for is_demo hotels.
+  // Billing stays admin-blocked (real money), so those controls remain hidden.
+  // `ro` = content read-only: true only for an admin viewing a REAL customer.
+  DATA.ro=!!(DATA.admin&&!DATA.is_demo);
+  $('authWrap').style.display='none';$('app').style.display='block';
+  $('signout').style.display='';
+  // Global Save + Preview: shown whenever content is editable (incl. demo hotels).
+  if(!DATA.ro){ $('hdrSave').style.display=''; $('hdrPreview').style.display=''; }
+  $('who').textContent=(DATA.hotel&&DATA.hotel.name)||'';
+  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();renderPlannerCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();
+  wireCollapse();
+  // Admin view: make it unmistakable whose account this is, and remove the
+  // controls that would act on the customer's behalf (the API refuses them too).
+  if(DATA.admin){
+    const b=document.createElement('div');
+    b.style.cssText='background:#15101b;color:#fff;border-radius:14px;padding:12px 18px;margin-bottom:16px;'
+      +'font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+    b.innerHTML=DATA.is_demo
+      ? '<b>🎬 Admin · demo hotel</b><span style="opacity:.75">You are editing '
+        +esc((DATA.hotel&&DATA.hotel.name)||'this hotel')+' — a demo. Picks &amp; branding save live; billing is disabled.</span>'
+      : '<b>👁 Admin view — read-only</b><span style="opacity:.75">You are seeing '
+        +esc((DATA.hotel&&DATA.hotel.name)||'this hotel')+' exactly as they see it. Changes are disabled.</span>';
+    $('app').insertBefore(b,$('app').firstChild);
+    ['reqDown','reqCancel'].forEach(function(id){const el=$(id);if(el)el.style.display='none';});
+    document.querySelectorAll('.up').forEach(function(el){el.style.display='none';});
+    document.querySelectorAll('.plan .pr').forEach(function(el){
+      if(/Upgrade available/.test(el.textContent))el.textContent='—';});
+  }
+}
+
+/* ---------- guest service requests (theshou P3.3) ---------- */
+var SV_KINDS=[['late_checkout','Late check-out'],['early_checkin','Early check-in'],['breakfast','Breakfast'],['housekeeping','Housekeeping / cleaning'],
+  ['towels','Extra towels or pillows'],['transfer','Airport transfer'],['luggage','Luggage storage'],['taxi','Taxi'],['other','Something else']];
+var SV_LBL={extras:'Extras'}; SV_KINDS.forEach(function(k){SV_LBL[k[0]]=k[1];});
+var _rq=[];
+function renderServicesCard(){
+  var s=((DATA.hotel&&DATA.hotel.content)||{}).services||{}, items=s.items||{};
+  $('svItems').innerHTML=SV_KINDS.map(function(k){var it=items[k[0]]||{};
+    return '<div class="sv-item"><label><input type="checkbox" data-sv="'+k[0]+'"'+(it.on?' checked':'')+(DATA.ro?' disabled':'')+'>'+esc(k[1])+'</label>'
+      +'<input type="text" data-svn="'+k[0]+'" maxlength="140" placeholder="Note for guests (optional)" value="'+esc(it.note||'')+'"'+(DATA.ro?' disabled':'')+'></div>';}).join('');
+  var first=((DATA.hotel&&DATA.hotel.contacts)||[]).map(function(c){return c&&c.email;}).filter(Boolean)[0]||'';
+  $('svEmail').value=s.email||''; $('svEmail').placeholder=first||'reception@yourhotel.com'; $('svEmail').disabled=!!DATA.ro;
+}
+function xtRowHtml(o){o=o||{};var d=DATA.ro?' disabled':'';
+  return '<div class="xt-row"><input class="xt-l" maxlength="80" placeholder="Extra (e.g. Champagne on arrival)" value="'+esc(o.label||'')+'"'+d+'>'
+    +'<input class="xt-p" maxlength="40" placeholder="Price (e.g. €35)" value="'+esc(o.price||'')+'"'+d+'>'
+    +'<input class="xt-n" maxlength="140" placeholder="Note for guests (optional)" value="'+esc(o.note||'')+'"'+d+'>'
+    +(DATA.ro?'':'<button type="button" class="xt-x" aria-label="Remove" title="Remove">✕</button>')+'</div>';}
+function renderExtras(){
+  var list=((DATA.hotel&&DATA.hotel.content)||{}).addons||[];
+  $('xtList').innerHTML=list.map(xtRowHtml).join('');
+  $('xtAdd').style.display=DATA.ro?'none':'';
+}
+$('xtAdd').onclick=function(){ if($('xtList').querySelectorAll('.xt-row').length>=20){toast('Up to 20 extras.','err');return;}
+  $('xtList').insertAdjacentHTML('beforeend',xtRowHtml({})); var ins=$('xtList').querySelectorAll('.xt-l'); ins[ins.length-1].focus(); };
+$('xtList').addEventListener('click',function(e){var x=e.target.closest('.xt-x'); if(x)x.closest('.xt-row').remove();});
+function collectExtras(){var out=[];$('xtList').querySelectorAll('.xt-row').forEach(function(r){
+  var l=r.querySelector('.xt-l').value.trim(); if(!l)return; var o={label:l};
+  var p=r.querySelector('.xt-p').value.trim(), n=r.querySelector('.xt-n').value.trim(); if(p)o.price=p; if(n)o.note=n; out.push(o);});return out;}
+function saveExtras(){
+  return api('save_extras',{extras:collectExtras()},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save extras.');
+    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{addons:r.j.extras});
+  });
+}
+function collectServices(){
+  var items={};
+  document.querySelectorAll('[data-sv]').forEach(function(cb){var k=cb.getAttribute('data-sv');
+    var n=(document.querySelector('[data-svn="'+k+'"]')||{}).value||'';
+    if(cb.checked||n.trim())items[k]={on:cb.checked,note:n.trim()};});
+  return {email:$('svEmail').value.trim(),items:items};
+}
+function saveServices(){
+  var sv=collectServices();
+  if(sv.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(sv.email))return Promise.reject(new Error('Reception email looks wrong — please check it.'));
+  return api('save_services',{services:sv},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save guest requests.');
+    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{services:r.j.services});
+  });
+}
+function rqAgo(x){try{return new Date(x).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function renderRequests(){
+  var open=_rq.filter(function(r){return r.status==='new'||r.status==='confirmed';}).length;
+  $('rqSub').textContent=_rq.length?(open+' open · '+_rq.length+' in the last 90 days'):'Late check-out, breakfast, housekeeping…';
+  if(!_rq.length){$('rqList').innerHTML='<p class="muted" style="font-size:13px">No requests yet. Tick what you offer below, save, and guests will see “Ask reception” on your page.</p>';return;}
+  $('rqList').innerHTML=_rq.map(function(r){
+    var st=r.status||'new', acts='';
+    if(!DATA.ro){
+      if(st==='new')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'confirmed\')">Confirm</button><button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'declined\')">Decline</button>';
+      if(st==='new'||st==='confirmed')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'done\')">Done</button>';
+      if(st==='done'||st==='declined')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'new\')">Reopen</button>';
+    }
+    var b=[r.wanted?'When: '+r.wanted:'',r.note||'',r.guest_name?'Guest: '+r.guest_name:'',r.contact?'Contact: '+r.contact:''].filter(Boolean).join('\n');
+    return '<div class="rq-card'+(st==='done'||st==='declined'?' rq-done':'')+'"><div class="rq-h"><span class="rq-k">'+esc(SV_LBL[r.kind]||r.kind)+'</span>'
+      +(r.room?'<span class="rq-room">Room '+esc(r.room)+'</span>':'')+(r.lang?'<span class="rq-room">'+esc(String(r.lang).toUpperCase())+'</span>':'')
+      +'<span class="rq-when">'+esc(rqAgo(r.created_at))+'</span></div>'
+      +(b?'<div class="rq-b">'+esc(b)+'</div>':'')
+      +'<div class="rq-f"><span class="rq-st '+esc(st)+'">'+esc(st)+'</span>'+acts+'</div></div>';
+  }).join('');
+}
+function loadRequests(){ api('requests_list',{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){_rq=r.j.requests||[];renderRequests();} }); }
+function setRq(id,st){
+  api('request_status',{id:id,status:st},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok){toast((r.j&&r.j.error)||'Could not update.','err');return;}
+    _rq=_rq.map(function(x){return x.id===id?Object.assign({},x,{status:st}):x;}); renderRequests();
+  });
+}
+
+/* ---------- Team thanks (hotel-thank-team; backend api/_shared/hotel-thanks.js) ---------- */
+var TH_TEAMS=[['reception','Reception'],['housekeeping','Housekeeping'],['restaurant','Restaurant & bar'],['team','The whole team']];
+var _th=null;
+function renderThanksCard(){
+  var t=((DATA.hotel&&DATA.hotel.content)||{}).thanks||{}, teams=t.teams||{}, d=DATA.ro?' disabled':'';
+  $('thOn').checked=t.on===true; $('thOn').disabled=!!DATA.ro;
+  $('thTeams').innerHTML=TH_TEAMS.map(function(k){var it=teams[k[0]]||{};
+    return '<div class="th-team"><input type="text" data-th="'+k[0]+'" maxlength="40" placeholder="'+esc(k[1])+'" value="'+esc(it.label||'')+'"'+d+'>'
+      +'<label><input type="checkbox" data-thh="'+k[0]+'"'+(it.hidden?' checked':'')+d+'> Hide</label>'
+      +'<input type="url" data-thu="'+k[0]+'" maxlength="300" placeholder="Tip link (optional), https://…" value="'+esc(it.tipUrl||'')+'"'+d+' ></div>';}).join('');
+  thPeopleRender(Array.isArray(t.people)?t.people:[]);
+  var ad=$('thAddP'); if(ad){ad.disabled=!!DATA.ro; ad.onclick=function(){var l=thPeopleRead();if(l.length>=30)return;l.push({name:'',team:'reception'});thPeopleRender(l);};}
+}
+function thPeopleRender(list){
+  var d=DATA.ro?' disabled':'';
+  $('thPeople').innerHTML=list.map(function(p,i){
+    return '<div class="th-team th-person" data-pi="'+i+'"><input type="text" data-pn maxlength="40" placeholder="First name" value="'+esc(p.name||'')+'"'+d+'>'
+      +'<select data-pt'+d+'>'+TH_TEAMS.map(function(k){return '<option value="'+k[0]+'"'+(p.team===k[0]?' selected':'')+'>'+esc(thLabel(k[0]))+'</option>';}).join('')+'</select>'
+      +'<label><input type="checkbox" data-ph'+(p.hidden?' checked':'')+d+'> Hide</label>'
+      +(DATA.ro?'':'<button type="button" class="btn btn-ghost btn-sm" data-px aria-label="Remove">✕</button>')
+      +'<input type="url" data-pu maxlength="300" placeholder="Own tip link (optional), https://…" value="'+esc(p.tipUrl||'')+'"'+d+' ></div>';}).join('');
+  $('thPeople').querySelectorAll('[data-px]').forEach(function(b){b.onclick=function(){var l=thPeopleRead();l.splice(+b.closest('[data-pi]').getAttribute('data-pi'),1);thPeopleRender(l);};});
+}
+function thPeopleRead(){
+  return Array.prototype.map.call($('thPeople').querySelectorAll('[data-pi]'),function(r){
+    return {name:r.querySelector('[data-pn]').value.trim(),team:r.querySelector('[data-pt]').value,tipUrl:r.querySelector('[data-pu]').value.trim(),hidden:r.querySelector('[data-ph]').checked};});
+}
+function thLabel(k){var it=((((DATA.hotel||{}).content||{}).thanks||{}).teams||{})[k]||{};var d=TH_TEAMS.filter(function(x){return x[0]===k;})[0];return it.label||(d?d[1]:k);}
+function renderThanks(){
+  var s=_th||{total:0,months:[],latest:[]}, m=s.months[0], cur=new Date().toISOString().slice(0,7);
+  $('thSub').textContent=s.total?(s.total+' in the last 90 days'):'Guests thank your team from your page';
+  if(!s.total&&!s.taps){$('thBody').innerHTML='<p class="muted" style="font-size:13px">No thanks yet. Switch it on above and save: guests will see “Thank the team” on your page.</p>';return;}
+  var h='';
+  if(m&&m.month===cur){
+    h+='<div class="th-month">'+Object.keys(m.byTeam).map(function(k){return '<span class="th-pill">'+esc(thLabel(k))+' <b>'+m.byTeam[k]+'</b></span>';}).join('')
+      +Object.keys(m.byName).sort(function(a,b){return m.byName[b]-m.byName[a];}).slice(0,10).map(function(n){return '<span class="th-pill">'+esc(n)+' <b>'+m.byName[n]+'</b></span>';}).join('')+'</div>';
+  } else h+='<p class="muted" style="font-size:13px">None yet this month.</p>';
+  if(m&&m.month===cur&&m.taps)h+='<div class="grp" style="margin-top:6px">Taps on “Leave a tip” this month: '+m.taps+'</div><div class="th-month">'
+    +Object.keys(m.tapsByTeam||{}).map(function(k){return '<span class="th-pill">'+esc(thLabel(k))+' <b>'+m.tapsByTeam[k]+'</b></span>';}).join('')
+    +Object.keys(m.tapsByName||{}).sort(function(a,b){return m.tapsByName[b]-m.tapsByName[a];}).slice(0,10).map(function(n){return '<span class="th-pill">'+esc(n)+' <b>'+m.tapsByName[n]+'</b></span>';}).join('')
+    +'</div><p class="muted" style="font-size:12px;margin:0 0 10px">A tap opens your tipping service; the amount (if any) is only in that service.</p>';
+  if(s.months.length>1)h+='<p class="muted" style="font-size:12.5px;margin:0 0 10px">'+s.months.slice(m&&m.month===cur?1:0,4).map(function(x){
+    var dt=new Date(x.month+'-15T12:00:00Z');return esc(dt.toLocaleDateString('en-GB',{month:'long'}))+': '+x.total;}).join(' · ')+'</p>';
+  h+='<div class="grp" style="margin-top:6px">Latest messages</div>'+s.latest.slice(0,10).map(function(r){
+    return '<div class="rq-card"><div class="rq-h"><span class="rq-k">'+esc(r.teamLabel||thLabel(r.team))+'</span>'+(r.name?'<span class="rq-room">'+esc(r.name)+'</span>':'')
+      +(r.lang?'<span class="rq-room">'+esc(String(r.lang).toUpperCase())+'</span>':'')+'<span class="rq-when">'+esc(rqAgo(r.at))+'</span></div>'
+      +(r.message?'<div class="rq-b">'+esc(r.message)+'</div>':'<div class="rq-b muted">(no message)</div>')+'</div>';}).join('');
+  $('thBody').innerHTML=h;
+}
+/* ---------- Hotel system (PMS): Mews first, others coming (2026-12-18) ---------- */
+let _pms=null;
+function pmsDate(d){try{return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});}catch(e){return d;}}
+function pmsRows(list,kind,max){
+  if(!list||!list.length)return '<p class="muted" style="font-size:13px;margin:4px 0">'+(kind==='a'?'No arrivals in the next 7 days.':'No departures today or tomorrow.')+'</p>';
+  const rows=list.slice(0,max).map(function(x){
+    const when=kind==='a'?pmsDate(x.arrival)+(x.arrival_time&&x.arrival_time!=='00:00'?' · '+x.arrival_time:''):pmsDate(x.departure)+(x.departure_time&&x.departure_time!=='00:00'?' · '+x.departure_time:'');
+    const bits=[x.nights!=null?x.nights+(x.nights===1?' night':' nights'):'',x.guests?x.guests+(x.guests===1?' guest':' guests'):'',x.lang?x.lang.toUpperCase():''].filter(Boolean).join(' · ');
+    return '<div style="display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px"><span><b>'+esc(x.first_name||'Guest')+'</b> <span class="muted">'+esc(bits)+'</span></span><span class="muted" style="white-space:nowrap">'+esc(when)+'</span></div>';
+  }).join('');
+  return rows+(list.length>max?'<p class="muted" style="font-size:12.5px;margin:6px 0 0">and '+(list.length-max)+' more</p>':'');
+}
+function renderPms(stays){
+  const b=$('pmsBody'); if(!b||!_pms)return;
+  if(_pms.missing){b.innerHTML='<p class="muted" style="font-size:13px">Connecting your hotel system is coming soon.</p>';$('pmsSub').textContent='Coming soon';return;}
+  const c=_pms.connection;
+  if(c){
+    $('pmsSub').textContent='Connected to Mews';
+    let h='<p style="font-size:13.5px;margin:0 0 6px">✅ Connected to <b>Mews</b>'+(c.enterprise_name?' · '+esc(c.enterprise_name):'')+'</p>'
+      +'<p class="muted" style="font-size:12.5px;margin:0 0 8px">Read-only: Shou reads your next arrivals when you open this page and never stores your guests’ details.</p>';
+    if(DATA.ro)h+='<p class="muted" style="font-size:13px">Guest arrivals are visible to the hotel only.</p>';
+    else if(stays&&stays.error)h+='<p class="muted" style="font-size:13px">'+esc(stays.error)+'</p>';
+    else if(stays){h+='<div class="grp">Arriving in the next 7 days</div>'+pmsRows(stays.arrivals,'a',15)+'<div class="grp">Leaving today or tomorrow</div>'+pmsRows(stays.departures,'d',10);}
+    else h+='<p class="muted" style="font-size:13px">Reading your arrivals…</p>';
+    if(!DATA.ro)h+='<div style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="pmsDisc">Disconnect</button></div>';
+    b.innerHTML=h;
+    const d=$('pmsDisc'); if(d)d.onclick=function(){ if(!confirm('Disconnect Mews from Shou?'))return; api('pms_disconnect',{},true).then(function(){loadPms();}); };
+    return;
+  }
+  if(!_pms.enabled){$('pmsSub').textContent='Coming soon';b.innerHTML='<p style="font-size:13.5px;margin:0">Connect <b>Mews</b> to see who’s arriving, in their language, right here — <span class="muted">coming soon.</span></p>';return;}
+  $('pmsSub').textContent='Connect your PMS';
+  b.innerHTML='<p style="font-size:13.5px;margin:0 0 6px">Use <b>Mews</b>? Connect it and see who arrives in the next 7 days, in their language. Read-only: Shou never changes anything in Mews.</p>'
+    +'<ol class="muted" style="font-size:12.5px;margin:0 0 8px;padding-left:18px"><li>In Mews, open the Marketplace, find Shou and connect it.</li><li>Copy the access token Mews shows and paste it here.</li></ol>'
+    +(DATA.ro?'<p class="muted" style="font-size:13px">Admin view is read-only.</p>':'<div class="row" style="gap:8px;flex-wrap:wrap"><input id="pmsToken" placeholder="Mews access token" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px;font-family:monospace;font-size:12.5px"><button type="button" class="btn btn-primary btn-sm" id="pmsConnect">Connect Mews</button></div><div class="msg" id="pmsMsg"></div>');
+  const btn=$('pmsConnect'); if(btn)btn.onclick=async function(){
+    const t=$('pmsToken').value.trim(); if(!t)return;
+    btn.disabled=true;btn.textContent='Checking…';
+    const r=await api('pms_connect',{provider:'mews',token:t},true);
+    btn.disabled=false;btn.textContent='Connect Mews';
+    if(r.ok&&r.j&&r.j.ok){loadPms();}else msg($('pmsMsg'),(r.j&&r.j.error)||'Could not connect.','err');
+  };
+}
+function loadPms(){
+  if(!$('pmsCard'))return;
+  api('pms_status',{},true).then(function(r){
+    if(!(r.ok&&r.j&&r.j.ok)){$('pmsCard').style.display='none';return;}
+    _pms=r.j; if(_pms.wanted&&$('pmsWanted'))$('pmsWanted').value=_pms.wanted;
+    renderPms(null);
+    if(_pms.connection&&!DATA.ro)api('pms_stays',{},true).then(function(s){renderPms(s.ok&&s.j&&s.j.ok?s.j:{error:(s.j&&s.j.error)||'Could not read your arrivals.'});});
+  });
+}
+if($('pmsWantedBtn'))$('pmsWantedBtn').onclick=function(){
+  const v=$('pmsWanted').value; if(!v)return;
+  api('pms_wanted',{system:v},true).then(function(r){$('pmsWantedMsg').textContent=r.ok&&r.j&&r.j.ok?'Saved — thank you.':((r.j&&r.j.error)||'Could not save.');});
+};
+function loadThanks(){ api('thanks_summary',{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){_th=r.j.summary||null;renderThanks();} }); }
+function collectThanks(){
+  var teams={};
+  TH_TEAMS.forEach(function(k){var l=((document.querySelector('[data-th="'+k[0]+'"]')||{}).value||'').trim(), hd=!!(document.querySelector('[data-thh="'+k[0]+'"]')||{}).checked;
+    var u=((document.querySelector('[data-thu="'+k[0]+'"]')||{}).value||'').trim();
+    if(l||hd||u)teams[k[0]]=Object.assign({},l?{label:l}:{},hd?{hidden:true}:{},u?{tipUrl:u}:{});});
+  var people=thPeopleRead().filter(function(p){return p.name;}).map(function(p){return Object.assign({name:p.name,team:p.team},p.tipUrl?{tipUrl:p.tipUrl}:{},p.hidden?{hidden:true}:{});});
+  return {on:$('thOn').checked,teams:teams,people:people};
+}
+function saveThanks(){
+  return api('save_thanks',{thanks:collectThanks()},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save team thanks.');
+    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{thanks:r.j.thanks});
+  });
+}
+
+/* ---------- Plan my stay (content.planner = { off }; backend api/_shared/plan-summary.js) ---------- */
+// No key = shown. Saved only when the switch differs from what is stored (other hotels' content stays as it was).
+function renderPlannerCard(){
+  var pl=((DATA.hotel&&DATA.hotel.content)||{}).planner||{};
+  $('plOn').checked=pl.off!==true; $('plOn').disabled=!!DATA.ro;
+}
+function savePlanner(){
+  var off=!$('plOn').checked, was=((((DATA.hotel&&DATA.hotel.content)||{}).planner)||{}).off===true;
+  if(off===was)return Promise.resolve();
+  return api('save_planner',{planner:{off:off}},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save “Plan my stay”.');
+    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{planner:r.j.planner});
+  });
+}
+
+/* ---------- At the hotel (content.info; backend api/_shared/hotel-info.js) ---------- */
+var IN_FIELDS=[['checkin','Check-in','From 15:00 · ID at reception'],['checkout','Check-out','By 11:00 · late check-out on request'],
+  ['breakfast','Breakfast','7:00–10:30 in the lobby restaurant · €18'],['reception','Reception','Open 24/7 · dial 9 from your room'],
+  ['restaurant','Restaurant','Dinner Tue–Sat 18:30–22:00'],['bar','Bar','Open daily until 23:00'],['roomservice','Room service','7:00–22:00, menu in your room'],
+  ['parking','Parking','Public garage at 200 m, €25 / 24 h'],['transport','Getting here','10 min walk from Central Station · tram 3'],
+  ['luggage','Luggage','Free luggage room before check-in and after check-out'],['spa','Spa / wellness','Sauna 7:00–21:00, book at reception'],
+  ['pool','Pool',''],['gym','Gym','Open 24/7 with your room key'],['pets','Pets','Dogs welcome, €15 / night'],
+  ['accessibility','Accessibility','Step-free entrance, lift to all floors'],['rules','House rules','Quiet after 22:00 · no smoking'],
+  ['emergency','Emergency','112 · nearest pharmacy …'],['other','Good to know','']];
+var IN_LBL={}; IN_FIELDS.forEach(function(f){IN_LBL[f[0]]=f[1];}); IN_LBL.wifi='Wi-Fi';
+function renderInfoCard(){
+  var info=((DATA.hotel&&DATA.hotel.content)||{}).info||{}, w=info.wifi||{}, d=DATA.ro?' disabled':'';
+  var h='<label class="lfield"><span>Wi-Fi network</span><input id="in_wifi_n" maxlength="80" value="'+esc(w.network||'')+'"'+d+'></label>'
+    +'<label class="lfield"><span>Wi-Fi password</span><input id="in_wifi_p" maxlength="80" value="'+esc(w.password||'')+'" autocomplete="off"'+d+'></label>'
+    +'<label class="lfield full"><span>Wi-Fi note (optional)</span><input id="in_wifi_x" maxlength="140" placeholder="e.g. Separate network in the meeting rooms" value="'+esc(w.note||'')+'"'+d+'></label>';
+  IN_FIELDS.forEach(function(f){
+    h+='<label class="lfield"><span>'+esc(f[1])+'</span><textarea data-in="'+f[0]+'" maxlength="400" rows="2" placeholder="'+esc(f[2]?'e.g. '+f[2]:'')+'"'+d+'>'+esc(info[f[0]]||'')+'</textarea></label>';
+  });
+  $('inFields').innerHTML=h;
+  var n=Object.keys(info).length; $('inSub').textContent=n?(n+' item'+(n===1?'':'s')+' on your page'):'Wi-Fi, breakfast, check-out, parking…';
+  var miss=DATA.info_missing||[];
+  $('inGap').innerHTML=miss.length?'<div class="gap" style="margin:0 0 12px"><b>Guests asked about these, and the card doesn’t say yet</b><div style="margin-top:3px">'
+    +miss.slice(0,6).map(function(m){return esc(IN_LBL[m.key]||m.label)+' <span class="muted">('+m.count+'×)</span>';}).join(' · ')+'</div></div>':'';
+}
+function collectInfo(){
+  var o={}, wn=$('in_wifi_n').value.trim(), wp=$('in_wifi_p').value.trim(), wx=$('in_wifi_x').value.trim();
+  if(wn||wp||wx){o.wifi={}; if(wn)o.wifi.network=wn; if(wp)o.wifi.password=wp; if(wx)o.wifi.note=wx;}
+  document.querySelectorAll('[data-in]').forEach(function(t){var v=t.value.trim(); if(v)o[t.getAttribute('data-in')]=v;});
+  return o;
+}
+/* ---------- room types (content.rooms) ---------- */
+function rmRowHtml(r){r=r||{};var d=DATA.ro?' disabled':'';
+  return '<div class="rm-row"><input class="rm-name" maxlength="80" placeholder="Room type (e.g. Family room)" value="'+esc(r.name||'')+'"'+d+'>'
+    +'<input class="rm-b" maxlength="80" placeholder="Beds (e.g. 1 double + 2 single)" value="'+esc(r.beds||'')+'"'+d+'>'
+    +'<input class="rm-g" type="number" min="1" max="12" placeholder="Guests" value="'+esc(r.guests||'')+'"'+d+'>'
+    +'<input class="rm-z" maxlength="40" placeholder="Size (e.g. 32 m²)" value="'+esc(r.size||'')+'"'+d+'>'
+    +'<input class="rm-n" maxlength="200" placeholder="Note for guests (view, balcony, accessible…)" value="'+esc(r.note||'')+'"'+d+'>'
+    +(DATA.ro?'':'<button type="button" class="xt-x" aria-label="Remove" title="Remove">✕</button>')+'</div>';}
+function renderRooms(){ var list=((DATA.hotel&&DATA.hotel.content)||{}).rooms||[]; $('rmList').innerHTML=list.map(rmRowHtml).join(''); $('rmAdd').style.display=DATA.ro?'none':''; }
+$('rmAdd').onclick=function(){ if($('rmList').querySelectorAll('.rm-row').length>=20){toast('Up to 20 room types.','err');return;}
+  $('rmList').insertAdjacentHTML('beforeend',rmRowHtml({})); var ins=$('rmList').querySelectorAll('.rm-name'); ins[ins.length-1].focus(); };
+$('rmList').addEventListener('click',function(e){var x=e.target.closest('.xt-x'); if(x)x.closest('.rm-row').remove();});
+function collectRooms(){ var out=[]; $('rmList').querySelectorAll('.rm-row').forEach(function(r){
+  var n=r.querySelector('.rm-name').value.trim(); if(!n)return; var o={name:n};
+  var b=r.querySelector('.rm-b').value.trim(), g=parseInt(r.querySelector('.rm-g').value,10), z=r.querySelector('.rm-z').value.trim(), t=r.querySelector('.rm-n').value.trim();
+  if(b)o.beds=b; if(g>=1&&g<=12)o.guests=g; if(z)o.size=z; if(t)o.note=t; out.push(o); }); return out; }
+function saveRooms(){
+  return api('save_rooms',{rooms:collectRooms()},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the room types.');
+    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{rooms:r.j.rooms});
+  });
+}
+
+/* ---------- webhook for guest requests (content.webhook) ---------- */
+function renderWebhook(){
+  var w=((DATA.hotel&&DATA.hotel.content)||{}).webhook||null;
+  $('whUrl').value=(w&&w.url)||''; ['whUrl','whSave','whTest'].forEach(function(id){ $(id).disabled=!!DATA.ro; });
+  $('whTest').style.display=w&&w.url?'':'none';
+  $('whInfo').innerHTML=w&&w.secret?('<p class="muted" style="font-size:12.5px;margin:10px 0 0">Signing secret — check <code>X-Shou-Signature</code> = <code>sha256=</code>HMAC-SHA256 of <code>&lt;X-Shou-Timestamp&gt;.&lt;raw body&gt;</code> with it:</p><div class="wh-box">'+esc(w.secret)+'</div>'
+    +'<p class="muted" style="font-size:12.5px;margin:10px 0 0">Body (events <code>guest_request.created</code>, <code>arrival.details</code>, <code>test</code>):</p><div class="wh-box">{"event":"guest_request.created","sent_at":"…","hotel":{"id":…,"name":"…","slug":"…"},\n "data":{"id":"…","kind":"late_checkout","room":"101","guest_name":"…","contact":"…","wanted":"14:00","note":"…","lang":"en","created_at":"…"}}</div>'):'';
+}
+$('whSave').onclick=function(){
+  var b=$('whSave'); b.disabled=true; clearMsg($('whMsg'));
+  api('save_webhook',{url:$('whUrl').value.trim()},true).then(function(r){
+    b.disabled=false;
+    if(!r.ok||!r.j||!r.j.ok)return msg($('whMsg'),(r.j&&r.j.error)||'Could not save the webhook.','err');
+    var c=Object.assign({},DATA.hotel.content||{}); if(r.j.webhook)c.webhook=r.j.webhook; else delete c.webhook; DATA.hotel.content=c;
+    renderWebhook(); msg($('whMsg'),r.j.webhook?'Saved — new requests are sent there too.':'Webhook removed.','ok');
+  });
+};
+$('whTest').onclick=function(){
+  var b=$('whTest'); b.disabled=true; clearMsg($('whMsg'));
+  api('webhook_test',{},true).then(function(r){
+    b.disabled=false;
+    if(!r.ok||!r.j||!r.j.ok)return msg($('whMsg'),(r.j&&r.j.error)||'Could not send the test.','err');
+    if(r.j.sent)msg($('whMsg'),'Test delivered (HTTP '+r.j.status+').','ok');
+    else msg($('whMsg'),'Not delivered'+(r.j.status?' (HTTP '+r.j.status+')':'')+(r.j.error?': '+r.j.error:'')+'.','err');
+  });
+};
+
+function saveInfo(){
+  return api('save_info',{info:collectInfo()},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the “At the hotel” card.');
+    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{info:r.j.info});
+    var n=Object.keys(r.j.info||{}).length; $('inSub').textContent=n?(n+' item'+(n===1?'':'s')+' on your page'):'Wi-Fi, breakfast, check-out, parking…';
+  });
+}
+
+/* ---------- guest page usage (hotel_events + apt_questions; counts only) ---------- */
+var _usDays=7;
+function usDelta(v){ if(v==null)return ''; return '<div class="us-d '+(v>=0?'up':'down')+'">'+(v>=0?'+':'')+v+'% vs before</div>'; }
+function renderUsage(j){
+  if(j.missing){ $('usBody').innerHTML='<div class="empty">Usage numbers start once we switch them on for your page.</div>'; return; }
+  var u=j.usage||{}, t=u.taps||{}, ch=j.change||{};
+  var tile=function(n,l,dl){return '<div class="us-tile"><div class="us-n">'+(n||0)+'</div><div class="us-l">'+esc(l)+'</div>'+(dl||'')+'</div>';};
+  var max=Math.max.apply(null,(u.byDay||[]).map(function(d){return d.opens;}).concat([1]));
+  var bars=(u.byDay||[]).map(function(d){return '<span title="'+esc(d.date)+': '+d.opens+'" style="height:'+Math.max(2,Math.round(d.opens/max*100))+'%"></span>';}).join('');
+  $('usSub').textContent='Last '+(u.days||_usDays)+' days · counts only, never who your guests are';
+  $('usBody').innerHTML='<div class="us-tiles">'
+    +tile(u.opens,'page opens',usDelta(ch.opens))+tile(u.questions,'questions asked',usDelta(ch.questions))
+    +tile((t.picks||0)+(t.events||0),'taps on picks & events')+tile(t.book,'“Book a room” taps')+tile(u.requests,'requests to reception')
+    +'</div>'+(u.opens?'<div class="muted" style="font-size:12px">Page opens per day</div><div class="us-bars">'+bars+'</div>'
+      :'<div class="empty">No page opens yet in this period. Print the QR card and leave it in the rooms.</div>');
+  $('usDigest').checked=j.weekly_digest!==false;
+  $('usDigest').disabled=!!DATA.ro;
+}
+function loadUsage(){
+  api('usage',{days:_usDays},true).then(function(r){
+    if(r.ok&&r.j&&r.j.ok)renderUsage(r.j); else $('usBody').innerHTML='<div class="empty">Could not load usage numbers.</div>';
+  });
+}
+$('usSeg').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return;
+  _usDays=+b.getAttribute('data-d'); document.querySelectorAll('#usSeg button').forEach(function(x){x.classList.toggle('on',x===b);}); loadUsage();});
+$('usDigest').onchange=function(){ var on=this.checked;
+  api('save_digest',{on:on},true).then(function(r){ if(r.ok&&r.j&&r.j.ok)toast(on?'Weekly email on':'Weekly email off','ok'); else { $('usDigest').checked=!on; toast((r.j&&r.j.error)||'Could not save.','err'); } }); };
+
+/* ---------- BEFORE ARRIVAL (theshou P3.4): send the guest page to a guest ---------- */
+var _pa=[];
+function paISO(d){ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function afterLoad(){
+  var a=((DATA.hotel&&DATA.hotel.content)||{}).after||{};
+  $('afOn').checked=a.on!==false; $('afReview').value=a.reviewUrl||'';
+  $('afOn').disabled=$('afReview').disabled=!!DATA.ro;
+  var bd=((DATA.hotel&&DATA.hotel.content)||{}).bookDirect||{};
+  $('bdUrl').value=bd.url||''; $('bdCode').value=bd.code||''; $('bdNote').value=bd.note||'';
+  $('bdUrl').disabled=$('bdCode').disabled=$('bdNote').disabled=!!DATA.ro;
+}
+function collectBookDirect(){
+  var u=$('bdUrl').value.trim(), c=$('bdCode').value.trim(), n=$('bdNote').value.trim();
+  if(!u&&!c&&!n)return null;
+  return Object.assign({url:u},c?{code:c}:{},n?{note:n}:{});
+}
+function saveAfter(){
+  var url=$('afReview').value.trim();
+  if(url&&!/^https?:\/\//i.test(url))return Promise.reject(new Error('The review link must start with https://'));
+  var bd=collectBookDirect();
+  if(bd&&!/^https:\/\/\S+\.\S+/i.test(bd.url))return Promise.reject(new Error('Your booking link must be a full https:// address.'));
+  return api('save_after',{on:$('afOn').checked,reviewUrl:url,bookDirect:bd},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the after-stay settings.');
+    var c=Object.assign({},DATA.hotel.content||{},{after:r.j.after});
+    if(r.j.bookDirect)c.bookDirect=r.j.bookDirect; else delete c.bookDirect;
+    DATA.hotel.content=c;
+  });
+}
+function paInit(){
+  afterLoad();
+  var now=new Date(), wk=new Date(now.getTime()+7*864e5);
+  $('paArrival').min=paISO(now); if(!$('paArrival').value)$('paArrival').value=paISO(wk); $('paDeparture').min=$('paArrival').value;
+  var ro=!!DATA.ro; ['paName','paLang','paArrival','paDeparture','paEmail','paWhen','paConsent','paSend','paCopy'].forEach(function(id){ $(id).disabled=ro; });
+  paWhenLabel(); loadPrearr();
+}
+function paWhenLabel(){ $('paSend').textContent=$('paWhen').value==='now'?'Send now':'Schedule email'; }
+$('paWhen').onchange=paWhenLabel;
+$('paArrival').onchange=function(){ var a=$('paArrival').value; $('paDeparture').min=a||''; if(a&&$('paDeparture').value&&$('paDeparture').value<=a)$('paDeparture').value=''; };
+$('paCopy').onclick=function(){
+  var b=$('paCopy'); b.disabled=true; clearMsg($('paMsg'));
+  api('prearr_text',{lang:$('paLang').value,guestName:$('paName').value.trim(),arrival:$('paArrival').value},true).then(function(r){
+    b.disabled=false;
+    if(!r.ok||!r.j||!r.j.ok)return msg($('paMsg'),(r.j&&r.j.error)||'Could not build the message.','err');
+    var ta=$('paText'); ta.value=r.j.text; ta.hidden=false;
+    var done=function(){ msg($('paMsg'),'Copied — paste it into your message to the guest.','ok'); };
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(r.j.text).then(done,function(){ ta.select(); });
+    else { ta.select(); try{document.execCommand('copy');done();}catch(e){} }
+  });
+};
+$('paSend').onclick=function(){
+  var email=$('paEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return msg($('paMsg'),'Enter the guest’s email address.','err');
+  if(!$('paArrival').value)return msg($('paMsg'),'Choose the arrival date.','err');
+  if($('paDeparture').value&&$('paDeparture').value<=$('paArrival').value)return msg($('paMsg'),'The departure must be after the arrival.','err');
+  if(!$('paConsent').checked)return msg($('paMsg'),'Confirm that your guest agreed to receive this email.','err');
+  var b=$('paSend'); b.disabled=true; clearMsg($('paMsg'));
+  api('prearr_create',{lang:$('paLang').value,guestName:$('paName').value.trim(),guestEmail:email,arrival:$('paArrival').value,
+    departure:$('paDeparture').value||undefined,when:$('paWhen').value,consent:true},true).then(function(r){
+    b.disabled=false;
+    if(!r.ok||!r.j||!r.j.ok)return msg($('paMsg'),(r.j&&r.j.error)||'Could not save — please try again.','err');
+    if(r.j.sent===false)msg($('paMsg'),'Saved, but the email could not be sent — please try again later.','err');
+    else msg($('paMsg'),r.j.sent?'Sent.':'Scheduled for '+rqDay(r.j.sendOn)+'.','ok');
+    $('paEmail').value=''; $('paName').value=''; $('paDeparture').value=''; $('paConsent').checked=false; $('paText').hidden=true;
+    loadPrearr();
+  });
+};
+function rqDay(d){ try{return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}catch(e){return d;} }
+function loadPrearr(){ api('prearr_list',{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){ _pa=r.j.items||[]; renderPrearr(r.j.missing); } }); }
+function renderPrearr(missing){
+  if(missing){ $('paList').innerHTML='<p class="muted" style="font-size:13px">Not switched on yet — we’re enabling it for your hotel.</p>'; return; }
+  var up=_pa.filter(function(p){return p.status!=='canceled';});
+  $('paSub').textContent=up.length?(up.length+' upcoming guest'+(up.length===1?'':'s')):'Send your guest page before they arrive';
+  if(!_pa.length){ $('paList').innerHTML='<p class="muted" style="font-size:13px">No guests yet.</p>'; return; }
+  $('paList').innerHTML=_pa.map(function(p){
+    var st=p.status||'scheduled', stTxt=st==='scheduled'?'Email on '+rqDay(p.send_on):st==='sent'?'Email sent':st==='failed'?'Not delivered':'Canceled';
+    var d=p.details||null;
+    var fb=p.feedback||null, after=[];
+    if(p.after_status==='sent')after.push('Thank-you sent'); else if(st==='sent'&&!p.departure_date&&('after_status' in p))after.push('No departure date — no thank-you email');
+    if(p.review_clicked_at)after.push('Review link opened');
+    var fbTxt=fb?('💬 '+(fb.rating?'★'.repeat(fb.rating)+'☆'.repeat(5-fb.rating)+' ':'')+(fb.text||'')):'';
+    var det=d?('🕓 Arrives at '+(d.arrival_time||'')+(d.guests?' · '+d.guests+' guests':'')+(d.departure?' · leaves '+rqDay(d.departure):'')+(d.requests?'\n'+d.requests:'')+(d.contact?'\n'+d.contact:'')):(st==='sent'?'No arrival time yet.':'');
+    return '<div class="rq-card'+(st==='canceled'?' rq-done':'')+'"><div class="rq-h"><span class="rq-k">'+esc(p.guest_name||p.guest_email)+'</span>'
+      +'<span class="rq-room">'+esc(String(p.guest_lang||'').toUpperCase())+'</span>'
+      +'<span class="rq-when">'+esc(rqDay(p.arrival_date))+(p.departure_date?' → '+esc(rqDay(p.departure_date)):'')+'</span></div>'
+      +'<div class="rq-b">'+esc(p.guest_email)+(det?'\n'+esc(det):'')+(fbTxt?'\n'+esc(fbTxt):'')+'</div>'
+      +'<div class="rq-f"><span class="rq-st '+(st==='sent'?'done':st==='scheduled'?'confirmed':st==='failed'?'new':'declined')+'">'+esc(stTxt)+'</span>'
+      +(after.length?'<span class="muted" style="font-size:12.5px">'+esc(after.join(' · '))+'</span>':'')
+      +(st==='scheduled'&&!DATA.ro?'<button class="rq-a" onclick="cancelPrearr(\''+esc(p.id)+'\')">Cancel</button>':'')+'</div></div>';
+  }).join('');
+}
+function cancelPrearr(id){ if(!confirm('Cancel this email?'))return; api('prearr_cancel',{id:id},true).then(function(){ loadPrearr(); }); }
+
+/* ---------- hotel ---------- */
+function renderHotel(){
+  const h=DATA.hotel||{};
+  $('hName').textContent=h.name||'—';
+  $('hSub').textContent=h.city||'';
+  const rows=[];
+  if(h.city)rows.push(['City',esc(h.city)]);
+  if(h.website)rows.push(['Website','<a href="'+esc(h.website)+'" target="_blank" rel="noopener" style="color:var(--cyan)">'+esc(h.website)+'</a>']);
+  if(h.portal_slug)rows.push(['Guest page','<a href="/hotels/'+esc(h.portal_slug)+'" target="_blank" rel="noopener" style="color:var(--cyan);word-break:break-all">theshou.com/hotels/'+esc(h.portal_slug)+' ↗</a>']);
+  const cs=(h.contacts||[]).filter(function(c){return c&&(c.name||c.email);});
+  if(cs.length)rows.push(['Contacts',cs.map(function(c){return esc(c.name||'')+(c.email?' <span class="muted">&lt;'+esc(c.email)+'&gt;</span>':'');}).join('<br>')]);
+  $('hInfo').innerHTML=rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join('');
+}
+
+/* ---------- guest page / QR ---------- */
+function renderQr(){
+  const h=DATA.hotel||{};
+  if(!h.portal_slug){document.getElementById('qrCard').style.display='none';return;}
+  const url='https://theshou.com/hotels/'+h.portal_slug;
+  // ecc=H keeps it scannable once printed, folded or scuffed.
+  const qr='https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&ecc=H&color=15101b&data='+encodeURIComponent(url);
+  $('qrImg').src=qr;
+  $('qrUrl').textContent='theshou.com/hotels/'+h.portal_slug;
+  $('qrUrl').href=url;
+  $('viewLive').href=url;
+  $('qrDl').href=qr;
+  $('qrDl').setAttribute('download',h.portal_slug+'-shou-qr.png');
+  $('flyerBtn').href='/hotels/flyer?slug='+encodeURIComponent(h.portal_slug)+'&name='+encodeURIComponent(h.name||'');
+  document.getElementById('qrCard').style.display='';
+}
+
+/* ---------- your hotels (groups) ---------- */
+let GROUP=[];
+const GRP_PARTS=[['look','Look, voice & logo'],['services','Guest requests'],['extras','Extras'],['info','“At the hotel” facts'],['afterstay','After-stay email on/off'],['bookdirect','Book-direct link']];
+async function loadGroup(){
+  const card=$('groupCard'); if(!card)return;
+  if(DATA.admin){card.style.display='none';return;}
+  const r=await api('my_hotels',{},true);
+  GROUP=(r.ok&&r.j&&r.j.hotels)||[];
+  card.style.display='';
+  $('grpSub').textContent=GROUP.length>1?(GROUP.length+' hotels'):'';
+  const ST={trialing:'Free trial',active:'Active',past_due:'Payment due',canceled:'Cancelled',mandate_pending:'Setup pending',none:'Not started'};
+  $('grpList').innerHTML=GROUP.length>1?GROUP.map(function(h){
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)">'
+      +'<div style="flex:1;min-width:0"><b>'+esc(h.name)+'</b>'+(h.current?' <span class="muted" style="font-size:12px">· open now</span>':'')
+      +'<div class="muted" style="font-size:12.5px">'+esc([h.city,ST[h.billing_status]||h.billing_status].filter(Boolean).join(' · '))+'</div></div>'
+      +(h.current?'':'<button class="btn btn-ghost btn-sm" data-open="'+h.id+'">Open</button>')+'</div>';
+  }).join(''):'<p class="muted" style="font-size:13.5px;margin:0">Run more than one hotel? Add them here and switch between them in one click.</p>';
+  document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){openHotel(parseInt(b.getAttribute('data-open'),10));};});
+  const others=GROUP.filter(function(h){return !h.current;});
+  $('grpCopy').style.display=others.length?'':'none';
+  $('grpParts').innerHTML=GRP_PARTS.map(function(p){return '<label><input type="checkbox" value="'+p[0]+'"> '+esc(p[1])+'</label>';}).join('');
+  $('grpTargets').innerHTML=others.map(function(h){return '<label><input type="checkbox" value="'+h.id+'"> '+esc(h.name)+'</label>';}).join('');
+}
+async function openHotel(id){
+  const r=await api('switch_hotel',{hotelId:id},true);
+  if(!r.ok||!r.j||!r.j.token)return msg($('grpMsg'),(r.j&&r.j.error)||'Could not open that hotel.','err');
+  token=r.j.token; try{localStorage.setItem('shou_hotel_sess',token);}catch(e){}
+  location.href=location.pathname;
+}
+$('grpCopyBtn').onclick=async function(){
+  const parts=[].map.call(document.querySelectorAll('#grpParts input:checked'),function(x){return x.value;});
+  const ids=[].map.call(document.querySelectorAll('#grpTargets input:checked'),function(x){return parseInt(x.value,10);});
+  if(!parts.length||!ids.length)return msg($('grpMsg'),'Choose what to copy and to which hotels.','err');
+  const names=GROUP.filter(function(h){return ids.indexOf(h.id)>=0;}).map(function(h){return h.name;}).join(', ');
+  if(!confirm('Copy '+parts.length+' setting'+(parts.length>1?'s':'')+' to '+names+'? Their pages change straight away.'))return;
+  const b=this; b.disabled=true;
+  const r=await api('copy_to',{parts:parts,targetIds:ids},true);
+  b.disabled=false;
+  if(!r.ok||!r.j||!r.j.ok)return msg($('grpMsg'),(r.j&&r.j.error)||'Could not copy.','err');
+  msg($('grpMsg'),r.j.updated.length?('Copied to '+r.j.updated.length+' hotel'+(r.j.updated.length>1?'s':'')+'.'):'Nothing to change — they already match.','ok');
+};
+$('ga_go').onclick=async function(){
+  const b=this; b.disabled=true;
+  const r=await api('add_hotel',{hotelName:$('ga_name').value.trim(),city:$('ga_city').value.trim(),rooms:$('ga_rooms').value.trim(),website:$('ga_web').value.trim()},true);
+  b.disabled=false;
+  if(!r.ok||!r.j||!r.j.token)return msg($('grpMsg'),(r.j&&r.j.error)||'Could not add the hotel.','err');
+  token=r.j.token; try{localStorage.setItem('shou_hotel_sess',token);}catch(e){}
+  location.href=location.pathname;     // opens the new hotel's (empty) dashboard with the quick setup
+};
+
+/* ---------- quick setup from the website (site_setup) ---------- */
+// Shown while the page is still empty (no photo, no recommendations, no "At the hotel"
+// facts). The draft goes INTO the normal editors; the manager reviews and presses Save.
+let SU_DRAFT=null;
+function pageIsEmpty(){
+  const c=(DATA.hotel&&DATA.hotel.content)||{}, b=(DATA.hotel&&DATA.hotel.branding)||{};
+  const picks=c.picks||{}, nPicks=Object.keys(picks).reduce(function(a,k){return a+((picks[k]||[]).length);},0);
+  return !b.photo && !nPicks && !Object.keys(c.info||{}).length;
+}
+function renderSetupCard(){
+  const card=$('setupCard'); if(!card)return;
+  card.style.display=(!DATA.ro&&pageIsEmpty())?'':'none';
+  $('su_web').value=(DATA.hotel&&DATA.hotel.website)||'';
+}
+$('su_go').onclick=async function(){
+  const b=this; b.disabled=true; const old=b.textContent; b.textContent='Reading…';
+  clearMsg($('su_msg')); $('su_out').innerHTML='';
+  const r=await api('site_setup',{website:$('su_web').value.trim()},true);
+  b.disabled=false; b.textContent=old;
+  if(!r.ok||!r.j)return msg($('su_msg'),(r.j&&r.j.error)||'Could not read your website.','err');
+  if(!r.j.ok)return msg($('su_msg'),r.j.message||'Could not read your website.','err');
+  SU_DRAFT=r.j.draft||{};
+  const d=SU_DRAFT, site=r.j.site||{}, info=d.info||{};
+  const infoKeys=Object.keys(info);
+  const IL={wifi:'Wi-Fi',checkin:'Check-in',checkout:'Check-out',breakfast:'Breakfast',reception:'Reception',restaurant:'Restaurant',bar:'Bar',roomservice:'Room service',parking:'Parking',luggage:'Luggage',spa:'Spa / wellness',pool:'Pool',gym:'Gym',pets:'Pets',accessibility:'Accessibility'};
+  const row=function(id,label,detail,on){return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)">'
+    +'<input type="checkbox" id="'+id+'"'+(on?' checked':'')+' style="margin-top:3px"><span><b>'+esc(label)+'</b><br><span class="muted" style="font-size:13px">'+detail+'</span></span></label>';};
+  let h='';
+  if(d.photos&&d.photos.length) h+=row('su_photo','Cover photo','<img src="'+esc(d.photos[0])+'" alt="" style="margin-top:6px;max-width:220px;max-height:120px;border-radius:8px;object-fit:cover;display:block">',true);
+  if(d.logos&&d.logos.length) h+=row('su_logo','Logo','<img src="'+esc(d.logos[0])+'" alt="" style="margin-top:6px;max-width:90px;max-height:60px;object-fit:contain;display:block;background:#fff">',true);
+  if(infoKeys.length) h+=row('su_info','“At the hotel” facts',esc(infoKeys.map(function(k){var v=info[k];return (IL[k]||k)+': '+(typeof v==='object'?(v.note||''):v);}).join(' · ')),true);
+  if(d.lat!=null&&d.lng!=null) h+=row('su_pin','Address and map pin',esc(d.address||'Location found on your website')+' — and we suggest places nearby',true);
+  if(site.rooms&&DATA.billing&&DATA.billing.rooms&&site.rooms!==DATA.billing.rooms)
+    h+='<p class="muted" style="font-size:12.5px;margin:8px 0 0">Your website mentions '+esc(String(site.rooms))+' rooms; your account says '+esc(String(DATA.billing.rooms))+'. Change it under Subscription if needed.</p>';
+  if(!h){ return msg($('su_msg'),'We read your website but found nothing we could use automatically — please fill in the sections below.','err'); }
+  $('su_out').innerHTML=h+'<button class="btn btn-primary btn-sm" id="su_apply" style="margin-top:12px">Put these on my page</button>';
+  $('su_apply').onclick=applySiteDraft;
+};
+function applySiteDraft(){
+  const d=SU_DRAFT||{}, on=function(id){const x=$(id);return !!(x&&x.checked);};
+  const done=[];
+  if(on('su_photo')&&d.photos&&d.photos[0]){ $('f_photo').value=d.photos[0]; done.push('photo'); }
+  if(on('su_logo')&&d.logos&&d.logos[0]){ logoSel=d.logos[0]; if(logoUploaded.indexOf(logoSel)<0)logoUploaded.unshift(logoSel); renderLogo(); done.push('logo'); }
+  if(on('su_info')&&d.info){
+    // Fill only fields that are empty in the editor — never overwrite what's typed.
+    const cur=collectInfo(), merged=Object.assign({},d.info,cur);
+    if(d.info.wifi&&cur.wifi)merged.wifi=Object.assign({},d.info.wifi,cur.wifi);
+    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{info:merged}); renderInfoCard(); done.push('hotel facts');
+  }
+  if(on('su_pin')&&d.lat!=null&&d.lng!=null){
+    addrLat=d.lat; addrLng=d.lng; if(d.address)$('p_address').value=d.address; renderMap(); done.push('map pin');
+    $('suggestBtn').click();     // nearby suggestions, merged like the button does
+  }
+  $('su_out').innerHTML='';
+  msg($('su_msg'),done.length?('Added: '+done.join(', ')+'. Check each section below, then press Save at the top.'):'Nothing selected.',done.length?'ok':'err');
+}
+
+/* ---------- legal / billing details ---------- */
+// Mandatory before checkout: the first invoice is issued automatically on
+// payment, and an invoice made out to the wrong entity cannot be re-addressed.
+function vatNoteFor(cc,vat,verified){
+  $('lg-vatnote').textContent=cc==='GB'?'UK company: optional — leave blank if not VAT-registered. No Belgian VAT is charged.'
+    :(cc&&cc!=='BE'&&vat)?(verified?'✓ Confirmed in the EU VAT register (VIES)':'Checked in the EU VAT register (VIES) when you save'):'';
+}
+function renderLegal(){
+  const L=DATA.legal||{};
+  $('lg-name').value=L.name||''; $('lg-addr').value=L.address||'';
+  $('lg-vat').value=L.vat||'';   $('lg-email').value=L.email||'';
+  $('lg-country').value=L.country||'BE';
+  // A VAT number outside Belgium is checked in the EU's VIES register when saved; a UK
+  // company's VAT number is optional (no Belgian VAT, backend vat.js outside_eu_b2b).
+  vatNoteFor(L.country,L.vat,L.vat_verified);
+  $('lg-country').onchange=function(){vatNoteFor(this.value,$('lg-vat').value,false);};
+  const card=document.getElementById('legalCard');
+  card.querySelector('.legal-warn')?.remove();
+  if(!L.complete){
+    const w=document.createElement('div');
+    w.className='legal-warn';
+    w.innerHTML='<b>Needed before you can activate.</b> We cannot issue a valid VAT invoice without your legal name, registered address and VAT number.';
+    card.querySelector('.sec-head').after(w);
+  }
+  $('legalSub').textContent=L.complete?'On file':'Incomplete';
+  if(DATA.ro){   // content read-only for an admin viewing a real customer
+    ['lg-name','lg-addr','lg-vat','lg-email','lg-country'].forEach(id=>$(id).disabled=true);
+    $('lgSave').disabled=true;
+  }
+}
+document.getElementById('lgSave').onclick=async function(){
+  const btn=this, box=$('lgMsg');
+  btn.disabled=true; const old=btn.textContent; btn.textContent='Saving…';
+  const r=await api('save_legal',{name:$('lg-name').value,address:$('lg-addr').value,
+                                  vat:$('lg-vat').value,email:$('lg-email').value,country:$('lg-country').value},true);
+  btn.disabled=false; btn.textContent=old;
+  if(!r.ok||!r.j||!r.j.ok) return msg(box,(r.j&&r.j.error)||'Could not save.','err');
+  DATA.legal=r.j.legal||DATA.legal;
+  DATA.billing=DATA.billing||{};
+  if(r.j.vat){DATA.billing.vat_rate=r.j.vat.rate;DATA.billing.reverse_charge=r.j.vat.reverse_charge;DATA.billing.vat_code=r.j.vat.code;}
+  if(r.j.checkout_method)DATA.billing.checkout_method=r.j.checkout_method;
+  DATA.billing.vat=DATA.legal.vat; DATA.billing.address=DATA.legal.address;
+  msg(box,'Saved. Your invoices will use these details.','ok');
+  renderLegal(); renderBilling();            // may unlock the activation button
+};
+
+/* ---------- subscription ---------- */
+// Room bands (build#theshou/91): prices live in shou-backend api/_shared/hotel-pricing.js,
+// read from GET /api/hotel-portal?pricing=1; this list is only the fallback.
+let HP_BANDS=[{key:'r20',label:'Up to 20 rooms',price_cents:4900,fair_use_max:500},{key:'r60',label:'21–60 rooms',price_cents:7900,fair_use_max:1200},
+  {key:'r150',label:'61–150 rooms',price_cents:9900,fair_use_max:3000},{key:'r300',label:'151–300 rooms',price_cents:14900,fair_use_max:6000}];
+fetch(API+'?pricing=1').then(r=>r.json()).then(j=>{if(j&&j.pricing&&Array.isArray(j.pricing.bands)&&j.pricing.bands.length){HP_BANDS=j.pricing.bands;if(DATA&&DATA.billing)renderBilling();}}).catch(()=>{});
+function bandLabel(b){return b.band_label||((HP_BANDS.find(x=>x.key===b.plan)||{}).label)||'';}
+function statusPill(s){
+  const map={active:['active','Active'],trialing:['trial','Trial'],past_due:['bad','Payment due'],
+             canceled:['bad','Canceled'],mandate_pending:['trial','Setup pending'],none:['none','Not set up']};
+  const m=map[s]||map.none;
+  return '<span class="pill '+m[0]+'">'+m[1]+'</span>';
+}
+function fmtDate(d){if(!d)return '—';try{return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){return d;}}
+// Subscription — fully self-service (2026-11-24): start the 14-day free trial
+// (monthly or yearly), see its dates, change the room count, cancel. Figures come
+// from the account (DATA.billing.terms = our CRM terms or the room band's price).
+let BILL_IV='month';
+function renderBilling(){
+  const b=DATA.billing||{};
+  const legalOk=!!(DATA.legal&&DATA.legal.complete);
+  const vat=(b.vat_rate!=null?b.vat_rate:21), YM=b.year_months||10;
+  // 0% = reverse charge (EU business outside Belgium) or a UK business (vat_code
+  // 'outside_eu_b2b': no Belgian VAT, never "reverse charge"): amounts are excl. VAT.
+  const UK=b.vat_code==='outside_eu_b2b';
+  const VATW=vat===0?(UK?'excl. VAT (no Belgian VAT — outside Belgium)':'excl. VAT (reverse charge)'):'incl. VAT';
+  // Outside Belgium the €1 setup is paid by card in EUR (backend checkout-payment.js).
+  const CARD=b.checkout_method==='creditcard';
+  const gross=c=>((c*(1+vat/100))/100).toFixed(2).replace('.',',');
+  const terms=b.terms||null;
+  const iv=(b.status&&['trialing','active','past_due','mandate_pending'].indexOf(b.status)>=0)?(b.interval||'month'):BILL_IV;
+  const per=iv==='year'?'year':'month';
+  const periodNet=terms?(iv==='year'?terms.monthly_cents*YM:terms.monthly_cents):0;
+  const running=['trialing','active','past_due'].indexOf(b.status)>=0;
+  $('billStatus').innerHTML=statusPill(b.status);
+  const rows=[];
+  rows.push(['Plan',bandLabel(b)?esc(bandLabel(b)):'—']);
+  rows.push(['Rooms',(b.rooms?String(b.rooms):'—')+' <a href="#" id="roomsEdit" style="color:var(--pink);font-weight:600;text-decoration:none;margin-left:6px">Change</a>']);
+  if(terms)rows.push(['Price','€ '+eur(periodNet)+' / '+per+' <span class="muted">'+(vat===0?(UK?'excl. VAT — no Belgian VAT (outside Belgium)':'excl. VAT — reverse charge'):'+ VAT '+vat+'%')+'</span>']);
+  if(b.fair_use&&b.rooms){
+    // This month's AI answers vs the band's fair use (backend hotel-fair-use.js). Past it the
+    // concierge keeps answering; we contact the hotel before anything is charged.
+    const fu=Number(b.fair_use).toLocaleString('en-GB');
+    if(b.answers_month!=null){
+      const over=b.answers_month>b.fair_use;
+      rows.push(['AI answers this month',Number(b.answers_month).toLocaleString('en-GB')+' of '+fu+' included'
+        +(over?' <span class="muted">— over: we will contact you before anything is charged</span>':'')]);
+    } else rows.push(['AI answers included',fu+' a month']);
+  }
+  if(b.status==='trialing'&&b.trial_ends_at)rows.push(['Free trial until',fmtDate(b.trial_ends_at)]);
+  if(b.current_period_end&&b.status!=='trialing')rows.push([b.status==='canceled'?'Page live until':'Next charge',fmtDate(b.current_period_end)]);
+  if(b.vat)rows.push(['VAT number',esc(b.vat)]);
+  if(b.address)rows.push(['Billing address',esc(b.address)]);
+  $('billInfo').innerHTML=rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join('');
+  const re=$('roomsEdit'); if(re)re.onclick=function(e){e.preventDefault();changeRooms();};
+  const pa=$('planActions'), pn=$('planNote');
+  if(pa)pa.style.display=running?'':'none';
+  if(pn)pn.style.display=running?'':'none';
+  const banner=(b.self_signup&&!b.page_live)
+    ?'<div style="font-size:13.5px;margin-bottom:12px;background:#fff4e0;border:1px solid rgba(165,115,26,.25);border-radius:10px;padding:10px 12px;color:#7a5512">Your guest page is private until you start the free trial. You can already set it up and preview it.</div>':'';
+
+  if(running){
+    const firstCharge=b.status==='trialing'?(b.trial_ends_at||b.current_period_end):b.current_period_end;
+    $('plans').innerHTML=banner+'<div style="border:1px solid rgba(14,154,141,.45);background:rgba(14,154,141,.05);border-radius:14px;padding:16px 18px">'
+      +'<div style="font-family:Fraunces,serif;font-weight:600;font-size:17px">'
+      +(b.status==='trialing'?'🎁 Free trial running':(b.status==='past_due'?'Payment due — Mollie will retry':'Subscription active'))+'</div>'
+      +'<div style="font-size:14px;margin-top:4px">'+esc(bandLabel(b)||'')+' · billed '+(iv==='year'?'yearly':'monthly')
+      +(terms?' · € '+gross(periodNet)+' / '+per+' '+VATW:'')+'</div>'
+      +(firstCharge?'<div class="muted" style="font-size:13px;margin-top:4px">'+(b.status==='trialing'?'First charge on ':'Next charge on ')+fmtDate(firstCharge)
+        +(b.status==='trialing'?' — cancel before then and you pay nothing.':'.')+'</div>':'')
+      +'</div>';
+    return;
+  }
+  if(!terms){
+    $('plans').innerHTML=banner+'<div class="muted" style="font-size:13.5px;line-height:1.6">'
+      +(b.band==='quote'
+        ? 'For a hotel of more than 300 rooms we make you a quote — write to <a href="mailto:hotels@shou.be">hotels@shou.be</a>.'
+        : 'Set your number of rooms to see your price and start the free trial. <a href="#" id="roomsEdit2" style="color:var(--pink);font-weight:600">Set rooms →</a>')
+      +'</div>';
+    const r2=$('roomsEdit2'); if(r2)r2.onclick=function(e){e.preventDefault();changeRooms();};
+    return;
+  }
+  // Not running (none / mandate_pending / canceled): start the trial or the subscription.
+  const trialEnd=new Date(Date.now()+(b.trial_days||14)*864e5);
+  const mGross=gross(terms.monthly_cents), yGross=gross(terms.monthly_cents*YM);
+  const freeTrial=!b.trialed;
+  $('plans').innerHTML=banner+'<div style="border:1px solid rgba(14,154,141,.45);background:rgba(14,154,141,.05);border-radius:14px;padding:16px 18px">'
+    +'<div style="font-family:Fraunces,serif;font-weight:600;font-size:17px">'+(freeTrial?'Start your 14-day free trial':'Restart your subscription')+' — '+esc(bandLabel(b)||'')+'</div>'
+    +'<div class="ivpick" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+    +'<label style="flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff"><input type="radio" name="billIv" value="month"'+(BILL_IV==='month'?' checked':'')+'> <b>Monthly</b><div class="muted" style="font-size:13px">€ '+mGross+' / month '+VATW+'</div></label>'
+    +'<label style="flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff"><input type="radio" name="billIv" value="year"'+(BILL_IV==='year'?' checked':'')+'> <b>Yearly</b> <span style="color:var(--pink);font-weight:700;font-size:12px">'+(12-YM)+' months free</span><div class="muted" style="font-size:13px">€ '+yGross+' / year '+VATW+'</div></label>'
+    +'</div>'
+    +'<div class="muted" style="font-size:13px;margin-top:8px">'+(freeTrial
+        ?(CARD?'Nothing to pay today: a €1 check payment by card, in euros (EUR), saves your card for the subscription and is refunded straight away. First charge on <b>'
+              :'Nothing to pay today: a €1 check payment (Bancontact) sets up the direct debit and is refunded straight away. First charge on <b>')+fmtDate(trialEnd.toISOString())+'</b>; cancel here before then and you pay nothing.'
+        :'Your free trial was used before, so the first charge is today. Cancel any time.')+'</div>'
+    +(b.status==='mandate_pending'?'<div class="muted" style="font-size:13px;margin-top:6px">A checkout was started. If you closed the payment window, just start again.</div>':'')
+    +(legalOk
+      ? '<button class="btn btn-primary" id="startSub" style="margin-top:12px">'+(freeTrial?'Start free trial →':'Start subscription →')+'</button>'
+      : '<button class="btn btn-primary" id="startSub" style="margin-top:12px" disabled title="Complete your billing details first">'+(freeTrial?'Start free trial →':'Start subscription →')+'</button>'
+        +'<div style="font-size:13px;margin-top:8px"><a href="#legalCard" id="toLegal" style="color:var(--pink);font-weight:600;text-decoration:none">Complete your billing details first →</a></div>')
+    +'<div class="muted" style="font-size:12px;margin-top:8px" id="payNote">'+(CARD?'Secure payment via Mollie · card payments in euros (EUR) · cancel any time here.':'Secure payment via Mollie · SEPA direct debit after Bancontact · cancel any time here.')+'</div>'
+    +'</div>';
+  document.querySelectorAll('input[name="billIv"]').forEach(function(x){x.onchange=function(){BILL_IV=x.value;};});
+  const tl=$('toLegal');
+  if(tl) tl.onclick=e=>{e.preventDefault();
+    document.getElementById('legalCard').scrollIntoView({behavior:'smooth',block:'center'});
+    $('lg-name').focus();};
+  const sb=$('startSub');
+  if(sb && legalOk) sb.onclick=async function(){
+    const label=sb.textContent;
+    sb.disabled=true;sb.textContent='Opening checkout…';
+    const r=await api('start_checkout',{interval:BILL_IV},true);
+    if(!r.ok||!r.j||!r.j.checkoutUrl){
+      sb.disabled=false;sb.textContent=label;
+      return msg($('billMsg'),(r.j&&r.j.error)||'Could not open checkout.','err');
+    }
+    location.href=r.j.checkoutUrl;
+  };
+}
+async function changeRooms(){
+  const b=DATA.billing||{};
+  const n=prompt('How many rooms does your hotel have?',b.rooms||''); if(n===null)return;
+  const v=parseInt(n,10); if(!(v>=1))return msg($('billMsg'),'Please enter a number of rooms.','err');
+  const r=await api('set_rooms',{rooms:v},true);
+  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||'Could not save the number of rooms.','err');
+  msg($('billMsg'),'Saved: '+v+' rooms'+(r.j.band_label?' ('+r.j.band_label+')':'')+'.','ok');
+  await reloadBilling();
+}
+async function reloadBilling(){
+  const r=await api('me',{},true);
+  if(r.ok&&r.j){DATA.billing=r.j.billing||DATA.billing;DATA.legal=r.j.legal||DATA.legal;renderBilling();}
+}
+async function sendRequest(action,extra,btn,okText){
+  clearMsg($('billMsg'));
+  if(btn){btn.disabled=true;}
+  const r=await api(action,extra,true);
+  if(btn){btn.disabled=false;}
+  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||'Could not send that request.','err');
+  msg($('billMsg'),okText,'ok');
+}
+$('reqDown').onclick=function(){changeRooms();};
+$('reqCancel').onclick=async function(){
+  const b=DATA.billing||{};
+  const end=b.status==='trialing'?(b.trial_ends_at||b.current_period_end):b.current_period_end;
+  if(!confirm('Cancel your subscription? There are no further charges'+(end?', and your guest page stays live until '+fmtDate(end):'')+'.'))return;
+  const r=await api('cancel_subscription',{},true);
+  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||'Could not cancel.','err');
+  msg($('billMsg'),'Cancelled. No further charges'+(r.j.until?' — your page stays live until '+fmtDate(r.j.until):'')+'.','ok');
+  await reloadBilling();
+};
+
+/* ---------- invoices ---------- */
+function renderInvoices(){
+  const inv=(DATA.invoices||[]).filter(function(c){return c.status==='paid'||c.invoice_no;});
+  $('invSub').textContent=inv.length?(inv.length+(inv.length===1?' invoice':' invoices')):'';
+  if(!inv.length){$('invBody').innerHTML='<div class="empty">No invoices yet. They appear here once your first payment is collected.</div>';return;}
+  $('invBody').innerHTML='<table><thead><tr><th>Invoice</th><th>Date</th><th>Description</th><th class="num">Net</th><th class="num">VAT</th><th class="num">Total</th><th></th></tr></thead><tbody>'
+    +inv.map(function(c){
+      return '<tr><td>'+(c.invoice_no?esc(c.invoice_no):'<span class="muted">pending</span>')+'</td>'
+        +'<td>'+fmtDate(c.paid_at||c.created_at)+'</td>'
+        +'<td>'+(c.kind==='setup'?'Setup':'Subscription')+(c.status!=='paid'?' <span class="muted">('+esc(c.status)+')</span>':'')+'</td>'
+        +'<td class="num">€ '+eur(c.net_cents)+'</td>'
+        +'<td class="num">€ '+eur(c.vat_cents)+'</td>'
+        +'<td class="num"><b>€ '+eur(c.gross_cents)+'</b></td>'
+        // A PDF only exists once the charge carries an invoice number.
+        +'<td class="num">'+(c.invoice_no
+            ?'<a class="btn btn-ghost btn-sm" href="/hotels/invoice?id='+c.id+'" target="_blank" rel="noopener">PDF</a>'
+            :'<span class="muted" style="font-size:12.5px">—</span>')+'</td></tr>';
+    }).join('')+'</tbody></table>'
+    +'<p class="muted" style="font-size:12.5px;margin-top:10px">Need a PDF or a change of billing details? Reply to any shou email and we will sort it.</p>';
+}
+
+/* ---------- guest questions ---------- */
+const Q_LABEL={wifi:'Wi-Fi',checkin:'Check-in',checkout:'Check-out',heating:'Heating',laundry:'Laundry',
+  coffee:'Coffee',trash:'Trash',luggage:'Luggage',parking:'Parking',rules:'House rules',emergency:'Emergency',
+  supermarket:'Groceries',pharmacy:'Pharmacy',bakery:'Bakery',transport:'Transport',atm:'Cash / ATM',
+  attractions:'Things to do',taxi:'Taxi',dinner:'Dinner',breakfast:'Breakfast',bar:'Bars',events:'What is on',other:'Other',
+  reception:'Reception',roomservice:'Room service',spa:'Spa / wellness',pool:'Pool',gym:'Gym',pets:'Pets',accessibility:'Accessibility',restaurant:'Restaurant'};
+var LANG_L={en:'English',fr:'Français',nl:'Nederlands',de:'Deutsch',es:'Español',it:'Italiano',uk:'Українська'};
+var LANG_C={en:'#ff3d8b',fr:'#ff9b3d',nl:'#0e9a8d',de:'#9b5cff',es:'#3d7ea6',it:'#2f7d5b',uk:'#c9a227'};
+function renderQuestions(){
+  const q=DATA.questions||{};
+  const list=(q.intents||[]).slice(0,10);
+  const reset=DATA.admin?'<div style="margin-top:16px"><button type="button" id="qReset" class="btn btn-ghost btn-sm">Reset question stats</button></div>':'';
+  if(!list.length){$('qBody').innerHTML='<div class="empty">No guest questions logged yet. They appear here as guests use your page.</div>'+reset;wireQReset();return;}
+  const max=list[0].count||1;
+  const gaps=(q.intents||[]).filter(function(e){return e.unanswered>0;}).slice(0,4);
+  const bars='<div class="muted" style="font-size:13px;margin-bottom:8px">'+q.total+' question'+(q.total===1?'':'s')+' in the last 30 days</div>'
+    +list.map(function(e){
+      return '<div class="qrow"><span class="lbl">'+esc(Q_LABEL[e.intent]||e.intent)+'</span>'
+        +'<div class="qbar"><div class="qfill" style="width:'+Math.round(e.count/max*100)+'%"></div></div>'
+        +'<span class="muted" style="font-size:12.5px">'+e.count+'</span></div>';
+    }).join('')
+    +(gaps.length?'<div class="gap"><b>⚠️ Guests asked about things your page could not answer</b><div style="margin-top:3px">'
+      +gaps.map(function(g){return esc(Q_LABEL[g.intent]||g.intent)+' <span class="muted">('+g.count+'×)</span>';}).join(' · ')
+      +'</div><div class="muted" style="font-size:12.5px;margin-top:5px">Add the answers to the “At the hotel” card above and the concierge will reply with them.</div></div>':'');
+  // Language pie (conic-gradient — no chart lib) + legend.
+  const langs=(q.langs||[]).filter(function(l){return l.count;});
+  let pie='';
+  if(langs.length){
+    const tot=langs.reduce(function(s,l){return s+l.count;},0);
+    let acc=0; const stops=[];
+    langs.forEach(function(l){ const pct=l.count/tot*100, c=LANG_C[l.lang]||'#c3bcd0'; stops.push(c+' '+acc.toFixed(2)+'% '+(acc+pct).toFixed(2)+'%'); acc+=pct; });
+    const legend=langs.map(function(l){ const pct=Math.round(l.count/tot*100), c=LANG_C[l.lang]||'#c3bcd0';
+      return '<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:5px"><span style="width:11px;height:11px;border-radius:3px;background:'+c+';flex:none"></span>'+esc(LANG_L[l.lang]||l.lang)+' <span class="muted">'+pct+'%</span></div>';
+    }).join('');
+    pie='<div style="flex:none"><div class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px">By language</div>'
+      +'<div style="width:104px;height:104px;border-radius:50%;background:conic-gradient('+stops.join(',')+')"></div>'+legend+'</div>';
+  }
+  $('qBody').innerHTML='<div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:240px">'+bars+'</div>'+pie+'</div>'+reset;
+  wireQReset();
+}
+function wireQReset(){ var rb=$('qReset'); if(rb)rb.onclick=function(){ resetQuestions(rb); }; }
+async function resetQuestions(btn){
+  if(!confirm('Reset this hotel\'s guest-question stats? This clears the counts (including your test data) and cannot be undone.'))return;
+  btn.disabled=true; var old=btn.textContent; btn.textContent='Resetting…';
+  try{
+    const r=await api('reset_questions',{},true);
+    if(r.ok&&r.j&&r.j.ok){ DATA.questions={since:(DATA.questions||{}).since,total:0,intents:[],langs:[]}; renderQuestions(); return; }
+    alert((r.j&&r.j.error)||'Could not reset.');
+  }catch(e){ alert('Could not reset — please try again.'); }
+  btn.disabled=false; btn.textContent=old;   // always recover the button
+}
+
+/* ================= HOST PICKS + MAP (ported from apartments/dashboard.html) ================= */
+/* Chosen coordinates for the hotel. Null means "not located yet". */
+var addrLat=null, addrLng=null, addrTimer=null, addrPlace='';
+
+// openstreetmap.org's own keyless embed — draws the marker itself. (apt dashboard L902-907)
+function mapSrc(lat,lng){
+  var d=0.004;                                   // ~450 m box: street-level, still shows the neighbourhood
+  return 'https://www.openstreetmap.org/export/embed.html?bbox='
+       + (lng-d)+','+(lat-d)+','+(lng+d)+','+(lat+d)
+       + '&layer=mapnik&marker='+lat+','+lng;
+}
+function renderMap(){                             // apt dashboard L908-915
+  var m=$('addrMap');
+  if(addrLat==null||addrLng==null){ m.style.display='none'; m.innerHTML=''; return; }
+  m.style.display='block';
+  m.innerHTML='<iframe title="map" loading="lazy" src="'+mapSrc(addrLat,addrLng)+'"></iframe>'
+    +'<a class="maplink" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='
+    +addrLat+'&mlon='+addrLng+'#map=17/'+addrLat+'/'+addrLng+'">Open in OpenStreetMap ↗</a>';
+}
+// The hotel backend exposes a single-result `geocode` op (not the apartments
+// multi-result `address_search`), so this debounced field resolves straight to a
+// pin + echoed label rather than showing a dropdown to pick from.
+$('p_address').addEventListener('input',function(){
+  addrLat=addrLng=null; addrPlace=''; renderMap();   // typing invalidates the pick
+  $('geoNote').style.display='none';
+  clearTimeout(addrTimer);
+  var q=$('p_address').value.trim();
+  if(q.length<4)return;
+  addrTimer=setTimeout(function(){
+    api('geocode',{address:q},true).then(function(r){
+      if(!(r.ok&&r.j&&r.j.ok&&r.j.lat!=null&&r.j.lng!=null)){
+        $('geoNote').style.display='block';
+        $('geoNote').textContent='📍 We could not place that address yet. Try adding the city or postcode.';
+        return;
+      }
+      addrLat=r.j.lat; addrLng=r.j.lng; addrPlace=r.j.label||'';
+      renderMap();
+      $('geoNote').style.display='block';
+      $('geoNote').textContent='📍 Located on the map'+(addrPlace?' — '+addrPlace:'')+'.';
+    });
+  },400);                                          // debounce: Nominatim asks for ≤1 req/s
+});
+
+/* ---------- host picks ---------- */  // apt dashboard L1260-1347
+var PICK_KINDS=['dinner','coffee','bar','supermarket','bakery','pharmacy','transport','other'];
+// Fields the editor does not show but must not lose (Google facts + photo).
+var PICK_PASSTHROUGH=['cuisine','hours','phone','site','addr',
+                      'gpid','gphoto','grating','gratings','gattr','gtype','gts'];
+var PK_LABEL={dinner:'Restaurants',coffee:'Coffee & breakfast',bar:'Bars',supermarket:'Supermarket',
+              bakery:'Bakery',pharmacy:'Pharmacy',transport:'Public transport',other:'Anything else'};
+var PK_OTHER_HINT='A park, a landmark, the taxi rank guests actually use';
+
+function pickRow(k,p){                            // apt dashboard L1267-1287
+  p=p||{};
+  var facts=PICK_PASSTHROUGH.map(function(f){
+    return ' data-'+f+'="'+esc(p[f]||'')+'"';}).join('');
+  var note=p.note||'', d=p.dist||'';
+  if(!d&&/^\s*[\d.,]+\s*(m|km)\s*$/i.test(note)){ d=note.trim(); note=''; }
+  return '<div class="pick-row" data-k="'+k+'"'
+    +' data-lat="'+esc(p.lat!=null?p.lat:'')+'" data-lng="'+esc(p.lng!=null?p.lng:'')+'"'
+    +' data-dist="'+esc(d)+'" data-img="'+esc(p.img||'')+'"'+facts
+    +' style="display:grid;grid-template-columns:auto 1fr 1fr auto auto;gap:8px;margin-bottom:7px;align-items:center">'
+    +(p.img?'<button type="button" class="pk-thumb" title="Remove this photo"'
+      +' style="background-image:url(\''+esc(p.img)+'\')"></button>':'<span class="pk-nothumb"></span>')
+    +'<input class="pk-n" maxlength="80" placeholder="Place name" value="'+esc(p.n||'')+'">'
+    +'<input class="pk-note" maxlength="120" placeholder="Short note (optional)" value="'+esc(note)+'">'
+    +'<span class="pk-dist" title="Distance from the hotel — measured for you">'+esc(d)+'</span>'
+    +'<button type="button" class="btn btn-ghost btn-sm pk-del" title="Remove">&times;</button></div>';
+}
+function renderPicks(picks){                      // apt dashboard L1288-1308
+  picks=picks||{};
+  $('picksBody').innerHTML=PICK_KINDS.map(function(k){
+    var rows=(picks[k]||[]).map(function(p){return pickRow(k,p);}).join('')||pickRow(k,null);
+    return '<div class="pick-grp" data-k="'+k+'" style="margin-bottom:16px">'
+      +'<div style="font-size:13px;font-weight:700;margin-bottom:6px">'+esc(PK_LABEL[k]||k)+'</div>'
+      +(k==='other'?'<div style="font-size:12px;color:var(--soft);margin:-4px 0 8px">'+esc(PK_OTHER_HINT)+'</div>':'')
+      +'<div class="pk-rows">'+rows+'</div>'
+      +'<button type="button" class="btn btn-ghost btn-sm pk-add" data-k="'+k+'">+ Add</button></div>';
+  }).join('');
+  $('picksBody').querySelectorAll('.pk-add').forEach(function(b){
+    b.onclick=function(){
+      var g=b.closest('.pick-grp');
+      g.querySelector('.pk-rows').insertAdjacentHTML('beforeend',pickRow(b.getAttribute('data-k'),null));
+      wirePickDel(); wirePickThumb();
+    };
+  });
+  wirePickDel(); wirePickThumb();
+}
+function wirePickThumb(){                          // apt dashboard L1311-1320
+  $('picksBody').querySelectorAll('.pk-thumb').forEach(function(b){
+    b.onclick=function(){
+      var r=b.closest('.pick-row'); if(!r)return;
+      r.setAttribute('data-img','');
+      var sp=document.createElement('span'); sp.className='pk-nothumb';
+      b.parentNode.replaceChild(sp,b);
+    };
+  });
+}
+function wirePickDel(){                            // apt dashboard L1321-1325
+  $('picksBody').querySelectorAll('.pk-del').forEach(function(b){
+    b.onclick=function(){ var r=b.closest('.pick-row'); if(r)r.remove(); };
+  });
+}
+function collectPicks(){                           // apt dashboard L1326-1347
+  var out={};
+  PICK_KINDS.forEach(function(k){
+    var rows=[];
+    $('picksBody').querySelectorAll('.pick-grp[data-k="'+k+'"] .pick-row').forEach(function(r){
+      var n=r.querySelector('.pk-n').value.trim();
+      if(!n)return;                                    // a blank name is not a pick
+      var note=r.querySelector('.pk-note').value.trim();
+      var row={n:n}; if(note)row.note=note;
+      var la=parseFloat(r.getAttribute('data-lat')), ln=parseFloat(r.getAttribute('data-lng'));
+      if(isFinite(la)&&isFinite(ln)){row.lat=la;row.lng=ln;}
+      var dt=r.getAttribute('data-dist'); if(dt)row.dist=dt;
+      var im=r.getAttribute('data-img'); if(im)row.img=im;
+      PICK_PASSTHROUGH.forEach(function(f){
+        var v=r.getAttribute('data-'+f);
+        if(v)row[f]=(f==='grating'||f==='gratings'||f==='gts')?Number(v):v;});
+      rows.push(row);
+    });
+    if(rows.length)out[k]=rows.slice(0,6);
+  });
+  return out;
+}
+
+/* ---------- autocomplete on pick names ---------- */  // apt dashboard L1174-1226
+// Delegated: renderPicks() rewrites #picksBody wholesale.
+var pkTimer=null;
+function pkCoords(){
+  // Prefer the address just resolved; fall back to the saved hotel location.
+  if(addrLat!=null&&addrLng!=null)return {lat:addrLat,lng:addrLng};
+  var h=DATA&&DATA.hotel;
+  if(h&&h.lat!=null&&h.lng!=null)return {lat:h.lat,lng:h.lng};
+  return null;
+}
+function pkHide(){ var l=$('picksBody').querySelector('.pk-list'); if(l)l.remove(); }
+$('picksBody').addEventListener('input',function(e){
+  var inp=e.target;
+  if(!inp.classList||!inp.classList.contains('pk-n'))return;
+  clearTimeout(pkTimer); pkHide();
+  var c=pkCoords(); var q=inp.value.trim();
+  if(!c||q.length<3)return;                       // no location yet → nothing to search around
+  pkTimer=setTimeout(function(){
+    var row0=inp.closest('.pick-row');
+    var kind0=row0?row0.getAttribute('data-k'):'';
+    api('place_search',{q:q,lat:c.lat,lng:c.lng,kind:kind0},true).then(function(r){
+      var rows=(r.ok&&r.j&&r.j.results)||[];
+      if(!rows.length||document.activeElement!==inp)return;
+      var row=inp.closest('.pick-row'); if(!row)return;
+      pkHide();
+      var list=document.createElement('div'); list.className='pk-list';
+      list.innerHTML=rows.map(function(x,i){
+        var bits=[x.gtype||'',x.grating?('★ '+x.grating+(x.gratings?' ('+x.gratings+')':'')):'',
+                  x.dist||'',x.where||''].filter(Boolean);
+        return '<button type="button" data-i="'+i+'">'+esc(x.n)
+             +' <span class="w">· '+esc(bits.join(' · '))+'</span></button>';
+      }).join('');
+      row.appendChild(list); list.style.display='block';
+      list.querySelectorAll('button').forEach(function(b){
+        // mousedown, not click: blur would tear the list down first
+        b.addEventListener('mousedown',function(ev){
+          ev.preventDefault();
+          var x=rows[+b.getAttribute('data-i')];
+          inp.value=x.n;
+          if(isFinite(x.lat)&&isFinite(x.lng)){row.setAttribute('data-lat',x.lat);row.setAttribute('data-lng',x.lng);}
+          if(x.dist)row.setAttribute('data-dist',x.dist);
+          PICK_PASSTHROUGH.forEach(function(f){ if(x[f]!=null&&x[f]!=='')row.setAttribute('data-'+f,x[f]); });
+          pkHide();
+        });
+      });
+    });
+  },400);                                          // debounce: Nominatim asks for ≤1 req/s
+});
+$('picksBody').addEventListener('focusout',function(){ setTimeout(pkHide,150); });
+
+/* ---------- nearby suggestions ---------- */    // apt dashboard L1228-1258
+$('suggestBtn').onclick=function(){
+  var c=pkCoords();
+  if(!c){ $('suggestMsg').textContent='Set your hotel location first.'; return; }
+  var b=$('suggestBtn'); b.disabled=true; $('suggestMsg').textContent='Looking around your hotel…';
+  api('suggest_nearby',{lat:c.lat,lng:c.lng,address:$('p_address').value.trim()},true).then(function(r){
+    b.disabled=false;
+    var s=(r.ok&&r.j&&r.j.suggestions)||null;
+    if(!s){ $('suggestMsg').textContent='Nothing found nearby. Add your own below.'; return; }
+    // If the server resolved coords we did not yet have, keep them + show the pin.
+    if(r.j.lat!=null&&r.j.lng!=null&&(addrLat==null||addrLng==null)){
+      addrLat=r.j.lat; addrLng=r.j.lng; renderMap();
+    }
+    // Merge, never replace: what the manager already typed stays, no duplicates.
+    var cur=collectPicks();
+    PICK_KINDS.forEach(function(k){
+      var nrm=function(x){return String(x||'').toLowerCase().normalize('NFD')
+        .replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'');};
+      var haveIds=(cur[k]||[]).map(function(p){return p.gpid||'';}).filter(Boolean);
+      var haveNames=(cur[k]||[]).map(function(p){return nrm(p.n);});
+      (s[k]||[]).forEach(function(p){
+        if((cur[k]||[]).length>=6)return;
+        if(p.gpid&&haveIds.indexOf(p.gpid)>=0)return;
+        if(haveNames.indexOf(nrm(p.n))>=0)return;
+        cur[k]=(cur[k]||[]).concat([p]);
+        if(p.gpid)haveIds.push(p.gpid);
+        haveNames.push(nrm(p.n));
+      });
+    });
+    renderPicks(cur);
+    $('suggestMsg').textContent='Added as suggestions — edit or delete any you would not recommend.';
+  });
+};
+
+/* ---------- save picks ---------- */
+// Returns a promise; rejects (throws) on failure so the global saveAll can
+// Promise.all() it. Passing a button is optional (kept for reuse); the global
+// header Save calls it with none.
+function savePicks(b){
+  clearMsg($('picksMsg'));
+  var old; if(b){old=b.textContent; b.disabled=true; b.textContent='Saving…';}
+  var c=pkCoords();
+  return api('save_picks',{picks:collectPicks(),lat:(c?c.lat:''),lng:(c?c.lng:'')},true).then(function(r){
+    if(b){b.disabled=false; b.textContent=old;}
+    if(!r.ok||!r.j||!r.j.ok){
+      if(b)msg($('picksMsg'),(r.j&&r.j.error)||'Could not save.','err');
+      throw new Error((r.j&&r.j.error)||'Could not save your recommendations.');
+    }
+    DATA.hotel=DATA.hotel||{};
+    DATA.hotel.content=r.j.content||DATA.hotel.content;
+    if(r.j.lat!=null)DATA.hotel.lat=r.j.lat;
+    if(r.j.lng!=null)DATA.hotel.lng=r.j.lng;
+    if(b)msg($('picksMsg'),'Saved your recommendations.','ok');
+    return r;
+  });
+}
+
+/* ---------- entry: load existing location + picks ---------- */
+function renderPicksCard(){
+  var h=DATA.hotel||{};
+  addrLat=(h.lat!=null)?h.lat:null; addrLng=(h.lng!=null)?h.lng:null; addrPlace='';
+  renderMap();
+  if(addrLat!=null&&addrLng!=null){
+    $('geoNote').style.display='block';
+    $('geoNote').textContent='📍 Located on the map from the address on file.';
+  }else{
+    $('geoNote').style.display='none';
+  }
+  renderPicks(((h.content)||{}).picks||{});
+  if(DATA.ro){                                     // content read-only for an admin viewing a real customer
+    $('p_address').disabled=true; $('suggestBtn').disabled=true;
+    $('picksBody').querySelectorAll('input,button').forEach(function(el){el.disabled=true;});
+  }
+}
+
+/* ================= BRANDING: photo + theme + tone (ported from apartments/dashboard.html) ================= */
+// Guest-page themes and voices. Ids match the server whitelist exactly
+// (theme ∈ warm|nordic|bold|botanical|boutique|mediterranean; tone ∈
+// host|concierge|brief|playful) — anything else is dropped on save. Each theme
+// carries the real palette + display font of its guest page, so a tile is a
+// miniature of the page rather than a drawing of one. (apt dashboard L952-977)
+var THEME_MOOD='https://theshou.com/img/';
+var THEME_OPTS=[
+  {id:'warm',         nm:'Warm',          e:'☀️', badge:'🛎️ Cosy city hotel',          font:"'Lora',Georgia,serif", mood:'brussels-tonight.jpg',
+   sample:'Welcome to Maison Claire',  out:'Feels like a home, not a lobby — warm and personal for a cosy city hotel.', chips:['Terracotta','Homely','Inviting'],
+   bg:'#fdf6ef', card:'#fffaf5', ink:'#2b1b13', soft:'#9a8577', line:'rgba(60,35,20,.13)',
+   grad:'linear-gradient(105deg,#c2622f,#e0913f)', panel:'#f6ebe0'},
+  {id:'nordic',       nm:'Modern',        e:'🌊', badge:'💼 Business & city hotels',    font:"'Inter',system-ui,sans-serif", mood:'antwerp-tonight.jpg',
+   sample:'Welcome to Nordic Nest',    out:'Calm and uncluttered — ideal for business and city hotels.',             chips:['Airy','Crisp','Scandi'],
+   bg:'#f4f7f9', card:'#ffffff', ink:'#1b2430', soft:'#64717f', line:'rgba(27,36,48,.12)',
+   grad:'linear-gradient(105deg,#3d7ea6,#6aa3c0)', panel:'#e9eff4'},
+  {id:'botanical',    nm:'Garden',        e:'🌿', badge:'🌳 Garden & spa hotels',       font:"'Lora',Georgia,serif", mood:'ghent-tonight.jpg',
+   sample:'Welcome to Garden House',   out:'A calm, premium feel — perfect for garden or spa hotels.',               chips:['Green','Natural','Restful'],
+   bg:'#f2f7f3', card:'#ffffff', ink:'#152a20', soft:'#5c7166', line:'rgba(21,42,32,.13)',
+   grad:'linear-gradient(105deg,#2f7d5b,#6fae74)', panel:'#e6efe8'},
+  {id:'mediterranean',nm:'Riviera',       e:'🌍', badge:'🌞 Seaside & resort hotels',   font:"'Lora',Georgia,serif", mood:'brussels-weekend.jpg',
+   sample:'Welcome to Casa Oliva',     out:'Feels like a holiday the moment guests arrive — made for seaside and resort hotels.', chips:['Sand','Olive','Sunlit'],
+   bg:'#fdf8f0', card:'#fffdf8', ink:'#2e2418', soft:'#948871', line:'rgba(70,55,30,.14)',
+   grad:'linear-gradient(105deg,#c1683f,#dda15e)', panel:'#f4ecdd'},
+  // Dark themes (build#57 stage 3b): re-enabled now that the guest page themes
+  // its chrome (header/inputs/tabs/dock are var-driven). Palette mirrors the
+  // body[data-theme="bold"|"boutique"] blocks in sample.html.
+  {id:'bold',         nm:'Bold',          e:'🌃', badge:'🎇 Dark & dramatic',           font:"'Space Grotesk',system-ui,sans-serif", mood:'festivals.jpg',
+   sample:'Welcome to The Muse',       out:'A dark, high-contrast page with electric accents — for design and lifestyle hotels.', chips:['Dark','Vivid','Nightlife'],
+   bg:'#17141d', card:'#211d2a', ink:'#f5f3f7', soft:'#a9a2b6', line:'rgba(255,255,255,.14)',
+   grad:'linear-gradient(105deg,#ff4d8d,#ffb03d)', panel:'#1c1825'},
+  {id:'boutique',     nm:'Boutique',      e:'🥂', badge:'✨ Dark & upscale',            font:"'Lora',Georgia,serif", mood:'brussels-tonight.jpg',
+   sample:'Welcome to Hôtel Lumière',  out:'Charcoal and champagne — quiet luxury for boutique and five-star hotels.', chips:['Charcoal','Champagne','Luxe'],
+   bg:'#191713', card:'#221f1a', ink:'#f4efe6', soft:'#a89d8c', line:'rgba(232,214,178,.16)',
+   grad:'linear-gradient(105deg,#c9a227,#e6c66b)', panel:'#1e1b17'}
+];
+var TONE_OPTS=[{id:'host',label:'Host'},{id:'concierge',label:'Concierge'},{id:'brief',label:'Brief'},{id:'playful',label:'Playful'}];
+// Pre-written, not generated: instant, free, and it shows each voice at its
+// best. English only — the manager UI is English. (apt dashboard L983-1005)
+var TONE_SAMPLE={
+  host:     {q:'What is on tonight?', a:'There is jazz at the Botanique tonight — it is where I send everyone — and a rooftop DJ set ten minutes away.'},
+  concierge:{q:'What is on tonight?', a:'Certainly — may I suggest the jazz programme at the Botanique this evening, with a rooftop DJ set also within walking distance.'},
+  brief:    {q:'What is on tonight?', a:'Six events within 10 minutes. Jazz at Botanique, rooftop DJ set.'},
+  playful:  {q:'What is on tonight?', a:'Six things on tonight and all of them walkable — jazz at the Botanique, or a rooftop DJ set if you would rather dance.'}
+};
+var themeSel='', toneSel='';
+
+// Stock photos: same generic interior shots as apartments. Absolute https only —
+// the API stores http(s) URLs (branding.photo is interpolated into a CSS url()
+// on the guest page), so a relative path is silently dropped. (apt L1089)
+var STOCK=['brussels-tonight','antwerp-tonight','ghent-tonight','brussels-weekend','festivals','hero'].map(function(f){return 'https://theshou.com/img/'+f+'.jpg';});
+// Uploaded/pasted covers that aren't stock. Kept module-level so they PERSIST as
+// thumbnails after the manager selects a different photo (they used to vanish the
+// moment they were no longer the current selection).
+var customPhotos=[];
+function photoUrl(){ return $('f_photo').value.trim(); }
+
+function renderTheme(){                                // apt dashboard L1007-1050
+  // The hotel's own cover photo when they have one — then the preview is their
+  // page, not a sample. Otherwise a stock shot, tinted to the theme.
+  var own=photoUrl();
+  var mine=(DATA&&DATA.hotel&&DATA.hotel.name)||'';
+  $('themeRow').innerHTML=THEME_OPTS.map(function(o){
+    var sampleName=(o.sample||'').replace(/^Welcome to\s+/i,'')||o.nm;
+    var nm=mine||sampleName;
+    var mono=esc((nm.trim().charAt(0)||'H').toUpperCase());
+    // theme palette is the card: theme-coloured header (accent monogram + name)
+    // + the four guest tabs named in words, all tinted to the theme, so each
+    // theme reads as distinct at a glance. The real photo shows in the live page.
+    var chipS='color:'+o.ink+';background:color-mix(in srgb,'+o.ink+' 9%,transparent);border:1px solid color-mix(in srgb,'+o.ink+' 20%,transparent)';
+    return '<button type="button" class="th'+(o.id===themeSel?' on':'')+'" data-id="'+o.id+'"'
+      +' aria-pressed="'+(o.id===themeSel?'true':'false')+'">'
+      +'<span class="badge">'+esc(o.badge)+'</span>'
+      +'<span class="mini" style="background:'+o.bg+'">'
+        +'<span class="m-head">'
+          +'<span class="m-logo" style="background:'+o.grad+'">'+mono+'</span>'
+          +'<span class="m-id">'
+            +'<span class="m-nm" style="font-family:'+o.font+';color:'+o.ink+'">'+esc(nm)+'</span>'
+            +'<span class="m-sub" style="color:'+o.ink+'">Your guest companion</span>'
+          +'</span>'
+        +'</span>'
+        +'<span class="m-body">'
+          +'<span class="m-tabs">'
+            +'<i style="'+chipS+'">Wi-Fi</i>'
+            +'<i style="'+chipS+'">Check-out</i>'
+            +'<i style="'+chipS+'">What’s on</i>'
+            +'<i style="'+chipS+'">Plan my stay</i>'
+          +'</span>'
+        +'</span>'
+      +'</span>'
+      +'<span class="body"><span class="nm">'+o.e+' '+esc(o.nm)+'</span>'
+        +'<span class="out">'+esc(o.out)+'</span>'
+        +'<span class="chips"><i>'+esc(o.chips[0])+'</i><i>'+esc(o.chips[1])+'</i><i>'+esc(o.chips[2])+'</i></span>'
+        +'<span class="acts"><span class="state">'+(o.id===themeSel?'ACTIVE':'Select')+'</span></span>'
+      +'</span></button>';
+  }).join('');
+  var admin=!!(DATA&&DATA.ro);
+  $('themeRow').querySelectorAll('.th').forEach(function(b){
+    if(admin){ b.disabled=true; return; }
+    b.onclick=function(){ themeSel=b.getAttribute('data-id'); renderTheme(); };
+  });
+}
+function renderTone(){                                 // apt dashboard L1073-1084
+  var admin=!!(DATA&&DATA.ro);
+  $('toneRow').innerHTML=TONE_OPTS.map(function(o){
+    return '<button type="button" class="tn'+(o.id===toneSel?' on':'')+'" data-id="'+o.id+'">'+esc(o.label)+'</button>';
+  }).join('');
+  $('toneRow').querySelectorAll('.tn').forEach(function(b){
+    if(admin){ b.disabled=true; return; }
+    b.onclick=function(){ toneSel=b.getAttribute('data-id'); renderTone(); };
+  });
+  var sm=TONE_SAMPLE[toneSel];
+  var d=$('toneDemo');
+  if(!sm){ d.style.display='none'; d.innerHTML=''; return; }
+  d.style.display='block';
+  d.innerHTML='<div class="q">For example: “'+esc(sm.q)+'”</div><div class="a">'+esc(sm.a)+'</div>';
+}
+function renderPhoto(){                                 // apt dashboard L1091-1099
+  var v=photoUrl(), pv=$('photoPrev');
+  pv.style.display=v?'block':'none';
+  // background-image only — never innerHTML — so a pasted URL cannot inject markup
+  pv.style.backgroundImage=v?('url("'+v.replace(/"/g,'%22')+'")'):'';
+  renderStock();   // rebuild thumbnails so an uploaded/pasted photo also appears + is highlighted
+}
+function renderStock(){                                 // apt dashboard L1100-1111
+  var admin=!!(DATA&&DATA.ro);
+  var cur=photoUrl();
+  // Remember any custom cover so it stays in the row after a different photo is
+  // picked. On load the saved branding.photo (if custom) is re-added here because
+  // renderStock runs with it as cur.
+  if(cur&&STOCK.indexOf(cur)<0&&customPhotos.indexOf(cur)<0)customPhotos.push(cur);
+  var list=customPhotos.concat(STOCK);   // custom covers first, then the stock shots
+  $('stockRow').innerHTML=list.map(function(u){
+    return '<img class="'+(u===cur?'on':'')+'" data-src="'+u+'" src="'+u+'" alt="" loading="lazy">';
+  }).join('');
+  $('stockRow').querySelectorAll('img').forEach(function(im){
+    if(admin){ im.style.pointerEvents='none'; im.style.opacity='.6'; return; }
+    im.onclick=function(){
+      var u=im.getAttribute('data-src');
+      $('f_photo').value=(photoUrl()===u?'':u);   // click the selected one again to clear
+      renderPhoto();
+    };
+  });
+}
+$('f_photo').addEventListener('input',function(){ renderPhoto(); renderTheme(); });
+
+/* ---------- logo (badge next to the hotel name) ---------- */
+var logoSel='', logoCands=[], logoUploaded=[];   // logoUploaded = the saved logo + anything the manager uploaded; these persist in the row and are never auto-pruned
+// The logo is a discrete choice — persist it on change so it survives a refresh
+// without needing the global Save (losing an upload on refresh was a trap).
+// Debounced, so browsing candidates only saves the final pick.
+var _logoSaveT;
+function autoSaveLogo(){
+  if(DATA&&DATA.ro)return;                        // admin viewing a real customer = read-only
+  clearTimeout(_logoSaveT);
+  _logoSaveT=setTimeout(function(){
+    saveBranding().then(function(){ $('logoMsg').textContent='Logo saved ✓'; setTimeout(function(){ if($('logoMsg').textContent==='Logo saved ✓')$('logoMsg').textContent=''; },2200); })
+                  .catch(function(){ $('logoMsg').textContent='Could not save the logo.'; });
+  },600);
+}
+function renderLogo(){
+  var admin=!!(DATA&&DATA.ro);
+  var pv=$('logoPrev');
+  if(logoSel){ pv.innerHTML=''; var pim=document.createElement('img'); pim.src=logoSel; pim.alt=''; pv.appendChild(pim); }
+  else { var nm=((DATA.hotel&&DATA.hotel.name)||'H').trim(); pv.innerHTML='<span>'+((nm[0]||'H').toUpperCase())+'</span>'; }
+  // User-owned logos (saved + uploaded) stay in the row no matter which
+  // candidate is selected; fetched candidates follow, deduped.
+  var list=[]; logoUploaded.concat(logoCands).forEach(function(u){ if(u&&list.indexOf(u)<0)list.push(u); });
+  if(logoSel&&list.indexOf(logoSel)<0)list.unshift(logoSel);
+  var row=$('logoRow');
+  row.innerHTML=list.map(function(u){
+    return '<img class="'+(u===logoSel?'on':'')+'" data-src="'+u+'" src="'+u+'" alt="" loading="lazy">';
+  }).join('') + (list.length?'<button type="button" class="logo-none'+(logoSel?'':' on')+'" data-none="1">Use initial</button>':'');
+  row.querySelectorAll('img').forEach(function(im){
+    var u=im.getAttribute('data-src');
+    im.onerror=function(){   // prune a dead FETCHED candidate — but never the user's own upload / current pick
+      if(u===logoSel||logoUploaded.indexOf(u)>=0)return;
+      var i=logoCands.indexOf(u); if(i>=0)logoCands.splice(i,1);
+      im.remove();
+    };
+    if(admin){ im.style.pointerEvents='none'; im.style.opacity='.6'; return; }
+    im.onclick=function(){ logoSel=(logoSel===u?'':u); renderLogo(); autoSaveLogo(); };
+  });
+  var nb=row.querySelector('[data-none]'); if(nb&&!admin)nb.onclick=function(){ logoSel=''; renderLogo(); autoSaveLogo(); };
+}
+$('logoFetch').onclick=function(){
+  if(DATA&&DATA.ro)return;
+  var b=$('logoFetch'); b.disabled=true; $('logoMsg').textContent='Looking on your website…';
+  api('logo_suggest',{},true).then(function(r){
+    b.disabled=false;
+    var logos=(r.ok&&r.j&&r.j.logos)||[];
+    if(!logos.length){ $('logoMsg').textContent=(r.j&&r.j.website)?'Nothing usable found — upload one instead.':'Add your website in the CRM first, or upload a logo.'; return; }
+    logoCands=logos; $('logoMsg').textContent='Pick the one that looks right.'; renderLogo();
+  }).catch(function(){ b.disabled=false; $('logoMsg').textContent='Could not reach your website.'; });
+};
+$('logoUpBtn').onclick=function(){ $('logoFile').click(); };
+$('logoFile').onchange=function(){
+  var f=$('logoFile').files&&$('logoFile').files[0]; if(!f)return;
+  var b=$('logoUpBtn'); b.disabled=true; $('logoMsg').textContent='Uploading…';
+  shrink(f,512,0.9).then(function(dataUrl){ return api('upload_photo',{data:dataUrl},true); }).then(function(r){
+    b.disabled=false; $('logoFile').value='';
+    if(r.ok&&r.j&&r.j.url){ logoSel=r.j.url; if(logoUploaded.indexOf(logoSel)<0)logoUploaded.unshift(logoSel); $('logoMsg').textContent=''; renderLogo(); autoSaveLogo(); }
+    else $('logoMsg').textContent=(r.j&&r.j.error)||'Could not upload that image.';
+  }).catch(function(){ b.disabled=false; $('logoFile').value=''; $('logoMsg').textContent='Could not upload that image.'; });
+};
+
+/* ---------- photo upload ---------- */               // apt dashboard L853-888
+// Resize in the browser before sending: a manager's phone photo is several MB,
+// the function body limit is not, and the guest page only uses it as a
+// background — 1600px wide is already more than it can show.
+function shrink(file,maxW,quality){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onerror=function(){rej(new Error('read'));};
+    fr.onload=function(){
+      var img=new Image();
+      img.onerror=function(){rej(new Error('decode'));};
+      img.onload=function(){
+        var w=img.width,h=img.height;
+        if(w>maxW){ h=Math.round(h*maxW/w); w=maxW; }
+        var c=document.createElement('canvas'); c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        res(c.toDataURL('image/jpeg',quality));
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+$('upBtn').onclick=function(){ $('upFile').click(); };
+$('upFile').onchange=function(){
+  var f=$('upFile').files&&$('upFile').files[0];
+  if(!f)return;
+  var b=$('upBtn'); b.disabled=true; $('upMsg').textContent='Uploading…';
+  shrink(f,1600,0.82).then(function(dataUrl){
+    // Second pass if the first is still heavy — better than failing at the API.
+    if(dataUrl.length>2600000) return shrink(f,1100,0.7);
+    return dataUrl;
+  }).then(function(dataUrl){
+    return api('upload_photo',{data:dataUrl},true);
+  }).then(function(r){
+    b.disabled=false; $('upFile').value='';
+    if(r.ok&&r.j&&r.j.url){ $('f_photo').value=r.j.url; renderPhoto(); renderTheme(); $('upMsg').textContent=''; }
+    else $('upMsg').textContent=(r.j&&r.j.error)||'Could not upload that image.';
+  }).catch(function(){ b.disabled=false; $('upFile').value=''; $('upMsg').textContent='Could not upload that image.'; });
+};
+
+/* ---------- save branding ---------- */
+// Returns a promise; rejects (throws) on failure so the global saveAll can
+// Promise.all() it. Button is optional — the global header Save passes none.
+function saveBranding(b){
+  clearMsg($('brandMsg'));
+  var old; if(b){old=b.textContent; b.disabled=true; b.textContent='Saving…';}
+  // Only the three fields the whitelist keeps for a manual pick; the server
+  // drops anything not on its list, so a stray id can never take.
+  return api('save_branding',{branding:{photo:photoUrl(),logo:logoSel,theme:themeSel,tone:toneSel}},true).then(function(r){
+    if(b){b.disabled=false; b.textContent=old;}
+    if(!r.ok||!r.j||!r.j.ok){
+      if(b)msg($('brandMsg'),(r.j&&r.j.error)||'Could not save.','err');
+      throw new Error((r.j&&r.j.error)||'Could not save your page look.');
+    }
+    DATA.hotel=DATA.hotel||{};
+    DATA.hotel.branding=r.j.branding||{photo:photoUrl(),logo:logoSel,theme:themeSel,tone:toneSel};
+    if(b)msg($('brandMsg'),'Saved your page look.','ok');
+    return r;
+  });
+}
+
+/* ---------- entry: load current branding ---------- */
+function renderBrandingCard(){
+  var b=(DATA.hotel&&DATA.hotel.branding)||{};
+  $('f_photo').value=b.photo||'';
+  themeSel=b.theme||''; toneSel=b.tone||''; logoSel=b.logo||''; logoCands=[]; logoUploaded=b.logo?[b.logo]:[];
+  renderStock(); renderPhoto(); renderTheme(); renderTone(); renderLogo();
+  if(DATA.ro){                                     // content read-only for an admin viewing a real customer
+    $('upBtn').disabled=true; $('f_photo').disabled=true;
+    $('logoFetch').disabled=true; $('logoUpBtn').disabled=true;
+  }
+}
+
+/* ---------- boot: ?t= magic-link exchange ---------- */
+(async function(){
+  const u=new URL(location.href);
+  // ?s= carries an already-minted session (the CRM's read-only admin view).
+  // ?t= is a magic-link token that still needs exchanging.
+  const s=u.searchParams.get('s');
+  if(s){
+    token=s;
+    try{localStorage.setItem('shou_hotel_sess',token);}catch(e){}
+    u.searchParams.delete('s');
+    history.replaceState({},'',u.pathname+(u.search||''));
+  }
+  const t=u.searchParams.get('t');
+  if(t){
+    const r=await api('session',{loginToken:t});
+    if(r.ok&&r.j&&r.j.token){
+      token=r.j.token;
+      try{localStorage.setItem('shou_hotel_sess',token);}catch(e){}
+    }else{
+      // Show the server's reason: 'already been used' and 'expired' need the same
+      // action but not the same explanation — someone who never clicked twice should
+      // not be told their link timed out.
+      msg($('authMsg'),(r.j&&r.j.error)||'That sign-in link is no longer valid. Please request a new one.','err');
+    }
+    u.searchParams.delete('t');
+    history.replaceState({},'',u.pathname+(u.search||''));
+  }
+  if(token)await enterApp();
+})();
+</script>
+</body>
+</html>

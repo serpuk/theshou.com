@@ -1,0 +1,55 @@
+# Nightly page checks for theshou.com (main), every night at 01:52 UTC.
+#
+#   static  every inline <script> compiles, JSON-LD parses, apartments/u.html and
+#           sample.html don't drift apart, no merge-conflict markers
+#           (.github/nightly/check-pages.js)
+#   render  headless Chromium at 375 px opens the key pages served from this repo:
+#           reads come from production shou-backend, every write is stubbed
+#           (.github/nightly/render-smoke.js)
+#
+# A failed scheduled run is emailed by GitHub to whoever last changed this file's
+# schedule. Run by hand: Actions → Nightly page checks → Run workflow.
+name: Nightly page checks
+
+on:
+  schedule:
+    - cron: '52 1 * * *'
+  workflow_dispatch: {}
+
+concurrency:
+  group: nightly-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Static page checks
+        run: node .github/nightly/check-pages.js
+
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright (not saved — this repo has no package.json)
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Render smoke
+        run: node .github/nightly/render-smoke.js

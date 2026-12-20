@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your guest guide · shou for apartments</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="A preview of the guest guide shou built for your apartment: house info, local tips, what's on and an AI concierge in 7 languages.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your guests' guide — built for your apartment">
+<meta property="og:description" content="Open it on your phone: house info, local tips, what's on this week and an AI concierge that answers guests 24/7 in 7 languages.">
+<meta property="og:image" content="https://theshou.com/apartments/img/apt1.jpg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Shareable outreach preview (build#160): the prospect's own demo guide in a
+     phone frame (desktop) or full-screen (phone), with one clear next step. */
+  :root{--ink:#16141f;--soft:#57545f;--dim:#8a8795;--line:#e6e4ec;--bg:#f6f5f9;--card:#fff;--pink:#ff3d8b;--orange:#ff9b3d;--teal:#0e9a8d;--grad:linear-gradient(105deg,var(--pink),var(--orange))}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .brand{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;border-radius:14px;padding:14px 22px;text-decoration:none;cursor:pointer;border:1px solid transparent;white-space:nowrap}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 24px -12px rgba(255,61,139,.7)}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink);font-weight:600}
+  .btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+  .seg{display:inline-flex;background:#ecebf1;border-radius:12px;padding:3px}
+  .seg button{font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;color:var(--soft);padding:8px 14px;border-radius:9px;cursor:pointer}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,16,40,.12)}
+
+  /* ---- desktop: pitch + phone ---- */
+  .stage{min-height:100%;display:grid;grid-template-columns:minmax(320px,460px) auto;justify-content:center;align-items:center;gap:64px;padding:40px 32px}
+  .pitch{display:flex;flex-direction:column;gap:18px}
+  .eyebrow{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);background:#e3f4ee;padding:5px 11px;border-radius:999px}
+  h1{font-family:'Fraunces',Georgia,serif;font-size:40px;line-height:1.08;margin:0;text-wrap:balance}
+  .lede{font-size:17px;line-height:1.55;color:var(--soft);margin:0}
+  .pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+  .pts li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
+  .pts .ic{flex:none;width:30px;height:30px;border-radius:9px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .note{font-size:13px;color:var(--dim);margin:0}
+  .phone{position:relative;width:390px;height:min(800px,calc(100vh - 80px));min-height:560px;border-radius:46px;background:#16141f;padding:12px;box-shadow:0 40px 80px -30px rgba(20,16,40,.45),inset 0 0 0 2px #2c2935}
+  .phone iframe{width:100%;height:100%;border:0;border-radius:35px;background:#fff;display:block}
+  .phone::before{content:'';position:absolute;top:20px;left:50%;transform:translateX(-50%);width:96px;height:22px;border-radius:12px;background:#16141f;z-index:1;pointer-events:none}
+
+  /* ---- phone: the guide IS the page ---- */
+  .mbar,.mcta{display:none}
+  @media(max-width:900px){
+    .stage{display:block;padding:0;min-height:0}
+    .pitch{display:none}
+    .mbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+    .mbar .nm{font-size:13px;color:var(--soft);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .mbar .seg button{padding:6px 10px;font-size:12.5px}
+    .phone{width:100%;height:calc(100dvh - 57px - 74px - env(safe-area-inset-bottom));min-height:0;border-radius:0;padding:0;box-shadow:none;background:#fff}
+    .phone::before{display:none}
+    .phone iframe{border-radius:0}
+    .mcta{display:flex;gap:10px;align-items:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);position:fixed;left:0;right:0;bottom:0;z-index:2}
+    .mcta .btn{flex:1;padding:13px 16px}
+    .mcta .t{font-size:12.5px;color:var(--dim);flex:1.2;line-height:1.35}
+  }
+  /* ---- not found / expired ---- */
+  .gone{max-width:480px;margin:14vh auto;text-align:center;padding:0 24px}
+  .gone h1{font-size:30px;margin:10px 0}
+  .gone p{color:var(--soft);font-size:16px;line-height:1.55}
+  .gone .cta{justify-content:center;margin-top:18px}
+  @media(prefers-reduced-motion:no-preference){.phone{animation:rise .5s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="root"><div class="gone"><p>…</p></div></div>
+<script>
+(function(){
+  var API='https://shou-backend.vercel.app/api/apt';
+  var q=new URLSearchParams(location.search);
+  var slug=(q.get('d')||'').replace(/[^a-z0-9-]/gi,'').slice(0,60);
+  var ask=q.get('tabs')==='ask';
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var T={
+    en:{made:'Made for {name}',h1:'Your guests’ own local host, on their phone',lede:'We built this guide from your public listing. Open it the way a guest would: everything they usually message you about, answered in their language.',
+        p1:'One QR code in the apartment. No app, no account.',p2:'An AI concierge that answers guests 24/7 in 7 languages, from your house info.',p3:'Local tips, what’s on this week, and paid extras like late check-out.',
+        full:'Full guide',ask:'Concierge only',start:'Start free — 14 days',price:'See pricing',note:'This demo expires on {d}. Wi‑Fi and door details are yours to add.',mnote:'14 days free. No card until you publish.',
+        goneH:'This demo has expired',goneP:'Demo guides stay online for 30 days. You can still try the sample guide, or set up your own in a few minutes.',sample:'Try the sample',startFree:'Start free',
+        pMade:'Your listing, as a shou guest page',pLede:'We built this from your listing in seconds. Open it the way a guest would — then make it yours: add your Wi\u2011Fi and check-in, and publish.',pStart:'Make it mine — start free',pNote:'This preview stays online until {d}. Making it yours keeps everything.',pM:'Make it mine'},
+    fr:{made:'Créé pour {name}',h1:'Un hôte local pour vos voyageurs, sur leur téléphone',lede:'Nous avons créé ce guide à partir de votre annonce publique. Ouvrez-le comme un voyageur : tout ce qu’on vous demande d’habitude, avec la réponse dans sa langue.',
+        p1:'Un seul QR code dans le logement. Sans app, sans compte.',p2:'Un concierge IA qui répond aux voyageurs 24 h/24 en 7 langues, à partir de vos infos.',p3:'Bonnes adresses, agenda de la semaine et extras payants comme le départ tardif.',
+        full:'Guide complet',ask:'Concierge seul',start:'Essai gratuit — 14 jours',price:'Voir les tarifs',note:'Cette démo expire le {d}. Le Wi‑Fi et les codes d’accès, c’est vous qui les ajoutez.',mnote:'Gratuit 14 jours. Pas de carte avant la publication.',
+        goneH:'Cette démo a expiré',goneP:'Les démos restent en ligne 30 jours. Essayez le guide exemple, ou créez le vôtre en quelques minutes.',sample:'Voir l’exemple',startFree:'Essai gratuit',
+        pMade:'Votre annonce, en page voyageurs shou',pLede:'Nous l\u2019avons cr\u00e9\u00e9e \u00e0 partir de votre annonce en quelques secondes. Ouvrez-la comme un voyageur \u2014 puis faites-la v\u00f4tre : ajoutez votre Wi\u2011Fi et votre arriv\u00e9e, et publiez.',pStart:'Je la garde \u2014 essai gratuit',pNote:'Cet aper\u00e7u reste en ligne jusqu\u2019au {d}. En le gardant, vous conservez tout.',pM:'Je la garde'},
+    nl:{made:'Gemaakt voor {name}',h1:'Een lokale host voor je gasten, op hun telefoon',lede:'We maakten deze gids op basis van je openbare advertentie. Open hem zoals een gast: alles waarover ze je normaal berichten sturen, beantwoord in hun taal.',
+        p1:'Eén QR-code in het appartement. Geen app, geen account.',p2:'Een AI-conciërge die gasten 24/7 in 7 talen antwoordt, vanuit je huisinfo.',p3:'Tips in de buurt, wat er deze week te doen is, en betaalde extra’s zoals een late check-out.',
+        full:'Volledige gids',ask:'Alleen conciërge',start:'Gratis proberen — 14 dagen',price:'Bekijk de prijzen',note:'Deze demo verloopt op {d}. Wifi- en toegangsgegevens voeg je zelf toe.',mnote:'14 dagen gratis. Geen kaart tot je publiceert.',
+        goneH:'Deze demo is verlopen',goneP:'Demogidsen blijven 30 dagen online. Probeer de voorbeeldgids, of maak je eigen gids in een paar minuten.',sample:'Bekijk het voorbeeld',startFree:'Gratis proberen',
+        pMade:'Je advertentie, als shou-gastenpagina',pLede:'We maakten dit in enkele seconden van je advertentie. Open het zoals een gast \u2014 en maak het dan van jou: voeg je wifi en check-in toe en publiceer.',pStart:'Maak het van mij \u2014 gratis',pNote:'Dit voorbeeld blijft online tot {d}. Als je het overneemt, blijft alles bewaard.',pM:'Maak het van mij'}
+  };
+  var LOC={en:'en-GB',fr:'fr-BE',nl:'nl-BE'};
+  function pickLang(base){var l=(q.get('lang')||base||(navigator.language||'en')).slice(0,2).toLowerCase();return T[l]?l:'en';}
+  function ev(name,data){try{if(window.shouEvent)window.shouEvent(name,data);}catch(e){}}
+  var START='https://theshou.com/apartments?src=demo';
+
+  function gone(lang){
+    var t=T[lang];document.documentElement.lang=lang;
+    document.getElementById('root').innerHTML='<div class="gone"><a class="brand" href="https://theshou.com/apartments">shou</a><h1>'+esc(t.goneH)+'</h1><p>'+esc(t.goneP)+'</p>'
+      +'<div class="cta"><a class="btn btn-ghost" href="/apartments/sample">'+esc(t.sample)+'</a><a class="btn btn-primary" href="'+START+'" data-cta>'+esc(t.startFree)+'</a></div></div>';
+  }
+  if(!slug){gone(pickLang());return;}
+
+  fetch(API+'?slug='+encodeURIComponent(slug)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    var u=d.unit||{}, lang=pickLang(u.baseLang), t=T[lang];
+    // A public "try it" preview: the CTA claims it into the host's own draft.
+    var pub=!!(u.content&&u.content.demo&&u.content.demo.public);
+    var GO=pub?'/apartments/dashboard?claim='+encodeURIComponent(slug):START;
+    document.documentElement.lang=lang;
+    var name=u.name||'your apartment';
+    document.title=t.made.replace('{name}',name)+' · shou';
+    var exp=u.content&&u.content.demo&&u.content.demo.expiresAt, dstr='';
+    try{dstr=exp?new Date(exp).toLocaleDateString(LOC[lang],{day:'numeric',month:'long',year:'numeric'}):'';}catch(e){}
+    var seg='<div class="seg" role="group"><button type="button" data-v="full">'+esc(t.full)+'</button><button type="button" data-v="ask">'+esc(t.ask)+'</button></div>';
+    document.getElementById('root').innerHTML=
+      '<div class="mbar"><a class="brand" style="font-size:20px" href="https://theshou.com/apartments">shou</a><span class="nm">'+esc(name)+'</span>'+seg+'</div>'
+      +'<main class="stage"><section class="pitch">'
+        +'<a class="brand" href="https://theshou.com/apartments">shou</a>'
+        +'<span class="eyebrow">'+esc(pub?t.pMade:t.made.replace('{name}',name))+'</span>'
+        +'<h1>'+esc(t.h1)+'</h1><p class="lede">'+esc(pub?t.pLede:t.lede)+'</p>'
+        +'<ul class="pts"><li><span class="ic">▦</span><span>'+esc(t.p1)+'</span></li><li><span class="ic">✦</span><span>'+esc(t.p2)+'</span></li><li><span class="ic">↗</span><span>'+esc(t.p3)+'</span></li></ul>'
+        +seg
+        +'<div class="cta"><a class="btn btn-primary" href="'+GO+'" data-cta>'+esc(pub?t.pStart:t.start)+'</a><a class="btn btn-ghost" href="/apartments/pricing">'+esc(t.price)+'</a></div>'
+        +(dstr?'<p class="note">'+esc((pub?t.pNote:t.note).replace('{d}',dstr))+'</p>':'')
+      +'</section><div class="phone"><iframe id="guide" title="'+esc(name)+'" loading="eager"></iframe></div></main>'
+      +'<div class="mcta"><span class="t">'+esc(t.mnote)+'</span><a class="btn btn-primary" href="'+GO+'" data-cta>'+esc(pub?t.pM:t.startFree)+'</a></div>';
+    window._pubPreview=pub;
+    function show(v){
+      ask=(v==='ask');
+      document.getElementById('guide').src='/apartments/u.html?u='+encodeURIComponent(slug)+(ask?'&tabs=ask':'');
+      [].forEach.call(document.querySelectorAll('.seg button'),function(b){var on=b.getAttribute('data-v')===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+      try{var nq=new URLSearchParams(location.search);if(ask)nq.set('tabs','ask');else nq.delete('tabs');history.replaceState(null,'','?'+nq.toString());}catch(e){}
+    }
+    [].forEach.call(document.querySelectorAll('.seg button'),function(b){b.onclick=function(){show(b.getAttribute('data-v'));ev('Demo view',{view:b.getAttribute('data-v')});};});
+    show(ask?'ask':'full');
+    ev(pub?'Try preview':'Demo preview',{view:ask?'ask':'full'});
+  }).catch(function(){gone(pickLang());});
+
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-cta]');if(a)ev(window._pubPreview?'Try make it mine':'Demo CTA',{view:ask?'ask':'full'});});
+})();
+</script>
+<script src="/assets/shou-analytics.js" defer></script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+
+</body>
+</html>

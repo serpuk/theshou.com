@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talk to us — Portfolio plans · shou for apartments</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="Talk to the shou team about volume pricing for 25+ serviced apartments — a quote below the published bands, bulk import and onboarding help. Running fewer? Start instantly from your dashboard.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://theshou.com/apartments/start">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15101b; --text:#1a1622; --text-soft:#5b5566; --text-dim:#8a8494;
+    --bg:#ffffff; --panel:#ffffff; --panel-soft:#faf8fc; --panel-bd:rgba(20,16,30,0.10); --line:rgba(20,16,30,0.10);
+    --pink:#ff3d8b; --orange:#ff9b3d; --cyan:#0e9a8d; --violet:#9b5cff;
+    --grad:linear-gradient(105deg,var(--pink),var(--orange));
+    --shadow-lift:0 14px 34px -14px rgba(20,16,30,.22);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;line-height:1.6;min-height:100vh}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.015em;line-height:1.1;color:var(--ink)}
+  a{color:inherit}
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 560px at 14% -8%, rgba(255,61,139,0.06), transparent 60%),
+      radial-gradient(720px 540px at 98% 0%, rgba(255,155,61,0.05), transparent 58%),
+      radial-gradient(900px 700px at 50% 122%, rgba(70,224,210,0.05), transparent 62%);}
+  .wrap{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:0 24px}
+
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(255,255,255,0.82);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:'Fraunces',serif;font-weight:700;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;letter-spacing:-0.02em}
+  .brand small{font-family:'Inter';font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim);margin-left:9px}
+  .nav-right{display:flex;align-items:center;gap:14px}
+  .nav-back{font-size:14px;font-weight:600;color:var(--text-soft);text-decoration:none;white-space:nowrap}
+  .nav-back:hover{color:var(--pink)}
+  .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .langbtn{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--text-soft);background:transparent;border:none;padding:6px 10px;cursor:pointer;line-height:1}
+  .langbtn.on{background:var(--ink);color:#fff}
+  .langbtn:not(.on):hover{color:var(--ink)}
+  @media(max-width:520px){ .langbtn{padding:6px 8px;font-size:12px} .brand small{display:none} }
+
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-soft);border:1px solid var(--line);border-radius:999px;padding:7px 15px;background:#fff}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--grad);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,61,139,.5)}70%{box-shadow:0 0 0 8px rgba(255,61,139,0)}100%{box-shadow:0 0 0 0 rgba(255,61,139,0)}}
+
+  main{padding:52px 0 80px}
+  .head{text-align:center;margin-bottom:30px}
+  .head h1{font-size:clamp(30px,5.2vw,44px);margin:18px 0 12px}
+  .head p{color:var(--text-soft);font-size:17px;max-width:500px;margin:0 auto}
+
+  .card{background:var(--panel);border:1px solid var(--panel-bd);border-radius:var(--radius);box-shadow:var(--shadow-lift);padding:30px 28px}
+  .field{margin-bottom:18px}
+  .field:last-of-type{margin-bottom:0}
+  .field label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:7px}
+  .field label .req{color:var(--pink)}
+  .field .hint{font-weight:400;color:var(--text-dim);font-size:12.5px}
+  .field input,.field select,.field textarea{width:100%;font-family:inherit;font-size:15px;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .15s,box-shadow .15s}
+  .field textarea{resize:vertical;min-height:80px}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:rgba(255,61,139,.55);box-shadow:0 0 0 3px rgba(255,61,139,.10)}
+  .field input::placeholder,.field textarea::placeholder{color:var(--text-dim)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:520px){.row2{grid-template-columns:1fr}}
+
+  .submit{width:100%;margin-top:24px;background:var(--grad);color:#fff;font-family:inherit;font-weight:700;font-size:16px;padding:15px 26px;border:none;border-radius:14px;cursor:pointer;transition:transform .15s,filter .2s;box-shadow:0 10px 24px -10px rgba(255,61,139,.55)}
+  .submit:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05)}
+  .submit:disabled{opacity:.6;cursor:default}
+  .reassure{text-align:center;color:var(--text-dim);font-size:12.5px;margin-top:10px}
+  .err{display:none;margin-top:14px;font-size:14px;color:#c81e5b;background:rgba(255,61,139,.06);border:1px solid rgba(255,61,139,.25);border-radius:12px;padding:11px 14px}
+  .err.show{display:block}
+  .foot-note{text-align:center;color:var(--text-dim);font-size:13.5px;margin-top:22px}
+  .foot-note a{color:var(--cyan);text-decoration:none;font-weight:600}
+  .terms{text-align:center;color:var(--text-dim);font-size:12px;margin-top:14px;line-height:1.5}
+  .perks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .perk{font-size:12.5px;font-weight:600;color:var(--text-soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+  .perk b{color:var(--cyan)}
+
+  .done{display:none;text-align:center;padding:20px 0}
+  .done.show{display:block}
+  .done .tick{width:64px;height:64px;border-radius:50%;background:var(--grad);display:grid;place-items:center;margin:0 auto 20px;box-shadow:0 12px 28px -10px rgba(255,61,139,.6)}
+  .done .tick svg{width:30px;height:30px}
+  .done h2{font-size:28px;margin-bottom:12px}
+  .done p{color:var(--text-soft);font-size:16px;max-width:440px;margin:0 auto 24px}
+  .done .btn-back{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);padding:12px 22px;border-radius:12px;text-decoration:none;transition:border-color .2s,color .2s}
+  .done .btn-back:hover{border-color:rgba(255,61,139,.55);color:var(--pink)}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<nav><div class="nav-in">
+  <a class="brand" href="/apartments">shou<small>for apartments</small></a>
+  <div class="nav-right">
+    <div class="langsw" role="group" aria-label="Language"><button type="button" class="langbtn" data-lang="en">EN</button><button type="button" class="langbtn" data-lang="fr">FR</button><button type="button" class="langbtn" data-lang="nl">NL</button></div>
+    <a class="nav-back" href="/apartments" data-i="navBack">← Back to overview</a>
+  </div>
+</div></nav>
+
+<main><div class="wrap">
+  <div class="head" id="head">
+    <span class="eyebrow"><span class="dot"></span><span data-i="eyebrow">Talk to us</span></span>
+    <h1 data-i-html="h1">Let's talk about your <span class="grad-text">portfolio.</span></h1>
+    <p data-i-html="sub">Running <b>20+ apartments</b>? Tell us about your properties and we'll tailor volume pricing, bulk import and onboarding to you. For 1–20 you can <a href="/apartments/dashboard" style="color:var(--pink);font-weight:600">start instantly</a> — no call needed.</p>
+  </div>
+
+  <div class="card">
+    <form id="startForm" novalidate>
+      <div class="field">
+        <label for="company"><span data-i="lblCompany">Company / property name</span> <span class="req">*</span></label>
+        <input type="text" id="company" name="company" data-ph="phCompany" placeholder="e.g. Dansaert Stays" required maxlength="200" autocomplete="organization">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="contactName"><span data-i="lblName">Your name</span> <span class="req">*</span></label>
+          <input type="text" id="contactName" name="contactName" data-ph="phName" placeholder="First & last name" required maxlength="120" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="email"><span data-i="lblEmail">Email</span> <span class="req">*</span></label>
+          <input type="email" id="email" name="email" placeholder="you@company.com" required maxlength="254" autocomplete="email">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="apartments"><span data-i="lblApts">How many apartments?</span> <span class="hint" data-i="optLabel">(optional)</span></label>
+          <input type="number" id="apartments" name="apartments" data-ph="phApts" placeholder="e.g. 8" min="1" max="100000" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="city"><span data-i="lblCity">City</span> <span class="hint" data-i="optLabel">(optional)</span></label>
+          <input type="text" id="city" name="city" data-ph="phCity" placeholder="e.g. Brussels" maxlength="120" autocomplete="address-level2">
+        </div>
+      </div>
+      <div class="field">
+        <label for="plan"><span data-i="lblPlan">Plan</span> <span class="hint" data-i="planOptHint">(optional — you can change later)</span></label>
+        <select id="plan" name="plan">
+          <option value="" data-i="planNot">Not sure yet — help me choose</option>
+          <option value="basic" data-i="planBasic">Basic — welcome book + concierge · from €9.90/apt/mo</option>
+          <option value="advanced" data-i="planAdv">Advanced — all 5 tabs · from €19/apt/mo</option>
+          <option value="portfolio" data-i="planPort">Portfolio — 25+ apartments · volume quote</option>
+        </select>
+        <p class="hint" data-i="planHint" style="margin-top:7px">Not sure which plan? Leave it blank — we'll recommend one. Basic and Advanced are self-service from your dashboard; for 25+ apartments we set up a volume quote with you.</p>
+      </div>
+      <div class="field">
+        <label for="message"><span data-i="lblMsg">Anything else?</span> <span class="hint" data-i="optLabel">(optional)</span></label>
+        <textarea id="message" name="message" data-ph="phMsg" placeholder="Guest languages, neighbourhood, anything you'd like the companion to cover…" maxlength="2000"></textarea>
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn" data-i="submitBtn">Get in touch →</button>
+      <p class="reassure" data-i="reassure">Takes under a minute · we usually reply the same day.</p>
+      <div class="err" id="errBox" role="alert"></div>
+    </form>
+
+    <div class="perks">
+      <span class="perk"><b>✓</b> <span data-i="perk1">Volume pricing</span></span>
+      <span class="perk"><b>✓</b> <span data-i="perk2">Bulk import &amp; onboarding</span></span>
+      <span class="perk"><b>✓</b> <span data-i="perk3">We reply within 1 business day</span></span>
+    </div>
+
+    <p class="foot-note" data-i-html="footNote">Prefer email? Write to <a href="mailto:apartments@shou.be">apartments@shou.be</a>.</p>
+    <p class="terms" data-i-html="terms">By continuing you agree we may contact you about the shou guest companion. No spam, ever. See our <a href="/privacy-guests" style="color:var(--text-soft)">privacy policy</a>.</p>
+  </div>
+
+  <div class="done" id="doneBox">
+    <div class="tick"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2 data-i="doneH2">Thanks — we'll be in touch.</h2>
+    <p id="doneMsg" data-i-html="doneMsg">Thanks for reaching out — we'll reply within one business day. We also sent a sign-in link to <b id="doneEmail">your email</b> so you can explore your dashboard in the meantime.</p>
+    <a class="btn-back" href="/apartments/dashboard" data-i="doneBtn">Open your dashboard →</a>
+  </div>
+</div></main>
+
+<script>
+  var API = 'https://shou-backend.vercel.app';
+
+  // ---- i18n (EN default; FR/NL like every other apartments page) ------------
+  var K = {
+    navBack:['← Retour à l’aperçu','← Terug naar overzicht'],
+    eyebrow:['Parlons-en','Even overleggen'],
+    h1:['Parlons de votre <span class="grad-text">parc.</span>','Laten we het over je <span class="grad-text">portfolio</span> hebben.'],
+    sub:['Vous gérez <b>plus de 20 appartements</b> ? Parlez-nous de vos propriétés et nous adapterons le tarif volume, l’import groupé et l’onboarding. Pour 1 à 20, vous pouvez <a href="/apartments/dashboard" style="color:var(--pink);font-weight:600">commencer tout de suite</a> — sans rendez-vous.','Beheer je <b>20+ appartementen</b>? Vertel ons over je panden en we stemmen volumetarief, bulkimport en onboarding op je af. Voor 1–20 kun je <a href="/apartments/dashboard" style="color:var(--pink);font-weight:600">meteen starten</a> — geen gesprek nodig.'],
+    lblCompany:['Nom de la société / de la résidence','Naam bedrijf / pand'],
+    phCompany:['p. ex. Dansaert Stays','bijv. Dansaert Stays'],
+    lblName:['Votre nom','Je naam'],
+    phName:['Prénom et nom','Voor- en achternaam'],
+    lblEmail:['E-mail','E-mail'],
+    lblApts:['Combien d’appartements ?','Hoeveel appartementen?'],
+    optLabel:['(facultatif)','(optioneel)'],
+    phApts:['p. ex. 8','bijv. 8'],
+    lblCity:['Ville','Stad'],
+    phCity:['p. ex. Bruxelles','bijv. Brussel'],
+    lblPlan:['Formule','Abonnement'],
+    planOptHint:['(facultatif — modifiable plus tard)','(optioneel — later aan te passen)'],
+    planNot:['Pas encore sûr — aidez-moi à choisir','Nog niet zeker — help me kiezen'],
+    planBasic:['Basic — livret + concierge · dès 9,90 €/logt/mois','Basic — welkomstboek + concierge · vanaf €9,90/appt/mnd'],
+    planAdv:['Advanced — les 5 onglets · dès 19 €/logt/mois','Advanced — alle 5 tabbladen · vanaf €19/appt/mnd'],
+    planPort:['Portfolio — 25+ logements · devis volume','Portfolio — 25+ appartementen · volumeofferte'],
+    planHint:['Pas sûr de la formule ? Laissez vide — nous vous conseillerons. Basic et Advanced sont en libre-service depuis votre tableau de bord ; à partir de 25 logements, nous établissons un devis volume avec vous.','Niet zeker welk abonnement? Laat het leeg — we raden er een aan. Basic en Advanced zijn self-service vanuit je dashboard; vanaf 25 appartementen maken we samen een volumeofferte.'],
+    lblMsg:['Autre chose ?','Nog iets?'],
+    phMsg:['Langues des voyageurs, quartier, tout ce que le compagnon devrait couvrir…','Talen van gasten, buurt, alles wat de companion moet dekken…'],
+    submitBtn:['Contactez-nous →','Neem contact op →'],
+    reassure:['Moins d’une minute · réponse en général le jour même.','Minder dan een minuut · meestal dezelfde dag antwoord.'],
+    perk1:['Tarif volume','Volumetarief'],
+    perk2:['Import groupé & onboarding','Bulkimport & onboarding'],
+    perk3:['Réponse sous 1 jour ouvré','Antwoord binnen 1 werkdag'],
+    footNote:['Vous préférez l’e-mail ? Écrivez à <a href="mailto:apartments@shou.be">apartments@shou.be</a>.','Liever mailen? Schrijf naar <a href="mailto:apartments@shou.be">apartments@shou.be</a>.'],
+    terms:['En continuant, vous acceptez que nous vous contactions au sujet du compagnon de séjour shou. Aucun spam, jamais. Voir notre <a href="/privacy-guests" style="color:var(--text-soft)">politique de confidentialité</a>.','Door verder te gaan ga je ermee akkoord dat we contact opnemen over de shou-gastcompanion. Nooit spam. Zie ons <a href="/privacy-guests" style="color:var(--text-soft)">privacybeleid</a>.'],
+    doneH2:['Merci — nous revenons vers vous.','Bedankt — we nemen contact op.'],
+    doneMsg:['Merci de nous avoir écrit — nous répondons sous un jour ouvré. Nous avons aussi envoyé un lien de connexion à <b id="doneEmail">votre e-mail</b> pour explorer votre tableau de bord en attendant.','Bedankt voor je bericht — we antwoorden binnen één werkdag. We stuurden ook een inloglink naar <b id="doneEmail">je e-mail</b> zodat je alvast je dashboard kunt bekijken.'],
+    doneBtn:['Ouvrir mon tableau de bord →','Mijn dashboard openen →']
+  };
+  // Messages the script writes at runtime (validation, sending, errors).
+  var MSG = {
+    en:{ fill:'Please fill in your company name, your name, and email.', bademail:'That email doesn’t look right — please check it.', sending:'Sending…', wrong:'Something went wrong. Please email apartments@shou.be.', network:'Network error — please email apartments@shou.be.', linkfail:'Your account is created, but we could not email the sign-in link. Open your dashboard below and click “Email me a link”, or write to <a href="mailto:apartments@shou.be">apartments@shou.be</a>.' },
+    fr:{ fill:'Merci d’indiquer le nom de votre société, votre nom et votre e-mail.', bademail:'Cet e-mail semble incorrect — merci de le vérifier.', sending:'Envoi…', wrong:'Une erreur est survenue. Écrivez-nous à apartments@shou.be.', network:'Erreur réseau — écrivez-nous à apartments@shou.be.', linkfail:'Votre compte est créé, mais nous n’avons pas pu envoyer le lien de connexion. Ouvrez votre tableau de bord ci-dessous et cliquez sur « M’envoyer un lien », ou écrivez à <a href="mailto:apartments@shou.be">apartments@shou.be</a>.' },
+    nl:{ fill:'Vul je bedrijfsnaam, je naam en e-mail in.', bademail:'Dit e-mailadres lijkt niet te kloppen — controleer het even.', sending:'Verzenden…', wrong:'Er ging iets mis. Mail ons op apartments@shou.be.', network:'Netwerkfout — mail ons op apartments@shou.be.', linkfail:'Je account is aangemaakt, maar we konden de inloglink niet mailen. Open je dashboard hieronder en klik op “Stuur me een link”, of schrijf naar <a href="mailto:apartments@shou.be">apartments@shou.be</a>.' }
+  };
+  var T={fr:{},nl:{}}; for(var k in K){T.fr[k]=K[k][0];T.nl[k]=K[k][1];}
+  var ORIG={},HORIG={},PHORIG={};
+  document.querySelectorAll('[data-i]').forEach(function(el){var kk=el.getAttribute('data-i');if(ORIG[kk]==null)ORIG[kk]=el.textContent;});
+  document.querySelectorAll('[data-i-html]').forEach(function(el){var kk=el.getAttribute('data-i-html');if(HORIG[kk]==null)HORIG[kk]=el.innerHTML;});
+  document.querySelectorAll('[data-ph]').forEach(function(el){var kk=el.getAttribute('data-ph');if(PHORIG[kk]==null)PHORIG[kk]=el.placeholder;});
+  var LANG='en';
+  function apply(lang){
+    LANG=lang;
+    var d=(lang==='en')?null:(T[lang]||null);
+    document.querySelectorAll('[data-i]').forEach(function(el){var kk=el.getAttribute('data-i');el.textContent=(d&&d[kk]!=null)?d[kk]:ORIG[kk];});
+    document.querySelectorAll('[data-i-html]').forEach(function(el){var kk=el.getAttribute('data-i-html');el.innerHTML=(d&&d[kk]!=null)?d[kk]:HORIG[kk];});
+    document.querySelectorAll('[data-ph]').forEach(function(el){var kk=el.getAttribute('data-ph');el.placeholder=(d&&d[kk]!=null)?d[kk]:PHORIG[kk];});
+    document.documentElement.lang=lang;
+    document.querySelectorAll('.langbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang);});
+    try{localStorage.setItem('shou_lang',lang);}catch(e){}
+  }
+  var saved=null; try{saved=localStorage.getItem('shou_lang');}catch(e){}
+  var navLang=(navigator.language||'en').slice(0,2).toLowerCase();
+  var startLang=(saved&&['en','fr','nl'].indexOf(saved)>=0)?saved:(navLang==='fr'?'fr':(navLang==='nl'?'nl':'en'));
+  document.querySelectorAll('.langbtn').forEach(function(b){b.addEventListener('click',function(){apply(b.getAttribute('data-lang'));});});
+  apply(startLang);
+
+  // ---- form ------------------------------------------------------------------
+  var form = document.getElementById('startForm');
+  var btn  = document.getElementById('submitBtn');
+  var err  = document.getElementById('errBox');
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function M(k){ return (MSG[LANG]||MSG.en)[k]; }
+  function showErr(msg, el){ err.classList.add('show'); err.innerHTML = msg; if(el) el.focus(); }
+
+  // Preselect a plan from ?plan= (from the pricing cards).
+  (function(){
+    var p = new URLSearchParams(location.search).get('plan');
+    if(!p) return;
+    var sel = document.getElementById('plan');
+    for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value === p){ sel.value = p; break; } }
+  })();
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    err.classList.remove('show');
+
+    var payload = {
+      company:     document.getElementById('company').value.trim(),
+      contactName: document.getElementById('contactName').value.trim(),
+      email:       document.getElementById('email').value.trim(),
+      apartments:  document.getElementById('apartments').value.trim(),
+      city:        document.getElementById('city').value.trim(),
+      plan:        document.getElementById('plan').value,
+      message:     document.getElementById('message').value.trim(),
+      lang:        LANG
+    };
+
+    if(!payload.company || !payload.contactName || !payload.email){
+      return showErr(M('fill'),
+        !payload.company ? document.getElementById('company')
+        : !payload.contactName ? document.getElementById('contactName')
+        : document.getElementById('email'));
+    }
+    if(!EMAIL_RE.test(payload.email)){
+      return showErr(M('bademail'), document.getElementById('email'));
+    }
+
+    btn.disabled = true;
+    var original = btn.textContent;
+    btn.textContent = M('sending');
+
+    fetch(API + '/api/apartment-signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:r.ok, j:j }; });
+    }).then(function(res){
+      if(!res.ok){
+        btn.disabled = false; btn.textContent = original;
+        return showErr((res.j && res.j.error) || M('wrong'));
+      }
+      // Send the sign-in link the panel below promises: /api/apt action "login"
+      // upserts the owner and emails the magic link. Never block the panel on it —
+      // but rewrite the panel if it fails, or we promise mail that never arrives.
+      fetch(API + '/api/apt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action:'login', email: payload.email, name: payload.contactName, lang: payload.lang })
+      }).then(function(r){ if(!r.ok) throw 0; }).catch(function(){
+        document.getElementById('doneMsg').innerHTML = M('linkfail');
+      });
+      // Carry the chosen language into the dashboard.
+      if(payload.lang === 'fr' || payload.lang === 'nl'){ try{ localStorage.setItem('apt_ui_lang', payload.lang); }catch(e){} }
+      document.getElementById('head').style.display = 'none';
+      form.style.display = 'none';
+      document.querySelectorAll('.perks,.foot-note,.terms').forEach(function(el){ el.style.display='none'; });
+      var de = document.getElementById('doneEmail');
+      if(de && payload.email) de.textContent = payload.email;
+      document.getElementById('doneBox').classList.add('show');
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = original;
+      showErr(M('network'));
+    });
+  });
+</script>
+<script src="/assets/shou-analytics.js"></script>
+<script src="/assets/shou-consent.js" defer></script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+
+</body>
+</html>

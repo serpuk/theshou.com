@@ -35,7 +35,7 @@
 ]}
 </script>
 <style>
-  /* Light editorial palette, as shou.be/hotels/offer (owner, 15 Dec 2026): the guest page, dashboard and city pages are light too. */
+  /* Light editorial palette, as the hotel offer page (owner, 15 Dec 2026): the guest page, dashboard and city pages are light too. */
   :root {
     --bg: #ffffff;
     --panel: #ffffff;
@@ -241,7 +241,7 @@
       <a href="#live">Live sample</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
-      <a class="cta" href="https://shou.be/hotels/apply">Get started</a>
+      <a class="cta" href="/hotels/apply">Get started</a>
     </nav>
   </div>
 </header>
@@ -254,7 +254,7 @@
         <h1>Your guests' local host, <em>in their own language.</em></h1>
         <p class="lead">Guests scan a QR code and your hotel's page opens, no app. They ask about the hotel, where to eat, what to do and what's on nearby, and get an answer in the language they write in.</p>
         <div class="links">
-          <a class="btn primary" href="https://shou.be/hotels/pricing">See plans and start a free trial</a>
+          <a class="btn primary" href="/hotels/pricing">See plans and start a free trial</a>
           <a class="btn" href="#live">See a live sample</a>
         </div>
         <p class="note" id="heroNote">14-day free trial. Plans are priced by the number of rooms.</p>
@@ -351,13 +351,13 @@
       <h2 id="live-h">See it live</h2>
       <p class="sub">Two sample hotels we set up to show the guest page. They are not real hotels: open one on your phone and ask it something.</p>
       <div class="live">
-        <a class="card" href="https://shou.be/hotels/sample-london" target="_blank" rel="noopener">
+        <a class="card" href="/hotels/sample-london" target="_blank" rel="noopener">
           <span class="ico" aria-hidden="true">↗</span>
           <h3>Sample Hotel London</h3>
           <p>Covent Garden: what's on in London this week, tours and attractions nearby, in 7 languages.</p>
           <span class="go">Open the sample page →</span>
         </a>
-        <a class="card" href="https://shou.be/hotels/sample-paris" target="_blank" rel="noopener">
+        <a class="card" href="/hotels/sample-paris" target="_blank" rel="noopener">
           <span class="ico" aria-hidden="true">↗</span>
           <h3>Sample Hotel Paris</h3>
           <p>Le Marais: concerts, exhibitions and theatre nearby, answered in the guest's own language.</p>
@@ -403,7 +403,7 @@
         var f=document.getElementById('hotelTry'); if(!f)return;
         var out=document.getElementById('tryOut'), btn=document.getElementById('tryGo'), inp=document.getElementById('tryUrl');
         var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
-        var SIGNUP='https://shou.be/hotels/apply';
+        var SIGNUP='/hotels/apply';
         function show(html,err){out.innerHTML=html;out.className='try-out'+(err?' err':'');out.hidden=false;}
         function fail(msg,v){
           show('<p>'+esc(msg||'Something went wrong building the preview. Please try again.')+'</p><div class="row"><a class="btn" href="'+SIGNUP+(v?'?website='+encodeURIComponent(v):'')+'">Sign up instead, it takes 2 minutes</a></div>',true);
@@ -419,8 +419,8 @@
             .then(function(r){return r.json().catch(function(){return {};});})
             .then(function(j){
               if(j&&j.ok&&j.slug&&/^try-[a-z0-9-]+$/.test(j.slug)){
-                var page='https://shou.be/hotels/'+j.slug;
-                var mine=/^https:\/\/shou\.be\/hotels\/apply(\?|$)/.test(j.apply||'')?j.apply:SIGNUP;
+                var page='/hotels/'+j.slug;
+                var mine=/^https:\/\/(theshou\.com|shou\.be)\/hotels\/apply(\?|$)/.test(j.apply||'')?j.apply.replace(/^https:\/\/[^\/]+/,''):SIGNUP;
                 show('<p><b>'+esc(j.name||'Your hotel')+'</b>: your preview is ready'+(j.reused?' (you made it earlier)':'')+'. Open it on your phone and ask it something.</p>'
                   +'<div class="row"><a class="btn primary" id="tryOpen" href="'+esc(page)+'" target="_blank" rel="noopener">Open my guest page →</a>'
                   +'<a class="btn" id="tryMine" href="'+esc(mine)+'">Make it yours</a></div>');
@@ -607,7 +607,7 @@
         <p class="vatl" id="plansVat"></p>
       </div>
       <div class="links" style="margin-top:18px">
-        <a class="btn primary" href="https://shou.be/hotels/pricing">See plans and start a free trial</a>
+        <a class="btn primary" href="/hotels/pricing">See plans and start a free trial</a>
       </div>
     </section>
 
@@ -647,8 +647,8 @@
       <h2 id="cta-h">Try it with your own hotel</h2>
       <p>Set up your page, print the card and see what your guests ask. 14 days free.</p>
       <div class="links">
-        <a class="btn primary" href="https://shou.be/hotels/pricing">See plans and start a free trial</a>
-        <a class="btn" href="https://shou.be/hotels/apply">Sign up</a>
+        <a class="btn primary" href="/hotels/pricing">See plans and start a free trial</a>
+        <a class="btn" href="/hotels/apply">Sign up</a>
       </div>
     </section>
 
@@ -688,7 +688,7 @@
       document.getElementById('plansRows').innerHTML=bands.map(function(b){
         return '<tr><td>'+esc(b.label)+'</td><td class="n">'+eur(b.price_cents)+'<small>per month</small></td><td class="n">'+eur(b.year_cents)+'<small>per year ('+p.year_months+' × monthly)</small></td></tr>';
       }).join('')+(p.quote?'<tr><td>'+esc(p.quote.label)+'</td><td class="n" colspan="2">On quote</td></tr>'
-        // Groups (owner, 15 Dec 2026): from 5 hotels a quote, as on shou.be/hotels/pricing and the FAQ below.
+        // Groups (owner, 15 Dec 2026): from 5 hotels a quote, as on /hotels/pricing and the FAQ below.
         +'<tr><td>5 hotels or more</td><td class="n" colspan="2">On quote</td></tr>':'');
       var v=d.vat||{}, lines=[];
       if(v.be)lines.push('Belgian businesses: '+v.be);
