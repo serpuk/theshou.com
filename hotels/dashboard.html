@@ -131,6 +131,16 @@
   .th-month{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
   .th-pill{font-size:12.5px;background:var(--panel-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--text)}
   .th-pill b{color:var(--ink)}
+  /* tips paid on the guest page (hotel-tips, 2026-12-20) */
+  .tp-dash{border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0 6px;background:var(--panel-soft)}
+  .tp-dash h3{font-size:15px;margin:0 0 6px}
+  .tp-badge{font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 8px;border-radius:999px;color:#a8560a;background:rgba(255,155,61,.16);margin-left:6px;vertical-align:middle}
+  .tp-kpis{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .tp-kpis div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;color:var(--soft)}
+  .tp-kpis b{display:block;font-size:17px;color:var(--ink)}
+  .tp-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
+  .tp-tbl th,.tp-tbl td{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
+  .tp-tbl td.n,.tp-tbl th.n{text-align:right}
   .th-note{font-size:12.5px;color:var(--soft);background:var(--panel-soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
   .th-tip{font-size:13px;color:var(--soft);margin:14px 0 0}
   .rq-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
@@ -454,7 +464,9 @@
       <p class="th-note" id="thStaffNote">These first names (and a photo, if you add one) are shown to your guests. Add only staff who agreed, tell your team their name appears on your guest page, and remove anyone who asks. Tips, pay and tax stay between your team, your hotel and your tipping service.</p>
       <div id="thPeople"></div>
       <button type="button" class="btn btn-ghost btn-sm" id="thAddP">+ Add a person</button>
-      <p class="th-tip">Shou’s own tipping — coming later · <a href="https://tipshou.com" target="_blank" rel="noopener">Join the Tip &amp; Shou list</a></p>
+      <!-- Tips PAID on the guest page (hotel-tips, 2026-12-20): the hotel's own Mollie account; shown only where it's offered. -->
+      <div class="tp-dash" id="tpDash" hidden></div>
+      <p class="th-tip" id="thTipLater">Shou’s own tipping — coming later · <a href="https://tipshou.com" target="_blank" rel="noopener">Join the Tip &amp; Shou list</a></p>
       <p class="muted" style="font-size:12.5px;margin:12px 0 0">Saved with the <b>Save</b> button at the top.</p>
     </div>
 
@@ -763,7 +775,7 @@ async function enterApp(){
   // Global Save + Preview: shown whenever content is editable (incl. demo hotels).
   if(!DATA.ro){ $('hdrSave').style.display=''; $('hdrPreview').style.display=''; }
   $('who').textContent=(DATA.hotel&&DATA.hotel.name)||'';
-  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();renderPlannerCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();
+  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();
   wireCollapse();
   // Admin view: make it unmistakable whose account this is, and remove the
   // controls that would act on the customer's behalf (the API refuses them too).
@@ -997,13 +1009,80 @@ if($('pmsWantedBtn'))$('pmsWantedBtn').onclick=function(){
   api('pms_wanted',{system:v},true).then(function(r){$('pmsWantedMsg').textContent=r.ok&&r.j&&r.j.ok?'Saved — thank you.':((r.j&&r.j.error)||'Could not save.');});
 };
 function loadThanks(){ api('thanks_summary',{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){_th=r.j.summary||null;renderThanks();} }); }
+/* ---------- Tips PAID on the guest page (hotel-tips; backend api/_shared/hotel-tips.js) ---------- */
+var _tp=null,_tpList=null,_tpMonth='';
+function tpMoney(c,cur){try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'EUR'}).format((c||0)/100);}catch(e){return ((c||0)/100).toFixed(2);}}
+function loadTips(){
+  api('tips_status',{},true).then(function(r){
+    if(!(r.ok&&r.j&&r.j.ok&&r.j.allowed)){$('tpDash').hidden=true;return;}
+    _tp=r.j; renderTips(); if(_tp.connection)loadTipList(_tpMonth);
+  });
+}
+function loadTipList(month){ api('tips_list',month?{month:month}:{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){_tpList=r.j;_tpMonth=r.j.month;renderTips();} }); }
+function renderTips(){
+  var b=$('tpDash'), t=_tp; if(!b||!t)return; b.hidden=false;
+  var later=$('thTipLater'); if(later)later.style.display='none';
+  var fee=t.fee||{pct:2,payer:'guest'};
+  var h='<h3>Tips paid on your page'+(t.testmode?'<span class="tp-badge">TEST MODE</span>':'')+'</h3>'
+    +'<p class="muted" style="font-size:13px;margin:0 0 8px">Guests tip a team or a person by card, Bancontact or Apple Pay. The money goes straight to <b>your own Mollie account</b>; Shou never holds it. '
+    +(fee.payer==='guest'?'Guests see a '+fee.pct+'% Shou service fee on top before paying, so the whole tip goes to your team. ':'Shou keeps '+fee.pct+'% of each tip. ')
+    +'Mollie’s own payment fee is charged to your Mollie account. Pass the tips to your staff through payroll.</p>';
+  if(t.missing||!t.enabled){ h+='<p class="muted" style="font-size:13px;margin:0">Online tips aren’t switched on yet.</p>'; b.innerHTML=h; return; }
+  var c=t.connection, d=DATA.ro?' disabled':'';
+  if(!c){
+    h+='<div class="row" style="gap:8px;flex-wrap:wrap">'+(DATA.ro?'<span class="muted" style="font-size:13px">Admin view is read-only.</span>'
+      :'<button type="button" class="btn btn-sm" id="tpConnect">Connect Mollie</button><button type="button" class="btn btn-ghost btn-sm" id="tpSignup">No Mollie account? Create one</button>')+'</div>'
+      +'<div class="msg" id="tpCMsg"></div>';
+    b.innerHTML=h;
+    var go=function(signup){api('tips_connect',{signup:signup,lang:'en'},true).then(function(r){ if(r.ok&&r.j&&r.j.url&&/^https:\/\/my\.mollie\.com\//.test(r.j.url))location.href=r.j.url; else msg($('tpCMsg'),(r.j&&r.j.error)||'Could not start.','err'); });};
+    if($('tpConnect'))$('tpConnect').onclick=function(){go(false);};
+    if($('tpSignup'))$('tpSignup').onclick=function(){go(true);};
+    return;
+  }
+  h+='<p style="font-size:13.5px;margin:0 0 6px">✅ Connected to Mollie'+(c.org?' · <b>'+esc(c.org)+'</b>':'')
+    +(c.ready?'':' · <span class="muted">Mollie is still checking your account; tips start once it’s done.</span>')+'</p>'
+    +'<label class="row" style="font-size:13.5px;gap:8px;cursor:pointer;margin:4px 0"><input type="checkbox" id="tpOnline"'+(t.online?' checked':'')+d+'> Offer tips paid on my guest page</label>'
+    +'<p class="muted" style="font-size:12px;margin:0 0 8px">Saved with the <b>Save</b> button at the top. Needs “Thank the team” switched on.</p>';
+  var L=_tpList;
+  if(L&&L.missing)h+='<p class="muted" style="font-size:13px">Online tips aren’t switched on yet.</p>';
+  else if(L){
+    var S=L.summary||{}, cur=S.currency||t.currency||'EUR', months=(L.months||[]).slice();
+    if(months.indexOf(L.month)<0)months.unshift(L.month);
+    h+='<div class="row" style="gap:8px;align-items:center;margin-top:6px"><label class="muted" style="font-size:13px">Month</label><select id="tpMonth">'
+      +months.map(function(m){return '<option value="'+esc(m)+'"'+(m===L.month?' selected':'')+'>'+esc(m)+'</option>';}).join('')+'</select></div>'
+      +'<div class="tp-kpis"><div><b>'+tpMoney(S.tips,cur)+'</b>tips for your team</div><div><b>'+(S.count||0)+'</b>tips paid</div>'
+      +'<div><b>'+tpMoney(S.fees,cur)+'</b>Shou service fees</div></div>';
+    if(S.byPerson&&S.byPerson.length||S.byTeam&&Object.keys(S.byTeam).length){
+      h+='<table class="tp-tbl"><thead><tr><th>Person / team</th><th class="n">Tips</th><th class="n">Amount</th></tr></thead><tbody>'
+        +(S.byPerson||[]).map(function(p){return '<tr><td>'+esc(p.name)+' <span class="muted">· '+esc(thLabel(p.team))+'</span></td><td class="n">'+p.count+'</td><td class="n">'+tpMoney(p.tips,cur)+'</td></tr>';}).join('')
+        +Object.keys(S.byTeam||{}).map(function(k){var x=S.byTeam[k];return '<tr><td><b>'+esc(thLabel(k))+'</b> <span class="muted">(team total)</span></td><td class="n">'+x.count+'</td><td class="n">'+tpMoney(x.tips,cur)+'</td></tr>';}).join('')
+        +'</tbody></table>'
+        +'<button type="button" class="btn btn-ghost btn-sm" id="tpCsv">Download for payroll (CSV)</button>';
+    } else h+='<p class="muted" style="font-size:13px">No tips paid in this month yet.</p>';
+    var st=L.statement;
+    if(st&&st.fees)h+='<p class="muted" style="font-size:12.5px;margin:10px 0 0">Shou’s invoice for this month: '+tpMoney(st.fees,cur)
+      +(st.rate?' (net '+tpMoney(st.net,cur)+' + VAT '+st.rate+'% '+tpMoney(st.vat,cur)+')':' (0% VAT'+(st.mention?' — '+esc(st.mention):'')+')')
+      +', already collected by Mollie.'+(st.testmode?' Test payments: no money moved.':'')+'</p>';
+  }
+  if(!DATA.ro)h+='<div style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="tpDisc">Disconnect Mollie</button></div>';
+  b.innerHTML=h;
+  if($('tpMonth'))$('tpMonth').onchange=function(){loadTipList(this.value);};
+  if($('tpCsv'))$('tpCsv').onclick=function(){var blob=new Blob([L.csv||''],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='tips-'+(L.month||'month')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
+  if($('tpDisc'))$('tpDisc').onclick=function(){ if(!confirm('Disconnect Mollie? Guests can no longer pay tips on your page.'))return; api('tips_disconnect',{},true).then(function(){_tpList=null;loadTips();}); };
+}
+// Back from Mollie's sign-in (?tips=ok|noprofile|denied|error|expired).
+(function(){try{var u=new URL(location.href),v=u.searchParams.get('tips'); if(!v)return; u.searchParams.delete('tips'); history.replaceState({},'',u.pathname+u.search+u.hash);
+  var t={ok:'Mollie is connected. Tick “Offer tips paid on my guest page” and save.',noprofile:'Mollie is connected, but your account has no website profile yet — add one in Mollie, then reconnect.',denied:'Mollie connection cancelled — nothing changed.'}[v]||'The Mollie connection didn’t complete. Please try again.';
+  setTimeout(function(){toast(t,v==='ok'?'':'err');},800);}catch(e){}})();
 function collectThanks(){
   var teams={};
   TH_TEAMS.forEach(function(k){var l=((document.querySelector('[data-th="'+k[0]+'"]')||{}).value||'').trim(), hd=!!(document.querySelector('[data-thh="'+k[0]+'"]')||{}).checked;
     var u=((document.querySelector('[data-thu="'+k[0]+'"]')||{}).value||'').trim();
     if(l||hd||u)teams[k[0]]=Object.assign({},l?{label:l}:{},hd?{hidden:true}:{},u?{tipUrl:u}:{});});
   var people=thPeopleRead().filter(function(p){return p.name;}).map(function(p){return Object.assign({name:p.name,team:p.team},p.tipUrl?{tipUrl:p.tipUrl}:{},p.photo?{photo:p.photo,photoOk:!!p.photoOk}:{},p.hidden?{hidden:true}:{});});
-  return {on:$('thOn').checked,teams:teams,people:people};
+  var o=$('tpOnline'); var keep=o?o.checked:!!((((DATA.hotel||{}).content||{}).thanks||{}).online);
+  return Object.assign({on:$('thOn').checked,teams:teams,people:people},keep?{online:true}:{});
 }
 function saveThanks(){
   var noOk=thPeopleRead().filter(function(p){return p.name&&p.photo&&!p.photoOk;})[0];
