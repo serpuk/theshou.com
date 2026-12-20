@@ -325,6 +325,13 @@
   /* staff photo next to the first name (owner, 20 Dec 2026) */
   #thxPeople button.has-av{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px}
   #thxPeople .thx-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#eee}
+  /* photo cards (owner, 20 Dec 2026: "we barely see the photo"): when anyone in the team has a photo, every person is a card */
+  #thxPeople.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  #thxPeople.cards button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 6px 9px;border-radius:16px;min-height:0;
+    background:#fff;color:var(--text);border:2px solid var(--line);font-weight:600}
+  #thxPeople.cards button.on{background:#fff;color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+  #thxPeople.cards .thx-av,#thxPeople.cards .thx-ini{width:72px;height:72px;border-radius:50%}
+  #thxPeople.cards .thx-ini{display:grid;place-items:center;background:#efe9f6;color:var(--soft);font-size:26px;font-weight:700}
   .svnote{font-size:12.5px;color:var(--soft);margin:-4px 0 10px;min-height:0}
   .svin{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft);color:var(--text);margin:0 0 9px}
   .svrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -2220,8 +2227,11 @@ function thxUpdate(){
   const ppl=(THX&&THX.people||[]).filter(p=>p.team===_thxTeam);
   const pw=document.getElementById('thxPeople'), ph=document.getElementById('thxPeopleH');
   pw.hidden=ph.hidden=!ppl.length; ph.textContent=thl('ppl');
-  const av=p=>p.photo&&/^https:\/\//.test(p.photo)?'<img class="thx-av" src="'+esc(p.photo)+'" alt="" loading="lazy" onerror="this.remove()">':'';
-  pw.innerHTML=ppl.map(p=>'<button type="button" data-n="'+esc(p.name)+'" class="'+(p.name===_thxPerson?'on':'')+(av(p)?' has-av':'')+'">'+av(p)+esc(p.name)+'</button>').join('');
+  const okPhoto=p=>!!(p.photo&&/^https:\/\//.test(p.photo));
+  const cards=ppl.some(okPhoto); pw.classList.toggle('cards',cards);
+  const ini=p=>'<span class="thx-ini" aria-hidden="true">'+esc((String(p.name).trim()[0]||'?').toUpperCase())+'</span>';
+  const av=p=>okPhoto(p)?'<img class="thx-av" src="'+esc(p.photo)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;thx-ini&quot; aria-hidden=&quot;true&quot;>'+esc((String(p.name).trim()[0]||'?').toUpperCase())+'</span>\'">':(cards?ini(p):'');
+  pw.innerHTML=ppl.map(p=>'<button type="button" data-n="'+esc(p.name)+'" aria-pressed="'+(p.name===_thxPerson)+'" class="'+(p.name===_thxPerson?'on':'')+(okPhoto(p)?' has-av':'')+'">'+av(p)+'<span>'+esc(p.name)+'</span></button>').join('');
   pw.querySelectorAll('button').forEach(b=>{b.onclick=()=>{const n=b.getAttribute('data-n');_thxPerson=_thxPerson===n?null:n;
     document.getElementById('thxName').value=_thxPerson||'';thxUpdate();};});
   tpRender();
