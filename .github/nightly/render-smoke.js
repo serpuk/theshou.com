@@ -303,12 +303,12 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, online: true } } } };
       _tp = { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2, payer: 'guest' }, currency: 'EUR', online: true,
         connection: { org: 'Nightly Hotel BV', canReceive: false, ready: true } };
-      _tpList = { ok: true, month: '2026-12', months: ['2026-12'], summary: { count: 2, tips: 1500, fees: 30, currency: 'EUR',
+      _tpList = { ok: true, month: '2026-12', months: ['2026-12'], year: { year: '2026', count: 7, tips: 4200, fees: 84, currency: 'EUR' }, summary: { count: 2, tips: 1500, fees: 30, currency: 'EUR',
         byPerson: [{ team: 'reception', name: 'Ana', count: 2, tips: 1500 }], byTeam: { reception: { team: 'reception', count: 2, tips: 1500 } } },
         statement: { fees: 30, net: 25, vat: 5, rate: 21, testmode: true }, csv: 'month,team,person,tips,amount_eur\n' };
       renderTips(); });
     const txt = await pg.textContent('#tpDash');
-    for (const w of ['TEST MODE', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s invoice'])
+    for (const w of ['TEST MODE', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s invoice', '2026 so far · 7 tips', '€42.00'])
       if (!txt.includes(w)) throw new Error('missing: ' + w);
     if (!(await pg.$eval('#tpOnline', e => e.checked))) throw new Error('online switch not ticked');
     if (!(await pg.evaluate(() => collectThanks().online === true))) throw new Error('save loses the online switch');
