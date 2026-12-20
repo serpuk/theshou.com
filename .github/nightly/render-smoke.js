@@ -528,6 +528,49 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       billing: { status: 'trialing' }, legal: {}, invoices: [], questions: { total: 0, intents: [], langs: [] } }
     : b.action === 'my_hotels' ? { ok: true, hotels: [{ id: 1, name: 'Nightly Hotel A', city: 'Ghent', billing_status: 'trialing', current: true }, { id: 2, name: 'Nightly Hotel B', city: 'Bruges', billing_status: 'none', current: false }] }
     : b.action === 'copy_to' ? { ok: true, updated: [2] } : null });
+  // One sign-in for every place (/signin, shou-backend api/account.js, 2026-12-20). Every answer stubbed.
+  const ACCT_PLACES = { ok: true, email: 'nightly@example.com', admin: true, hasApartmentAccount: true,
+    places: [{ kind: 'hotel', id: 1, name: 'Nightly Hotel', city: 'Ghent', status: 'trialing', access: 'edit', guestUrl: 'https://theshou.com/hotels/nightly' },
+      { kind: 'apartment', id: 'u1', name: 'Nightly Loft', city: 'Ghent', access: 'edit', guestUrl: 'https://theshou.com/apartments/u/nightly-loft' }],
+    samples: [{ kind: 'hotel', id: 2, name: 'Sample Hotel London', city: 'London', sample: true, access: 'edit', guestUrl: 'https://theshou.com/hotels/sample-london' }],
+    results: [{ kind: 'hotel', id: 3, name: 'Real Hotel', city: 'Brussels', access: 'view' }, { kind: 'apartment', id: 'u9', name: 'A Host Flat', access: 'guest', guestUrl: 'https://theshou.com/apartments/u/x' }] };
+  const signedIn = async (pg) => { await pg.evaluate(() => localStorage.setItem('shou_acct_sess', 'nightly-fixture')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); };
+  await page(browser, 'sign-in: email form + "check your inbox" (stubbed)', '/signin.html', async pg => {
+    await need(pg, '#authForm', 'sign-in form');
+    await pg.fill('#email', 'not-an-email'); await pg.click('#authGo');
+    if (!/valid email/.test(await pg.textContent('#authMsg'))) throw new Error('no error for a bad email');
+    const n0 = posted.filter(b => b.action === 'login').length;
+    await pg.fill('#email', 'nightly@example.com'); await pg.click('#authGo'); await pg.waitForTimeout(600);
+    if (posted.filter(b => b.action === 'login').length !== n0 + 1) throw new Error('login not sent');
+    if (!/Check your inbox/.test(await pg.textContent('#authMsg'))) throw new Error('no "check your inbox"');
+  });
+  await page(browser, 'sign-in: places, samples, admin search, open (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (await pg.isVisible('#auth')) throw new Error('still on the form');
+    if ((await pg.$$('#mine .pl')).length !== 2) throw new Error('own places not listed');
+    if (!(await pg.isVisible('#admin')) || (await pg.$$('#samples .pl')).length !== 1) throw new Error('samples missing');
+    await pg.fill('#q', 'brussels'); await pg.click('#searchForm button'); await pg.waitForTimeout(600);
+    if (!posted.some(b => b.action === 'places' && b.q === 'brussels')) throw new Error('search not sent');
+    const res = await pg.textContent('#results');
+    if (!/read-only/.test(res) || !/View dashboard/.test(res)) throw new Error('a real hotel is not read-only for the admin');
+    if ((await pg.$$('#results [data-open="apartment"]')).length) throw new Error('a real host apartment offers its dashboard');
+    await pg.click('#mine [data-open="hotel"]'); await pg.waitForTimeout(600);
+    const o = posted.filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'hotel' || String(o.id) !== '1') throw new Error('open not sent right');
+    if (!/stub refused/.test(await pg.textContent('#appMsg'))) throw new Error('open refusal not shown');
+  }, { apiStub: b => b.action === 'places' ? ACCT_PLACES : b.action === 'open' ? { _status: 403, error: 'stub refused' } : null });
+  await page(browser, 'sign-in: no place yet → add a hotel / apartments (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (!(await pg.isVisible('#empty'))) throw new Error('no empty state');
+    if (!/manage a place yet/.test(await pg.textContent('#empty'))) throw new Error('empty text');
+    if (!(await pg.$('#empty a[href="/hotels/apply"]')) || !(await pg.$('#empty [data-new-apt]'))) throw new Error('add links missing');
+    if (await pg.isVisible('#admin')) throw new Error('admin block for a non-admin');
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'new@example.com', admin: false, places: [] } : null });
+  await page(browser, 'sign-in: the emailed link (?t=) signs in once and leaves the address bar (stubbed)', '/signin.html?t=nightly-link', async pg => {
+    if (/[?&]t=/.test(pg.url())) throw new Error('token left in the URL');
+    if (!posted.some(b => b.action === 'session' && b.loginToken === 'nightly-link')) throw new Error('link not exchanged');
+    if (await pg.isVisible('#auth')) throw new Error('not signed in');
+  }, { apiStub: b => b.action === 'session' ? { ok: true, token: 'nightly-acct' } : b.action === 'places' ? ACCT_PLACES : null });
   await page(browser, 'hotels landing: every link stays on theshou.com', '/hotels.html', async pg => {
     const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));

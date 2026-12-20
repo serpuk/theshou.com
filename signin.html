@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Shou</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="Sign in once to manage all your places on Shou: hotels, holiday apartments and more.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://theshou.com/signin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#15101b;--text:#1a1622;--soft:#5b5566;--dim:#8a8494;--bg:#fff;--panel:#fff;--panel-soft:#faf8fc;
+    --line:rgba(20,16,30,.10);--pink:#ff3d8b;--orange:#ff9b3d;--cyan:#0e9a8d;--grad:linear-gradient(105deg,var(--pink),var(--orange));
+    --shadow:0 14px 34px -14px rgba(20,16,30,.22)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+  h1,h2{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-.015em;line-height:1.1;color:var(--ink)}
+  a{color:inherit}
+  header{border-bottom:1px solid var(--line)}
+  .bar{max-width:880px;margin:0 auto;padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .brand{font-family:'Fraunces',serif;font-weight:700;font-size:26px;color:var(--pink);text-decoration:none}
+  .bar nav a{font-size:14px;font-weight:600;color:var(--soft);text-decoration:none;padding:8px 6px}
+  main{max-width:880px;margin:0 auto;padding:40px 16px 60px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:28px;max-width:520px;margin:0 auto}
+  .card h1{font-size:32px;text-align:center;margin-bottom:8px}
+  .card p.lead{color:var(--soft);text-align:center;margin-bottom:22px}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  input{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .btn{display:inline-block;font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;text-decoration:none;text-align:center}
+  .btn.primary{background:var(--grad);color:#fff;width:100%;margin-top:14px;font-size:16px}
+  .btn.ghost{background:var(--panel-soft);border:1px solid var(--line);color:var(--ink);font-size:14px;padding:9px 14px}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;background:#effaf8;color:var(--cyan);border:1px solid rgba(14,154,141,.2)}
+  .msg.err{background:#fff2f5;color:#c2185b;border-color:rgba(194,24,91,.2)}
+  .small{font-size:13px;color:var(--dim);text-align:center;margin-top:16px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .top h1{font-size:34px}
+  .who{color:var(--soft);font-size:14px;word-break:break-all}
+  h2{font-size:22px;margin:28px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .pl{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .pl .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+  .pl .n{font-weight:700;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+  .pl .m{font-size:13px;color:var(--soft)}
+  .pl .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--panel-soft);border:1px solid var(--line);color:var(--soft);margin-left:6px}
+  .empty{border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--soft)}
+  .empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .search{display:flex;gap:8px;margin-bottom:12px}
+  .search input{flex:1}
+  .note{font-size:13px;color:var(--dim);margin-top:6px}
+  footer{border-top:1px solid var(--line);padding:22px 16px;text-align:center;font-size:13px;color:var(--dim)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="/">shou</a><nav><a href="/hotels">Hotels</a><a href="/apartments">Apartments</a></nav></div></header>
+<main>
+  <section id="auth" class="card">
+    <h1>Sign in</h1>
+    <p class="lead">One sign-in for all your places on Shou: hotels, holiday apartments and more. We email you a link, no password needed.</p>
+    <form id="authForm" novalidate>
+      <label for="email">Your email</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+      <button class="btn primary" id="authGo" type="submit">Email me a link →</button>
+    </form>
+    <div id="authMsg" class="msg" role="status" hidden></div>
+    <p class="small">New to Shou? The same link creates your account.<br>See our <a href="/privacy-guests">privacy notice</a> and <a href="/terms">terms</a>.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="top">
+      <div><h1>Your places</h1><div class="who" id="who"></div></div>
+      <button class="btn ghost" id="signout" type="button">Sign out</button>
+    </div>
+    <div id="appMsg" class="msg" role="status" hidden></div>
+    <div id="mine" class="grid"></div>
+    <div id="empty" class="empty" hidden>
+      <p><b>You don't manage a place yet.</b><br>Add a hotel, apartments or another place.</p>
+      <div class="row">
+        <a class="btn ghost" href="/hotels/apply">Add a hotel</a>
+        <button class="btn ghost" type="button" data-new-apt>Add apartments</button>
+        <a class="btn ghost" href="mailto:hello@theshou.com?subject=Another%20place%20on%20Shou">Another kind of place</a>
+      </div>
+    </div>
+    <p class="note" id="addMore" hidden>Add another: <a href="/hotels/apply">a hotel</a> · <a href="#" data-new-apt>apartments</a></p>
+
+    <section id="admin" hidden>
+      <h2>Samples</h2>
+      <div id="samples" class="grid"></div>
+      <h2>Every place</h2>
+      <form class="search" id="searchForm"><input id="q" type="search" placeholder="Search hotels and apartments by name or city" aria-label="Search places"><button class="btn ghost" type="submit">Search</button></form>
+      <div id="results" class="grid"></div>
+      <p class="note">Admin: a real hotel opens read-only for one hour, and the visit is logged in its history. A real host's apartments show their guest page only.</p>
+    </section>
+  </section>
+</main>
+<footer>© 2026 ABSS Analytics · <a href="/">theshou.com</a> · <a href="/privacy-guests">Privacy</a> · <a href="/terms">Terms</a></footer>
+<script>
+(function(){
+  var API='https://shou-backend.vercel.app/api/account', KEY='shou_acct_sess';
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var token=''; try{token=localStorage.getItem(KEY)||'';}catch(e){}
+  function msg(el,text,err){el.textContent=text;el.className='msg'+(err?' err':'');el.hidden=!text;}
+  function api(body){
+    var h={'Content-Type':'application/json'}; if(token)h.Authorization='Bearer '+token;
+    return fetch(API,{method:'POST',headers:h,body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+      .catch(function(){return {ok:false,status:0,j:{error:'Network error. Please try again.'}};});
+  }
+  var KIND={hotel:'Hotel',apartment:'Apartment'};
+  function card(p){
+    var meta=[p.city,p.status&&p.status!=='null'?p.status:null].filter(Boolean).join(' · ');
+    var open=p.access==='edit'||p.access==='view'
+      ?'<button class="btn ghost" type="button" data-open="'+esc(p.kind)+'" data-id="'+esc(p.id)+'">'+(p.access==='view'?'View dashboard':'Open dashboard')+'</button>':'';
+    var guest=p.guestUrl?'<a class="btn ghost" href="'+esc(p.guestUrl)+'" target="_blank" rel="noopener">Guest page ↗</a>':'';
+    return '<div class="pl"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">sample</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
+      +'<div class="n">'+esc(p.name)+'</div>'+(meta?'<div class="m">'+esc(meta)+'</div>':'')+'<div class="row">'+open+guest+'</div></div>';
+  }
+  function render(j){
+    $('auth').hidden=true; $('app').hidden=false;
+    $('who').textContent='Signed in as '+(j.email||'')+(j.admin?' · admin':'');
+    var mine=j.places||[];
+    $('mine').innerHTML=mine.map(card).join('');
+    $('empty').hidden=mine.length>0; $('addMore').hidden=mine.length===0;
+    $('admin').hidden=!j.admin;
+    if(j.admin){ $('samples').innerHTML=(j.samples||[]).map(card).join('')||'<p class="note">No samples yet.</p>'; }
+    if(j.results){ $('results').innerHTML=j.results.map(card).join('')||'<p class="note">Nothing found.</p>'; }
+  }
+  function load(q){
+    return api({action:'places',q:q||undefined}).then(function(r){
+      if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }
+      if(!r.ok){ $('auth').hidden=true;$('app').hidden=false; msg($('appMsg'),(r.j&&r.j.error)||'Could not load your places.',true); return; }
+      render(r.j);
+    });
+  }
+  function signOut(){ token=''; try{localStorage.removeItem(KEY);}catch(e){} $('app').hidden=true; $('auth').hidden=false; }
+  $('signout').onclick=function(){ signOut(); msg($('authMsg'),'',false); };
+  $('authForm').onsubmit=function(e){
+    e.preventDefault(); var v=$('email').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ msg($('authMsg'),'Please enter a valid email address.',true); return; }
+    var b=$('authGo'); b.disabled=true;
+    api({action:'login',email:v}).then(function(r){
+      b.disabled=false;
+      if(!r.ok){ msg($('authMsg'),(r.j&&r.j.error)||'Something went wrong. Please try again.',true); return; }
+      msg($('authMsg'),'Check your inbox: a sign-in link is on its way to '+v+'. It works once, for 20 minutes.',false);
+    });
+  };
+  $('searchForm').onsubmit=function(e){ e.preventDefault(); load($('q').value.trim()); };
+  document.addEventListener('click',function(e){
+    var o=e.target.closest&&e.target.closest('[data-open]'), n=e.target.closest&&e.target.closest('[data-new-apt]');
+    if(!o&&!n)return; e.preventDefault();
+    var el=o||n; el.disabled=true;
+    api(o?{action:'open',kind:o.getAttribute('data-open'),id:o.getAttribute('data-id')}:{action:'open',kind:'apartments-new'}).then(function(r){
+      el.disabled=false;
+      if(r.ok&&r.j&&r.j.url&&/^https:\/\/theshou\.com\//.test(r.j.url)){ location.href=r.j.url; return; }
+      msg($('appMsg'),(r.j&&r.j.error)||'Could not open that dashboard.',true);
+    });
+  });
+  // ?t= = the emailed link: exchange it once, strip it from the address bar first.
+  var u=new URL(location.href), t=u.searchParams.get('t');
+  if(t){ u.searchParams.delete('t'); history.replaceState({},'',u.pathname+(u.search||''));
+    api({action:'session',loginToken:t}).then(function(r){
+      if(r.ok&&r.j&&r.j.token){ token=r.j.token; try{localStorage.setItem(KEY,token);}catch(e){} load(); }
+      else msg($('authMsg'),(r.j&&r.j.error)||'That sign-in link is no longer valid. Please ask for a new one.',true);
+    });
+  } else if(token){ load(); }
+})();
+</script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+
+</body>
+</html>

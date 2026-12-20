@@ -148,6 +148,14 @@ Every page of Shou for hotels and Shou for apartments moved from shou-landing (s
   from shou-landing: guest pages, dashboards, sign-up, pricing, invoices — reads from production, every write stubbed).
 - Sign-ins are per site: a manager signed in on shou.be signs in once more here (the old dashboard URL redirects).
 
+## One sign-in for every place (2026-12-20, owner; shou-backend docs/places-account-plan.md)
+`signin.html` (/signin, noindex) + shou-backend `api/account.js`: email → single-use link → "Your places" (hotels where the email
+is a contact, apartments of its apartment account), each with Open dashboard (the product's own dashboard, already signed in)
+and Guest page. Unknown email = an account with "You don't manage a place yet" + Add a hotel / apartments. Admin (Vercel env
+`ADMIN_EMAILS` on shou-backend): Samples + a search over every place; a real hotel opens read-only. Session: localStorage
+`shou_acct_sess`. The hotels / apartments pages and both dashboards' sign-in boxes link /signin; the old per-product
+sign-ins still work. Render checks "sign-in: …" in render-smoke.js (all stubbed).
+
 ## Hotel + apartment page notes (moved from shou-landing CLAUDE.md, 2026-12-20)
 Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `/apartments`; "verify on shou.be" = verify on theshou.com).
 
