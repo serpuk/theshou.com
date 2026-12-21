@@ -71,8 +71,10 @@
   .state{flex:0 0 auto;margin-left:auto;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid var(--line)}
   .s-live{background:#e9f8f5;color:var(--cyan);border-color:rgba(14,154,141,.25)} .s-draft{background:var(--panel-soft);color:var(--soft)}
   .s-paused{background:#fff5e8;color:#b5651d;border-color:rgba(181,101,29,.25)} .s-sample{background:var(--panel-soft);color:var(--dim)}
-  .tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
-  .tab{font:inherit;font-weight:700;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;color:var(--soft)}
+  .tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;font:inherit;font-weight:700;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;color:var(--soft);white-space:nowrap}
+  @media (max-width:480px){.tabs{gap:0}.tab{font-size:14px;padding:10px 9px}}
   .tab.on{color:var(--ink);border-bottom-color:var(--gold)}
   .attn{border:1px solid rgba(168,132,74,.3);border-left:4px solid var(--gold);background:var(--gold-soft);border-radius:12px;padding:16px 18px;margin-bottom:20px}
   .attn h2{margin:0 0 8px;font-size:19px}
@@ -84,6 +86,24 @@
   .st-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
   .st-tools .chip{font-size:12px;padding:5px 10px} .st-tools .chip[disabled]{opacity:.45;cursor:default}
   .grp h3{font-family:'Fraunces',serif;font-size:20px;margin:20px 0 10px;color:var(--ink)} .grp .cnt{font-family:Inter,sans-serif;font-size:13px;color:var(--dim);font-weight:600}
+  .pl .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .pl .acts .chip{font-size:12px;padding:5px 10px} .pl .acts .chip.danger{color:#a3324f} .pl .acts .chip.danger:hover{border-color:#a3324f}
+  .pl .acts a.chip{text-decoration:none;display:inline-block}
+  .pl .closes{font-size:13px;color:#b5651d;font-weight:600}
+  .cf-wrap{position:fixed;inset:0;background:rgba(23,21,29,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .cf{background:var(--panel);border:1px solid rgba(168,132,74,.35);border-radius:16px;box-shadow:var(--shadow);max-width:460px;width:100%;padding:24px}
+  .cf h2{margin:0 0 10px;font-size:22px} .cf p{color:var(--soft);font-size:14px;margin-bottom:12px}
+  .cf .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+  .cf .btn.go{background:var(--night);color:#f6f2ea} .cf .btn.go.danger{background:#a3324f} .cf .btn.go[disabled]{opacity:.45;cursor:default}
+  .acct{display:flex;flex-direction:column;gap:12px}
+  .acct .box{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow);padding:18px;min-width:0}
+  .acct .box h3{font-family:'Fraunces',serif;font-size:19px;color:var(--ink);margin-bottom:6px;overflow-wrap:anywhere}
+  .acct dl{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:4px 14px;font-size:14px;margin:6px 0 10px}
+  .acct dt{color:var(--dim)} .acct dd{color:var(--text);overflow-wrap:anywhere}
+  .acct table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .acct th{text-align:left;color:var(--dim);font-weight:600;border-bottom:1px solid var(--line);padding:4px 6px 4px 0}
+  .acct td{padding:5px 6px 5px 0;border-bottom:1px dashed var(--line)}
+  .acct .err{color:#c2185b;font-size:13px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -110,9 +130,10 @@
     <div id="appMsg" class="msg" role="status" hidden></div>
     <nav class="tabs" id="tabs" hidden aria-label="Views">
       <button type="button" class="tab on" data-tab="mine">Mine</button>
-      <button type="button" class="tab" data-tab="samples">Samples</button>
-      <button type="button" class="tab" data-tab="demos">Sales demos</button>
-      <button type="button" class="tab" data-tab="every">Every place</button>
+      <button type="button" class="tab" data-tab="samples" data-admin-tab>Samples</button>
+      <button type="button" class="tab" data-tab="demos" data-admin-tab>Sales demos</button>
+      <button type="button" class="tab" data-tab="every" data-admin-tab>Every place</button>
+      <button type="button" class="tab" data-tab="account">Account</button>
     </nav>
 
     <div data-pane="mine">
@@ -145,12 +166,25 @@
       <div id="demos"></div>
     </div>
 
+    <div data-pane="account" hidden>
+      <p class="note">Your sign-in and billing, read-only. Change billing details, plans or payment methods in each place's own dashboard.</p>
+      <div id="account" class="acct"><p class="note">Loading…</p></div>
+    </div>
+
     <div data-pane="every" hidden>
       <form class="search" id="searchForm"><input id="q" type="search" placeholder="Search hotels and apartments by name or city" aria-label="Search places"><button class="btn ghost" type="submit">Search</button></form>
       <div id="results" class="grid"></div>
       <p class="note">A real hotel opens read-only for one hour, and the visit is logged in its history. A real host's apartments show their guest page only.</p>
     </div>
   </section>
+  <div id="cf" class="cf-wrap" hidden role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <div class="cf">
+      <h2 id="cfTitle"></h2>
+      <p id="cfText"></p>
+      <div id="cfType" hidden><label for="cfInput" id="cfLabel"></label><input id="cfInput" type="text" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><button type="button" class="btn ghost" id="cfCancel">Cancel</button><button type="button" class="btn go" id="cfGo"></button></div>
+    </div>
+  </div>
 </main>
 <footer>© 2026 ABSS Analytics · <a href="/">theshou.com</a> · <a href="/privacy-guests">Privacy</a> · <a href="/terms">Terms</a></footer>
 <script>
@@ -217,11 +251,23 @@
       // The link IS the guest page address (hover shows what gets copied, right-click → Copy link works); a click copies it.
       links.push('<a href="'+esc(p.guestUrl)+'" data-copy="'+esc(p.guestUrl)+'" title="Copy the guest page link">Copy link</a>'); }
     var fl=flyerUrl(p); if(fl&&p.access!=='guest'&&p.access!=='none') links.push('<a href="'+esc(fl)+'" target="_blank" rel="noopener">QR &amp; flyer</a>');
-    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">'+(p.sampleKind==='sales'?'sales demo':'sample')+'</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
+    var a=p.actions||null;
+    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'" data-place="'+esc(p.kind+':'+p.id)+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">'+(p.sampleKind==='sales'?'sales demo':'sample')+'</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
       +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div>'+state+'</div>'
-      +(meta?'<div class="m">'+esc(meta)+'</div>':'')+statsLine(p.stats)+aiLine(p)
+      +(meta?'<div class="m">'+esc(meta)+'</div>':'')+(a&&a.closesOn?'<div class="closes">Closes on '+esc(longDay(a.closesOn))+'</div>':'')+statsLine(p.stats)+aiLine(p)
       +'<div class="row">'+open+'</div>'+(links.length?'<div class="lk">'+links.join('<span class="sep" aria-hidden="true">·</span>')+'</div>':'')
-      +(opt&&opt.sampleTools?sampleTools(p):'')+'</div>';
+      +(opt&&opt.sampleTools?sampleTools(p):(a?placeTools(p):''))+'</div>';
+  }
+  function longDay(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?(+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]:'';}
+  // Own places (shou-backend place-actions.js decides which): Duplicate · Close (at the end of the paid period) or
+  // "Contact us to close" · Delete (typed name). Every one is re-checked by the server.
+  function placeTools(p){
+    var a=p.actions, d='data-kind="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'"', out=[];
+    if(a.duplicate==='product') out.push('<button type="button" class="chip" data-act="duplicate" '+d+'>Duplicate</button>');
+    if(a.close==='cancel'&&!a.closesOn) out.push('<button type="button" class="chip" data-act="close" '+d+'>Close</button>');
+    if(a.close==='contact') out.push('<a class="chip" href="mailto:hello@theshou.com?subject='+encodeURIComponent('Close '+(p.name||'my place')+' on Shou')+'" data-contact-close>Contact us to close</a>');
+    if(a.del) out.push('<button type="button" class="chip danger" data-act="delete" '+d+'>Delete</button>');
+    return out.length?'<div class="acts">'+out.join('')+'</div>':'';
   }
   // Samples / sales demos (admin): Save as reference · Reset · Duplicate · move between the two lists.
   function sampleTools(p){
@@ -230,7 +276,8 @@
     return '<div class="st-tools"><button type="button" class="chip" data-sample="save" '+a+'>Save as reference</button>'
       +'<button type="button" class="chip" data-sample="reset" '+a+(p.savedAt?'':' disabled title="Save a reference copy first"')+'>Reset'+(p.savedAt?' to '+esc(day(p.savedAt)):'')+'</button>'
       +'<button type="button" class="chip" data-sample="duplicate" '+a+'>Duplicate</button>'
-      +(p.kind==='hotel'?'<button type="button" class="chip" data-sample="mark" data-mark="'+other[0]+'" '+a+'>'+other[1]+'</button>':'')+'</div>';
+      +(p.kind==='hotel'?'<button type="button" class="chip" data-sample="mark" data-mark="'+other[0]+'" '+a+'>'+other[1]+'</button>':'')
+      +(p.actions&&p.actions.del?'<button type="button" class="chip danger" data-act="delete" '+a+'>Delete</button>':'')+'</div>';
   }
   // Grouped by country (Belgium first, then A–Z), the list's own order inside each group.
   var REGION=null; try{ REGION=new Intl.DisplayNames(['en'],{type:'region'}); }catch(e){}
@@ -275,7 +322,9 @@
       return '<li><span><b>'+esc(a.name)+'</b>: '+esc(a.text)+'</span><button type="button" class="btn ghost" data-open="'+esc(a.kind)+'" data-id="'+esc(a.id)+'" data-name="'+esc(a.name)+'">Open</button></li>';
     }).join('');
   }
+  var CUR='mine', ACCT=null;
   function tab(name){
+    CUR=name; if(name==='account'&&!ACCT) loadAccount();
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===name);});
     Array.prototype.forEach.call(document.querySelectorAll('[data-pane]'),function(p){p.hidden=p.getAttribute('data-pane')!==name;});
   }
@@ -286,12 +335,95 @@
     renderMine(mine); applyFilter();
     $('empty').hidden=mine.length>0; $('addMore').hidden=mine.length===0;
     renderAttention(j.attention); renderRecent();
-    $('tabs').hidden=!j.admin;
+    // Tabs: Mine · Account for anyone with a place (or an apartment account); Samples / Sales demos / Every place: admin only.
+    $('tabs').hidden=!(j.admin||mine.length||j.hasApartmentAccount);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-admin-tab]'),function(b){b.hidden=!j.admin;});
+    ACCT=null; if(CUR==='account') loadAccount();
     if(j.admin){ $('marksOff').hidden=!!j.samplesOn;
       $('samples').innerHTML=byCountry(j.samples||[],j.samplesOn)||'<p class="note">No samples yet.</p>';
       $('demos').innerHTML=byCountry(j.demos||[],j.samplesOn)||'<p class="note">No sales demos yet.</p>'; }
     if(j.results){ $('results').innerHTML=j.results.map(card).join('')||'<p class="note">Nothing found.</p>'; }
   }
+  // ---- Account tab (read-only): sign-in email, then per product status, plan, next invoice, company / VAT, invoices ----
+  var IV={month:'Monthly',year:'Yearly'};
+  function money(c){return c==null?'':'€'+(c/100).toFixed(2);}
+  function dl(rows){ rows=rows.filter(function(r){return r[1];}); return rows.length?'<dl>'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>':''; }
+  function companyRows(c){ if(!c) return [['Company / VAT','None given yet']];
+    return [['Company',c.name],['Address',c.address],['VAT number',c.vat||'None given'],['Invoice email',c.email],['Country',c.country?countryName(c.country):null]]; }
+  function invoicesHtml(list){
+    if(list&&list.error) return '<p class="err">Couldn\'t load the invoices. Please try again later.</p>';
+    if(!list||!list.length) return '<p class="note">No invoices yet.</p>';
+    return '<table><thead><tr><th>Date</th><th>Invoice</th><th>Amount</th><th></th></tr></thead><tbody>'+list.map(function(i){
+      return '<tr><td>'+esc(longDay(i.date))+'</td><td>'+esc(i.no||'Payment')+'</td><td>'+esc(money(i.gross_cents))+(i.status==='refunded'?' (refunded)':'')+'</td><td>'
+        +(i.url&&/^https:\/\/theshou\.com\//.test(i.url)?'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">View</a>':'')+'</td></tr>';}).join('')+'</tbody></table>';
+  }
+  function billingBox(b,title,editBtn){
+    var st=b.closesOn?'Cancelled · closes on '+longDay(b.closesOn):(STATUS[b.status]||(b.status==='none'?'Not started':b.status));
+    return '<div class="box" data-bill="'+esc(b.kind+':'+(b.id||'account'))+'"><h3>'+esc(title)+'</h3>'
+      +dl([['Status',st],['Plan',b.plan?(b.plan+(b.interval?' · '+(IV[b.interval]||b.interval):'')):null],['Next invoice',b.nextInvoice?longDay(b.nextInvoice):null],['Free trial ends',b.trialEnds?longDay(b.trialEnds):null]].concat(companyRows(b.company)))
+      +invoicesHtml(b.invoices)+'<div class="row" style="margin-top:10px">'+editBtn+'</div></div>';
+  }
+  function renderAccount(j){
+    var h=[];
+    h.push('<div class="box"><h3>Sign-in</h3>'+dl([['Email',j.email||'']])+'<p class="note">You sign in with a one-time link sent to this address.</p></div>');
+    if(j.hotelsError) h.push('<div class="box"><h3>Hotels</h3><p class="err">Couldn\'t load your hotels\' billing. Please try again later.</p></div>');
+    (j.hotels||[]).forEach(function(b){ h.push(billingBox(b,'Hotel · '+(b.name||''),'<button type="button" class="btn ghost" data-open="hotel" data-id="'+esc(b.id)+'" data-name="'+esc(b.name)+'">Edit billing in the dashboard</button>')); });
+    if(j.apartmentsError) h.push('<div class="box"><h3>Apartments</h3><p class="err">Couldn\'t load your apartment billing. Please try again later.</p></div>');
+    if(j.apartments) h.push(billingBox(j.apartments,'Apartments (one subscription for all your apartments)','<button type="button" class="btn ghost" data-new-apt>Edit billing in the apartment dashboard</button>'));
+    if(!(j.hotels||[]).length&&!j.apartments&&!j.hotelsError&&!j.apartmentsError) h.push('<p class="note">No billing yet: your places are not on a paid plan.</p>');
+    $('account').innerHTML=h.join('');
+  }
+  function loadAccount(){
+    ACCT='loading'; $('account').innerHTML='<p class="note">Loading…</p>';
+    api({action:'account'}).then(function(r){
+      if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }
+      if(!r.ok){ ACCT=null; $('account').innerHTML='<p class="err">Couldn\'t load your account. Please try again.</p>'; return; }
+      ACCT=r.j; renderAccount(r.j);
+    });
+  }
+
+  // ---- Confirmation box (Delete needs the place's name typed; Close / Duplicate a plain confirm) ----
+  var CF=null;
+  function same(a,b){ var n=function(x){return String(x||'').normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase();}; return !!n(b)&&n(a)===n(b); }
+  function ask(o){
+    CF=o; $('cfTitle').textContent=o.title; $('cfText').textContent=o.text; $('cfGo').textContent=o.go;
+    $('cfGo').className='btn go'+(o.danger?' danger':''); $('cf').hidden=false;
+    $('cfType').hidden=!o.typeName; $('cfInput').value='';
+    if(o.typeName){ $('cfLabel').textContent='Type "'+o.typeName+'" to confirm'; $('cfGo').disabled=true; $('cfInput').focus(); }
+    else { $('cfGo').disabled=false; $('cfGo').focus(); }
+  }
+  function closeAsk(){ $('cf').hidden=true; CF=null; }
+  // The typed name travels with the request: the server checks it too.
+  $('cfInput').oninput=function(){ if(CF&&CF.typeName){ $('cfGo').disabled=!same($('cfInput').value,CF.typeName); CF.body.confirm=$('cfInput').value; } };
+  $('cfCancel').onclick=closeAsk;
+  $('cf').addEventListener('click',function(e){ if(e.target===$('cf')) closeAsk(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('cf').hidden) closeAsk(); });
+  $('cfGo').onclick=function(){
+    if(!CF||$('cfGo').disabled) return; var o=CF; $('cfGo').disabled=true;
+    api(o.body).then(function(r){
+      closeAsk();
+      if(!r.ok){ msg($('appMsg'),(r.j&&r.j.error)||'That did not work. Please try again.',true); return; }
+      msg($('appMsg'),o.done(r.j),false); ACCT=null; load();
+    });
+  };
+  var KNOUN={hotel:'hotel',apartment:'apartment'};
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-act]'); if(!b)return; e.preventDefault();
+    var act=b.getAttribute('data-act'), kind=b.getAttribute('data-kind'), id=b.getAttribute('data-id'), name=b.getAttribute('data-name');
+    var base={kind:kind,id:id}, noun=KNOUN[kind]||'place';
+    if(act==='delete') ask({title:'Delete '+name+'?', danger:true, typeName:name, go:'Delete for good',
+      text:'This removes the '+noun+' and its guest page for everyone who manages it. It cannot be undone. Invoices are kept.',
+      body:Object.assign({action:'place_delete',confirm:''},base), done:function(){return name+' was deleted.';}});
+    else if(act==='close') ask({title:'Close '+name+'?', go:'Close at the end of the period',
+      text:kind==='apartment'?'This cancels your apartment subscription. Your guest pages stay online until the end of the period you have paid for; nothing is refunded and nothing more is charged.'
+        :'This cancels the '+noun+'\'s subscription. Its guest page stays online until the end of the period you have paid for; nothing is refunded and nothing more is charged.',
+      body:Object.assign({action:'place_close'},base), done:function(j){return j&&j.closesOn?name+' closes on '+longDay(j.closesOn)+'.':name+' is closed.';}});
+    else if(act==='duplicate') ask({title:'Duplicate '+name+'?', go:'Make a copy',
+      text:kind==='hotel'?'A new hotel with the same look, services, extras, info and after-stay settings. It starts unpublished and is not billed until you start its free trial.'
+        :'A new apartment with the same welcome book. It starts as a draft and is not billed until you publish it.',
+      body:Object.assign({action:'place_duplicate'},base), done:function(j){return 'Copy created: '+((j&&j.name)||name+' (copy)')+'. It is not live yet.';}});
+  });
+
   function load(q){
     return api({action:'places',q:q||undefined}).then(function(r){
       if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }

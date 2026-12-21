@@ -645,6 +645,13 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       invoice: { no: 'S-2026-0001', issued_at: '2026-12-08', paid_at: '2026-12-08', kind: 'subscription', interval: 'year',
         net_cents: 79000, vat_cents: 0, gross_cents: 79000, vat_rate: 0, status: 'paid',
         vat_mention: 'Reverse charge – Article 196, Directive 2006/112/EC' } } : null });
+  // From theshou.com/signin's Account tab: the hotel session rides in the fragment (#s=), is used, and leaves the address bar.
+  await page(browser, 'hotel invoice: opened from the Account tab (#s= session, stubbed)', '/hotels/invoice.html?id=1#s=acct-fragment', async pg => {
+    if (/#s=/.test(pg.url())) throw new Error('session left in the address bar');
+    if (!/S-2026-0001/.test(await pg.textContent('#out'))) throw new Error('invoice not shown with the fragment session');
+  }, { apiStub: b => b.action === 'invoice' ? { ok: true, sellerReady: true, seller: { name: 'ABSS Analytics', vat: 'BE0804852055', address: 'Brussels' },
+      buyer: { name: 'Paying BV', address: 'Main street 1', vat: 'BE0123456789', country: 'BE' },
+      invoice: { no: 'S-2026-0001', issued_at: '2026-12-08', paid_at: '2026-12-08', kind: 'subscription', net_cents: 4900, vat_cents: 1029, gross_cents: 5929, vat_rate: 21, status: 'paid' } } : null });
   await page(browser, 'hotel dashboard: billing details country + reverse-charge price', '/hotels/dashboard.html', async pg => {
     if (!(await pg.$('#lg-country option[value="FR"]'))) throw new Error('country select missing');
     await pg.evaluate(() => { DATA = { ro: false, legal: { complete: true, country: 'FR', vat: 'FR12345678901', vat_verified: true }, billing: { status: 'none', vat_rate: 0, reverse_charge: true, rooms: 45, band: 'r60', band_label: '21–60 rooms', year_months: 10, trial_days: 14, terms: { plan: 'r60', monthly_cents: 7900 } } }; renderLegal(); renderBilling(); });
@@ -920,6 +927,81 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!posted.some(b => b.action === 'session' && b.loginToken === 'nightly-link')) throw new Error('link not exchanged');
     if (await pg.isVisible('#auth')) throw new Error('not signed in');
   }, { apiStub: b => b.action === 'session' ? { ok: true, token: 'nightly-acct' } : b.action === 'places' ? ACCT_PLACES : null });
+  // "Your places" card actions + Account tab (shou-backend place-actions.js / account-billing.js, 2026-12-21). Every answer stubbed.
+  const ACT_PLACES = { ok: true, email: 'owner@example.com', admin: false, hasApartmentAccount: true, attention: [],
+    places: [
+      { kind: 'hotel', id: 21, name: 'Draft Hotel', city: 'Ghent', status: 'none', state: 'paused', access: 'edit',
+        actions: { del: true, close: null, closesOn: null, duplicate: 'product' } },
+      { kind: 'hotel', id: 22, name: 'Paying Hotel', city: 'Bruges', status: 'active', state: 'live', access: 'edit', slug: 'paying',
+        actions: { del: false, close: 'cancel', closesOn: null, duplicate: 'product' } },
+      { kind: 'hotel', id: 23, name: 'Managed Hotel', city: 'Brussels', status: 'active', state: 'live', access: 'edit',
+        actions: { del: false, close: 'contact', closesOn: null, duplicate: 'product' } },
+      { kind: 'apartment', id: 'a1', name: 'Closing Loft', city: 'Ghent', status: 'canceled', state: 'live', access: 'edit',
+        actions: { del: true, close: null, closesOn: '2027-01-15', duplicate: 'product' } }] };
+  const ACT_ACCOUNT = { ok: true, email: 'owner@example.com',
+    hotels: [{ kind: 'hotel', id: 22, name: 'Paying Hotel', status: 'active', plan: 'Up to 20 rooms', interval: 'month', nextInvoice: '2027-01-15',
+      company: { name: 'Paying BV', address: 'Main street 1, 8000 Brugge', vat: 'BE0123456789', email: null, country: 'BE' },
+      invoices: [{ id: 5, no: '2026-1001', date: '2026-12-15', gross_cents: 5929, status: 'paid', url: 'https://theshou.com/hotels/invoice?id=5#s=x' }] },
+    { kind: 'hotel', id: 23, name: 'Managed Hotel', status: 'active', plan: null, company: null, invoices: { error: true } }],
+    apartments: { kind: 'apartment', status: 'canceled', plan: 'Advanced', interval: 'year', closesOn: '2027-01-15', company: null, invoices: [] } };
+  const actStub = b => b.action === 'places' ? ACT_PLACES : b.action === 'account' ? ACT_ACCOUNT
+    : b.action === 'place_delete' ? { ok: true, deleted: true } : b.action === 'place_close' ? { ok: true, closesOn: '2027-01-15' }
+    : b.action === 'place_duplicate' ? { ok: true, kind: b.kind, id: 99, name: 'Draft Hotel (copy)' } : null;
+  const cardOf = (kind, id) => `#mine .pl[data-place="${kind}:${id}"]`;
+  await page(browser, 'sign-in: delete asks for the typed name, then sends it (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (!(await pg.$(`${cardOf('hotel', 21)} [data-act="delete"]`))) throw new Error('no Delete on a draft hotel');
+    if (await pg.$(`${cardOf('hotel', 22)} [data-act="delete"]`)) throw new Error('Delete offered on a paying hotel');
+    await pg.click(`${cardOf('hotel', 21)} [data-act="delete"]`);
+    if (!(await pg.isVisible('#cf')) || !/Delete Draft Hotel\?/.test(await pg.textContent('#cfTitle'))) throw new Error('no confirmation box');
+    if (!/Invoices are kept/.test(await pg.textContent('#cfText'))) throw new Error('invoices sentence missing');
+    if (!(await pg.$('#cfGo[disabled]'))) throw new Error('delete enabled before the name is typed');
+    await pg.fill('#cfInput', 'Draft Hote'); if (!(await pg.$('#cfGo[disabled]'))) throw new Error('delete enabled on a wrong name');
+    await pg.click('#cfCancel'); if (await pg.isVisible('#cf')) throw new Error('cancel did not close the box');
+    if (posted.some(b => b.action === 'place_delete')) throw new Error('delete sent after cancel');
+    await pg.click(`${cardOf('hotel', 21)} [data-act="delete"]`);
+    await pg.fill('#cfInput', 'draft hotel'); await pg.click('#cfGo'); await pg.waitForTimeout(600);
+    const d = posted.filter(b => b.action === 'place_delete').pop();
+    if (!d || d.kind !== 'hotel' || String(d.id) !== '21' || d.confirm !== 'draft hotel') throw new Error('delete not sent right');
+    if (!/Draft Hotel was deleted/.test(await pg.textContent('#appMsg'))) throw new Error('no "deleted" message');
+  }, { apiStub: actStub });
+  await page(browser, 'sign-in: close a paying place, "Closes on", "Contact us to close" (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (!/Closes on 15 January 2027/.test(await pg.textContent(cardOf('apartment', 'a1')))) throw new Error('"Closes on" missing');
+    if (await pg.$(`${cardOf('apartment', 'a1')} [data-act="close"]`)) throw new Error('Close offered on a place already closing');
+    if (!(await pg.$(`${cardOf('hotel', 23)} a[data-contact-close][href^="mailto:hello@theshou.com"]`))) throw new Error('no "Contact us to close"');
+    if (await pg.$(`${cardOf('hotel', 23)} [data-act="close"]`)) throw new Error('Close offered without a self-service path');
+    await pg.click(`${cardOf('hotel', 22)} [data-act="close"]`);
+    if (!/end of the period you have paid for/.test(await pg.textContent('#cfText')) || !/nothing is refunded/.test(await pg.textContent('#cfText'))) throw new Error('close wording');
+    await pg.click('#cfGo'); await pg.waitForTimeout(600);
+    const c = posted.filter(b => b.action === 'place_close').pop();
+    if (!c || c.kind !== 'hotel' || String(c.id) !== '22') throw new Error('close not sent right');
+    if (!/Paying Hotel closes on 15 January 2027/.test(await pg.textContent('#appMsg'))) throw new Error('no "closes on" message');
+  }, { apiStub: actStub });
+  await page(browser, 'sign-in: duplicate makes an unpublished copy (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    await pg.click(`${cardOf('hotel', 21)} [data-act="duplicate"]`);
+    if (!/starts unpublished/.test(await pg.textContent('#cfText'))) throw new Error('duplicate wording');
+    await pg.click('#cfGo'); await pg.waitForTimeout(600);
+    const d = posted.filter(b => b.action === 'place_duplicate').pop();
+    if (!d || d.kind !== 'hotel' || String(d.id) !== '21') throw new Error('duplicate not sent right');
+    if (!/Copy created: Draft Hotel \(copy\)/.test(await pg.textContent('#appMsg'))) throw new Error('no "copy created" message');
+    if (!(await pg.isVisible('#tabs')) || await pg.isVisible('[data-tab="samples"]')) throw new Error('a host sees no Account tab, or sees admin tabs');
+  }, { apiStub: actStub });
+  await page(browser, 'sign-in: Account tab — billing per product, invoices, "couldn\'t load" (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (posted.some(b => b.action === 'account')) throw new Error('account read before its tab was opened');
+    await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
+    if (!(await pg.isVisible('#account')) || await pg.isVisible('#mine')) throw new Error('account tab not shown');
+    const t = await pg.textContent('#account');
+    if (!/owner@example\.com/.test(t)) throw new Error('sign-in email missing');
+    if (!/Up to 20 rooms · Monthly/.test(t) || !/Next invoice\s*15 January 2027/.test(t)) throw new Error('plan / next invoice missing');
+    if (!/BE0123456789/.test(t) || !/Paying BV/.test(t)) throw new Error('company / VAT missing');
+    if (!(await pg.$('#account a[href="https://theshou.com/hotels/invoice?id=5#s=x"]'))) throw new Error('invoice link missing');
+    if (!/Couldn't load the invoices/.test(t)) throw new Error('a failed part is not "couldn\'t load"');
+    if (!/Cancelled · closes on 15 January 2027/.test(t)) throw new Error('apartment closing status missing');
+    if (!(await pg.$('#account [data-open="hotel"][data-id="22"]')) || !(await pg.$('#account [data-new-apt]'))) throw new Error('edit links missing');
+  }, { apiStub: actStub });
   await page(browser, 'hotels landing: every link stays on theshou.com', '/hotels.html', async pg => {
     const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));

@@ -64,7 +64,12 @@ const eur=c=>((c||0)/100).toFixed(2).replace('.',',');
 function fmt(d){if(!d)return '';try{return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){return d;}}
 
 (async function(){
-  const token=localStorage.getItem('shou_hotel_sess')||'';
+  // From theshou.com/signin's Account tab: a 1-hour session for THIS hotel in the fragment (#s=, never sent to a server,
+  // dropped from the address bar at once). Else the dashboard's own session.
+  const hs=/[#&]s=([^&]+)/.exec(location.hash||'');
+  if(hs){ try{ history.replaceState({},'',location.pathname+location.search); }catch(e){} }
+  let token=''; try{ token=localStorage.getItem('shou_hotel_sess')||''; }catch(e){}
+  if(hs) token=decodeURIComponent(hs[1]);
   const qs=new URLSearchParams(location.search);
   const id=qs.get('id');
   const preview=qs.get('preview')==='1';
