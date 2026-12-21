@@ -15,18 +15,20 @@
 <style>
   /* Matches shou.be/this-week — light editorial theme, cards, rails & arrows. */
   :root{
-    --ink:#15101b; --text:#1a1622; --soft:#5b5566; --dim:#8a8494;
-    --bg:#ffffff; --card:#ffffff; --panel-soft:#f7f5fa; --line:rgba(20,16,30,0.10);
-    --pink:#ff3d8b; --orange:#ff9b3d; --cyan:#0e9a8d; --violet:#9b5cff;
+    /* 2026-12-21 (owner, the hotel-page review "what makes it feel expensive"): the default look is warm neutrals —
+       ivory, dark olive ink, bronze and champagne — instead of pink / violet. A hotel's theme or accent still wins. */
+    --ink:#1d2420; --text:#2a2f2b; --soft:#5d625c; --dim:#878a83;
+    --bg:#f6f2ea; --card:#fffdf8; --panel-soft:#efe9dd; --line:rgba(52,46,32,0.12);
+    --pink:#8c6d3f; --orange:#b8975f; --cyan:#0e8a7f; --violet:#4f5d47;
     --grad:linear-gradient(105deg,var(--pink),var(--orange));
-    --grad-cool:linear-gradient(120deg,var(--violet),var(--pink));
-    --warm-bg:#fce4ed; --warm-bd:#f3bfd2; --warm-ink:#a02a54;
-    --cool-bg:#ece5ff; --cool-bd:#d2c3f6; --cool-ink:#4e35a0;
-    --shadow:0 1px 3px rgba(20,16,30,.06);
+    --grad-cool:linear-gradient(120deg,#3c4a3f,#6b7a5e);
+    --warm-bg:#f1e9da; --warm-bd:#dccdb2; --warm-ink:#6e5330;
+    --cool-bg:#e8eae1; --cool-bd:#cfd4c4; --cool-ink:#3c4a3f;
+    --shadow:0 1px 2px rgba(40,32,18,.05);
     /* chrome surfaces (build#57 stage 3b): defaults hold the values these rules
        used to hardcode, so the no-theme marketing demo renders byte-identical.
        Dark themes (bold/boutique) override these to dark equivalents. */
-    --chrome:rgba(255,255,255,.9); --surface:#fff; --tabbg:#f1eff3; --fade:rgba(255,255,255,0);
+    --chrome:rgba(246,242,234,.92); --surface:#fffdf8; --tabbg:#ece6da; --fade:rgba(246,242,234,0);
   }
   /* ---- themes: owner picks one; each is a variable override, never a layout
      change, so a bad choice can still only look different, not broken. Ported
@@ -116,7 +118,7 @@
   a{color:inherit}
   .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 
-  .ribbon{background:linear-gradient(105deg,rgba(255,61,139,.10),rgba(255,155,61,.08));border-bottom:1px solid var(--line);
+  .ribbon{background:var(--panel-soft);border-bottom:1px solid var(--line);
     text-align:center;font-size:12.5px;color:var(--soft);padding:8px 16px}
   .ribbon a{color:var(--pink);text-decoration:none;font-weight:600}
 
@@ -129,23 +131,25 @@
   .lang{margin-left:auto}
   .lang select{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer;outline:none}
 
-  .welcome{padding:36px 0 4px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+  .welcome{padding:20px 0 4px;display:flex;flex-direction:column;gap:24px}
+  .welcome .hotelcard{order:-1}
   .welcome .eyebrow{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}
-  .welcome h1{font-size:clamp(28px,4.4vw,40px);margin:12px 0 12px}
-  .welcome p{color:var(--soft);font-size:16px;max-width:480px}
+  .welcome h1{font-size:clamp(30px,4.6vw,44px);margin:10px 0 12px;font-weight:500}
+  .welcome p{color:var(--soft);font-size:16.5px;max-width:560px}
   .hlinks{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
   .hlink{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 15px;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
-  .hlink:hover{transform:translateY(-1px);border-color:rgba(255,61,139,.4)}
+  .hlink:hover{transform:translateY(-1px);border-color:var(--pink)}
   /* premium hotel card (replaces the map). Per hotel: set a photo background and
      swap .hc-name for the hotel's white logo <img class="hc-logo">. Branding is
      applied at runtime from the hotel's saved photo/logo/theme (see loadPortal). */
-  .hotelcard{position:relative;border-radius:20px;overflow:hidden;min-height:430px;display:flex;background:var(--grad);background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 18px 44px rgba(20,16,30,.24)}
+  .hotelcard{position:relative;border-radius:18px;overflow:hidden;min-height:clamp(300px,46vw,500px);display:flex;background:var(--grad);background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 22px 50px -24px rgba(30,24,12,.45)}
   .hc-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,16,27,.12) 0%,rgba(21,16,27,0) 40%,rgba(21,16,27,.55) 74%,rgba(21,16,27,.88) 100%)}
   .hc-body{position:relative;z-index:2;margin-top:auto;width:100%;padding:26px 24px 24px;display:flex;flex-direction:column;gap:13px;color:#fff}
-  .hc-name{font-family:'Fraunces';font-weight:700;font-size:26px;line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .hc-name{font-family:'Fraunces';font-weight:500;font-size:30px;letter-spacing:.005em;line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.45)}
   .hc-logo{height:38px;width:auto;align-self:flex-start;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
   .hc-stars{color:#ffcf5c;font-size:17px;letter-spacing:4px;line-height:1;text-shadow:0 1px 4px rgba(0,0,0,.5)}
   .hc-badges{display:flex;flex-wrap:wrap;gap:8px}
+  .hc-badges[hidden],.hc-stars[hidden]{display:none}
   .hc-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 
   /* Folder tabs: the open tab shares its subpage's colour and welds onto the panel */
@@ -370,8 +374,15 @@
   .svx-it b{display:block;color:var(--ink)}
   .svx-it small{display:block;color:var(--soft);font-size:12.5px}
   .svx-pr{margin-left:auto;font-weight:700;color:var(--ink);white-space:nowrap}
-  .ask-teaser{max-width:760px;margin:22px auto 0;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:16px 18px;box-shadow:0 10px 28px -20px rgba(20,16,30,.4)}
-  .at-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--ink);margin-bottom:10px}
+  .ask-teaser{max-width:none;margin:26px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--panel-soft);padding:22px 22px 18px}
+  .at-head{display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:500;font-size:21px;color:var(--ink);margin-bottom:8px}
+  .at-form{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
+  .at-form input{font:inherit;font-size:16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);outline:none}
+  .at-form input:focus{border-color:var(--pink)}
+  .at-form button{font:inherit;font-weight:600;font-size:16px;padding:14px 18px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);cursor:pointer}
+  .at-form button:hover{opacity:.92}
+  .at-lang{font-size:12.5px;color:var(--dim);text-align:center;margin-top:12px}
+  footer .powered{color:var(--dim)}
   .at-dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(120deg,var(--violet),var(--pink));flex:none}
   .at-chips{display:flex;gap:8px;flex-wrap:wrap}
   /* suggestion chips — collapsible strip docked above the input */
@@ -488,7 +499,7 @@
   .exp-t{font-weight:600;font-size:14px;color:var(--ink);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .exp-m{font-size:12px;color:var(--soft)}
   .exp-p{font-size:13.5px;font-weight:700;color:var(--pink)}
-  .at-sub{font-size:13px;color:var(--dim);margin:-4px 0 12px;line-height:1.4}
+  .at-sub{font-size:15px;color:var(--soft);margin:0 0 6px;line-height:1.4}
   /* the picks map (Leaflet) — rounded card, self-contained */
   .picks-map{display:block;width:100%;height:340px;border-radius:16px;border:1px solid var(--line);
     background:var(--panel-soft);overflow:hidden;margin:4px 0 8px}
@@ -534,8 +545,8 @@
   <div class="ribbon">Sample concierge page — this is the experience a guest opens when they scan the QR. <a href="/hotels">See the offer →</a></div>
 
   <header><div class="bar">
-    <div class="hlogo">H</div>
-    <div><div class="hname">Your Hotel</div><div class="hpow" data-i="pow">Local concierge · powered by shou</div></div>
+    <div class="hlogo">S</div>
+    <div><div class="hname">Sample Hotel Brussels</div><div class="hpow" data-i="pow">Your hotel concierge</div></div>
     <div class="lang">
       <select id="langSel" aria-label="Language">
         <option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option><option value="nl">🇳🇱 Nederlands</option>
@@ -547,9 +558,9 @@
   <main class="wrap">
     <section class="welcome">
       <div>
-        <span class="eyebrow" data-i="eyebrow">Your local concierge</span>
-        <h1 data-i="welcome">Tonight starts here.</h1>
-        <p data-i="sub">Everything happening within 15 minutes of your hotel.</p>
+        <span class="eyebrow" id="welcomeEyebrow">Welcome to Brussels</span>
+        <h1 data-i="welcome">Make the most of your stay.</h1>
+        <p data-i="sub">Thoughtful recommendations, local discoveries and everything you need during your stay.</p>
         <div class="hlinks" id="hlinks"></div>
       </div>
       <!-- Per hotel: set the background-image to the hotel photo, replace .hc-name
@@ -558,9 +569,10 @@
       <div class="hotelcard" style="background-image:url('/img/brussels-tonight.jpg')">
         <div class="hc-overlay"></div>
         <div class="hc-body">
-          <div class="hc-name">Your Hotel</div>
-          <div class="hc-stars" aria-label="4-star hotel">★★★★</div>
-          <div class="hc-badges">
+          <div class="hc-name">Sample Hotel Brussels</div>
+          <!-- No placeholder rating or "15-min walk" claims (2026-12-21): only what the hotel really is. -->
+          <div class="hc-stars" aria-label="4-star hotel" hidden>★★★★</div>
+          <div class="hc-badges" hidden>
             <span class="hc-badge">📍 <span data-i="hood">City centre</span></span>
             <span class="hc-badge">🚶 <span data-i="radius">Everything within a 15-min walk</span></span>
           </div>
@@ -569,9 +581,11 @@
     </section>
 
     <div class="ask-teaser" id="askTeaser">
-      <div class="at-head"><span class="at-dot"></span><span id="atLbl">Ask anything</span></div>
+      <div class="at-head"><span id="atLbl">Your personal concierge</span></div>
       <div class="at-sub" id="atSub"></div>
+      <form class="at-form" id="atForm"><input id="atInput" autocomplete="off" enterkeyhint="search" data-i-ph="atPh" placeholder="Ask about restaurants, events, transport…"><button type="submit" id="atBtn" data-i="atBtn">Ask your concierge →</button></form>
       <div class="at-chips" id="atChips"></div>
+      <div class="at-lang" data-i="atLang">Available in your language</div>
     </div>
 
     <button type="button" class="svc-card" id="infoCard" hidden><span class="svc-ic">🏨</span><span class="svc-b"><span class="svc-t" id="infoT"></span><span class="svc-s" id="infoS"></span></span><span class="svc-go">→</span></button>
@@ -673,7 +687,7 @@
   </main>
 
   <footer>
-    <span data-i="foot">Ask anything, in any language — concerts, dining, hidden gems near you.</span><br><br>
+    <span data-i="foot">A little help from your hotel, wherever you go.</span> <span class="powered">· Powered by Shou</span><br><br>
     <b>theshou.com</b> · what’s on, city by city · <a href="/hotels">for hotels</a>
     <span id="bdFoot" hidden><br><a class="bd-foot" id="bdFootA" target="_blank" rel="noopener"></a></span>
   </footer>
@@ -719,7 +733,7 @@ function showPreviewBar(pv){
 }
 
 const API='https://shou-backend.vercel.app/api';
-const HOTEL={name:'Your Hotel',lat:50.8466,lng:4.3517,website:''};
+const HOTEL={name:'Sample Hotel Brussels',city:'Brussels',lat:50.8466,lng:4.3517,website:''};
 // Usage analytics: tag searches from this demo with a source + a persistent
 // anonymous visitor id (localStorage) so the backend can report queries/day,
 // unique visitors, and top queries per hotel. No PII — just a random id.
@@ -1096,13 +1110,13 @@ const ASK_L={en:'Ask anything',fr:'Demandez ce que vous voulez',nl:'Vraag wat je
 const IDEAS_L={en:'Ideas',fr:'Idées',nl:'Ideeën',de:'Ideen',es:'Ideas',it:'Idee',uk:'Ідеї'};
 
 const T={
-  en:{pow:'Local concierge · powered by shou',eyebrow:'Your local concierge',welcome:'Tonight starts here.',sub:'Everything happening within 15 minutes of your hotel.',hood:'City centre',radius:'Everything within a 15-min walk',steps:'steps from the Grand-Place',tabWeek:'This week',tabAsk:'Ask the concierge',near:'This week near your hotel',fromHotel:'From your hotel',music:'Live music',art:'Art & exhibitions',theatre:'Theatre & performance',chatIntro:'Ask me anything about what to do near the hotel — in any language.',askPh:'What should we do tonight?',send:'Ask',foot:'Ask anything, in any language — concerts, dining, hidden gems near you.',thinking:'Finding the best options near the hotel…',none:'Nothing came up for that — try another question.',tickets:'Details →',filterLbl:'Filter by day',allDays:'All days',book:'Book a room',dine:'Restaurant',italian:'Italian',bar:'Cocktail bar',spa:'Spa & wellness',dir:'Directions',walk:'min walk',ex:['What should we do tonight?','Where should we eat tonight?','Best jazz near the hotel?','Something to do with kids tomorrow','Indoor activities today','Authentic Belgian experience nearby'],chips:{breakfast:'Best breakfast near the hotel?',coffee:'Where can I get good coffee?',today:'What\'s on today?',kids:'Something to do with kids?',free:'Free things to do today?',art:'Art and exhibitions this week?',walk:'A nice walk near the hotel?',surprise:'Surprise me tonight',dinner:'Best dinner near the hotel?',bar:'Where do locals go for a drink?',music:'Live music tonight?',week:'What\'s going on near the hotel this week?',weekend:'What\'s happening this weekend?',concert:'Any concerts coming up?'},atSub:'Dining, live music, hidden gems — or anything about your stay.'},
-  fr:{pow:'Concierge local · propulsé par shou',eyebrow:'Votre concierge local',welcome:'La soirée commence ici.',sub:'Tout ce qui se passe à moins de 15 minutes de votre hôtel.',hood:'Centre-ville',radius:'Tout à moins de 15 min à pied',steps:'à deux pas de la Grand-Place',tabWeek:'Cette semaine',tabAsk:'Demander au concierge',near:'Cette semaine près de votre hôtel',fromHotel:'Depuis votre hôtel',music:'Concerts',art:'Art & expositions',theatre:'Théâtre & spectacles',chatIntro:'Demandez-moi quoi faire près de l\'hôtel — dans n\'importe quelle langue.',askPh:'Que faire ce soir ?',send:'Demander',foot:'Demandez ce que vous voulez, dans votre langue — concerts, restaurants, trésors cachés près de vous.',thinking:'Je cherche les meilleures options près de l\'hôtel…',none:'Rien trouvé pour cela — posez une autre question.',tickets:'Détails →',filterLbl:'Filtrer par jour',allDays:'Tous les jours',book:'Réserver',dine:'Restaurant',italian:'Italien',bar:'Bar à cocktails',spa:'Spa & bien-être',dir:'Itinéraire',walk:'min à pied',ex:['Que faire ce soir ?','Où manger ce soir ?','Le meilleur jazz près de l\'hôtel ?','Une activité avec les enfants demain','Activités en intérieur aujourd\'hui','Expérience belge authentique à proximité'],chips:{breakfast:'Un bon petit-déjeuner près de l\'hôtel ?',coffee:'Où prendre un bon café ?',today:'Que faire aujourd\'hui ?',kids:'Que faire avec des enfants ?',free:'Des activités gratuites aujourd\'hui ?',art:'Expositions et art cette semaine ?',walk:'Une jolie balade près de l\'hôtel ?',surprise:'Surprenez-moi ce soir',dinner:'Un bon dîner près de l\'hôtel ?',bar:'Où boire un verre comme les locaux ?',music:'Un concert ce soir ?',week:'Que se passe-t-il près de l\'hôtel cette semaine ?',weekend:'Que faire ce week-end ?',concert:'Des concerts à venir ?'},atSub:'Restaurants, concerts, trésors cachés — ou tout sur votre séjour.'},
-  nl:{pow:'Lokale concierge · powered by shou',eyebrow:'Jouw lokale concierge',welcome:'Vanavond begint hier.',sub:'Alles wat er gebeurt op 15 minuten van je hotel.',hood:'Stadscentrum',radius:'Alles op 15 min lopen',steps:'op een steenworp van de Grote Markt',tabWeek:'Deze week',tabAsk:'Vraag de concierge',near:'Deze week dicht bij je hotel',fromHotel:'Van je hotel',music:'Livemuziek',art:'Kunst & tentoonstellingen',theatre:'Theater & voorstellingen',chatIntro:'Vraag me alles over wat te doen dicht bij het hotel — in elke taal.',askPh:'Wat kunnen we vanavond doen?',send:'Vraag',foot:'Vraag alles, in jouw taal — concerten, restaurants, verborgen parels dicht bij jou.',thinking:'Ik zoek de beste opties dicht bij het hotel…',none:'Niets gevonden — probeer een andere vraag.',tickets:'Details →',filterLbl:'Filter op dag',allDays:'Alle dagen',book:'Kamer boeken',dine:'Restaurant',italian:'Italiaans',bar:'Cocktailbar',spa:'Spa & wellness',dir:'Route',walk:'min lopen',ex:['Wat kunnen we vanavond doen?','Waar kunnen we vanavond eten?','Beste jazz dicht bij het hotel?','Iets met de kinderen morgen','Binnenactiviteiten vandaag','Authentieke Belgische ervaring dichtbij'],chips:{breakfast:'Lekker ontbijten bij het hotel?',coffee:'Waar drink ik goede koffie?',today:'Wat is er vandaag te doen?',kids:'Wat te doen met kinderen?',free:'Gratis activiteiten vandaag?',art:'Kunst en expo’s deze week?',walk:'Een mooie wandeling bij het hotel?',surprise:'Verras me vanavond',dinner:'Lekker eten bij het hotel?',bar:'Waar gaan locals iets drinken?',music:'Livemuziek vanavond?',week:'Wat gebeurt er deze week bij het hotel?',weekend:'Wat is er dit weekend te doen?',concert:'Komende concerten?'},atSub:'Eten, livemuziek, verborgen parels — of alles over je verblijf.'},
-  de:{pow:'Lokaler Concierge · powered by shou',eyebrow:'Ihr lokaler Concierge',welcome:'Der Abend beginnt hier.',sub:'Alles, was in 15 Minuten von Ihrem Hotel entfernt passiert.',hood:'Stadtzentrum',radius:'Alles in 15 Min. zu Fuß',steps:'wenige Schritte vom Grand-Place',tabWeek:'Diese Woche',tabAsk:'Concierge fragen',near:'Diese Woche in Hotelnähe',fromHotel:'Von Ihrem Hotel',music:'Livemusik',art:'Kunst & Ausstellungen',theatre:'Theater & Bühne',chatIntro:'Fragen Sie mich alles zu Aktivitäten in Hotelnähe — in jeder Sprache.',askPh:'Was können wir heute Abend machen?',send:'Fragen',foot:'Fragen Sie alles, in Ihrer Sprache — Konzerte, Restaurants, Geheimtipps in Ihrer Nähe.',thinking:'Ich suche die besten Optionen in Hotelnähe…',none:'Nichts gefunden — stellen Sie eine andere Frage.',tickets:'Details →',filterLbl:'Nach Tag filtern',allDays:'Alle Tage',book:'Zimmer buchen',dine:'Restaurant',italian:'Italienisch',bar:'Cocktailbar',spa:'Spa & Wellness',dir:'Route',walk:'Min zu Fuß',ex:['Was können wir heute Abend machen?','Wo sollen wir heute Abend essen?','Bester Jazz in Hotelnähe?','Etwas mit Kindern morgen','Indoor-Aktivitäten heute','Authentisches belgisches Erlebnis in der Nähe'],chips:{breakfast:'Gutes Frühstück in Hotelnähe?',coffee:'Wo gibt es guten Kaffee?',today:'Was ist heute los?',kids:'Was kann man mit Kindern machen?',free:'Kostenlose Aktivitäten heute?',art:'Kunst und Ausstellungen diese Woche?',walk:'Ein schöner Spaziergang in Hotelnähe?',surprise:'Überrasch mich heute Abend',dinner:'Gutes Abendessen in Hotelnähe?',bar:'Wohin gehen Einheimische auf ein Getränk?',music:'Livemusik heute Abend?',week:'Was ist diese Woche in Hotelnähe los?',weekend:'Was ist dieses Wochenende los?',concert:'Kommende Konzerte?'},atSub:'Essen, Livemusik, Geheimtipps — oder alles zu Ihrem Aufenthalt.'},
-  es:{pow:'Conserje local · con tecnología shou',eyebrow:'Tu conserje local',welcome:'La noche empieza aquí.',sub:'Todo lo que pasa a menos de 15 minutos de tu hotel.',hood:'Centro',radius:'Todo a 15 min a pie',steps:'a pasos de la Grand-Place',tabWeek:'Esta semana',tabAsk:'Pregunta al conserje',near:'Esta semana cerca de tu hotel',fromHotel:'Desde tu hotel',music:'Música en vivo',art:'Arte y exposiciones',theatre:'Teatro y espectáculos',chatIntro:'Pregúntame qué hacer cerca del hotel — en cualquier idioma.',askPh:'¿Qué hacemos esta noche?',send:'Preguntar',foot:'Pregunta lo que quieras, en tu idioma — conciertos, restaurantes, joyas ocultas cerca de ti.',thinking:'Buscando las mejores opciones cerca del hotel…',none:'No encontré nada — prueba otra pregunta.',tickets:'Detalles →',filterLbl:'Filtrar por día',allDays:'Todos los días',book:'Reservar',dine:'Restaurante',italian:'Italiano',bar:'Coctelería',spa:'Spa y bienestar',dir:'Cómo llegar',walk:'min a pie',ex:['¿Qué hacemos esta noche?','¿Un buen restaurante para cenar?','¿El mejor jazz cerca del hotel?','Algo para hacer con niños mañana','Actividades bajo techo hoy','Experiencia belga auténtica cerca'],chips:{breakfast:'¿Buen desayuno cerca del hotel?',coffee:'¿Dónde tomar un buen café?',today:'¿Qué hay hoy?',kids:'¿Qué hacer con niños?',free:'¿Planes gratis hoy?',art:'¿Arte y exposiciones esta semana?',walk:'¿Un buen paseo cerca del hotel?',surprise:'Sorpréndeme esta noche',dinner:'¿Buena cena cerca del hotel?',bar:'¿Dónde toman una copa los locales?',music:'¿Música en vivo esta noche?',week:'¿Qué pasa cerca del hotel esta semana?',weekend:'¿Qué hay este fin de semana?',concert:'¿Próximos conciertos?'},atSub:'Restaurantes, música en vivo, joyas ocultas — o cualquier cosa sobre tu estancia.'},
-  it:{pow:'Concierge locale · powered by shou',eyebrow:'Il tuo concierge locale',welcome:'La serata inizia qui.',sub:'Tutto quello che succede a meno di 15 minuti dal tuo hotel.',hood:'Centro città',radius:'Tutto a 15 min a piedi',steps:'a pochi passi dalla Grand-Place',tabWeek:'Questa settimana',tabAsk:'Chiedi al concierge',near:'Questa settimana vicino al tuo hotel',fromHotel:'Dal tuo hotel',music:'Musica dal vivo',art:'Arte e mostre',theatre:'Teatro e spettacoli',chatIntro:'Chiedimi cosa fare vicino all\'hotel — in qualsiasi lingua.',askPh:'Cosa facciamo stasera?',send:'Chiedi',foot:'Chiedi qualsiasi cosa, nella tua lingua — concerti, ristoranti, gemme nascoste vicino a te.',thinking:'Sto cercando le migliori opzioni vicino all\'hotel…',none:'Nessun risultato — prova un\'altra domanda.',tickets:'Dettagli →',filterLbl:'Filtra per giorno',allDays:'Tutti i giorni',book:'Prenota',dine:'Ristorante',italian:'Italiano',bar:'Cocktail bar',spa:'Spa & benessere',dir:'Indicazioni',walk:'min a piedi',ex:['Cosa facciamo stasera?','Un buon ristorante per stasera?','Il miglior jazz vicino all\'hotel?','Qualcosa da fare con i bambini domani','Attività al chiuso oggi','Esperienza belga autentica nelle vicinanze'],chips:{breakfast:'Una buona colazione vicino all\'hotel?',coffee:'Dove si beve un buon caffè?',today:'Cosa c’è oggi?',kids:'Cosa fare con i bambini?',free:'Cose gratis da fare oggi?',art:'Arte e mostre questa settimana?',walk:'Una bella passeggiata vicino all\'hotel?',surprise:'Sorprendimi stasera',dinner:'Una buona cena vicino all\'hotel?',bar:'Dove vanno a bere i locali?',music:'Musica dal vivo stasera?',week:'Cosa succede vicino all\'hotel questa settimana?',weekend:'Cosa c’è questo fine settimana?',concert:'Prossimi concerti?'},atSub:'Ristoranti, musica dal vivo, gemme nascoste — o qualsiasi cosa sul tuo soggiorno.'},
-  uk:{pow:'Локальний консьєрж · powered by shou',eyebrow:'Ваш локальний консьєрж',welcome:'Вечір починається тут.',sub:'Усе, що відбувається за 15 хвилин від вашого готелю.',hood:'Центр міста',radius:'Усе за 15 хв пішки',steps:'за кілька кроків від Гран-Пляс',tabWeek:'Цього тижня',tabAsk:'Запитати консьєржа',near:'Цього тижня біля вашого готелю',fromHotel:'Від вашого готелю',music:'Жива музика',art:'Мистецтво та виставки',theatre:'Театр і вистави',chatIntro:'Запитайте мене про що завгодно поруч із готелем — будь-якою мовою.',askPh:'Що робити сьогодні ввечері?',send:'Запитати',foot:'Запитуйте будь-що, вашою мовою — концерти, ресторани, приховані перлини поруч.',thinking:'Шукаю найкращі варіанти біля готелю…',none:'Нічого не знайдено — спробуйте інше запитання.',tickets:'Деталі →',filterLbl:'Фільтр за днем',allDays:'Усі дні',book:'Забронювати',dine:'Ресторан',italian:'Італійська',bar:'Коктейль-бар',spa:'Спа та велнес',dir:'Маршрут',walk:'хв пішки',ex:['Що робити сьогодні ввечері?','Де поїсти сьогодні ввечері?','Найкращий джаз біля готелю?','Чим зайнятися з дітьми завтра','Активності в приміщенні сьогодні','Автентичний бельгійський досвід поблизу'],chips:{breakfast:'Де смачно поснідати біля готелю?',coffee:'Де випити гарної кави?',today:'Що цікавого сьогодні?',kids:'Чим зайнятися з дітьми?',free:'Безкоштовні заняття сьогодні?',art:'Виставки й мистецтво цього тижня?',walk:'Гарна прогулянка біля готелю?',surprise:'Здивуй мене сьогодні ввечері',dinner:'Де смачно повечеряти біля готелю?',bar:'Куди місцеві ходять випити?',music:'Жива музика сьогодні ввечері?',week:'Що відбувається біля готелю цього тижня?',weekend:'Що цікавого на вихідних?',concert:'Найближчі концерти?'},atSub:'Ресторани, жива музика, приховані перлини — або будь-що про ваше перебування.'},
+  en:{eyebrowCity:'Welcome to {c}',atTitle:'Your personal concierge',atPh:'Ask about restaurants, events, transport…',atBtn:'Ask your concierge →',atLang:'Available in your language',pow:'Your hotel concierge',eyebrow:'Welcome',welcome:'Make the most of your stay.',sub:'Thoughtful recommendations, local discoveries and everything you need during your stay.',hood:'City centre',radius:'Everything within a 15-min walk',steps:'steps from the Grand-Place',tabWeek:'This week',tabAsk:'Ask the concierge',near:'This week near your hotel',fromHotel:'From your hotel',music:'Live music',art:'Art & exhibitions',theatre:'Theatre & performance',chatIntro:'Ask me anything about what to do near the hotel — in any language.',askPh:'What should we do tonight?',send:'Ask',foot:'A little help from your hotel, wherever you go.',thinking:'Finding the best options near the hotel…',none:'Nothing came up for that — try another question.',tickets:'Details →',filterLbl:'Filter by day',allDays:'All days',book:'Book a room',dine:'Restaurant',italian:'Italian',bar:'Cocktail bar',spa:'Spa & wellness',dir:'Directions',walk:'min walk',ex:['What should we do tonight?','Where should we eat tonight?','Best jazz near the hotel?','Something to do with kids tomorrow','Indoor activities today','Authentic Belgian experience nearby'],chips:{breakfast:'Best breakfast near the hotel?',coffee:'Where can I get good coffee?',today:'What\'s on today?',kids:'Something to do with kids?',free:'Free things to do today?',art:'Art and exhibitions this week?',walk:'A nice walk near the hotel?',surprise:'Surprise me tonight',dinner:'Best dinner near the hotel?',bar:'Where do locals go for a drink?',music:'Live music tonight?',week:'What\'s going on near the hotel this week?',weekend:'What\'s happening this weekend?',concert:'Any concerts coming up?'},atSub:'What would make your stay special?'},
+  fr:{eyebrowCity:'Bienvenue à {c}',atTitle:'Votre concierge personnel',atPh:'Restaurants, sorties, transports…',atBtn:'Demander au concierge →',atLang:'Disponible dans votre langue',pow:'Votre concierge d’hôtel',eyebrow:'Bienvenue',welcome:'Profitez pleinement de votre séjour.',sub:'Des recommandations choisies, des découvertes locales et tout ce qu’il vous faut pendant votre séjour.',hood:'Centre-ville',radius:'Tout à moins de 15 min à pied',steps:'à deux pas de la Grand-Place',tabWeek:'Cette semaine',tabAsk:'Demander au concierge',near:'Cette semaine près de votre hôtel',fromHotel:'Depuis votre hôtel',music:'Concerts',art:'Art & expositions',theatre:'Théâtre & spectacles',chatIntro:'Demandez-moi quoi faire près de l\'hôtel — dans n\'importe quelle langue.',askPh:'Que faire ce soir ?',send:'Demander',foot:'Un coup de main de votre hôtel, où que vous alliez.',thinking:'Je cherche les meilleures options près de l\'hôtel…',none:'Rien trouvé pour cela — posez une autre question.',tickets:'Détails →',filterLbl:'Filtrer par jour',allDays:'Tous les jours',book:'Réserver',dine:'Restaurant',italian:'Italien',bar:'Bar à cocktails',spa:'Spa & bien-être',dir:'Itinéraire',walk:'min à pied',ex:['Que faire ce soir ?','Où manger ce soir ?','Le meilleur jazz près de l\'hôtel ?','Une activité avec les enfants demain','Activités en intérieur aujourd\'hui','Expérience belge authentique à proximité'],chips:{breakfast:'Un bon petit-déjeuner près de l\'hôtel ?',coffee:'Où prendre un bon café ?',today:'Que faire aujourd\'hui ?',kids:'Que faire avec des enfants ?',free:'Des activités gratuites aujourd\'hui ?',art:'Expositions et art cette semaine ?',walk:'Une jolie balade près de l\'hôtel ?',surprise:'Surprenez-moi ce soir',dinner:'Un bon dîner près de l\'hôtel ?',bar:'Où boire un verre comme les locaux ?',music:'Un concert ce soir ?',week:'Que se passe-t-il près de l\'hôtel cette semaine ?',weekend:'Que faire ce week-end ?',concert:'Des concerts à venir ?'},atSub:'Qu’est-ce qui rendrait votre séjour spécial ?'},
+  nl:{eyebrowCity:'Welkom in {c}',atTitle:'Je persoonlijke concierge',atPh:'Vraag naar restaurants, uitjes, vervoer…',atBtn:'Vraag je concierge →',atLang:'Beschikbaar in jouw taal',pow:'Je hotelconcierge',eyebrow:'Welkom',welcome:'Haal alles uit je verblijf.',sub:'Doordachte tips, lokale ontdekkingen en alles wat je nodig hebt tijdens je verblijf.',hood:'Stadscentrum',radius:'Alles op 15 min lopen',steps:'op een steenworp van de Grote Markt',tabWeek:'Deze week',tabAsk:'Vraag de concierge',near:'Deze week dicht bij je hotel',fromHotel:'Van je hotel',music:'Livemuziek',art:'Kunst & tentoonstellingen',theatre:'Theater & voorstellingen',chatIntro:'Vraag me alles over wat te doen dicht bij het hotel — in elke taal.',askPh:'Wat kunnen we vanavond doen?',send:'Vraag',foot:'Een beetje hulp van je hotel, waar je ook gaat.',thinking:'Ik zoek de beste opties dicht bij het hotel…',none:'Niets gevonden — probeer een andere vraag.',tickets:'Details →',filterLbl:'Filter op dag',allDays:'Alle dagen',book:'Kamer boeken',dine:'Restaurant',italian:'Italiaans',bar:'Cocktailbar',spa:'Spa & wellness',dir:'Route',walk:'min lopen',ex:['Wat kunnen we vanavond doen?','Waar kunnen we vanavond eten?','Beste jazz dicht bij het hotel?','Iets met de kinderen morgen','Binnenactiviteiten vandaag','Authentieke Belgische ervaring dichtbij'],chips:{breakfast:'Lekker ontbijten bij het hotel?',coffee:'Waar drink ik goede koffie?',today:'Wat is er vandaag te doen?',kids:'Wat te doen met kinderen?',free:'Gratis activiteiten vandaag?',art:'Kunst en expo’s deze week?',walk:'Een mooie wandeling bij het hotel?',surprise:'Verras me vanavond',dinner:'Lekker eten bij het hotel?',bar:'Waar gaan locals iets drinken?',music:'Livemuziek vanavond?',week:'Wat gebeurt er deze week bij het hotel?',weekend:'Wat is er dit weekend te doen?',concert:'Komende concerten?'},atSub:'Wat maakt je verblijf bijzonder?'},
+  de:{eyebrowCity:'Willkommen in {c}',atTitle:'Ihr persönlicher Concierge',atPh:'Fragen Sie nach Restaurants, Events, Anreise…',atBtn:'Concierge fragen →',atLang:'In Ihrer Sprache verfügbar',pow:'Ihr Hotel-Concierge',eyebrow:'Willkommen',welcome:'Machen Sie das Beste aus Ihrem Aufenthalt.',sub:'Ausgewählte Empfehlungen, lokale Entdeckungen und alles, was Sie während Ihres Aufenthalts brauchen.',hood:'Stadtzentrum',radius:'Alles in 15 Min. zu Fuß',steps:'wenige Schritte vom Grand-Place',tabWeek:'Diese Woche',tabAsk:'Concierge fragen',near:'Diese Woche in Hotelnähe',fromHotel:'Von Ihrem Hotel',music:'Livemusik',art:'Kunst & Ausstellungen',theatre:'Theater & Bühne',chatIntro:'Fragen Sie mich alles zu Aktivitäten in Hotelnähe — in jeder Sprache.',askPh:'Was können wir heute Abend machen?',send:'Fragen',foot:'Ein wenig Hilfe von Ihrem Hotel, wohin Sie auch gehen.',thinking:'Ich suche die besten Optionen in Hotelnähe…',none:'Nichts gefunden — stellen Sie eine andere Frage.',tickets:'Details →',filterLbl:'Nach Tag filtern',allDays:'Alle Tage',book:'Zimmer buchen',dine:'Restaurant',italian:'Italienisch',bar:'Cocktailbar',spa:'Spa & Wellness',dir:'Route',walk:'Min zu Fuß',ex:['Was können wir heute Abend machen?','Wo sollen wir heute Abend essen?','Bester Jazz in Hotelnähe?','Etwas mit Kindern morgen','Indoor-Aktivitäten heute','Authentisches belgisches Erlebnis in der Nähe'],chips:{breakfast:'Gutes Frühstück in Hotelnähe?',coffee:'Wo gibt es guten Kaffee?',today:'Was ist heute los?',kids:'Was kann man mit Kindern machen?',free:'Kostenlose Aktivitäten heute?',art:'Kunst und Ausstellungen diese Woche?',walk:'Ein schöner Spaziergang in Hotelnähe?',surprise:'Überrasch mich heute Abend',dinner:'Gutes Abendessen in Hotelnähe?',bar:'Wohin gehen Einheimische auf ein Getränk?',music:'Livemusik heute Abend?',week:'Was ist diese Woche in Hotelnähe los?',weekend:'Was ist dieses Wochenende los?',concert:'Kommende Konzerte?'},atSub:'Was würde Ihren Aufenthalt besonders machen?'},
+  es:{eyebrowCity:'Bienvenido a {c}',atTitle:'Tu conserje personal',atPh:'Pregunta por restaurantes, planes, transporte…',atBtn:'Pregunta al conserje →',atLang:'Disponible en tu idioma',pow:'Tu conserje del hotel',eyebrow:'Bienvenido',welcome:'Saca el máximo partido a tu estancia.',sub:'Recomendaciones cuidadas, descubrimientos locales y todo lo que necesitas durante tu estancia.',hood:'Centro',radius:'Todo a 15 min a pie',steps:'a pasos de la Grand-Place',tabWeek:'Esta semana',tabAsk:'Pregunta al conserje',near:'Esta semana cerca de tu hotel',fromHotel:'Desde tu hotel',music:'Música en vivo',art:'Arte y exposiciones',theatre:'Teatro y espectáculos',chatIntro:'Pregúntame qué hacer cerca del hotel — en cualquier idioma.',askPh:'¿Qué hacemos esta noche?',send:'Preguntar',foot:'Una pequeña ayuda de tu hotel, vayas donde vayas.',thinking:'Buscando las mejores opciones cerca del hotel…',none:'No encontré nada — prueba otra pregunta.',tickets:'Detalles →',filterLbl:'Filtrar por día',allDays:'Todos los días',book:'Reservar',dine:'Restaurante',italian:'Italiano',bar:'Coctelería',spa:'Spa y bienestar',dir:'Cómo llegar',walk:'min a pie',ex:['¿Qué hacemos esta noche?','¿Un buen restaurante para cenar?','¿El mejor jazz cerca del hotel?','Algo para hacer con niños mañana','Actividades bajo techo hoy','Experiencia belga auténtica cerca'],chips:{breakfast:'¿Buen desayuno cerca del hotel?',coffee:'¿Dónde tomar un buen café?',today:'¿Qué hay hoy?',kids:'¿Qué hacer con niños?',free:'¿Planes gratis hoy?',art:'¿Arte y exposiciones esta semana?',walk:'¿Un buen paseo cerca del hotel?',surprise:'Sorpréndeme esta noche',dinner:'¿Buena cena cerca del hotel?',bar:'¿Dónde toman una copa los locales?',music:'¿Música en vivo esta noche?',week:'¿Qué pasa cerca del hotel esta semana?',weekend:'¿Qué hay este fin de semana?',concert:'¿Próximos conciertos?'},atSub:'¿Qué haría especial tu estancia?'},
+  it:{eyebrowCity:'Benvenuti a {c}',atTitle:'Il tuo concierge personale',atPh:'Chiedi di ristoranti, eventi, trasporti…',atBtn:'Chiedi al concierge →',atLang:'Disponibile nella tua lingua',pow:'Il tuo concierge d’hotel',eyebrow:'Benvenuti',welcome:'Goditi al meglio il tuo soggiorno.',sub:'Consigli curati, scoperte locali e tutto ciò che ti serve durante il soggiorno.',hood:'Centro città',radius:'Tutto a 15 min a piedi',steps:'a pochi passi dalla Grand-Place',tabWeek:'Questa settimana',tabAsk:'Chiedi al concierge',near:'Questa settimana vicino al tuo hotel',fromHotel:'Dal tuo hotel',music:'Musica dal vivo',art:'Arte e mostre',theatre:'Teatro e spettacoli',chatIntro:'Chiedimi cosa fare vicino all\'hotel — in qualsiasi lingua.',askPh:'Cosa facciamo stasera?',send:'Chiedi',foot:'Un piccolo aiuto dal tuo hotel, ovunque tu vada.',thinking:'Sto cercando le migliori opzioni vicino all\'hotel…',none:'Nessun risultato — prova un\'altra domanda.',tickets:'Dettagli →',filterLbl:'Filtra per giorno',allDays:'Tutti i giorni',book:'Prenota',dine:'Ristorante',italian:'Italiano',bar:'Cocktail bar',spa:'Spa & benessere',dir:'Indicazioni',walk:'min a piedi',ex:['Cosa facciamo stasera?','Un buon ristorante per stasera?','Il miglior jazz vicino all\'hotel?','Qualcosa da fare con i bambini domani','Attività al chiuso oggi','Esperienza belga autentica nelle vicinanze'],chips:{breakfast:'Una buona colazione vicino all\'hotel?',coffee:'Dove si beve un buon caffè?',today:'Cosa c’è oggi?',kids:'Cosa fare con i bambini?',free:'Cose gratis da fare oggi?',art:'Arte e mostre questa settimana?',walk:'Una bella passeggiata vicino all\'hotel?',surprise:'Sorprendimi stasera',dinner:'Una buona cena vicino all\'hotel?',bar:'Dove vanno a bere i locali?',music:'Musica dal vivo stasera?',week:'Cosa succede vicino all\'hotel questa settimana?',weekend:'Cosa c’è questo fine settimana?',concert:'Prossimi concerti?'},atSub:'Cosa renderebbe speciale il tuo soggiorno?'},
+  uk:{eyebrowCity:'Ласкаво просимо · {c}',atTitle:'Ваш особистий консьєрж',atPh:'Запитайте про ресторани, події, транспорт…',atBtn:'Запитати консьєржа →',atLang:'Доступно вашою мовою',pow:'Ваш консьєрж готелю',eyebrow:'Ласкаво просимо',welcome:'Отримайте максимум від перебування.',sub:'Добірні поради, місцеві відкриття та все потрібне під час перебування.',hood:'Центр міста',radius:'Усе за 15 хв пішки',steps:'за кілька кроків від Гран-Пляс',tabWeek:'Цього тижня',tabAsk:'Запитати консьєржа',near:'Цього тижня біля вашого готелю',fromHotel:'Від вашого готелю',music:'Жива музика',art:'Мистецтво та виставки',theatre:'Театр і вистави',chatIntro:'Запитайте мене про що завгодно поруч із готелем — будь-якою мовою.',askPh:'Що робити сьогодні ввечері?',send:'Запитати',foot:'Трохи допомоги від вашого готелю, куди б ви не йшли.',thinking:'Шукаю найкращі варіанти біля готелю…',none:'Нічого не знайдено — спробуйте інше запитання.',tickets:'Деталі →',filterLbl:'Фільтр за днем',allDays:'Усі дні',book:'Забронювати',dine:'Ресторан',italian:'Італійська',bar:'Коктейль-бар',spa:'Спа та велнес',dir:'Маршрут',walk:'хв пішки',ex:['Що робити сьогодні ввечері?','Де поїсти сьогодні ввечері?','Найкращий джаз біля готелю?','Чим зайнятися з дітьми завтра','Активності в приміщенні сьогодні','Автентичний бельгійський досвід поблизу'],chips:{breakfast:'Де смачно поснідати біля готелю?',coffee:'Де випити гарної кави?',today:'Що цікавого сьогодні?',kids:'Чим зайнятися з дітьми?',free:'Безкоштовні заняття сьогодні?',art:'Виставки й мистецтво цього тижня?',walk:'Гарна прогулянка біля готелю?',surprise:'Здивуй мене сьогодні ввечері',dinner:'Де смачно повечеряти біля готелю?',bar:'Куди місцеві ходять випити?',music:'Жива музика сьогодні ввечері?',week:'Що відбувається біля готелю цього тижня?',weekend:'Що цікавого на вихідних?',concert:'Найближчі концерти?'},atSub:'Що зробить ваше перебування особливим?'},
 };
 const t=k=>(T[lang]||T.en)[k];
 
@@ -2369,6 +2383,13 @@ document.getElementById('thxModal').onclick=function(e){if(e.target===this)close
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('thxModal').classList.contains('on'))closeThx();});
 document.getElementById('fbThx').onclick=function(){closeFb();openThx();};
 
+// "Welcome to <city>" (2026-12-21): the hotel's own city when known, else a plain welcome.
+function setEyebrow(){const eb=document.getElementById('welcomeEyebrow'); if(!eb)return;
+  const c=String(HOTEL.city||'').trim(); eb.textContent=c?String(t('eyebrowCity')||'Welcome to {c}').replace('{c}',c):(t('eyebrow')||'Welcome');}
+// The concierge box's own question field: opens the concierge tab and asks there (the answer renders in that panel).
+document.getElementById('atForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('atInput');const v=i.value.trim();if(!v)return;i.value='';
+  document.getElementById('chatInput').value=v;setTab(false);ask(v);document.getElementById('msgs').scrollIntoView({behavior:'smooth',block:'nearest'});};
+
 function applyChrome(){
   try{renderSvcCard();}catch(e){}
   try{renderThxCard();}catch(e){}
@@ -2383,8 +2404,9 @@ function applyChrome(){
     .concat(chipsForNow().map(chipBtn));
   document.getElementById('exs').innerHTML=chips.join('');
   document.getElementById('ideasLbl').textContent=IDEAS_L[lang]||IDEAS_L.en;
-  document.getElementById('atChips').innerHTML=chipsForNow().slice(0,5).map(chipBtn).join('');
-  document.getElementById('atLbl').textContent=ASK_L[lang]||ASK_L.en;
+  document.getElementById('atChips').innerHTML=chipsForNow().slice(0,4).map(chipBtn).join('');
+  document.getElementById('atLbl').textContent=t('atTitle')||ASK_L[lang]||ASK_L.en;
+  setEyebrow();
   document.getElementById('atSub').textContent=t('atSub')||'';
   document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{const q=b.getAttribute('data-q');document.getElementById('chatInput').value=q;ask(q,b.getAttribute('data-intent')||null);});
   // Teaser chips live OUTSIDE the tab panels, so they must open the concierge
@@ -2472,6 +2494,7 @@ async function loadPortal(){
     if(isFinite(la)&&isFinite(ln)){ HOTEL.lat=la; HOTEL.lng=ln; }   // events + map centre on the real hotel
     if(h.country)HOTEL.country=String(h.country); if(h.tz)HOTEL.tz=String(h.tz);   // the hotel's place: search's "today" + wording follow it
     if(h.city)HOTEL.city=String(h.city);
+    try{setEyebrow();}catch(e){}
     PLAN_OK=h.planner!==false;                         // "Plan my stay": a hotel may switch it off (business hotels; dashboard)
     if(h.website)HOTEL.website=/^https?:\/\//i.test(h.website)?h.website:'https://'+h.website;   // "Book a room" → the hotel's own site (protocol-safe)
     if(h.name){
