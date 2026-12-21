@@ -418,6 +418,27 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const sent = posted.slice(from).find(b => b.action === 'save_planner');
     if (!sent || !sent.planner || sent.planner.off !== true) throw new Error('switch-off not sent');
   }, { mobile: false });
+  // Step 2 of the hotel-page review (2026-12-21): "How can we help you today?" holds the hotel's own cards and shows only with
+  // one; on a phone a bottom bar reaches Discover / My stay / Concierge / My plan; on a desktop there is no bar.
+  await page(browser, 'hotel guest page: phone bottom bar + "How can we help you today?"', '/hotels/sample.html', async pg => {
+    if (!(await pg.isVisible('#gnav'))) throw new Error('no bottom bar on a phone');
+    await pg.evaluate(() => { THX = { teams: [{ key: 'team' }] }; renderThxCard(); });
+    await pg.waitForTimeout(100);
+    if (!(await pg.isVisible('#stay')) || !(await pg.isVisible('#gnavStay'))) throw new Error('"My stay" not shown with a card');
+    await pg.click('#gnav button[data-go="ask"]'); await pg.waitForTimeout(300);
+    if (!(await pg.getAttribute('#tabAskBtn', 'class')).includes('on')) throw new Error('Concierge did not open the concierge');
+    if (!(await pg.getAttribute('#gnav button[data-go="ask"]', 'class')).includes('on')) throw new Error('bar does not follow the tab');
+    const emoji = await pg.$$eval('.svc-ic, .hlink', els => els.filter(e => /\p{Extended_Pictographic}/u.test(e.textContent)).length);
+    if (emoji) throw new Error(emoji + ' emoji icons left');
+    return 'bar · my stay · concierge';
+  });
+  await page(browser, 'hotel guest page: no bottom bar on a desktop', '/hotels/sample.html', async pg => {
+    if (await pg.isVisible('#gnav')) throw new Error('bottom bar shown on a desktop');
+  }, { mobile: false });
+  await page(browser, 'hotel dashboard: "Classic" theme = the guest page default', '/hotels/dashboard.html', async pg => {
+    const ids = await pg.evaluate(() => THEME_OPTS.map(o => o.id));
+    if (ids[0] !== 'classic' || ids.length !== 7) throw new Error('themes: ' + ids.join(','));
+  }, { mobile: false });
   await page(browser, 'hotel guest page: room types + rooms answer', '/hotels/sample.html', async pg => {
     await pg.evaluate(() => { ROOMS = [{ name: 'Family room', beds: '1 double + 2 single', guests: 4 }]; renderInfoCard(); openInfo(); });
     if (!/Family room/.test(await pg.textContent('#infoList'))) throw new Error('rooms missing in the card');
