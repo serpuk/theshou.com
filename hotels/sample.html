@@ -1318,10 +1318,16 @@ function eventPoint(e){
 // Worth its space only as a picture of a neighbourhood: two located events at
 // minimum, none further than this, and every located one plotted.
 var EV_MAP_MAX_KM=25;
+// Pins for the answer's map: cards with a real position near the hotel. A card
+// without one, a city-centre stand-in (geoPrecision 'city': it would pin the
+// Panthéon on the Hôtel de Ville) or one far away is left off the map, not the
+// whole map (one such card used to hide it).
 function eventPoints(list){
-  var pts=(list||[]).filter(function(e){return isFinite(e.lat)&&isFinite(e.lng);});
-  if(pts.length<2)return [];
-  for(var i=0;i<pts.length;i++){ if(km(pts[i])>EV_MAP_MAX_KM)return []; }
+  var pts=(list||[]).filter(function(e){
+    if(e.lat==null||e.lng==null||!isFinite(e.lat)||!isFinite(e.lng))return false;
+    if(e.geoPrecision==='city')return false;
+    return km({lat:Number(e.lat),lng:Number(e.lng)})<=EV_MAP_MAX_KM;
+  });
   return pts.map(eventPoint);
 }
 // "Your picks": the map (drawn after innerHTML) + cards grouped by category.

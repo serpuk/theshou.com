@@ -101,6 +101,18 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (sent.country !== 'FR' || sent.tz !== 'Europe/Paris') throw new Error(`search sent country=${sent.country} tz=${sent.tz}`);
     return 'FR · Europe/Paris';
   });
+  // The answer's map (2026-12-21): one card far away or without a position used to hide the whole map (a Paris answer
+  // had none); a city-centre stand-in ('city') would pin the Panthéon on the Hôtel de Ville. Pure: the page's own filter.
+  await page(browser, 'hotel guest page: answer map keeps the good pins', '/hotels/sample.html', async pg => {
+    const r = await pg.evaluate(() => {
+      HOTEL.lat = 48.8566; HOTEL.lng = 2.3522;
+      const e = (name, lat, lng, geoPrecision) => ({ name, lat, lng, geoPrecision, date: '2026-12-21' });
+      return eventPoints([e('Bernardins', 48.84883, 2.35198), e('Panthéon', 48.86085, 2.35181, 'city'),
+        e('No position', null, null), e('Disneyland', 48.8722, 2.7758), e('Street', 48.8867, 2.3431, 'street')]).map(p => p.n);
+    });
+    if (r.join('|') !== 'Bernardins|Street') throw new Error('pins: ' + r.join('|'));
+    return r.length + ' pins';
+  });
   // The "This week near your hotel" rails abroad: /api/events reads Belgium unless the page sends the hotel's country
   // (shou-backend events-near-country.js) — Sample Hotel London once listed Forest National. A read; we only look at the URLs.
   await page(browser, 'hotel guest page abroad: week rails ask for the hotel\'s country', '/hotels/sample.html', async pg => {
