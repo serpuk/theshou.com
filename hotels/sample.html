@@ -743,6 +743,8 @@ const PORTAL_SLUG=(function(){
 const Q_IN_ROOM=new Set(['wifi','checkin','checkout','heating','laundry','luggage','rules','parking','rooms',
   'reception','roomservice','spa','pool','gym','pets','accessibility','emergency']);
 const Q_KW=[
+  // Tip / thank the team (2026-12-21, owner: "how can I tip?" went to the event search). Whole phrases only: "tips for dinner" stays a question about places.
+  ['thanks',['how can i tip','how do i tip','can i tip','leave a tip','tip the staff','tip the team','tipping','gratuity','pourboire','fooi','trinkgeld','propina','mancia','чайові','thank the team','thank the staff','thank someone','remercier l equipe','team bedanken','dem team danken']],
   ['wifi',['wifi','wi fi','internet','password','mot de passe','wachtwoord','passwort','contrasena','пароль']],
   ['checkout',['check out','checkout','uitchecken','auschecken','abreise','salida','partenza','виїзд','depart']],
   ['checkin',['check in','checkin','inchecken','einchecken','arrival','arrivee','anreise','entrada','заїзд']],
@@ -920,6 +922,21 @@ function infoRow(it){return '<div class="inf-row"><div class="inf-l">'+esc(infk(
 const INFO_FOR={wifi:'wifi',checkin:'checkin',checkout:'checkout',breakfast:'breakfast',luggage:'luggage',parking:'parking',
   rules:'rules',reception:'reception',roomservice:'roomservice',spa:'spa',pool:'pool',gym:'gym',pets:'pets',
   accessibility:'accessibility',emergency:'emergency'};
+// "How can I tip?" → Thank the team (2026-12-21), only where the hotel has it on; else the question goes on as before.
+const THX_ASK={en:{t:'You can thank the team right here — by name if you like.',tip:'You can thank the team — or leave a tip — right here.',b:'Thank the team'},
+fr:{t:'Vous pouvez remercier l’équipe ici — par son prénom si vous le souhaitez.',tip:'Vous pouvez remercier l’équipe — ou laisser un pourboire — ici même.',b:'Remercier l’équipe'},
+nl:{t:'U kunt het team hier bedanken — bij naam als u wilt.',tip:'U kunt het team hier bedanken — of een fooi geven.',b:'Bedank het team'},
+de:{t:'Sie können dem Team hier danken — gern auch namentlich.',tip:'Sie können dem Team hier danken — oder ein Trinkgeld geben.',b:'Dem Team danken'},
+es:{t:'Puede dar las gracias al equipo aquí, por su nombre si lo desea.',tip:'Puede dar las gracias al equipo — o dejar una propina — aquí mismo.',b:'Agradecer al equipo'},
+it:{t:'Può ringraziare lo staff qui, anche per nome.',tip:'Può ringraziare lo staff — o lasciare una mancia — proprio qui.',b:'Ringrazia lo staff'},
+uk:{t:'Ви можете подякувати команді тут — за бажанням на ім’я.',tip:'Ви можете подякувати команді — або залишити чайові — просто тут.',b:'Подякувати команді'}};
+function thanksAnswer(){
+  if(!THX) return null;
+  const L=THX_ASK[lang]||THX_ASK.en;
+  const tips=!!(THX.online||(THX.teams||[]).some(x=>x&&x.tipUrl)||(THX.people||[]).some(p=>p&&p.tipUrl));
+  return { html:'<div style="margin-bottom:2px">'+esc(tips?L.tip:L.t)+'</div><a class="pick-more" href="#" data-thx-open>'+esc(L.b)+' →</a>' };
+}
+document.addEventListener('click',function(e){ const a=e.target.closest&&e.target.closest('[data-thx-open]'); if(a){ e.preventDefault(); openThx(); } });
 function infoAnswer(intent){
   if(intent==='rooms'){
     if(!ROOMS.length)return null;
@@ -950,6 +967,7 @@ function closeInfo(){const m=document.getElementById('infoModal');m.classList.re
 
 function conciergePick(q,forcedIntent){
   const intent=forcedIntent||qIntent(q);
+  if(intent==='thanks'){ const a=thanksAnswer(); if(a) return a; }
   // The hotel's own facts first: "what's the Wi-Fi password", "when is breakfast".
   // Breakfast is both: "best breakfast near the hotel" (a chip, or near/best/where
   // words) wants local places, not the hotel's breakfast room.

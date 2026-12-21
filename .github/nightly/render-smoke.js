@@ -312,6 +312,20 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (/[?&]thx=/.test(await pg.evaluate(() => location.search))) throw new Error('?thx=1 left in the URL');
     return 'opened · URL cleaned';
   });
+  // "how can I tip?" (2026-12-21, owner): answered from Thank the team, not the event search; "tips for dinner" stays a places question.
+  await page(browser, 'hotel guest page: "how can I tip?" → Thank the team', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { THX = { teams: [{ key: 'team', tipUrl: 'https://example.org/tip' }] }; renderThxCard(); });
+    const r = await pg.evaluate(() => ({ intent: qIntent('how can I tip?'), fr: qIntent('pourboire ?'), dinner: qIntent('any tips for dinner?'),
+      html: (conciergePick('how can I tip?') || {}).html || '' }));
+    if (r.intent !== 'thanks' || r.fr !== 'thanks') throw new Error('not recognised: ' + JSON.stringify(r));
+    if (r.dinner === 'thanks') throw new Error('"tips for dinner" taken as a tip question');
+    if (!/data-thx-open/.test(r.html) || !/leave a tip/i.test(r.html)) throw new Error('no answer with the Thank the team link');
+    await pg.evaluate(() => { const d = document.createElement('div'); d.innerHTML = conciergePick('how can I tip?').html; document.body.appendChild(d); d.querySelector('[data-thx-open]').click(); });
+    if (!(await pg.evaluate(() => document.getElementById('thxModal').classList.contains('on')))) throw new Error('form not opened');
+    const off = await pg.evaluate(() => { THX = null; return conciergePick('how can I tip?'); });
+    if (off) throw new Error('answered although the hotel has no Thank the team');
+    return 'thanks intent · tip wording · opens the form · off → search as before';
+  });
   await page(browser, 'hotel dashboard: tips paid online — connect, month, payroll (stubbed)', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, online: true } } } };
       _tp = { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2, payer: 'guest' }, currency: 'EUR', online: true,
