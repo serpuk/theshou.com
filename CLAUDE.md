@@ -155,6 +155,10 @@ and Guest page. Unknown email = an account with "You don't manage a place yet" +
 `ADMIN_EMAILS` on shou-backend): Samples + a search over every place; a real hotel opens read-only. Session: localStorage
 `shou_acct_sess`. The hotels / apartments pages and both dashboards' sign-in boxes link /signin; the old per-product
 sign-ins still work. Render checks "sign-in: …" in render-smoke.js (all stubbed).
+Card actions (2026-12-21): Duplicate · Close (or "Contact us to close") · Delete (typed name in a confirmation box) — shown only
+as the backend's `actions` per place says (shou-backend place-actions.js, re-checked server-side); a closing place shows "Closes on
+<date>". Account tab (Mine · Account for anyone with a place; the admin tabs stay admin-only): read-only billing per product
+(backend `account`), hotel invoices open `/hotels/invoice?id=…#s=<1 h session>` (the page takes `#s=` and drops it from the bar).
 
 ## Hotel + apartment page notes (moved from shou-landing CLAUDE.md, 2026-12-20)
 Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `/apartments`; "verify on shou.be" = verify on theshou.com).
