@@ -663,6 +663,49 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   }, { mobile: false, apiStub: b => b.action !== 'import_listing' ? null : /hotel-nightly/.test(b.url)
       ? { ok: true, kind: 'hotel', type: 'hotel', saved: false, draft: { vertical: 'hotel' }, hotel: { name: 'Nightly Hotel', city: 'Ghent', rooms: 24, website: 'https://hotel-nightly.example' } }
       : { ok: true, kind: 'apartment', type: 'serviced_apartments', fetched: true, fields: 1, proposal: { name: 'Nightly Lofts', area: 'Ghent', welcome: { checkout: 'By 10:00' } }, draft: { vertical: 'apartment' } } });
+  // Apartment portfolios (backend portfolios, build#theshou/54, 2026-12-21): a host with several apartments switches
+  // between them from the editor (pending edits saved first) and copies settings to the others with "Copy to…" —
+  // unit ids are UUIDs and go to bulk_apply as they are. Units are a fixture; every write is stubbed.
+  const PF_A = '3f2a9c1e-0b7d-4e2a-9c1e-0b7d4e2a9c1e', PF_B = 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', PF_C = '00000000-1111-4222-8333-444444444444';
+  await page(browser, 'apartment dashboard: several places — switcher + Copy to… (stubbed)', '/apartments/dashboard.html', async pg => {
+    const n0 = posted.length, mine = () => posted.slice(n0);
+    await pg.evaluate(([a, b, c]) => {
+      const u = (id, name, pub) => ({ id, name, slug: name.toLowerCase().replace(/ /g, '-'), published: pub, branding: { theme: 'warm' }, content: { welcome: { wifi: 'own-' + id.slice(0, 4) } } });
+      document.getElementById('app').style.display = 'block';   // signed-in view (the fixture stands in for ?mine=1)
+      renderUnits([u(a, 'Loft Antwerp', true), u(b, 'Flat Ghent', false), u(c, 'Studio Bruges', true)]);
+      window.__pfUnits = lastUnits.slice(); openEditor(lastUnits[0]);
+    }, [PF_A, PF_B, PF_C]);
+    await pg.waitForTimeout(300);
+    if (!(await pg.isVisible('#edSwitch'))) throw new Error('no place switcher with 3 apartments');
+    const opts = await pg.$$eval('#edSwitch option', o => o.map(x => x.textContent));
+    if (opts.join('|') !== 'Loft Antwerp|Flat Ghent|Studio Bruges') throw new Error('switcher lists ' + opts.join('|'));
+    await pg.selectOption('#edSwitch', PF_B); await pg.waitForTimeout(300);
+    if ((await pg.inputValue('#f_name')) !== 'Flat Ghent') throw new Error('switch did not open Flat Ghent');
+    if ((await pg.inputValue('#w_wifi')) !== 'own-b1c2') throw new Error('switched apartment shows another Wi-Fi');
+    if (mine().some(b => b.action === 'update')) throw new Error('a clean switch saved something');
+    // Copy to…: theme + extras onto the two others, as strings (UUIDs).
+    await pg.evaluate(() => openCopyModal());
+    const tg = await pg.$$eval('#copyTargets input', i => i.map(x => x.value));
+    if (tg.length !== 2 || tg.includes('b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e')) throw new Error('copy targets: ' + tg.join(','));
+    await pg.evaluate(() => { document.querySelectorAll('#copyTargets input').forEach(i => { i.checked = true; });
+      document.querySelector('#copyWhat input[value="theme"]').checked = true; document.getElementById('copyGo').click(); });
+    await pg.waitForTimeout(500);
+    const bulk = mine().filter(b => b.action === 'bulk_apply').pop();
+    if (!bulk) throw new Error('Copy to… sent nothing');
+    if (bulk.sourceId !== PF_B || [...bulk.targetIds].sort().join(',') !== [PF_A, PF_C].sort().join(',')) throw new Error('bulk_apply ids: ' + JSON.stringify(bulk.targetIds));
+    if (!bulk.branding || bulk.branding.theme !== 'warm' || Object.keys(bulk.content || {}).length) throw new Error('bulk_apply payload: ' + JSON.stringify(bulk));
+    if (!/Copied to 2/.test(await pg.textContent('#copyMsg'))) throw new Error('no "Copied to 2" message');
+    // An unsaved edit is saved (update of THIS apartment) before the switch.
+    await pg.waitForTimeout(1600);
+    await pg.evaluate(() => { document.getElementById('app').style.display = 'block'; renderUnits(window.__pfUnits);   // the real ?mine=1 (no session) signed the page out
+      const f = document.getElementById('f_name'); f.value = 'Flat Ghent (river)'; f.dispatchEvent(new Event('input', { bubbles: true })); });
+    await pg.selectOption('#edSwitch', PF_C); await pg.waitForTimeout(600);
+    const up = mine().filter(b => b.action === 'update').pop();
+    if (!up || up.id !== PF_B || up.name !== 'Flat Ghent (river)') throw new Error('pending edit not saved before the switch');
+    if ((await pg.inputValue('#f_name')) !== 'Studio Bruges') throw new Error('did not switch after saving');
+    return 'switch · copy to 2 (UUIDs) · save-then-switch';
+  }, { mobile: false, apiStub: b => b.action === 'bulk_apply' ? { ok: true, updated: b.targetIds }
+      : b.action === 'update' ? { ok: true, unit: { id: b.id, name: b.name, slug: 'flat-ghent', published: false, branding: {}, content: {} } } : null });
   // Instant hotel previews (backend hotel-instant-preview, 2026-12-18): a preview's guest page shows "Make it yours" (→ the
   // sign-up, pre-filled) instead of the marketing ribbon; past its 7 days (410) an "expired" screen links a new preview.
   const PV_APPLY = 'https://theshou.com/hotels/apply?name=Nightly%20Preview%20Hotel&city=Ghent&website=https%3A%2F%2Fnightly-preview.example';
