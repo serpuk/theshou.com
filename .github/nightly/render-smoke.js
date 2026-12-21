@@ -750,7 +750,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));
   });
   await page(browser, 'hotels landing: stay, team thanks, PMS and one sign-in are described', '/hotels.html', async pg => {
-    for (const id of ['#stay', '#thanks', '#pms']) if (!(await pg.isVisible(id))) throw new Error(id + ' missing');
+    for (const id of ['#stay', '#plan', '#thanks', '#pms']) if (!(await pg.isVisible(id))) throw new Error(id + ' missing');
+    await pg.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }));
+    await pg.waitForFunction(() => { const i = document.querySelector('#plan img'); return i && i.complete; }, null, { timeout: 8000 }).catch(() => {});
     const t = await pg.textContent('body');
     if (/tips for your team: coming soon/i.test(t)) throw new Error('old "tips coming soon" line is back');
     if (!/Early access/.test(await pg.textContent('#pms'))) throw new Error('Mews not worded as early access');
@@ -760,7 +762,12 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     for (const w of ['How guests use your page', 'page opens', 'questions asked', 'What your guests asked', 'By language', 'Guest requests', 'Team thanks', 'Hotel system'])
       if (!all.includes(w)) throw new Error('dashboard example: "' + w + '" missing');
     if ((await pg.$$('.dash-more .dash')).length !== 3) throw new Error('dashboard example: requests / thanks / hotel system panels missing');
-    return 'stay · thanks · pms · signin · dashboard example';
+    // Plan my stay (20 Dec 2026): the section with its screenshot; tips paid on the page are worded as early access.
+    const plan = await pg.$('#plan img[src="/img/hotels-planner.jpg"]');
+    if (!plan || !(await plan.evaluate(i => i.naturalWidth > 0))) throw new Error('planner screenshot missing');
+    const thx = await pg.textContent('#thanks');
+    if (!/Tips paid on your page/.test(thx) || !/Early access/.test(thx) || !/2% service fee/.test(thx)) throw new Error('tips paid on the page not described as early access with the 2% fee');
+    return 'stay · plan · thanks · pms · signin · dashboard example';
   });
   // Get your badge (shou-backend venue-badge, 2026-12-20): the section on add-your-events finds a venue in the backend's list
   // (STUBBED here: the formats are new, and names are invented) and shows the backend's snippet — a Belgian venue links
