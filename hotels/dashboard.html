@@ -1430,7 +1430,7 @@ $('su_go').onclick=async function(){
   SU_DRAFT=r.j.draft||{};
   const d=SU_DRAFT, site=r.j.site||{}, info=d.info||{};
   const infoKeys=Object.keys(info);
-  const IL={wifi:'Wi-Fi',checkin:'Check-in',checkout:'Check-out',breakfast:'Breakfast',reception:'Reception',restaurant:'Restaurant',bar:'Bar',roomservice:'Room service',parking:'Parking',luggage:'Luggage',spa:'Spa / wellness',pool:'Pool',gym:'Gym',pets:'Pets',accessibility:'Accessibility'};
+  const IL={thanks:'Tip / thank the team',wifi:'Wi-Fi',checkin:'Check-in',checkout:'Check-out',breakfast:'Breakfast',reception:'Reception',restaurant:'Restaurant',bar:'Bar',roomservice:'Room service',parking:'Parking',luggage:'Luggage',spa:'Spa / wellness',pool:'Pool',gym:'Gym',pets:'Pets',accessibility:'Accessibility'};
   const row=function(id,label,detail,on){return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)">'
     +'<input type="checkbox" id="'+id+'"'+(on?' checked':'')+' style="margin-top:3px"><span><b>'+esc(label)+'</b><br><span class="muted" style="font-size:13px">'+detail+'</span></span></label>';};
   let h='';
@@ -1684,7 +1684,7 @@ function renderInvoices(){
 
 /* ---------- guest questions ---------- */
 const Q_LABEL={wifi:'Wi-Fi',checkin:'Check-in',checkout:'Check-out',heating:'Heating',laundry:'Laundry',
-  coffee:'Coffee',trash:'Trash',luggage:'Luggage',parking:'Parking',rules:'House rules',emergency:'Emergency',
+  thanks:'Tip / thank the team',coffee:'Coffee',trash:'Trash',luggage:'Luggage',parking:'Parking',rules:'House rules',emergency:'Emergency',
   supermarket:'Groceries',pharmacy:'Pharmacy',bakery:'Bakery',transport:'Transport',atm:'Cash / ATM',
   attractions:'Things to do',taxi:'Taxi',dinner:'Dinner',breakfast:'Breakfast',bar:'Bars',events:'What is on',other:'Other',
   reception:'Reception',roomservice:'Room service',spa:'Spa / wellness',pool:'Pool',gym:'Gym',pets:'Pets',accessibility:'Accessibility',restaurant:'Restaurant'};
