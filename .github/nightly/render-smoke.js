@@ -82,6 +82,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await need(pg, '.hname'); await need(pg, '#tabWeekBtn', 'This week tab');
     return (await pg.textContent('.hname')).trim();
   });
+  // First screen (2026-12-21, owner + the hotel-page review): the hotel's photo, "Welcome to <city>", no placeholder rating,
+  // ONE concierge box whose own field asks the concierge (opens its tab, the question shows there).
+  await page(browser, 'hotel guest page: first screen — welcome, no fake stars, the concierge box asks', '/hotels/sample.html', async pg => {
+    const eb = (await pg.textContent('#welcomeEyebrow')).trim();
+    if (!/^Welcome/.test(eb)) throw new Error('eyebrow: ' + eb);
+    if (await pg.isVisible('.hc-stars')) throw new Error('placeholder stars shown');
+    if (await pg.isVisible('.hc-badges')) throw new Error('placeholder badges shown');
+    const asks = await pg.$$eval('.at-head', h => h.length);
+    if (asks !== 1) throw new Error('concierge boxes: ' + asks);
+    await pg.fill('#atInput', 'what is the wifi password?'); await pg.click('#atBtn');
+    await pg.waitForTimeout(800);
+    if (!(await pg.getAttribute('#tabAskBtn', 'class')).includes('on')) throw new Error('concierge tab not opened');
+    const n = await pg.$$eval('#msgs .msg', m => m.length);
+    if (n < 1) throw new Error('the question did not reach the concierge');
+    return eb;
+  });
   await page(browser, 'hotel guest page: concierge answers Wi-Fi', '/hotels/sample.html', async pg => {
     await pg.click('#tabAskBtn'); await pg.fill('#chatInput', 'what is the wifi password?'); await pg.press('#chatInput', 'Enter');
     await pg.waitForTimeout(800);
