@@ -169,8 +169,11 @@ Sign-in card + ONE "Billing — all your places" card (backend `billing_account`
 `billing_save`, Set up payment → `billing_setup` → Mollie (back to /signin#account, which opens the tab), invoice preview, one line
 per place). The old per-product billing cards are gone from it (the dashboards keep theirs until step 5). Mine cards: "Live · Pause"
 / "Paused · Make live" where `billing.pausable`; a click asks the server with `dry: true` and the confirmation box words its answer
-(yearly "billed until <date>, the end of your paid year", monthly "… from the next month", pro-rata amount to resume). Render checks
-"sign-in: Account tab — ONE billing card …", "… first visit pre-filled …", "sign-in: Live / Paused …".
+(yearly "billed until <date>, the end of your paid year", monthly "… from the next month", pro-rata amount to resume). Hotels and
+apartments alike are Draft (never billed; "Draft · Go live" → `place_live`, 409 `need: 'billing'` opens the Account tab) · Live ·
+Paused; the invoice preview lists drafts as "Draft — not billed". A monthly ↔ yearly change while a subscription runs shows
+"Switches to yearly on <date>" + "Keep monthly" (`billing_switch_cancel`). Render checks "sign-in: Account tab — ONE billing card …",
+"… first visit pre-filled …", "… Switches to yearly on …", "sign-in: Draft · Live · Paused …".
 
 ## Hotel + apartment page notes (moved from shou-landing CLAUDE.md, 2026-12-20)
 Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `/apartments`; "verify on shou.be" = verify on theshou.com).
