@@ -410,6 +410,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.waitForTimeout(600);
     if (!(await pg.$('#plan .pt-dhead'))) throw new Error('day view missing');
   });
+  // "Share your guest page" (2026-12-21, owner: "how can this be practical for hotels with hundreds of guests daily?"): ready-to-
+  // paste text for the hotel's OWN emails; sending to one guest by hand is folded away.
+  await page(browser, 'hotel dashboard: "Share your guest page" texts for the hotel\'s own emails', '/hotels/dashboard.html', async pg => {
+    const x = await pg.evaluate(() => {
+      DATA = { ro: false, hotel: { name: 'Nightly <Hotel>', portal_slug: 'nightly-hotel', content: { thanks: { on: true }, after: { reviewUrl: 'https://g.page/r/nightly' }, bookDirect: { url: 'https://nightly.example/book' } } } };
+      $('afReview').value = 'https://g.page/r/nightly'; $('bdUrl').value = 'https://nightly.example/book'; $('shLang').value = 'fr'; shRender();
+      return { url: $('shUrl').value, pre: $('shPre').value, after: $('shAfter').value, open: $('paOne').open };
+    });
+    if (x.url !== 'https://theshou.com/hotels/nightly-hotel') throw new Error('page link: ' + x.url);
+    if (!/hotels\/nightly-hotel\?arrive=1/.test(x.pre) || !/Votre séjour/.test(x.pre)) throw new Error('pre-arrival text: ' + x.pre);
+    if (!/g\.page\/r\/nightly/.test(x.after) || !/\?thx=1/.test(x.after) || !/nightly\.example\/book/.test(x.after)) throw new Error('after-stay text: ' + x.after);
+    if (x.open) throw new Error('"Send to one guest yourself" should start folded');
+    const noThx = await pg.evaluate(() => { DATA.hotel.content.thanks = { on: false }; $('shLang').value = 'en'; shRender(); return $('shAfter').value; });
+    if (/\?thx=1/.test(noThx)) throw new Error('"Thank the team" offered while it is off');
+    return 'fr texts · link · folded';
+  }, { mobile: false });
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
     if (!(await pg.$eval('#plOn', e => e.checked))) throw new Error('planner should be on by default');

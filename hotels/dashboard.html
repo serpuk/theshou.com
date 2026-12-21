@@ -117,6 +117,9 @@
   .sv-item label{display:flex;gap:9px;align-items:center;font-size:14.5px;color:var(--ink);font-weight:600;cursor:pointer}
   .sv-item input[type=text]{grid-column:2;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
   .lfield select{font:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .pa-one{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .pa-one summary{cursor:pointer;font-weight:600;font-size:14px}
+  .pa-one[open] summary{margin-bottom:10px}
   .pa-msg{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-top:10px;background:var(--panel-soft)}
   .rq-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px}
   .th-teams{display:grid;gap:6px}
@@ -378,8 +381,22 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
 
     <!-- BEFORE ARRIVAL (theshou P3.4, ported from apartments) -->
     <div class="card" id="paCard">
-      <div class="sec-head"><h2>Before arrival</h2><span class="sub" id="paSub">Send your guest page before they arrive</span></div>
-      <p class="muted" style="font-size:13px;margin:-4px 0 12px">Guests get your page with check-in, Wi-Fi, breakfast, what’s on during their stay and the concierge — and can tell reception their arrival time. Paste the message yourself, or let shou email it in your hotel’s name (replies go to reception).</p>
+      <div class="sec-head"><h2>Share your guest page</h2><span class="sub" id="paSub">In the emails you already send</span></div>
+      <p class="muted" style="font-size:13px;margin:-4px 0 12px">Your hotel system or booking engine already emails every guest before and after the stay. Add your guest page to those emails once — every guest then gets it, with nothing to type per guest. Copy the text below into your pre-arrival and after-stay templates (and use the QR code above in the building).</p>
+      <!-- 2026-12-21 (owner: "how can this be practical for hotels with hundreds of guests daily?"): the page goes into the hotel's
+           OWN emails; sending to one guest by hand is folded away below. -->
+      <div class="lgrid">
+        <label class="lfield"><span>Text language</span><select id="shLang"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select></label>
+        <label class="lfield"><span>Your guest page</span><input id="shUrl" readonly></label>
+      </div>
+      <div class="grp">For your pre-arrival email</div>
+      <textarea class="pa-msg" id="shPre" rows="5" readonly></textarea>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="shPreCopy">Copy</button><span class="muted" style="font-size:12.5px">the guide, and a link for guests to tell reception their arrival time</span></div>
+      <div class="grp">For your after-stay email</div>
+      <textarea class="pa-msg" id="shAfter" rows="5" readonly></textarea>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="shAfterCopy">Copy</button><span class="muted" style="font-size:12.5px">your review link, “Thank the team” and Book direct — fill them in below and Save</span></div>
+      <div class="msg" id="shMsg"></div>
+      <details class="pa-one" id="paOne"><summary>Send to one guest yourself <span class="muted">(only if you have no email system)</span></summary>
       <div class="lgrid">
         <label class="lfield"><span>Guest first name (optional)</span><input id="paName" maxlength="80" autocomplete="off"></label>
         <label class="lfield"><span>Guest’s language</span><select id="paLang"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select></label>
@@ -396,10 +413,13 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <label class="row" style="margin-top:12px;font-size:13.5px;gap:8px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="paConsent" style="margin-top:3px"> <span>My guest agreed to receive emails from the hotel before and after the stay. The address is deleted 30 days after the stay.</span></label>
       <div class="row" style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" id="paSend">Schedule email</button></div>
       <div class="msg" id="paMsg"></div>
-      <div class="grp">After the stay</div>
-      <p class="muted" style="font-size:13px;margin:0 0 8px">The day after departure, guests you emailed (with a departure date) get a thank-you: your review link, a private feedback form only you see, and “Book your next stay direct” to your website.</p>
+      <p class="muted" style="font-size:13px;margin:12px 0 8px">The day after departure, guests emailed this way (with a departure date) get a thank-you with your review link, a private feedback form only you see, and Book direct.</p>
       <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="afOn" checked> Send the thank-you email</label>
-      <label class="lfield full" style="margin-top:10px"><span>Review link (optional)</span><input id="afReview" maxlength="500" placeholder="https://g.page/r/… or your Booking.com / Tripadvisor page"></label>
+      <div class="grp">Guests</div>
+      <div id="paList"><p class="muted" style="font-size:13px">No guests yet.</p></div>
+      </details>
+      <div class="grp">After the stay</div>
+      <label class="lfield full" style="margin-top:4px"><span>Review link (optional)</span><input id="afReview" maxlength="500" placeholder="https://g.page/r/… or your Booking.com / Tripadvisor page"></label>
       <div class="grp">Book direct next time</div>
       <p class="muted" style="font-size:13px;margin:0 0 8px">Your own booking page, so a returning guest skips the booking sites. Shown after the stay (“Loved your stay? Book direct next time”) and small at the bottom of your guest page; the thank-you email links it too (else your website).</p>
       <label class="lfield full"><span>Your booking link (https://…)</span><input id="bdUrl" maxlength="500" placeholder="https://yourhotel.com/book" autocomplete="off"></label>
@@ -408,8 +428,6 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
         <label class="lfield" style="flex:2 1 220px"><span>Note for guests (optional)</span><input id="bdNote" maxlength="140" placeholder="e.g. 10% off and free breakfast" autocomplete="off"></label>
       </div>
       <p class="muted" style="font-size:12.5px;margin:8px 0 0">Saved with the <b>Save</b> button at the top.</p>
-      <div class="grp">Guests</div>
-      <div id="paList"><p class="muted" style="font-size:13px">No guests yet.</p></div>
     </div>
 
     <!-- GUEST REQUESTS (theshou P3.3 "Hotel actions") -->
@@ -1261,8 +1279,43 @@ function saveAfter(){
     DATA.hotel.content=c;
   });
 }
+// "Share your guest page" (2026-12-21): ready-to-paste text for the hotel's OWN pre-arrival / after-stay emails, in 7 languages.
+// Built here from what the dashboard already holds (name, page link, review link, Book direct, Thank the team); nothing is sent.
+var SH_TX={
+  en:{pre:'Your stay at {h} is coming up. Your personal guide is ready — Wi-Fi, breakfast, what’s on nearby during your stay and a concierge who answers in your language:\n{u}\n\nLet us know your arrival time: {a}',
+      after:'Thank you for staying at {h}.',rev:'If you enjoyed your stay, a short review helps us a lot: {r}',thx:'Thank the team who looked after you: {t}',bd:'Next time, book direct with us: {b}'},
+  fr:{pre:'Votre séjour à {h} approche. Votre guide personnel est prêt — Wi-Fi, petit-déjeuner, sorties près de l’hôtel pendant votre séjour et un concierge qui répond dans votre langue :\n{u}\n\nIndiquez-nous votre heure d’arrivée : {a}',
+      after:'Merci d’avoir séjourné à {h}.',rev:'Si vous avez aimé votre séjour, un petit avis nous aide beaucoup : {r}',thx:'Remerciez l’équipe qui s’est occupée de vous : {t}',bd:'La prochaine fois, réservez en direct : {b}'},
+  nl:{pre:'Je verblijf in {h} komt eraan. Je persoonlijke gids staat klaar — wifi, ontbijt, wat er te doen is tijdens je verblijf en een concierge die antwoordt in jouw taal:\n{u}\n\nLaat ons je aankomsttijd weten: {a}',
+      after:'Bedankt voor je verblijf in {h}.',rev:'Vond je het fijn? Een korte review helpt ons enorm: {r}',thx:'Bedank het team dat voor je zorgde: {t}',bd:'Volgende keer rechtstreeks bij ons boeken: {b}'},
+  de:{pre:'Ihr Aufenthalt im {h} steht bevor. Ihr persönlicher Guide ist bereit — WLAN, Frühstück, was während Ihres Aufenthalts in der Nähe los ist, und ein Concierge, der in Ihrer Sprache antwortet:\n{u}\n\nTeilen Sie uns Ihre Ankunftszeit mit: {a}',
+      after:'Vielen Dank für Ihren Aufenthalt im {h}.',rev:'Wenn es Ihnen gefallen hat, hilft uns eine kurze Bewertung sehr: {r}',thx:'Bedanken Sie sich beim Team, das für Sie da war: {t}',bd:'Buchen Sie das nächste Mal direkt bei uns: {b}'},
+  es:{pre:'Tu estancia en {h} se acerca. Tu guía personal está lista — wifi, desayuno, qué hacer cerca durante tu estancia y un conserje que responde en tu idioma:\n{u}\n\nDinos tu hora de llegada: {a}',
+      after:'Gracias por alojarte en {h}.',rev:'Si te gustó tu estancia, una breve reseña nos ayuda mucho: {r}',thx:'Da las gracias al equipo que te atendió: {t}',bd:'La próxima vez, reserva directamente con nosotros: {b}'},
+  it:{pre:'Il tuo soggiorno presso {h} si avvicina. La tua guida personale è pronta — Wi-Fi, colazione, cosa fare nei dintorni durante il soggiorno e un concierge che risponde nella tua lingua:\n{u}\n\nFacci sapere l’orario di arrivo: {a}',
+      after:'Grazie per aver soggiornato presso {h}.',rev:'Se il soggiorno ti è piaciuto, una breve recensione ci aiuta molto: {r}',thx:'Ringrazia il team che si è preso cura di te: {t}',bd:'La prossima volta prenota direttamente da noi: {b}'},
+  uk:{pre:'Ваше перебування в {h} уже скоро. Ваш персональний гід готовий — Wi-Fi, сніданок, що цікавого поруч під час перебування і консьєрж, який відповідає вашою мовою:\n{u}\n\nПовідомте нам час прибуття: {a}',
+      after:'Дякуємо, що зупинилися в {h}.',rev:'Якщо вам сподобалося, короткий відгук нам дуже допоможе: {r}',thx:'Подякуйте команді, яка дбала про вас: {t}',bd:'Наступного разу бронюйте напряму в нас: {b}'}
+};
+function shTexts(lang,h){
+  var L=SH_TX[lang]||SH_TX.en, slug=(h&&h.portal_slug)||'', u=slug?'https://theshou.com/hotels/'+slug:'';
+  var c=(h&&h.content)||{}, rev=String(($('afReview')&&$('afReview').value)||((c.after||{}).reviewUrl)||'').trim();
+  var bd=String(($('bdUrl')&&$('bdUrl').value)||((c.bookDirect||{}).url)||'').trim(), thx=!!(c.thanks&&c.thanks.on);
+  var f=function(t){return t.replace('{h}',(h&&h.name)||'our hotel').replace('{u}',u).replace('{a}',u+'?arrive=1').replace('{r}',rev).replace('{t}',u+'?thx=1').replace('{b}',bd);};
+  var after=[f(L.after)]; if(rev)after.push(f(L.rev)); if(thx)after.push(f(L.thx)); if(/^https:\/\//i.test(bd))after.push(f(L.bd));
+  return {url:u,pre:f(L.pre),after:after.join('\n\n')};
+}
+function shRender(){var h=DATA&&DATA.hotel; if(!h||!$('shPre'))return; var x=shTexts($('shLang').value,h);
+  $('shUrl').value=x.url; $('shPre').value=x.pre; $('shAfter').value=x.after;}
+function shCopy(id){var ta=$(id); var done=function(){msg($('shMsg'),'Copied — paste it into your email template.','ok');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();});
+  else{ta.select();try{document.execCommand('copy');done();}catch(e){}}}
+$('shLang').onchange=shRender; $('shPreCopy').onclick=function(){shCopy('shPre');}; $('shAfterCopy').onclick=function(){shCopy('shAfter');};
+['afReview','bdUrl'].forEach(function(id){var el=$(id); if(el)el.addEventListener('input',shRender);});
+
 function paInit(){
   afterLoad();
+  try{shRender();}catch(e){}
   var now=new Date(), wk=new Date(now.getTime()+7*864e5);
   $('paArrival').min=paISO(now); if(!$('paArrival').value)$('paArrival').value=paISO(wk); $('paDeparture').min=$('paArrival').value;
   var ro=!!DATA.ro; ['paName','paLang','paArrival','paDeparture','paEmail','paWhen','paConsent','paSend','paCopy'].forEach(function(id){ $(id).disabled=ro; });
