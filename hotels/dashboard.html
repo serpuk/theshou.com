@@ -1993,6 +1993,12 @@ function renderPicksCard(){
 // miniature of the page rather than a drawing of one. (apt dashboard L952-977)
 var THEME_MOOD='https://theshou.com/img/';
 var THEME_OPTS=[
+  // Classic (2026-12-21): the guest page's own default look — ivory, dark olive and bronze with serif headings. The guest
+  // page knows no "classic" block, so it shows that default; the server already accepts the id (apt.js cleanBranding).
+  {id:'classic',      nm:'Classic',       e:'🕯', badge:'🏛 Every hotel',               font:"'Fraunces',Georgia,serif", mood:'brussels-weekend.jpg',
+   sample:'Welcome to Maison Lumière',  out:'Ivory, olive and champagne — calm, timeless and quietly luxurious. Shou’s house look.', chips:['Ivory','Olive','Timeless'],
+   bg:'#f6f2ea', card:'#fffdf8', ink:'#1d2420', soft:'#5d625c', line:'rgba(52,46,32,.12)',
+   grad:'linear-gradient(105deg,#8c6d3f,#b8975f)', panel:'#efe9dd'},
   {id:'warm',         nm:'Warm',          e:'☀️', badge:'🛎️ Cosy city hotel',          font:"'Lora',Georgia,serif", mood:'brussels-tonight.jpg',
    sample:'Welcome to Maison Claire',  out:'Feels like a home, not a lobby — warm and personal for a cosy city hotel.', chips:['Terracotta','Homely','Inviting'],
    bg:'#fdf6ef', card:'#fffaf5', ink:'#2b1b13', soft:'#9a8577', line:'rgba(60,35,20,.13)',
