@@ -192,6 +192,44 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!/conic-gradient/.test(await pg.innerHTML('#qBody'))) throw new Error('no language pie');
   }, { mobile: false });
   // "Thank the team" (hotel-thank-team, 2026-12-17): the card, the form and what it sends (stubbed), the after-stay link.
+  // "Rate us on Google" (2026-12-21): the hotel's review link only at the after-stay moments (feedback form, after a thank-you),
+  // named after its site; none without a link.
+  await page(browser, 'hotel guest page: "Rate us on Google" after the stay', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { REVIEW = null; openFb(); });
+    if (await pg.isVisible('#fbRate')) throw new Error('rate button without a review link');
+    await pg.evaluate(() => { closeFb(); REVIEW = 'https://g.page/r/nightly/review'; openFb(); });
+    if (!(await pg.isVisible('#fbRate'))) throw new Error('no rate button in the feedback form');
+    const t = await pg.textContent('#fbRate'), href = await pg.getAttribute('#fbRate', 'href');
+    if (!/Rate us on Google/.test(t) || href !== 'https://g.page/r/nightly/review') throw new Error('button: ' + t + ' ' + href);
+    await pg.evaluate(() => { closeFb(); REVIEW = 'https://www.tripadvisor.com/Hotel_Review-x'; THX = { teams: [{ key: 'team' }], people: [] }; renderThxCard(); openThx(); });
+    if (await pg.isVisible('#thxRate')) throw new Error('rate button before the thank-you is sent');
+    await pg.click('#thxTeams button'); await pg.click('#thxSend'); await pg.waitForTimeout(600);
+    if (!/Rate us on Tripadvisor/.test(await pg.textContent('#thxRate')) || !(await pg.isVisible('#thxRate'))) throw new Error('no rate button after the thank-you');
+    return 'feedback · after thanks · named by site';
+  });
+  // Dark themes (2026-12-21, owner screenshot: white team buttons with white text in "boutique"): every form button keeps
+  // readable contrast in each theme (WCAG luminance ratio ≥ 3 between its text and its background).
+  await page(browser, 'hotel guest page: form buttons readable in every theme', '/hotels/sample.html', async pg => {
+    const bad = await pg.evaluate(() => {
+      const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+      const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      THX = { teams: [{ key: 'reception' }, { key: 'team' }], people: [] }; renderThxCard(); openThx();
+      const out = [];
+      for (const th of ['', 'warm', 'nordic', 'bold', 'botanical', 'boutique', 'mediterranean']) {
+        if (th) document.body.setAttribute('data-theme', th); else document.body.removeAttribute('data-theme');
+        for (const sel of ['#thxTeams button', '.svsend']) {
+          const el = document.querySelector(sel); const cs = getComputedStyle(el);
+          const bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : getComputedStyle(document.querySelector('#thxModal .svbox')).backgroundColor;
+          if (/gradient/.test(cs.backgroundImage)) continue;   // a gradient: checked by eye (screenshots), not here
+          const r = ratio(cs.color, bg); if (r < 3) out.push(`${th || 'classic'} ${sel} ${r.toFixed(2)}`);
+        }
+      }
+      return out;
+    });
+    if (bad.length) throw new Error('low contrast: ' + bad.join(' · '));
+    return '7 themes';
+  });
   await page(browser, 'hotel guest page: "Thank the team" card + form (stubbed)', '/hotels/sample.html', async pg => {
     if (await pg.isVisible('#thxCard')) throw new Error('card shown for a hotel without thanks');
     await pg.evaluate(() => { THX = { teams: [{ key: 'reception', label: 'Front desk' }, { key: 'housekeeping' }, { key: 'team' }] }; renderThxCard(); });
