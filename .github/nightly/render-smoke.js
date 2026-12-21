@@ -432,6 +432,21 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (emoji) throw new Error(emoji + ' emoji icons left');
     return 'bar · my stay · concierge';
   });
+  // Step 3 (2026-12-21): a concierge answer card = photo on top, walking time, price, and Directions / Tickets links that
+  // open the venue / ticket page — not the card's details pop-up.
+  const ANS = { matchingIds: ['n1'], suggestedIds: [], suggestedEvents: [], reasoning: 'One idea.', events: [{ id: 'n1', name: 'Nightly jazz', date: new Date().toISOString().slice(0, 10),
+    time: '20:00', venue: 'Nightly Hall', city: 'Brussels', lat: 50.8484, lng: 4.3486, url: 'https://example.org/tix', seg: 'Live music', categorySlug: 'music', mn: 0, desc: 'A <b>quiet</b> set.' }] };
+  await page(browser, 'hotel guest page: answer card — walk, price, Directions / Tickets (stubbed)', '/hotels/sample.html', async pg => {
+    await pg.fill('#atInput', 'jazz tonight'); await pg.click('#atBtn'); await pg.waitForSelector('#msgs .ans', { timeout: 8000 });
+    const c = await pg.$eval('#msgs .ans', el => ({ text: el.textContent, dir: (el.querySelector('.ans-act[href*="google.com/maps/dir"]') || {}).href || '',
+      tix: (el.querySelector('.ans-act.ans-main') || {}).href || '' }));
+    if (!/min walk/.test(c.text)) throw new Error('no walking time');
+    if (!/Free/.test(c.text)) throw new Error('no price line for a free event');
+    if (!/50\.8484,4\.3486/.test(c.dir)) throw new Error('directions link: ' + c.dir);
+    if (c.tix !== 'https://example.org/tix') throw new Error('tickets link: ' + c.tix);
+    if (/<b>/.test(c.text)) throw new Error('HTML in the description');
+    return 'walk · free · directions · tickets';
+  }, { apiStub: b => (typeof b.query === 'string' ? ANS : null) });
   await page(browser, 'hotel guest page: no bottom bar on a desktop', '/hotels/sample.html', async pg => {
     if (await pg.isVisible('#gnav')) throw new Error('bottom bar shown on a desktop');
   }, { mobile: false });
