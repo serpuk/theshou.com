@@ -104,6 +104,18 @@
   .acct th{text-align:left;color:var(--dim);font-weight:600;border-bottom:1px solid var(--line);padding:4px 6px 4px 0}
   .acct td{padding:5px 6px 5px 0;border-bottom:1px dashed var(--line)}
   .acct .err{color:#c2185b;font-size:13px}
+  /* "Add a new place" (2026-12-21, shou-backend api/_shared/place-add.js) */
+  .addrow{display:flex;justify-content:flex-end;margin:-6px 0 14px}
+  .addp{border:1px solid rgba(168,132,74,.35);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+  .addp h2{margin:0 0 12px;font-size:22px}
+  .addline{display:flex;gap:8px;flex-wrap:wrap} .addline input{flex:1 1 220px;min-width:0}
+  .addp .btn.go{background:var(--night);color:#f6f2ea} .addp .btn.go:hover{background:#2a2633} .addp .btn.go[disabled]{opacity:.5;cursor:default}
+  .addf{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:10px}
+  .addf .two{display:grid;grid-template-columns:1fr 120px;gap:10px} @media (max-width:420px){.addf .two{grid-template-columns:1fr}}
+  .addf .btn.go{align-self:flex-start}
+  .addno{margin-top:14px;font-size:14px;color:var(--soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .addend{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .msg.info{background:var(--gold-soft);color:#6b5228;border-color:rgba(168,132,74,.3)}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -137,6 +149,28 @@
     </nav>
 
     <div data-pane="mine">
+      <div class="addrow"><button type="button" class="btn ghost" id="addOpen" data-add-open>+ Add a new place</button></div>
+      <section id="addPanel" class="addp" hidden aria-labelledby="addTitle">
+        <h2 id="addTitle">Add a new place</h2>
+        <form id="addForm" novalidate>
+          <label for="addUrl">Paste your website, Booking.com, Airbnb or Google Maps link</label>
+          <div class="addline"><input id="addUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://…"><button class="btn go" id="addGo" type="submit">Continue</button></div>
+        </form>
+        <div id="addMsg" class="msg" role="status" hidden></div>
+        <form id="addHotel" class="addf" hidden novalidate>
+          <p class="note" id="addHotelNote"></p>
+          <div><label for="ahName">Hotel name</label><input id="ahName" type="text" autocomplete="organization" maxlength="120"></div>
+          <div class="two"><div><label for="ahCity">City</label><input id="ahCity" type="text" maxlength="80"></div>
+            <div><label for="ahRooms">Rooms</label><input id="ahRooms" type="number" min="1" inputmode="numeric"></div></div>
+          <button class="btn go" type="submit" id="ahGo">Create the hotel</button>
+        </form>
+        <form id="addApt" class="addf" hidden novalidate>
+          <div><label for="aaName">Apartment name</label><input id="aaName" type="text" maxlength="120" placeholder="e.g. Loft by the canal"></div>
+          <button class="btn go" type="submit" id="aaGo">Create the apartment</button>
+        </form>
+        <p class="addno">No website yet? <button type="button" class="chip" data-add-kind="hotel">Hotel</button><button type="button" class="chip" data-add-kind="apartment">Apartment</button></p>
+        <div class="addend"><p class="note">A new place starts unpublished and is not billed until you start it in its dashboard.</p><button type="button" class="btn ghost" id="addCancel">Cancel</button></div>
+      </section>
       <section id="attn" class="attn" hidden>
         <h2>Needs attention</h2>
         <ul id="attnList"></ul>
@@ -147,12 +181,12 @@
       <div id="empty" class="empty" hidden>
         <p><b>You don't manage a place yet.</b><br>Add a hotel, apartments or another place.</p>
         <div class="row">
+          <button class="btn ghost" type="button" data-add-open>Add a new place</button>
           <a class="btn ghost" href="/hotels/apply">Add a hotel</a>
           <button class="btn ghost" type="button" data-new-apt>Add apartments</button>
           <a class="btn ghost" href="mailto:hello@theshou.com?subject=Another%20place%20on%20Shou">Another kind of place</a>
         </div>
       </div>
-      <p class="note" id="addMore" hidden>Add another: <a href="/hotels/apply">a hotel</a> · <a href="#" data-new-apt>apartments</a></p>
     </div>
 
     <div data-pane="samples" hidden>
@@ -333,7 +367,7 @@
     $('who').textContent='Signed in as '+(j.email||'')+(j.admin?' · admin':'');
     var mine=j.places||[];
     renderMine(mine); applyFilter();
-    $('empty').hidden=mine.length>0; $('addMore').hidden=mine.length===0;
+    $('empty').hidden=mine.length>0; $('addOpen').hidden=mine.length===0||!$('addPanel').hidden;
     renderAttention(j.attention); renderRecent();
     // Tabs: Mine · Account for anyone with a place (or an apartment account); Samples / Sales demos / Every place: admin only.
     $('tabs').hidden=!(j.admin||mine.length||j.hasApartmentAccount);
@@ -422,6 +456,63 @@
       text:kind==='hotel'?'A new hotel with the same look, services, extras, info and after-stay settings. It starts unpublished and is not billed until you start its free trial.'
         :'A new apartment with the same welcome book. It starts as a draft and is not billed until you publish it.',
       body:Object.assign({action:'place_duplicate'},base), done:function(j){return 'Copy created: '+((j&&j.name)||name+' (copy)')+'. It is not live yet.';}});
+  });
+
+  // ---- "Add a new place" (shou-backend api/account.js place_add): a link read once by the server, or "No website yet?" ----
+  var DRAFT=null;
+  function addMsg(text,kind){ var el=$('addMsg'); el.textContent=text||''; el.className='msg'+(kind==='err'?' err':kind==='info'?' info':''); el.hidden=!text; }
+  function addReset(){ DRAFT=null; $('addHotel').hidden=true; $('addApt').hidden=true; addMsg(''); }
+  function addOpen(){ addReset(); $('addUrl').value=''; tab('mine'); $('addPanel').hidden=false; $('addOpen').hidden=true;
+    try{ $('addPanel').scrollIntoView({block:'start'}); }catch(e){} $('addUrl').focus(); }
+  function addClose(){ $('addPanel').hidden=true; $('addOpen').hidden=false; addReset(); }
+  function hotelForm(d,note){
+    DRAFT=d||{}; $('addApt').hidden=true; $('addHotel').hidden=false; $('addHotelNote').textContent=note;
+    $('ahName').value=DRAFT.name||''; $('ahCity').value=DRAFT.city||''; $('ahRooms').value=DRAFT.rooms||'';
+    var first=['ahName','ahCity','ahRooms'].filter(function(id){return !$(id).value;})[0]; $(first||'ahName').focus();
+  }
+  // Created → its dashboard through the usual `open` door; if that fails, the list shows it.
+  function created(j){
+    var nm=j.name||(j.kind==='hotel'?'Your hotel':'Your apartment');
+    addMsg(nm+' was created (not live yet). Opening its dashboard…');
+    api({action:'open',kind:j.kind,id:j.id}).then(function(o){
+      if(o.ok&&o.j&&/^https:\/\/theshou\.com\//.test(o.j.url||'')){ location.href=o.j.url; return; }
+      addMsg(nm+' was created (not live yet). Open it from your places below.'); load();
+    });
+  }
+  function addAnswer(r,btn){
+    btn.disabled=false;
+    if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }
+    var j=r.j||{};
+    if(!r.ok){ addMsg(j.error||'That did not work. Please try again.','err'); return; }
+    if(j.created){ $('addHotel').hidden=true; $('addApt').hidden=true; created(j); return; }
+    if(j.supported===false){ addMsg(j.message||'Shou isn\'t available for this kind of place yet.','info'); return; }
+    if(j.kind==='hotel'&&j.needs){ addMsg(''); hotelForm(j.draft||{},(j.draft&&j.draft.name?'We found '+j.draft.name+'. ':'This looks like a hotel. ')+'Add what the link didn\'t say, then create it.'); return; }
+    addMsg('That did not work. Please try again.','err');
+  }
+  $('addForm').onsubmit=function(e){
+    e.preventDefault(); var v=$('addUrl').value.trim();
+    if(!v){ addMsg('Paste a link to your place, or choose Hotel or Apartment below.','err'); return; }
+    addReset(); var b=$('addGo'); b.disabled=true; addMsg('Reading the link…');
+    api({action:'place_add',url:v}).then(function(r){ addAnswer(r,b); });
+  };
+  $('addHotel').onsubmit=function(e){
+    e.preventDefault();
+    var name=$('ahName').value.trim(), city=$('ahCity').value.trim(), rooms=parseInt($('ahRooms').value,10);
+    if(!name||!city||!(rooms>0)){ addMsg('Please add the hotel\'s name, city and number of rooms.','err'); return; }
+    var b=$('ahGo'); b.disabled=true; addMsg('');
+    api(Object.assign({action:'place_add',kind:'hotel'},DRAFT||{},{name:name,city:city,rooms:rooms})).then(function(r){ addAnswer(r,b); });
+  };
+  $('addApt').onsubmit=function(e){
+    e.preventDefault(); var b=$('aaGo'); b.disabled=true; addMsg('');
+    api({action:'place_add',kind:'apartment',name:$('aaName').value.trim()}).then(function(r){ addAnswer(r,b); });
+  };
+  $('addCancel').onclick=addClose;
+  document.addEventListener('click',function(e){
+    var o=e.target.closest&&e.target.closest('[data-add-open]'); if(o){ e.preventDefault(); addOpen(); return; }
+    var k=e.target.closest&&e.target.closest('[data-add-kind]'); if(!k) return; e.preventDefault();
+    addReset();
+    if(k.getAttribute('data-add-kind')==='hotel') hotelForm({},'Your hotel\'s name, city and number of rooms: you fill in the rest in its dashboard.');
+    else { $('addApt').hidden=false; $('aaName').value=''; $('aaName').focus(); }
   });
 
   function load(q){

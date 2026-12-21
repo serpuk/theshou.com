@@ -159,6 +159,11 @@ Card actions (2026-12-21): Duplicate · Close (or "Contact us to close") · Dele
 as the backend's `actions` per place says (shou-backend place-actions.js, re-checked server-side); a closing place shows "Closes on
 <date>". Account tab (Mine · Account for anyone with a place; the admin tabs stay admin-only): read-only billing per product
 (backend `account`), hotel invoices open `/hotels/invoice?id=…#s=<1 h session>` (the page takes `#s=` and drops it from the bar).
+"Add a new place" (2026-12-21, Mine tab + the empty state): one link field (website / Booking.com / Airbnb / Google Maps) → backend
+`place_add` (shou-backend place-add.js reads it once): a hotel is created (or the page asks for its missing name / city / rooms and
+sends the draft back with `kind: 'hotel'`), a rental becomes a draft apartment, anything else (bar, club, salon, restaurant…) shows
+the server's "Shou isn't available for … yet" (`message`); "No website yet?" Hotel / Apartment = the same call without a link. A
+created place opens through `open`. Render checks "sign-in: add a place …" / "a bar link …" / "no website yet …".
 
 ## Hotel + apartment page notes (moved from shou-landing CLAUDE.md, 2026-12-20)
 Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `/apartments`; "verify on shou.be" = verify on theshou.com).

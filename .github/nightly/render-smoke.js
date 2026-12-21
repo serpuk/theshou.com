@@ -988,6 +988,69 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!/Copy created: Draft Hotel \(copy\)/.test(await pg.textContent('#appMsg'))) throw new Error('no "copy created" message');
     if (!(await pg.isVisible('#tabs')) || await pg.isVisible('[data-tab="samples"]')) throw new Error('a host sees no Account tab, or sees admin tabs');
   }, { apiStub: actStub });
+  // "Add a new place" (shou-backend api/account.js place_add + api/_shared/place-add.js, 2026-12-21). Every answer stubbed: the
+  // server reads the link; the page only shows what it answers and opens the new place through `open`.
+  const addStub = b => b.action === 'places' ? ACT_PLACES
+    : b.action === 'open' ? { _status: 403, error: 'stub refused' }
+    : b.action !== 'place_add' ? null
+    : /hotel-nightly/.test(b.url || '') ? { ok: true, supported: true, kind: 'hotel', type: 'hotel', needs: ['rooms'],
+        draft: { name: 'Nightly Link Hotel', city: 'Ghent', rooms: null, website: 'https://hotel-nightly.example', photo: '', info: { checkin: 'From 15:00' } } }
+    : /airbnb/.test(b.url || '') ? { ok: true, created: true, kind: 'apartment', id: 'n31', name: 'Nightly Canal Loft', imported: true }
+    : /bar-nightly/.test(b.url || '') ? { ok: true, supported: false, kind: 'bar', message: "Shou isn't available for bars and pubs yet. Today it works for hotels and holiday apartments." }
+    : b.kind === 'hotel' && b.name && b.city && b.rooms ? { ok: true, created: true, kind: 'hotel', id: 31, name: b.name }
+    : b.kind === 'apartment' ? { ok: true, created: true, kind: 'apartment', id: 'n32', name: b.name || 'Apartment' }
+    : { _status: 400, error: 'stub: unexpected place_add' };
+  const openAdd = async pg => { await signedIn(pg); await pg.click('#addOpen'); if (!(await pg.isVisible('#addPanel'))) throw new Error('add panel not shown'); return posted.length; };
+  const since = n => posted.slice(n);
+  await page(browser, 'sign-in: add a place from a hotel link — asks what\'s missing, creates, opens (stubbed)', '/signin.html', async pg => {
+    const n0 = await openAdd(pg);
+    if (!/Booking\.com, Airbnb or Google Maps link/.test(await pg.textContent('label[for="addUrl"]'))) throw new Error('link label');
+    await pg.fill('#addUrl', 'https://hotel-nightly.example/'); await pg.click('#addGo'); await pg.waitForTimeout(600);
+    if (!(await pg.isVisible('#addHotel'))) throw new Error('no form for the missing rooms');
+    if ((await pg.inputValue('#ahName')) !== 'Nightly Link Hotel' || (await pg.inputValue('#ahCity')) !== 'Ghent') throw new Error('draft not pre-filled');
+    if (since(n0).some(b => b.action === 'open')) throw new Error('opened before it was created');
+    await pg.fill('#ahRooms', '24'); await pg.click('#ahGo'); await pg.waitForTimeout(700);
+    const c = since(n0).filter(b => b.action === 'place_add').pop();
+    if (!c || c.kind !== 'hotel' || c.rooms !== 24 || c.website !== 'https://hotel-nightly.example' || !c.info || c.url) throw new Error('create not sent with the draft: ' + JSON.stringify(c));
+    const o = since(n0).filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'hotel' || String(o.id) !== '31') throw new Error('new hotel not opened');
+    if (!/Nightly Link Hotel was created/.test(await pg.textContent('#addMsg'))) throw new Error('no "created" message');
+  }, { apiStub: addStub });
+  await page(browser, 'sign-in: add a place from an apartment link — created, opened (stubbed)', '/signin.html', async pg => {
+    const n0 = await openAdd(pg);
+    await pg.fill('#addUrl', 'https://www.airbnb.com/rooms/123'); await pg.click('#addGo'); await pg.waitForTimeout(700);
+    const o = since(n0).filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'apartment' || o.id !== 'n31') throw new Error('new apartment not opened');
+    if (await pg.isVisible('#addHotel')) throw new Error('hotel form shown for an apartment');
+  }, { apiStub: addStub });
+  await page(browser, 'sign-in: a bar link → "not available yet", nothing created (stubbed)', '/signin.html', async pg => {
+    const n0 = await openAdd(pg);
+    await pg.fill('#addUrl', 'https://bar-nightly.example/'); await pg.click('#addGo'); await pg.waitForTimeout(600);
+    if (!/isn't available for bars and pubs yet/.test(await pg.textContent('#addMsg'))) throw new Error('no "not available yet"');
+    if (since(n0).some(b => b.action === 'open') || await pg.isVisible('#addHotel')) throw new Error('something was opened / asked');
+    if (!(await pg.isVisible('[data-add-kind="hotel"]'))) throw new Error('no "No website yet?" choice');
+  }, { apiStub: addStub });
+  await page(browser, 'sign-in: no website yet → hotel form, then created (stubbed)', '/signin.html', async pg => {
+    const n0 = await openAdd(pg);
+    await pg.click('[data-add-kind="hotel"]');
+    if (!(await pg.isVisible('#addHotel')) || (await pg.inputValue('#ahName'))) throw new Error('empty hotel form not shown');
+    await pg.click('#ahGo'); await pg.waitForTimeout(300);
+    if (since(n0).some(b => b.action === 'place_add')) throw new Error('sent without name / city / rooms');
+    await pg.fill('#ahName', 'Nightly New Hotel'); await pg.fill('#ahCity', 'Bruges'); await pg.fill('#ahRooms', '9');
+    await pg.click('#ahGo'); await pg.waitForTimeout(700);
+    const c = since(n0).filter(b => b.action === 'place_add').pop();
+    if (!c || c.kind !== 'hotel' || c.name !== 'Nightly New Hotel' || c.city !== 'Bruges' || c.rooms !== 9 || c.url) throw new Error('hotel create not sent right');
+    if (!since(n0).some(b => b.action === 'open' && b.kind === 'hotel' && String(b.id) === '31')) throw new Error('not opened');
+    await pg.click('[data-add-kind="apartment"]');
+    if (!(await pg.isVisible('#addApt')) || await pg.isVisible('#addHotel')) throw new Error('apartment form not shown');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 400) throw new Error('overflow at phone width ' + sw);
+  }, { apiStub: addStub });
+  await page(browser, 'sign-in: no place yet → "Add a new place" opens the panel (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    await pg.click('#empty [data-add-open]');
+    if (!(await pg.isVisible('#addPanel'))) throw new Error('panel not opened from the empty state');
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'new@example.com', admin: false, places: [], attention: [] } : null });
   await page(browser, 'sign-in: Account tab — billing per product, invoices, "couldn\'t load" (stubbed)', '/signin.html', async pg => {
     await signedIn(pg);
     if (posted.some(b => b.action === 'account')) throw new Error('account read before its tab was opened');
