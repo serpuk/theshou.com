@@ -807,6 +807,21 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function maps(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);}
 
 var U=null, curLang='en';
+// A guide OUTSIDE Belgium (apartments-any-country, 2026-12-22): "today" / "now", the emergency number, map searches and
+// prices follow the apartment's own country (U.country / U.tz from the backend). A Belgian apartment (or no country) gets
+// exactly what it got before. PLACE_EMG / PLACE_CUR MIRROR shou-backend api/_shared/country.js EMERGENCY / COUNTRY_CURRENCY.
+var PLACE_EMG={GB:'999',US:'911',CA:'911',AU:'000'};
+var PLACE_CUR={GB:'GBP',CH:'CHF',DK:'DKK',SE:'SEK',NO:'NOK',PL:'PLN',CZ:'CZK',UA:'UAH',US:'USD',CA:'CAD',AU:'AUD'};
+var CUR_SIGN={EUR:['€',0],GBP:['£',0],CHF:['CHF ',0],DKK:[' kr',1],SEK:[' kr',1],NOK:[' kr',1],PLN:[' zł',1],CZK:[' Kč',1],UAH:[' ₴',1],USD:['$',0],CAD:['CA$',0],AUD:['A$',0]};
+function aptAbroad(){var cc=String((typeof U!=='undefined'&&U&&U.country)||'').toUpperCase();return /^[A-Z]{2}$/.test(cc)&&cc!=='BE'?cc:'';}
+// The apartment's own wall clock { iso, h, m } (abroad with a time zone), else null = the phone's clock as before.
+function placeParts(){var cc=aptAbroad();if(!cc||!U.tz)return null;try{var p={};new Intl.DateTimeFormat('en-GB',{timeZone:U.tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});return {iso:p.year+'-'+p.month+'-'+p.day,h:+p.hour%24,m:+p.minute};}catch(e){return null;}}
+function emgText(s){var n=PLACE_EMG[aptAbroad()];return n?String(s).replace(/\b112\b/g,n):s;}
+// Where map searches are centred when the host gave no address: Brussels in Belgium (as before), the pin abroad.
+function placeArea(){if(!aptAbroad())return 'Brussels';return (U.lat!=null&&U.lng!=null)?(U.lat+','+U.lng):'';}
+function placeCurQ(){var c=PLACE_CUR[aptAbroad()];return c?'&currency='+c:'';}
+function curSign(c){if(c==='EUR'||!c)return '€';var s=CUR_SIGN[c];return s&&!s[1]?s[0]:c+' ';}
+function moneyTxt(n,c){var s=CUR_SIGN[c||'EUR']||[String(c)+' ',0];return s[1]?n+s[0]:s[0]+n;}
 function lbl(k){return (LBL[curLang]&&LBL[curLang][k])||LBL.en[k]||k;}
 function sec(k){return (SEC[curLang]&&SEC[curLang][k])||SEC.en[k];}
 function chr(k){var d=CHR[curLang]||{};return d[k]!=null?d[k]:CHR.en[k];}
@@ -932,7 +947,7 @@ fetch(API+'/apt?slug='+encodeURIComponent(slug||'')+(_pv?'&pv='+encodeURICompone
   +'</div>'; });
 
 function poiValue(k){
-  var near = U.address ? (' near '+U.address) : (U.building?(' near '+U.building+' Brussels'):' Brussels');
+  var near = U.address ? (' near '+U.address) : (aptAbroad()?(' near '+((U.building?U.building+' ':'')+placeArea()).trim()):(U.building?(' near '+U.building+' Brussels'):' Brussels'));
   var q={supermarket:'supermarket',bakery:'bakery',pharmacy:'pharmacy',transport:'metro tram stop'}[k];
   return maps(q+near);
 }
@@ -959,11 +974,11 @@ var TIQ_TITLE={en:'Tickets & attractions',fr:'Billets & attractions',nl:'Tickets
 var TIQ_SUB={en:'Skip-the-line tickets nearby — book on Tiqets',fr:'Billets coupe-file à proximité — sur Tiqets',nl:'Skip-the-line tickets dichtbij — op Tiqets',de:'Skip-the-Line-Tickets in der Nähe — auf Tiqets',es:'Entradas sin colas cerca — en Tiqets',it:'Biglietti salta-fila nelle vicinanze — su Tiqets',uk:'Квитки без черги поруч — на Tiqets'};
 var tiqetsAttr=[];
 function _rw(){if(typeof catalog!=='undefined'&&catalog&&catalog.length&&typeof renderWeek==='function')renderWeek();}
-function loadTiqets(){ if(!U||U.lat==null||U.lng==null)return; var _C=U.content||{}; var _n=Math.min(Math.max((+_C.tiqCount)||6,1),12); fetch(API+'/tiqets?lat='+encodeURIComponent(U.lat)+'&lng='+encodeURIComponent(U.lng)+'&lang='+encodeURIComponent(curLang)+'&campaign='+encodeURIComponent('apt-'+(String((U&&U.slug)||slug||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,48)||'attractions'))+'&count=12').then(function(r){return r.json();}).then(function(d){tiqetsAttr=(d&&d.attractions)||[];render();_rw();}).catch(function(){}); }
-function tiqCard(e){ var cur=e.currency==='EUR'?'€':(e.currency?e.currency+' ':'€'); var price=(e.fromPrice!=null)?('<span class="exp-p">'+esc((EXP_FROM[curLang]||EXP_FROM.en)+' '+cur+e.fromPrice)+'</span>'):''; var meta=[]; if(e.rating)meta.push('★ '+(+e.rating).toFixed(1)+(e.reviews?' ('+e.reviews+')':'')); if(e.distance!=null)meta.push(e.distance+' km'); var cred=e.imageCredit?'<span class="exp-cred">© '+esc(e.imageCredit)+'</span>':''; return '<a class="exp-card" data-ev="tiqets_click" href="'+esc(e.url)+'" target="_blank" rel="noopener"><span class="exp-img"'+(e.image?(' style="background-image:url('+esc(e.image)+')"'):'')+' role="img" aria-label="'+esc(e.imageAlt||e.title||'')+'">'+cred+'</span><span class="exp-b"><span class="exp-t">'+esc(e.title)+'</span>'+(e.venue?'<span class="exp-m">'+esc(e.venue)+'</span>':'')+(meta.length?'<span class="exp-m">'+esc(meta.join(' · '))+'</span>':'')+price+'</span></a>'; }
-function loadExperiences(){ if(!U||U.lat==null||U.lng==null)return; var _C=U.content||{}; var _n=Math.min(Math.max((+_C.expCount)||6,1),12); fetch(API+'/viator?lat='+encodeURIComponent(U.lat)+'&lng='+encodeURIComponent(U.lng)+'&lang='+encodeURIComponent(curLang)+'&campaign='+encodeURIComponent('apt-'+(String((U&&U.slug)||slug||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,48)||'experiences'))+'&count=12').then(function(r){return r.json();}).then(function(d){viatorExp=(d&&d.experiences)||[];render();_rw();}).catch(function(){}); }
+function loadTiqets(){ if(!U||U.lat==null||U.lng==null)return; var _C=U.content||{}; var _n=Math.min(Math.max((+_C.tiqCount)||6,1),12); fetch(API+'/tiqets?lat='+encodeURIComponent(U.lat)+'&lng='+encodeURIComponent(U.lng)+'&lang='+encodeURIComponent(curLang)+placeCurQ()+'&campaign='+encodeURIComponent('apt-'+(String((U&&U.slug)||slug||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,48)||'attractions'))+'&count=12').then(function(r){return r.json();}).then(function(d){tiqetsAttr=(d&&d.attractions)||[];render();_rw();}).catch(function(){}); }
+function tiqCard(e){ var cur=curSign(e.currency); var price=(e.fromPrice!=null)?('<span class="exp-p">'+esc((EXP_FROM[curLang]||EXP_FROM.en)+' '+cur+e.fromPrice)+'</span>'):''; var meta=[]; if(e.rating)meta.push('★ '+(+e.rating).toFixed(1)+(e.reviews?' ('+e.reviews+')':'')); if(e.distance!=null)meta.push(e.distance+' km'); var cred=e.imageCredit?'<span class="exp-cred">© '+esc(e.imageCredit)+'</span>':''; return '<a class="exp-card" data-ev="tiqets_click" href="'+esc(e.url)+'" target="_blank" rel="noopener"><span class="exp-img"'+(e.image?(' style="background-image:url('+esc(e.image)+')"'):'')+' role="img" aria-label="'+esc(e.imageAlt||e.title||'')+'">'+cred+'</span><span class="exp-b"><span class="exp-t">'+esc(e.title)+'</span>'+(e.venue?'<span class="exp-m">'+esc(e.venue)+'</span>':'')+(meta.length?'<span class="exp-m">'+esc(meta.join(' · '))+'</span>':'')+price+'</span></a>'; }
+function loadExperiences(){ if(!U||U.lat==null||U.lng==null)return; var _C=U.content||{}; var _n=Math.min(Math.max((+_C.expCount)||6,1),12); fetch(API+'/viator?lat='+encodeURIComponent(U.lat)+'&lng='+encodeURIComponent(U.lng)+'&lang='+encodeURIComponent(curLang)+placeCurQ()+'&campaign='+encodeURIComponent('apt-'+(String((U&&U.slug)||slug||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,48)||'experiences'))+'&count=12').then(function(r){return r.json();}).then(function(d){viatorExp=(d&&d.experiences)||[];render();_rw();}).catch(function(){}); }
 function viatorHref(u){ return String(u==null?'':u).replace(/([?&])api_version=[^&]*(&|$)/,function(_,a,b){return b==='&'?a:(a==='?'?'?':'');}).replace(/[?&]$/,''); }
-function expCard(e){ var cur=e.currency==='EUR'?'€':(e.currency?e.currency+' ':'€'); var price=(e.fromPrice!=null)?('<span class="exp-p">'+esc((EXP_FROM[curLang]||EXP_FROM.en)+' '+cur+e.fromPrice)+'</span>'):''; var meta=[]; if(e.rating)meta.push('★ '+(+e.rating).toFixed(1)+(e.reviews?' ('+e.reviews+')':'')); if(e.duration)meta.push(e.duration); return '<a class="exp-card" data-ev="exp_click" href="'+esc(viatorHref(e.url))+'" target="_blank" rel="noopener"><span class="exp-img"'+(e.image?(' style="background-image:url('+esc(e.image)+')"'):'')+'></span><span class="exp-b"><span class="exp-t">'+esc(e.title)+'</span>'+(meta.length?'<span class="exp-m">'+esc(meta.join(' · '))+'</span>':'')+price+'</span></a>'; }
+function expCard(e){ var cur=curSign(e.currency); var price=(e.fromPrice!=null)?('<span class="exp-p">'+esc((EXP_FROM[curLang]||EXP_FROM.en)+' '+cur+e.fromPrice)+'</span>'):''; var meta=[]; if(e.rating)meta.push('★ '+(+e.rating).toFixed(1)+(e.reviews?' ('+e.reviews+')':'')); if(e.duration)meta.push(e.duration); return '<a class="exp-card" data-ev="exp_click" href="'+esc(viatorHref(e.url))+'" target="_blank" rel="noopener"><span class="exp-img"'+(e.image?(' style="background-image:url('+esc(e.image)+')"'):'')+'></span><span class="exp-b"><span class="exp-t">'+esc(e.title)+'</span>'+(meta.length?'<span class="exp-m">'+esc(meta.join(' · '))+'</span>':'')+price+'</span></a>'; }
 var SVC_LEAD={en:'Your host recommends {x}:',fr:'Votre hôte recommande {x} :',nl:'Je host raadt {x} aan:',de:'Ihr Gastgeber empfiehlt {x}:',es:'Tu anfitrión recomienda {x}:',it:'Il tuo host consiglia {x}:',uk:'Ваш господар радить {x}:'};
 var SVC_STOP=['rent','rental','rentals','hire','book','get','the','and','your','our','for','with','near','best','good','app','online','city'];
 function svcMatch(q){var fq=_fq(q);var svcs=(U.content&&U.content.services)||[];for(var i=0;i<svcs.length;i++){var s=svcs[i];if(!s||!s.label||!s.url||!/^https?:\/\//i.test(s.url))continue;var kws=fold(s.label).split(/\s+/).filter(function(w){return w.length>=3&&SVC_STOP.indexOf(w)<0;});for(var j=0;j<kws.length;j++){if(fq.indexOf(' '+kws[j]+' ')>=0)return s;}}return null;}
@@ -1335,7 +1350,7 @@ function fmtTimeRange(e){
   return s;
 }
 
-function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayISO(){const _pp=placeParts();if(_pp)return _pp.iso;const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 
 function tomorrowISO(t){const d=new Date(t+'T12:00:00');d.setDate(d.getDate()+1);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -1343,7 +1358,7 @@ const PLACEHOLDER_END=23*60+59;        // 23:59 in the data means "end unknown"
 // Has TODAY's session finished? The same three rules the server applies in
 // hasEndedToday, so a card and the pool that produced it can never disagree.
 function endedToday(e){
-  const now=new Date(), nowMin=now.getHours()*60+now.getMinutes();
+  const _pp=placeParts(), now=new Date(), nowMin=_pp?_pp.h*60+_pp.m:now.getHours()*60+now.getMinutes();
   const mins=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(v||''));return m?(+m[1]*60+ +m[2]):null;};
   const s=mins(e.time), en=mins(e.endTime);
   if(s!=null&&en!=null&&en<=s&&s>=18*60&&en<=6*60)return false;   // overnight → still on
@@ -1544,7 +1559,7 @@ var _issCat=null;
 function openIssueModal(preCat,preDesc,preUrgent){
   _issCat=preCat||null;
   document.getElementById('issTitle').textContent=isl('title');
-  document.getElementById('issEmg').textContent=isl('emergency');
+  document.getElementById('issEmg').textContent=emgText(isl('emergency'));
   document.getElementById('issCatLbl').textContent=isl('catLbl');
   var cats=ISSUE_CAT_ORDER.map(function(k){return '<button type="button" class="iss-cat'+(_issCat===k?' on':'')+'" data-cat="'+k+'">'+ISSUE_CAT_IC[k]+' '+esc((isl('cats')||{})[k]||k)+'</button>';}).join('');
   var cw=document.getElementById('issCats');cw.innerHTML=cats;
@@ -1609,6 +1624,7 @@ function calChip(d){if(!d)return '';const dt=new Date(d+'T12:00:00');if(isNaN(dt
 function priceHtml(e,u){
   u=u||e.url;
   if(e.mn!=null){if(e.mn===0&&(e.mx==null||e.mx===0))return esc(ml('free'));
+    if(e.cur&&e.cur!=='EUR'){var _a=String(Math.round(e.mn))+(e.mx&&e.mx!==e.mn?'–'+Math.round(e.mx):'');return moneyTxt(_a,e.cur);}
     return '€'+Math.round(e.mn)+(e.mx&&e.mx!==e.mn?'–€'+Math.round(e.mx):'');}
   return u?`<a class="mv-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(chr('tickets'))}</a>`:'—';
 }
@@ -1676,7 +1692,7 @@ function buildCardHTML(idx){
   const time=fmtTimeRange(e);
   const dist=distLabel(e);
   const hasCoord=Number.isFinite(e.lat)&&Number.isFinite(e.lng);
-  const dirUrl='https://www.google.com/maps/dir/?api=1&destination='+(hasCoord?e.lat+','+e.lng:encodeURIComponent(((e.venue||'')+' '+(e.city||'')).trim()||'Brussels'));
+  const dirUrl='https://www.google.com/maps/dir/?api=1&destination='+(hasCoord?e.lat+','+e.lng:encodeURIComponent(((e.venue||'')+' '+(e.city||'')).trim()||placeArea()));
   const hero=e.img?`<img class="mv-bg" src="${esc(e.img)}" alt="" aria-hidden="true"><img src="${esc(e.img)}" alt="">`:'';
   const seg=e.seg||catLabel(e.categorySlug)||'';
   const genre=(e.genre&&e.genre.toLowerCase()!==String(e.seg||'').toLowerCase())?' · '+e.genre:'';
@@ -1872,7 +1888,7 @@ function weekDays(){const today=weekStartDate();const out=[];
   return out;}
 // --- occurrence awareness: a recurring event (exhibition run, daily camp) is
 // "on" every day it covers, not just its start_date — mirrors the search API. ---
-function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayISO(){const _pp=placeParts();if(_pp)return _pp.iso;const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function occursOn(e,iso){
   if(!iso)return false;
   const occ=Array.isArray(e.occurrenceDates)&&e.occurrenceDates.length?e.occurrenceDates:null;
@@ -2132,7 +2148,7 @@ var CHIP_SLOT={breakfast:'am',coffee:'am',today:'am',
   kids:'pm',free:'pm',art:'pm',walk:'pm',
   surprise:'eve',dinner:'eve',bar:'eve',music:'eve',
   week:'',weekend:'',concert:''};
-function chipSlotNow(){ var h=new Date().getHours(); return h<11?'am':(h<17?'pm':'eve'); }
+function chipSlotNow(){ var _pp=placeParts(); var h=_pp?_pp.h:new Date().getHours(); return h<11?'am':(h<17?'pm':'eve'); }
 // Slot by time of day only. Weather is deliberately NOT used here: a chip is a
 // conversation starter, and we don't know which time window the guest has in mind —
 // hiding "a nice walk" because it's raining right now presumes too much. Weather is
@@ -2596,7 +2612,7 @@ function ask(q){
         list=list.filter(function(x){var k=String(x.p.n||'').toLowerCase();if(seen[k])return false;seen[k]=1;return true;})
                  .sort(function(a,b){return pMeters(a.p)-pMeters(b.p);});
       }
-      var addr=U.address||'Brussels';
+      var addr=U.address||placeArea();
       var rows=list.map(function(x){return pickCard(x.p,x.c,addr);}).join('');
       // One map with every pick on it — the part that makes this read as places
       // rather than as a list. Only when we actually know where they are.
@@ -2629,7 +2645,7 @@ function ask(q){
     }
   }
   if(cls&&(cls.t==='poi'||cls.t==='rec')){
-    var near=U.address?(' near '+U.address):' Brussels';
+    var near=U.address?(' near '+U.address):(aptAbroad()?(placeArea()?' near '+placeArea():''):' Brussels');
     var qy=(cls.t==='poi'?({supermarket:'supermarket',pharmacy:'pharmacy',bakery:'bakery',transport:'metro tram',atm:'atm',attractions:'tourist attractions',taxi:'taxi rank'})[cls.id]:REC_Q[cls.id]);
     var fbody='<div class="ans"><span class="wb-ic">'+(ICON[cls.id]||'📍')+'</span><div><div class="k">'+esc(lbl(cls.id)||cls.id)+'</div><a href="'+esc(maps(qy+near))+'" target="_blank" rel="noopener">'+esc(chr('seemap'))+' ↗</a></div></div>';
     // Food intents with no host pick get a voiced "let's find you a spot" lead
@@ -2660,7 +2676,7 @@ function ask(q){
     // Pick the 8 nearest, preferring what's on in the next two weeks (a guest is
     // here for days, not months), then SHOW them soonest first; every card keeps
     // its walking distance.
-    var _lim=(function(){var d=new Date();d.setDate(d.getDate()+14);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
+    var _lim=(function(){if(placeParts())return addDaysISO(todayISO(),14);var d=new Date();d.setDate(d.getDate()+14);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
     list=list.filter(function(e){return nextOccurrence(e)<=_lim;}).concat(list.filter(function(e){return nextOccurrence(e)>_lim;})).slice(0,8);
     list.sort(function(a,b){var x=nextOccurrence(a),y=nextOccurrence(b);return x<y?-1:x>y?1:(U.lat!=null&&U.lng!=null?km(a)-km(b):0);});
     indexEvents(list);

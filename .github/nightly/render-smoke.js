@@ -31,8 +31,10 @@ const USAGE = { ok: true, usage: { days: 7, opens: 37, visitors: 37, questions: 
   change: { opens: 15, questions: -20 }, weekly_digest: true };
 
 // apiStub(body): a fixture answer for one API action (signed-in pages), else null.
-async function page(browser, name, url, check, { mobile = true, apiStub = null, session = false } = {}) {
-  const pg = await browser.newPage({ viewport: mobile ? { width: 375, height: 800 } : { width: 1280, height: 900 } });
+// getStub(url): a fixture answer for one backend GET (e.g. a guest page's own unit), else null = production read.
+// timezoneId: the visitor's phone clock (a traveller abroad), default the runner's.
+async function page(browser, name, url, check, { mobile = true, apiStub = null, session = false, getStub = null, timezoneId = undefined } = {}) {
+  const pg = await browser.newPage({ viewport: mobile ? { width: 375, height: 800 } : { width: 1280, height: 900 }, ...(timezoneId ? { timezoneId } : {}) });
   const errs = [];
   pg.on('pageerror', e => errs.push(e.message));
   if (session) await pg.addInitScript(() => { try { localStorage.setItem('shou_hotel_sess', 'nightly-fixture'); } catch (e) {} });
@@ -44,7 +46,11 @@ async function page(browser, name, url, check, { mobile = true, apiStub = null, 
     const rq = route.request(), u = rq.url();
     if (u.startsWith(`http://localhost:${PORT}`)) return route.continue();
     if (u.startsWith(API)) {
-      if (rq.method() === 'GET') return route.fulfill({ response: await route.fetch() });
+      if (rq.method() === 'GET') {
+        const gx = getStub && getStub(u);
+        if (gx) return route.fulfill({ status: gx._status || 200, contentType: 'application/json', body: JSON.stringify(gx) });
+        return route.fulfill({ response: await route.fetch() });
+      }
       let body = {}; try { body = JSON.parse(rq.postData() || '{}'); } catch (e) { /* beacon text */ }
       if (body.action !== 'track_event' && body.action !== 'public_content') posted.push(body);   // also when a fixture answers
       const fx = apiStub && apiStub(body);
@@ -635,6 +641,54 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!(await pg.evaluate(() => document.getElementById('fbModal').classList.contains('on')))) throw new Error('feedback form did not open');
   });
   await page(browser, 'apartment dashboard (signed out)', '/apartments/dashboard.html', async pg => need(pg, 'body'), { mobile: false });
+  // Apartments in any country (shou-backend apartments-any-country, 2026-12-22): a Paris and a London apartment (invented
+  // fixtures, no street address) render complete — welcome book, events of THEIR country, tours in their currency, the
+  // place's own "today" on a phone set to another zone, the place's emergency number, and no map link falling back to Brussels.
+  const ABROAD_APT = {
+    'nightly-paris': { cc: 'FR', tz: 'Europe/Paris', lat: 48.8606, lng: 2.3376, name: 'Nightly Marais Flat', cur: 'EUR', sign: '€', emg: '112' },
+    'nightly-london': { cc: 'GB', tz: 'Europe/London', lat: 51.5117, lng: -0.124, name: 'Nightly Covent Garden Flat', cur: 'GBP', sign: '£', emg: '999' },
+  };
+  for (const [slug, P] of Object.entries(ABROAD_APT)) {
+    const seen = [];
+    const unit = { slug, name: P.name, building: null, address: null, lat: P.lat, lng: P.lng, baseLang: 'en', country: P.cc, tz: P.tz,
+      branding: { theme: 'classic', tone: 'host' }, published: true, payOnline: false,
+      content: { welcome: { wifi: 'NightlyNet · password nightly-2026', checkin: 'From 15:00 · key box', checkout: 'By 11:00', emergency: 'Host: +00 000 · ' + P.emg },
+        picks: { bar: [{ n: 'Nightly Corner Bar', lat: P.lat + 0.001, lng: P.lng + 0.001, dist: '120 m' }] }, expOn: true, tiqOn: true } };
+    const ev = { id: 'nightly-ev-' + P.cc, slug: 'nightly-ev', name: 'Nightly Jazz Night', categorySlug: 'music', seg: 'Concert', date: null, time: '20:00',
+      venue: 'Nightly Hall', city: null, lat: P.lat + 0.002, lng: P.lng, geoPrecision: 'exact', mn: 12, mx: 20, cur: P.cur, img: null, sources: [] };
+    await page(browser, `apartment guide: a ${P.cc === 'FR' ? 'Paris' : 'London'} apartment renders complete (any country, stubbed)`, `/apartments/u.html?u=${slug}`, async pg => {
+      await need(pg, '.tab', 'tabs');
+      const x = await pg.evaluate(() => {
+        const want = new Intl.DateTimeFormat('en-CA', { timeZone: U.tz }).format(new Date());
+        openIssueModal(); const emg = document.getElementById('issEmg').textContent;
+        const brussels = [...document.querySelectorAll('a[href]')].map(a => a.href).filter(h => /brussel/i.test(decodeURIComponent(h)));
+        return { today: todayISO(), want, emg, brussels, poi: poiValue('supermarket'), price: priceHtml({ mn: 12, mx: 20, cur: U.country === 'GB' ? 'GBP' : 'EUR' }),
+          book: (document.getElementById('root').textContent || '').includes('NightlyNet') };
+      });
+      if (x.today !== x.want) throw new Error(`today ${x.today}, the apartment's day is ${x.want}`);
+      if (!new RegExp(`\\b${P.emg}\\b`).test(x.emg)) throw new Error('emergency line: ' + x.emg);
+      if (P.emg !== '112' && /\b112\b/.test(x.emg)) throw new Error('emergency line still says 112: ' + x.emg);
+      if (x.brussels.length) throw new Error('map link falls back to Brussels: ' + x.brussels[0]);
+      if (/brussel/i.test(decodeURIComponent(x.poi)) || !x.poi.includes(String(P.lat))) throw new Error('welcome-book map search not at the apartment: ' + x.poi);
+      if (!x.price.startsWith(P.sign)) throw new Error('event price: ' + x.price);
+      if (!x.book) throw new Error('welcome book (Wi-Fi) not rendered');
+      const evq = seen.find(q => /\/api\/events\?/.test(q));
+      if (!evq || !evq.includes('country=' + P.cc) || !evq.includes('tz=' + encodeURIComponent(P.tz))) throw new Error('events not asked for the apartment\'s country: ' + evq);
+      const tours = seen.filter(q => /\/api\/(viator|tiqets)\?/.test(q));
+      if (tours.length < 2) throw new Error('tours / tickets not asked');
+      if (P.cur !== 'EUR' ? !tours.every(q => q.includes('currency=' + P.cur)) : tours.some(q => q.includes('currency='))) throw new Error('tours currency: ' + tours.join(' '));
+      const tourTxt = await pg.evaluate(() => expCard({ title: 'Nightly tour', url: 'https://example.invalid/t', fromPrice: 30, currency: U.country === 'GB' ? 'GBP' : 'EUR' }));
+      if (!tourTxt.includes(P.sign + '30')) throw new Error('tour price not in ' + P.cur);
+      return `today ${x.today} · ${P.emg} · ${P.sign} · events ${P.cc}`;
+    }, { timezoneId: 'America/Los_Angeles', getStub: u => {
+      seen.push(u);
+      if (/\/api\/apt\?slug=/.test(u)) return u.includes('slug=' + slug) ? { unit } : null;
+      if (/\/api\/events\?/.test(u)) return { events: /category=music/.test(u) ? [{ ...ev, date: new Intl.DateTimeFormat('en-CA', { timeZone: P.tz }).format(new Date()) }] : [], total: 1, country: P.cc };
+      if (/\/api\/viator\?/.test(u)) return { experiences: [{ title: 'Nightly walking tour', url: 'https://example.invalid/tour', fromPrice: 25, currency: P.cur, rating: 4.8, reviews: 10 }] };
+      if (/\/api\/tiqets\?/.test(u)) return { attractions: [{ title: 'Nightly museum', url: 'https://example.invalid/museum', fromPrice: 18, currency: P.cur, rating: 4.6, reviews: 8 }] };
+      return null;
+    } });
+  }
   await page(browser, 'apartment guide: extras basket', '/apartments/sample.html', async pg => {
     if (!(await pg.$('.xt-req'))) return 'sample has no extras (skipped)';
     await pg.evaluate(() => document.querySelector('.xt-req').click());
@@ -648,6 +702,16 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!req || !Array.isArray(req.addons) || req.addons.length < 2) throw new Error('basket request did not carry 2+ extras');
     return req.addons.length + ' extras in one request (stubbed)';
   });
+  await page(browser, 'apartment dashboard: emergency example follows the apartment\'s country', '/apartments/dashboard.html', async pg => {
+    const ph = await pg.evaluate(() => { const out = {};
+      for (const cc of ['BE', 'FR', 'GB']) { openEditor({ id: 'n-' + cc, name: 'Nightly', country: cc, content: { welcome: {} }, branding: {} }); out[cc] = $('w_emergency').placeholder; }
+      uiLang = 'fr'; reI18n(); out.frGB = $('w_emergency').placeholder; uiLang = 'en'; reI18n(); return out; });
+    if (ph.BE !== 'Host: +32 … · EU emergency: 112') throw new Error('Belgium changed: ' + ph.BE);
+    if (!ph.FR.includes('+33') || !ph.FR.includes('112')) throw new Error('Paris: ' + ph.FR);
+    if (!ph.GB.includes('+44') || !ph.GB.includes('999') || ph.GB.includes('112')) throw new Error('London: ' + ph.GB);
+    if (!/^Hôte : \+44 … · urgences : 999$/.test(ph.frGB)) throw new Error('London in French: ' + ph.frGB);
+    return 'BE · FR · GB · fr';
+  }, { mobile: false });
   await page(browser, 'apartment dashboard: usage panel', '/apartments/dashboard.html', async pg => {
     await pg.evaluate(() => loadUsage()); await pg.waitForTimeout(600);
     if (!(await pg.evaluate(() => document.getElementById('usPanel').style.display !== 'none'))) throw new Error('usage panel hidden');

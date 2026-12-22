@@ -1090,10 +1090,21 @@ pvPubGated:['Published. On Basic, guests don’t see: {t}. Switch to Advanced to
 };for(var k in GR){if(typeof T!=='undefined'){if(T.en)T.en[k]=GR[k][0];if(T.fr)T.fr[k]=GR[k][1];if(T.nl)T.nl[k]=GR[k][2];}}})();
 var uiLang='en';
 function t(k){var d=T[uiLang]||T.en;return d[k]!=null?d[k]:(T.en[k]!=null?T.en[k]:k);}
+// The emergency field's example follows the apartment's country (apartments-any-country, 2026-12-22): its phone prefix
+// and emergency number. Belgium (or no country / a new apartment) keeps "+32 … · 112". PLACE_DIAL / PLACE_EMG MIRROR
+// shou-backend api/_shared/country.js DIAL_CODE / EMERGENCY.
+var PLACE_DIAL={GB:'+44',IE:'+353',FR:'+33',NL:'+31',LU:'+352',DE:'+49',ES:'+34',PT:'+351',IT:'+39',CH:'+41',AT:'+43',DK:'+45',SE:'+46',NO:'+47',FI:'+358',PL:'+48',CZ:'+420',GR:'+30',UA:'+380',US:'+1',CA:'+1',AU:'+61'};
+var PLACE_EMG={GB:'999',US:'911',CA:'911',AU:'000'};
+var EMG_PH={en:'Host: {dial} … · emergency: {n}',fr:'Hôte : {dial} … · urgences : {n}',nl:'Host: {dial} … · noodnummer: {n}'};
+function emgPh(unit){var el=document.getElementById('w_emergency');if(!el)return;
+  var cc=String((unit&&unit.country)||'').toUpperCase();
+  if(!/^[A-Z]{2}$/.test(cc)||cc==='BE'){el.placeholder=t('phEmergency');return;}
+  el.placeholder=(EMG_PH[uiLang]||EMG_PH.en).replace('{dial}',PLACE_DIAL[cc]||'+…').replace('{n}',PLACE_EMG[cc]||'112');}
 function applyI18n(){
   document.documentElement.lang=uiLang;
   document.querySelectorAll('[data-i]').forEach(function(el){var v=t(el.getAttribute('data-i'));if(v!=null)el.textContent=v;});
   document.querySelectorAll('[data-i-ph]').forEach(function(el){var v=t(el.getAttribute('data-i-ph'));if(v!=null)el.placeholder=v;});
+  emgPh(editing);   // after the sweep: the apartment's own country (Belgium = the placeholder just set)
   document.querySelectorAll('[data-i-title]').forEach(function(el){var v=t(el.getAttribute('data-i-title'));if(v!=null)el.title=v;});
 }
 function reI18n(){
@@ -2052,7 +2063,7 @@ function openEditor(unit){
   $('edTitle').textContent=t(unit?'editApt':'newApt');
   $('f_name').value=unit?unit.name||'':'';
   $('f_address').value=unit?unit.address||'':'';
-  WFIELDS.forEach(function(k){ $('w_'+k).value=(w[k]!=null?w[k]:''); });
+  WFIELDS.forEach(function(k){ $('w_'+k).value=(w[k]!=null?w[k]:''); }); emgPh(unit);
   renderPicks((c&&c.picks)||{});
   secOrder=normSecOrder(c&&c.sectionOrder); renderSecOrder(); loadTabs(c&&c.tabs);
   renderAddons((c&&c.addons)||[]); renderAddonPresets(); renderServices((c&&c.services)||[]); renderVideos((c&&c.videos)||[]); $('f_departure').value=(c&&c.departure)||''; $('f_playlist').value=(c&&c.playlist)||''; $('f_expon').checked=!(c&&c.expOn===false); $('f_expcount').value=String((c&&c.expCount)||6); $('f_tiqon').checked=!(c&&c.tiqOn===false); $('f_tiqcount').value=String((c&&c.tiqCount)||6);

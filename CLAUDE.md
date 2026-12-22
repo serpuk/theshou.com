@@ -194,6 +194,14 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   = backend hotel-portal `plan_summary` (counted in the hotel's AI fair use); a hotel hides the tab with the dashboard switch
   (public_content `planner: false`). Render checks: the "Plan my stay" planner (shared script) on both pages, the
   standalone planner and the dashboard switch; check-pages.js compiles every `assets/*.js`.
+- **Apartments in any country** (2026-12-22, shou-backend apartments-any-country): u.html + sample.html read the unit's `country` /
+  `tz` (helpers after `var U=null`: `aptAbroad`, `placeParts`, `emgText`, `placeArea`, `placeCurQ`, `curSign`): abroad, "today" /
+  "now" are the apartment's own clock, "Report a problem" names the place's emergency number (`PLACE_EMG`, mirror of the backend's
+  country.js), map searches without an address use the pin (never "Brussels"), Viator / Tiqets are asked in the country's currency
+  and event prices use the event's `cur`. dashboard.html: the emergency example = the apartment's prefix + number (`emgPh`,
+  `PLACE_DIAL`). stay-planner.js `planArea` (same rule, both guest pages). A Belgian apartment renders exactly as before. Render
+  checks: "apartment guide: a Paris / London apartment renders complete (any country, stubbed)" (fixtures via `getStub`, phone
+  clock in Los Angeles) and "apartment dashboard: emergency example follows the apartment's country".
 - `assets/shou-analytics.js` — cookieless Vercel Web Analytics + `shouEvent(name, data)`
   (max 2 properties per event). `assets/shou-consent.js` — consent-gated Meta Pixel.
   Analytics before 2026-11-09 is mostly bots (Tencent Cloud "Singapore", 96% Windows desktop);
