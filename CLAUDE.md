@@ -255,6 +255,11 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   ("Loved your stay? Book direct next time" + code + button) and `#bdFoot` small in the footer, only when public_content has
   `bookDirect` (`BOOKD`, `BD_L` 7 languages); new tab, rel noopener. Render checks in render-smoke.js.
 
+- **Concierge answers "book direct next time" (2026-12-22, during-stay-parity part 1):** `hotels/sample.html` ask() answers a
+  book-direct question (`BOOKD_KW` / `isBookDirectQ`, verbatim from apartments/u.html) on the page — lead + code + the hotel's own
+  link (`bookDirectReply`) — only when public_content has `bookDirect`; never sent to the search. Parity table + next gaps: shou-backend
+  `docs/during-stay-parity.md`. Render check "hotel guest page: concierge answers "book direct next time"…".
+
 ### Hotel "Thank the team" (2026-12-17, hotel-thank-team)
 - `hotels/sample.html`: a "Thank the team" card (`#thxCard`, 💐) + form (`#thxModal`: team chips, optional first name, ≤ 280
   characters) shown only when public_content has `thanks` (the hotel switched it on); also a link in the after-stay feedback form
