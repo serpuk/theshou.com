@@ -370,6 +370,59 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (Object.keys(sent).some(k => /email|name|card/i.test(k))) throw new Error('guest data sent');
     return 'reception · Ana · 5.00 + 0.10 = 5.10';
   }, { mobile: false, apiStub: b => b.action === 'tip_pay' ? { ok: true, id: '00000000-0000-0000-0000-000000000000', checkoutUrl: 'https://nightly.invalid/checkout' } : null });
+  // "Other" never below the smallest preset (2026-12-22): the hint names the minimum in the hotel's currency, a lower amount is
+  // explained and never sent (min 100 from an older server still shows 2.00 = the smallest preset).
+  await page(browser, 'hotel guest page: tip "Other" below the minimum (stubbed)', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { THX = { teams: [{ key: 'reception' }],
+      online: { currency: 'GBP', presets: [200, 500, 1000], min: 100, max: 20000, feePct: 2, feePayer: 'guest' } }; renderThxCard(); });
+    await pg.click('#thxCard');
+    const hint = await pg.textContent('#tpMin');
+    if (!/Minimum £2\.00/.test(hint)) throw new Error('no minimum hint: ' + hint);
+    await pg.fill('#tpOther', '1.5');
+    if (!/at least £2\.00/.test(await pg.textContent('#tpMin')) || !(await pg.$eval('#tpMin', e => e.classList.contains('err')))) throw new Error('below-minimum not explained');
+    if (!(await pg.$eval('#tpPay', e => e.disabled))) throw new Error('pay enabled below the minimum');
+    const from = posted.length;
+    await pg.$eval('#tpPay', e => e.click()); await pg.waitForTimeout(300);
+    if (posted.slice(from).some(b => b.action === 'tip_pay')) throw new Error('tip_pay sent below the minimum');
+    await pg.fill('#tpOther', '2');
+    if (await pg.$eval('#tpPay', e => e.disabled)) throw new Error('pay disabled at the minimum');
+    if (/at least/.test(await pg.textContent('#tpMin'))) throw new Error('error left at the minimum');
+    return 'Minimum £2.00 · 1.50 refused on the page · 2.00 ok';
+  }, { mobile: false });
+  // "Messages only with a tip" (2026-12-22, public_content thanks.tipOnly): no free "Send my thanks"; with online tips the
+  // message appears once an amount is chosen and travels with tip_pay; with tip links only, only "Leave a tip" shows.
+  await page(browser, 'hotel guest page: messages only with a tip (stubbed)', '/hotels/sample.html', async pg => {
+    // switch off = as before
+    await pg.evaluate(() => { THX = { teams: [{ key: 'team' }] }; renderThxCard(); });
+    await pg.click('#thxCard');
+    if (!(await pg.isVisible('#thxText')) || !(await pg.isVisible('#thxSend')) || await pg.$eval('#thxSend', e => e.disabled)) throw new Error('free thanks missing without the switch');
+    await pg.click('#thxClose');
+    // tip links only: no message, no send button, only "Leave a tip"
+    await pg.evaluate(() => { THX = { teams: [{ key: 'reception', tipUrl: 'https://tips.example.com/r' }], tipOnly: true, online: null }; renderThxCard(); });
+    await pg.click('#thxCard');
+    if (await pg.isVisible('#thxText') || await pg.isVisible('#thxSend')) throw new Error('free message offered with tip links only');
+    if (!(await pg.isVisible('#thxTip'))) throw new Error('"Leave a tip" missing');
+    await pg.click('#thxClose');
+    // online tips: the message appears once an amount is chosen and goes with tip_pay (the page then leaves for the checkout)
+    await pg.evaluate(() => { THX = { teams: [{ key: 'reception' }, { key: 'team' }], people: [{ name: 'Ana', team: 'reception' }], tipOnly: true,
+      online: { currency: 'EUR', presets: [200, 500, 1000], min: 200, max: 20000, feePct: 2, feePayer: 'guest' } }; renderThxCard(); });
+    await pg.click('#thxCard');
+    if (await pg.isVisible('#thxText') || await pg.isVisible('#thxName')) throw new Error('message shown before an amount');
+    if (!(await pg.isVisible('#thxSend')) || !(await pg.$eval('#thxSend', e => e.disabled)) || !/Choose an amount to leave a message/.test(await pg.textContent('#thxSend')))
+      throw new Error('send button not "Choose an amount to leave a message" (disabled)');
+    await pg.click('#thxTeams button >> nth=1');
+    if (await pg.isVisible('#thxText')) throw new Error('message shown before an amount (team picked)');
+    await pg.click('#tpAmts button >> nth=1');
+    if (!(await pg.isVisible('#thxText')) || !(await pg.isVisible('#thxName'))) throw new Error('message not shown after an amount');
+    if (await pg.isVisible('#thxSend')) throw new Error('free "Send my thanks" offered');
+    await pg.fill('#thxName', 'Bob'); await pg.fill('#thxText', 'Thanks for everything');
+    const from = posted.length;
+    await pg.click('#tpPay'); await pg.waitForTimeout(600);
+    const sent = posted.slice(from).find(b => b.action === 'tip_pay');
+    if (!sent || sent.amount !== 500 || sent.team !== 'team' || sent.message !== 'Thanks for everything' || sent.staffName !== 'Bob') throw new Error('tip_pay without the message: ' + JSON.stringify(sent));
+    if (posted.slice(from).some(b => b.action === 'guest_request' && b.kind === 'thanks')) throw new Error('a free thanks was sent');
+    return 'off: as before · links only: "Leave a tip" only · online: message after an amount, sent with the tip';
+  }, { mobile: false, apiStub: b => b.action === 'tip_pay' ? { ok: true, id: '00000000-0000-0000-0000-000000000000', checkoutUrl: 'https://nightly.invalid/checkout' } : null });
   // The after-stay email's "Thank the team" button links the guest page with ?thx=1: the form opens by itself.
   await page(browser, 'hotel guest page: ?thx=1 opens "Thank the team" (after-stay email)', '/hotels/sample.html?thx=1', async pg => {
     // boot() already ran handleThxParam with the page's own (thanks-less) sample data; replay it with Thank the team on.
@@ -409,6 +462,23 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!(await pg.$('#tpConnect'))) throw new Error('no Connect Mollie button');
     return 'connected · month · CSV · statement · connect';
   }, { mobile: false });
+  // "Messages only with a tip" (2026-12-22): the switch is usable only with a tip link / online tips, and is saved (stubbed).
+  await page(browser, 'hotel dashboard: "Messages only with a tip" switch saves (stubbed)', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });
+    if (!(await pg.$eval('#thTipOnly', e => e.disabled))) throw new Error('switch usable without any way to tip');
+    if (!/Needs a tip link/.test(await pg.textContent('#thTipOnlyNote'))) throw new Error('no note when disabled');
+    await pg.$eval('[data-thu="reception"]', e => { e.value = 'https://tips.example.com/r'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    if (await pg.$eval('#thTipOnly', e => e.disabled)) throw new Error('switch still disabled with a tip link');
+    if (!/only see “Leave a tip”/.test(await pg.textContent('#thTipOnlyNote'))) throw new Error('tip-link note missing');
+    await pg.$eval('#thTipOnly', e => { e.checked = true; });
+    const from = posted.length;
+    await pg.evaluate(() => saveThanks().catch(() => {})); await pg.waitForTimeout(400);
+    const sent = posted.slice(from).find(b => b.action === 'save_thanks');
+    if (!sent || !sent.thanks || sent.thanks.tipOnly !== true) throw new Error('tipOnly not saved: ' + JSON.stringify(sent));
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });
+    if (await pg.evaluate(() => 'tipOnly' in collectThanks())) throw new Error('tipOnly saved while off');
+    return 'disabled without tips · enabled with a link · saved';
+  }, { mobile: false, apiStub: b => b.action === 'save_thanks' ? { ok: true, thanks: b.thanks } : null });
   // "Plan my stay" (hotel-stay-planner, 2026-12-18): ONE planner (/assets/stay-planner.js + .css) on the apartments guide
   // AND the hotel guest page. The AI day summary is a POST (stubbed here, like every write): never a Gemini call.
   await page(browser, 'hotel guest page: "Plan my stay" planner (shared script)', '/hotels/sample.html', async pg => {
