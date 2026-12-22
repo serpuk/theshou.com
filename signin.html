@@ -478,8 +478,8 @@
     var b=$('bfSetup'); b.disabled=true;
     api({action:'billing_setup'}).then(function(r){
       b.disabled=false;
-      if(r.ok&&r.j&&/^https:\/\/([a-z0-9-]+\.)*mollie\.com\//.test(r.j.checkoutUrl||'')){ location.href=r.j.checkoutUrl; return; }
-      billMsg((r.j&&r.j.error)||'The payment setup could not start. Please try again.',true);
+      if(r.ok&&r.j&&/^https:\/\/[^\s"'<>]+$/.test(r.j.checkoutUrl||'')){ location.href=r.j.checkoutUrl; return; }
+      billMsg((r.j&&r.j.error)||('The payment setup could not start'+(r.status?' (error '+r.status+')':'')+'. Please try again.'),true);
     });
   }
   function loadAccount(note){
