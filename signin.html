@@ -448,7 +448,7 @@
       +(j.exists&&a&&a.complete&&!a.paymentMethod?'<button class="btn ghost" type="button" id="bfSetup"'+(j.billingOn?'':' disabled title="Billing is not switched on yet"')+'>Set up payment</button>':'')
       +(a&&a.paymentMethod?'<span class="note">Payment method set up.</span>':'')+'</div></form>'
       +'<div id="billMsg" class="msg" role="status" hidden></div>'
-      +(j.exists&&a&&a.complete&&!a.paymentMethod?'<p class="note">Set up payment = a €1.00 check'+(cc==='BE'?' with Bancontact or a card':cc==='NL'?' with iDEAL or a card':' by card')+', refunded at once. Your free trial starts then; the first invoice comes when it ends.</p>':'')
+      +(j.exists&&a&&a.complete&&!a.paymentMethod?'<p class="note">Set up payment = a €1.00 check'+(cc==='BE'?' with Bancontact, KBC, Belfius or a card':cc==='NL'?' with iDEAL or a card':' by card')+', refunded at once. Your free trial starts then; the first invoice comes when it ends.</p>':'')
       +(!j.exists?'<p class="note">'+(d.company_name?'We filled this in from your earlier billing details: check it and save.':'Save your details, then set up payment.')+'</p>':'')
       +'<h3 style="margin-top:14px">Your invoice</h3>'+invoiceHtml(j.invoice||{lines:[]},places)+'</div>');
     $('account').innerHTML=h.join('');
