@@ -424,6 +424,17 @@
       +'<tr class="tot"><td colspan="2">Total '+esc(per)+'</td><td class="r">'+esc(money(inv.gross_cents))+'</td></tr></tbody></table>'
       +(inv.interval==='year'?'<p class="note">Yearly = 10 months for 12. A place resumed or added mid-year is charged for the rest of the year.</p>':'');
   }
+  // The invoices of the paid charges (shou-backend account-invoices.js, step 4): issued by Mollie (number + PDF), else sent by
+  // email. A PDF link is only ever one on Mollie's own https host.
+  function pdfOk(u){ return typeof u==='string'&&/^https:\/\/([a-z0-9-]+\.)*mollie\.com\//i.test(u); }
+  function invoicesHtml(list){
+    if(!list.length) return '<p class="note" data-invoices>No invoices yet.</p>';
+    return '<table data-invoices><thead><tr><th>Date</th><th>Invoice</th><th>Period</th><th class="r">Total</th></tr></thead><tbody>'+list.map(function(v){
+      var no=v.number?(pdfOk(v.pdf)?'<a href="'+esc(v.pdf)+'" target="_blank" rel="noopener">'+esc(v.number)+'</a>':esc(v.number)):(v.state==='by_email'?'Sent by email':'Being prepared');
+      var per=v.period?longDay(v.period.start)+' – '+longDay(v.period.end):'';
+      return '<tr><td>'+esc(v.date?longDay(v.date):'')+'</td><td>'+no+'</td><td>'+esc(per)+'</td><td class="r">'+esc(money(v.gross_cents))+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  }
   function renderAccount(j){
     var h=[], d=j.details||{}, a=j.account, places=j.places||[], hasApt=places.some(function(p){return p.kind==='apartment';});
     h.push('<div class="box"><h3>Sign-in</h3>'+dl([['Email',j.email||'']])+'<p class="note">You sign in with a one-time link sent to this address.</p></div>');
@@ -450,7 +461,8 @@
       +'<div id="billMsg" class="msg" role="status" hidden></div>'
       +(j.exists&&a&&a.complete&&!a.paymentMethod?'<p class="note">Set up payment = a €1.00 check'+(cc==='BE'?' with Bancontact, KBC, Belfius or a card':cc==='NL'?' with iDEAL or a card':' by card')+', refunded at once. Your free trial starts then; the first invoice comes when it ends.</p>':'')
       +(!j.exists?'<p class="note">'+(d.company_name?'We filled this in from your earlier billing details: check it and save.':'Save your details, then set up payment.')+'</p>':'')
-      +'<h3 style="margin-top:14px">Your invoice</h3>'+invoiceHtml(j.invoice||{lines:[]},places)+'</div>');
+      +'<h3 style="margin-top:14px">Your invoice</h3>'+invoiceHtml(j.invoice||{lines:[]},places)
+      +'<h3 style="margin-top:14px">Invoices</h3>'+invoicesHtml(j.invoices||[])+'</div>');
     $('account').innerHTML=h.join('');
     $('billForm').onsubmit=saveBilling;
     if($('bfSetup')) $('bfSetup').onclick=setupPayment;
