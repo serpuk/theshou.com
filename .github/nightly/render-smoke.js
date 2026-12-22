@@ -1051,20 +1051,113 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click('#empty [data-add-open]');
     if (!(await pg.isVisible('#addPanel'))) throw new Error('panel not opened from the empty state');
   }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'new@example.com', admin: false, places: [], attention: [] } : null });
-  await page(browser, 'sign-in: Account tab — billing per product, invoices, "couldn\'t load" (stubbed)', '/signin.html', async pg => {
+  // ONE billing account for every place (shou-backend billing-flow.js, 2026-12-21; owner: "a new billing account for all
+  // places"): the Account tab = the sign-in + one "Billing — all your places" card (form, Set up payment, invoice preview).
+  const BILL_ACCT = { ok: true, email: 'owner@example.com', exists: true, billingOn: true,
+    details: { company_name: 'Paying BV', address: 'Main street 1', postal_code: '8000', city: 'Brugge', country: 'BE', vat_number: 'BE0123456789', invoice_email: null, interval: 'month', apt_plan: 'advanced' },
+    account: { status: 'none', paymentMethod: false, subscription: false, complete: true, trialEnds: null, nextInvoice: null },
+    invoice: { interval: 'month', months: 1, net_cents: 7800, vat: { rate: 21, code: 'be', mention: null }, vat_cents: 1638, gross_cents: 9438, quote: [], billable: true,
+      lines: [{ kind: 'hotel', place_id: '22', name: 'Paying Hotel', detail: 'Up to 20 rooms', monthly_cents: 4900, cents: 4900 },
+        { kind: 'apartment', place_id: 'a1', name: 'Canal Loft', detail: 'Advanced · apartment 1', monthly_cents: 2900, cents: 2900 }] },
+    places: [{ kind: 'hotel', id: '22', name: 'Paying Hotel', onAccount: true, paused: false }, { kind: 'apartment', id: 'a1', name: 'Canal Loft', onAccount: true, paused: false },
+      { kind: 'hotel', id: '21', name: 'Quiet Hotel', onAccount: true, state: 'paused', paused: true, billedUntil: '2027-01-15' },
+      { kind: 'hotel', id: '31', name: 'New Draft Hotel', onAccount: false, state: 'draft', paused: false }] };
+  const billStub = b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_account' ? BILL_ACCT
+    : b.action === 'billing_save' ? { ok: true } : b.action === 'billing_setup' ? { _status: 503, error: 'stub: billing is not switched on' } : null;
+  await page(browser, 'sign-in: Account tab — ONE billing card for every place, form + Set up payment + invoice (stubbed)', '/signin.html', async pg => {
     await signedIn(pg);
-    if (posted.some(b => b.action === 'account')) throw new Error('account read before its tab was opened');
+    if (posted.some(b => b.action === 'billing_account')) throw new Error('billing read before its tab was opened');
     await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
     if (!(await pg.isVisible('#account')) || await pg.isVisible('#mine')) throw new Error('account tab not shown');
+    if (posted.some(b => b.action === 'account')) throw new Error('the old per-product billing is still read');
     const t = await pg.textContent('#account');
     if (!/owner@example\.com/.test(t)) throw new Error('sign-in email missing');
-    if (!/Up to 20 rooms · Monthly/.test(t) || !/Next invoice\s*15 January 2027/.test(t)) throw new Error('plan / next invoice missing');
-    if (!/BE0123456789/.test(t) || !/Paying BV/.test(t)) throw new Error('company / VAT missing');
-    if (!(await pg.$('#account a[href="https://theshou.com/hotels/invoice?id=5#s=x"]'))) throw new Error('invoice link missing');
-    if (!/Couldn't load the invoices/.test(t)) throw new Error('a failed part is not "couldn\'t load"');
-    if (!/Cancelled · closes on 15 January 2027/.test(t)) throw new Error('apartment closing status missing');
-    if (!(await pg.$('#account [data-open="hotel"][data-id="22"]')) || !(await pg.$('#account [data-new-apt]'))) throw new Error('edit links missing');
-  }, { apiStub: actStub });
+    const boxes = await pg.$$eval('#account .box h3', hs => hs.map(h => h.textContent.trim()));
+    if (boxes.join('|') !== 'Sign-in|Billing — all your places|Your invoice') throw new Error('cards: ' + boxes.join('|'));
+    if (/read-only|Edit billing in|one subscription for all your apartments/i.test(t) || await pg.$('#account [data-bill]')) throw new Error('old per-product billing shown');
+    if ((await pg.inputValue('#bfCompany')) !== 'Paying BV' || (await pg.inputValue('#bfVat')) !== 'BE0123456789' || (await pg.inputValue('#bfCountry')) !== 'BE') throw new Error('form not filled');
+    const inv = await pg.textContent('#account table[data-invoice]');
+    if (!/Paying Hotel/.test(inv) || !/Canal Loft/.test(inv) || !/€94\.38/.test(inv) || !/Total per month/.test(inv)) throw new Error('invoice preview: ' + inv.replace(/\s+/g, ' ').slice(0, 160));
+    if (!/Quiet Hotel\s*Paused · billed until 15 January 2027/.test(inv)) throw new Error('paused place not on the preview');
+    if (!/New Draft Hotel\s*Draft — not billed/.test(inv)) throw new Error('draft not listed as "not billed"');
+    if (!/refunded at once/.test(t)) throw new Error('the €1 check is not explained');
+    await pg.fill('#bfCity', 'Bruges'); await pg.click('#account input[name="bfIv"][value="year"]'); await pg.click('#bfSave'); await pg.waitForTimeout(700);
+    const sv = posted.filter(b => b.action === 'billing_save').pop();
+    if (!sv || sv.city !== 'Bruges' || sv.interval !== 'year' || sv.company_name !== 'Paying BV' || sv.apt_plan !== 'advanced') throw new Error('save not sent right: ' + JSON.stringify(sv));
+    if (!/Billing details saved/.test(await pg.textContent('#billMsg'))) throw new Error('no "saved" message');
+    await pg.click('#bfSetup'); await pg.waitForTimeout(600);
+    if (!posted.some(b => b.action === 'billing_setup')) throw new Error('set up payment not sent');
+    if (!/billing is not switched on/.test(await pg.textContent('#billMsg'))) throw new Error('setup refusal not shown');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 400) throw new Error('overflow at phone width ' + sw);
+  }, { apiStub: billStub });
+  await page(browser, 'sign-in: Account tab — first visit pre-filled, Set up payment only after saving (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
+    if ((await pg.inputValue('#bfCompany')) !== 'Old Apartments BV') throw new Error('no prefill from the earlier details');
+    if (await pg.$('#bfSetup')) throw new Error('Set up payment before the details are saved');
+    if (!/from your earlier billing details/.test(await pg.textContent('#account'))) throw new Error('prefill not explained');
+  }, { apiStub: b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_account'
+    ? { ...BILL_ACCT, exists: false, account: null, details: { ...BILL_ACCT.details, company_name: 'Old Apartments BV' } } : null });
+  await page(browser, 'sign-in: Account tab — "Switches to yearly on …" + keep monthly (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
+    if (!/Switches to yearly on 15 January 2027/.test(await pg.textContent('#bfSwitch'))) throw new Error('no "Switches to yearly on"');
+    if (!(await pg.isChecked('#account input[name="bfIv"][value="year"]'))) throw new Error('the pending interval is not the chosen one');
+    await pg.click('#bfSwitchCancel'); await pg.waitForTimeout(600);
+    if (!posted.some(b => b.action === 'billing_switch_cancel')) throw new Error('keep monthly not sent');
+  }, { apiStub: b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_switch_cancel' ? { ok: true }
+    : b.action === 'billing_account' ? { ...BILL_ACCT, account: { ...BILL_ACCT.account, status: 'active', paymentMethod: true, subscription: true, interval: 'month', nextInterval: 'year', switchOn: '2027-01-15' } } : null });
+  // Draft · Live · Paused per place (step 3): the server says what pausing / resuming means (dry), the box says it, then it is sent.
+  const LP_PLACES = { ok: true, email: 'owner@example.com', admin: false, attention: [],
+    places: [
+      { kind: 'hotel', id: 41, name: 'Yearly Hotel', city: 'Ghent', state: 'live', access: 'edit', billing: { pausable: true, paused: false, interval: 'year', status: 'active' } },
+      { kind: 'apartment', id: 'm1', name: 'Monthly Loft', city: 'Ghent', state: 'live', access: 'edit', billing: { pausable: true, paused: false, interval: 'month', status: 'active' } },
+      { kind: 'hotel', id: 42, name: 'Resting Hotel', city: 'Bruges', state: 'paused', access: 'edit', billing: { pausable: true, paused: true, billedUntil: '2027-06-01', interval: 'year', status: 'active' } },
+      { kind: 'hotel', id: 43, name: 'Co-run Hotel', city: 'Bruges', state: 'live', access: 'edit' },
+      { kind: 'hotel', id: 44, name: 'Fresh Hotel', city: 'Ghent', state: 'draft', access: 'edit', billing: { pausable: true, state: 'draft', paused: false } },
+      { kind: 'apartment', id: 'd1', name: 'Unset Loft', city: 'Ghent', state: 'draft', access: 'edit', billing: { pausable: true, state: 'draft', paused: false } }] };
+  const lpStub = b => b.action === 'places' ? LP_PLACES
+    : b.action === 'place_pause' ? (String(b.id) === '41' ? { ok: true, paused: true, billedUntil: '2027-06-01', interval: 'year', status: 'active', dry: !!b.dry }
+      : { ok: true, paused: true, billedUntil: '2027-01-15', interval: 'month', status: 'active', dry: !!b.dry })
+    : b.action === 'place_live' ? (String(b.id) === 'd1' ? { _status: 409, error: 'Set up payment in the Account tab first: a live place is billed (your free trial starts then).', need: 'billing' }
+      : { ok: true, live: true, interval: 'year', status: 'active', dry: !!b.dry, charge: { gross_cents: 6050, net_cents: 5000, vat_rate: 21, days: 162, until: '2027-06-01' } })
+    : b.action === 'billing_account' ? BILL_ACCT
+    : b.action === 'place_resume' ? { ok: true, live: true, interval: 'year', status: 'active', paidUntil: null, dry: !!b.dry, charge: { gross_cents: 12100, net_cents: 10000, vat_rate: 21, days: 162, until: '2027-06-01' } } : null;
+  await page(browser, 'sign-in: Draft · Live · Paused — Go live, yearly vs monthly "billed until", pro-rata (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (!(await pg.$(`${cardOf('hotel', 41)} [data-bill-act="pause"]`)) || !(await pg.$(`${cardOf('hotel', 42)} [data-bill-act="resume"]`))) throw new Error('Live / Paused switch missing');
+    if (await pg.$(`${cardOf('hotel', 43)} [data-bill-act]`)) throw new Error('a switch on a place another account pays for');
+    if (!/Paused/.test(await pg.textContent(`${cardOf('hotel', 42)} .state`)) || !/billed until 1 June 2027/.test(await pg.textContent(cardOf('hotel', 42)))) throw new Error('paused card wording');
+    await pg.click(`${cardOf('hotel', 41)} [data-bill-act="pause"]`); await pg.waitForTimeout(600);
+    const y = await pg.textContent('#cfText');
+    if (!/billed until 1 June 2027, the end of your paid year/.test(y) || !/Nothing is refunded/.test(y)) throw new Error('yearly pause wording: ' + y);
+    if (posted.some(b => b.action === 'place_pause' && !b.dry)) throw new Error('paused before confirming');
+    await pg.click('#cfGo'); await pg.waitForTimeout(600);
+    const p = posted.filter(b => b.action === 'place_pause' && !b.dry).pop();
+    if (!p || p.kind !== 'hotel' || String(p.id) !== '41') throw new Error('pause not sent right');
+    if (!/not available right now/.test(await pg.textContent('#appMsg'))) throw new Error('no "paused" message');
+    await pg.click(`${cardOf('apartment', 'm1')} [data-bill-act="pause"]`); await pg.waitForTimeout(600);
+    const m = await pg.textContent('#cfText');
+    if (!/billed until 15 January 2027 and leaves your invoice from the next month/.test(m)) throw new Error('monthly pause wording: ' + m);
+    await pg.click('#cfCancel');
+    await pg.click(`${cardOf('hotel', 42)} [data-bill-act="resume"]`); await pg.waitForTimeout(600);
+    const r = await pg.textContent('#cfText');
+    if (!/rest of your paid year \(162 days, until 1 June 2027\)/.test(r) || !/€121\.00 incl\. VAT once/.test(r)) throw new Error('resume wording: ' + r);
+    if (!/Pay and make live/.test(await pg.textContent('#cfGo'))) throw new Error('resume button wording');
+    await pg.click('#cfCancel');
+    // Draft → Go live (a hotel on the account; pro rata on a yearly account mid-year)
+    if (!/Draft/.test(await pg.textContent(`${cardOf('hotel', 44)} .state`))) throw new Error('no Draft pill');
+    await pg.click(`${cardOf('hotel', 44)} [data-bill-act="live"]`); await pg.waitForTimeout(600);
+    const g = await pg.textContent('#cfText');
+    if (!/Fresh Hotel goes live now/.test(g) || !/joins your invoice/.test(g) || !/€60\.50 incl\. VAT once/.test(g)) throw new Error('go live wording: ' + g);
+    if (posted.some(b => b.action === 'place_live' && !b.dry)) throw new Error('live before confirming');
+    await pg.click('#cfGo'); await pg.waitForTimeout(600);
+    const l = posted.filter(b => b.action === 'place_live' && !b.dry).pop();
+    if (!l || l.kind !== 'hotel' || String(l.id) !== '44') throw new Error('go live not sent right');
+    if (!/Fresh Hotel is live/.test(await pg.textContent('#appMsg'))) throw new Error('no "is live" message');
+    // No payment method yet → the server's answer + the Account tab
+    await pg.click(`${cardOf('apartment', 'd1')} [data-bill-act="live"]`); await pg.waitForTimeout(800);
+    if (!/Set up payment in the Account tab first/.test(await pg.textContent('#appMsg')) || !(await pg.isVisible('#account'))) throw new Error('need-billing not shown');
+  }, { apiStub: lpStub });
   await page(browser, 'hotels landing: every link stays on theshou.com', '/hotels.html', async pg => {
     const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));

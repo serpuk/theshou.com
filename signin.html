@@ -104,6 +104,16 @@
   .acct th{text-align:left;color:var(--dim);font-weight:600;border-bottom:1px solid var(--line);padding:4px 6px 4px 0}
   .acct td{padding:5px 6px 5px 0;border-bottom:1px dashed var(--line)}
   .acct .err{color:#c2185b;font-size:13px}
+  /* One billing account for every place (2026-12-21, shou-backend billing-flow.js): the form, the invoice preview, Live / Paused */
+  .bf{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:10px 0} .bf .w{grid-column:1/-1} @media (max-width:520px){.bf{grid-template-columns:1fr}}
+  .bf select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid rgba(60,48,30,.2);border-radius:12px;background:#fff}
+  .bf .iv{display:flex;gap:16px;flex-wrap:wrap;font-size:14px} .bf .iv label{font-weight:500;display:flex;gap:6px;align-items:center;margin:0}
+  .bf .iv input{width:auto}
+  .acct .btn.go{background:var(--night);color:#f6f2ea} .acct .btn.go:hover{background:#2a2633} .acct .btn.go[disabled]{opacity:.5;cursor:default}
+  .acct td.r,.acct th.r{text-align:right} .acct tr.tot td{border-bottom:0;font-weight:700;color:var(--ink)}
+  .acct .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pl .billed{font-size:13px;color:#b5651d}
+  .pl .acts .chip.live{color:var(--cyan)} .pl .acts .chip.off{color:#b5651d}
   /* "Add a new place" (2026-12-21, shou-backend api/_shared/place-add.js) */
   .addrow{display:flex;justify-content:flex-end;margin:-6px 0 14px}
   .addp{border:1px solid rgba(168,132,74,.35);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
@@ -169,7 +179,7 @@
           <button class="btn go" type="submit" id="aaGo">Create the apartment</button>
         </form>
         <p class="addno">No website yet? <button type="button" class="chip" data-add-kind="hotel">Hotel</button><button type="button" class="chip" data-add-kind="apartment">Apartment</button></p>
-        <div class="addend"><p class="note">A new place starts unpublished and is not billed until you start it in its dashboard.</p><button type="button" class="btn ghost" id="addCancel">Cancel</button></div>
+        <div class="addend"><p class="note">A new place starts as a draft: it is billed only once you make it live.</p><button type="button" class="btn ghost" id="addCancel">Cancel</button></div>
       </section>
       <section id="attn" class="attn" hidden>
         <h2>Needs attention</h2>
@@ -201,7 +211,6 @@
     </div>
 
     <div data-pane="account" hidden>
-      <p class="note">Your sign-in and billing, read-only. Change billing details, plans or payment methods in each place's own dashboard.</p>
       <div id="account" class="acct"><p class="note">Loading…</p></div>
     </div>
 
@@ -277,7 +286,7 @@
     var bill=p.trialEnds?('Free trial · ends '+day(p.trialEnds)):(STATUS[p.status]||null);
     var meta=[p.city,bill].filter(Boolean).join(' · ');
     // A sample already says so in its top row: no second "Sample" pill.
-    var state=STATE[p.state]&&!p.sample&&p.state!=='sample'?'<span class="state s-'+esc(p.state)+'">'+STATE[p.state]+'</span>':'';
+    var state=STATE[p.state]&&!p.sample&&p.state!=='sample'?'<span class="state s-'+esc(p.state)+'">'+(p.billing&&p.billing.paused?'Paused':STATE[p.state])+'</span>':'';
     var open=p.access==='edit'||p.access==='view'
       ?'<button class="btn ghost" type="button" data-open="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'">'+(p.access==='view'?'View dashboard':'Open dashboard')+'</button>':'';
     var links=[];
@@ -288,15 +297,22 @@
     var a=p.actions||null;
     return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'" data-place="'+esc(p.kind+':'+p.id)+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">'+(p.sampleKind==='sales'?'sales demo':'sample')+'</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
       +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div>'+state+'</div>'
-      +(meta?'<div class="m">'+esc(meta)+'</div>':'')+(a&&a.closesOn?'<div class="closes">Closes on '+esc(longDay(a.closesOn))+'</div>':'')+statsLine(p.stats)+aiLine(p)
+      +(meta?'<div class="m">'+esc(meta)+'</div>':'')+(p.billing&&p.billing.paused?'<div class="billed">Paused'+(p.billing.billedUntil?' · billed until '+esc(longDay(p.billing.billedUntil)):'')+'</div>':'')+(a&&a.closesOn?'<div class="closes">Closes on '+esc(longDay(a.closesOn))+'</div>':'')+statsLine(p.stats)+aiLine(p)
       +'<div class="row">'+open+'</div>'+(links.length?'<div class="lk">'+links.join('<span class="sep" aria-hidden="true">·</span>')+'</div>':'')
-      +(opt&&opt.sampleTools?sampleTools(p):(a?placeTools(p):''))+'</div>';
+      +(opt&&opt.sampleTools?sampleTools(p):(a||p.billing?placeTools(p):''))+'</div>';
   }
   function longDay(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?(+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]:'';}
   // Own places (shou-backend place-actions.js decides which): Duplicate · Close (at the end of the paid period) or
   // "Contact us to close" · Delete (typed name). Every one is re-checked by the server.
   function placeTools(p){
-    var a=p.actions, d='data-kind="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'"', out=[];
+    var a=p.actions||{}, d='data-kind="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'"', out=[];
+    // Draft · Live · Paused (one billing account for every place, the same for hotels and apartments): only on the places
+    // this account manages, once it has a billing account.
+    if(p.billing&&p.billing.pausable) out.push(p.billing.state==='draft'
+      ?'<button type="button" class="chip live" data-bill-act="live" '+d+'>Draft · Go live</button>'
+      :p.billing.paused
+      ?'<button type="button" class="chip off" data-bill-act="resume" '+d+' aria-pressed="false">Paused · Make live</button>'
+      :'<button type="button" class="chip live" data-bill-act="pause" '+d+' aria-pressed="true">Live · Pause</button>');
     if(a.duplicate==='product') out.push('<button type="button" class="chip" data-act="duplicate" '+d+'>Duplicate</button>');
     if(a.close==='cancel'&&!a.closesOn) out.push('<button type="button" class="chip" data-act="close" '+d+'>Close</button>');
     if(a.close==='contact') out.push('<a class="chip" href="mailto:hello@theshou.com?subject='+encodeURIComponent('Close '+(p.name||'my place')+' on Shou')+'" data-contact-close>Contact us to close</a>');
@@ -378,41 +394,100 @@
       $('demos').innerHTML=byCountry(j.demos||[],j.samplesOn)||'<p class="note">No sales demos yet.</p>'; }
     if(j.results){ $('results').innerHTML=j.results.map(card).join('')||'<p class="note">Nothing found.</p>'; }
   }
-  // ---- Account tab (read-only): sign-in email, then per product status, plan, next invoice, company / VAT, invoices ----
-  var IV={month:'Monthly',year:'Yearly'};
+  // ---- Account tab: the sign-in + ONE billing account for every place (shou-backend billing-flow.js; owner 2026-12-21:
+  // "a new billing account for all places"): the details form (pre-filled from earlier billing details before the first
+  // save), the payment method (the refunded €1.00 setup), the invoice preview with one line per place. ----
+  var IV={month:'Monthly',year:'Yearly'}, PER={month:'per month',year:'per year'};
   function money(c){return c==null?'':'€'+(c/100).toFixed(2);}
   function dl(rows){ rows=rows.filter(function(r){return r[1];}); return rows.length?'<dl>'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>':''; }
-  function companyRows(c){ if(!c) return [['Company / VAT','None given yet']];
-    return [['Company',c.name],['Address',c.address],['VAT number',c.vat||'None given'],['Invoice email',c.email],['Country',c.country?countryName(c.country):null]]; }
-  function invoicesHtml(list){
-    if(list&&list.error) return '<p class="err">Couldn\'t load the invoices. Please try again later.</p>';
-    if(!list||!list.length) return '<p class="note">No invoices yet.</p>';
-    return '<table><thead><tr><th>Date</th><th>Invoice</th><th>Amount</th><th></th></tr></thead><tbody>'+list.map(function(i){
-      return '<tr><td>'+esc(longDay(i.date))+'</td><td>'+esc(i.no||'Payment')+'</td><td>'+esc(money(i.gross_cents))+(i.status==='refunded'?' (refunded)':'')+'</td><td>'
-        +(i.url&&/^https:\/\/theshou\.com\//.test(i.url)?'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">View</a>':'')+'</td></tr>';}).join('')+'</tbody></table>';
+  var COUNTRIES=['BE','NL','FR','DE','LU','GB','AT','BG','HR','CY','CZ','DK','EE','FI','GR','HU','IE','IT','LV','LT','MT','PL','PT','RO','SK','SI','ES','SE'];
+  function field(id,label,val,attrs,wide){ return '<div'+(wide?' class="w"':'')+'><label for="'+id+'">'+esc(label)+'</label><input id="'+id+'" '+(attrs||'type="text"')+' value="'+esc(val||'')+'"></div>'; }
+  function billStatus(a){
+    if(!a) return 'Not set up yet';
+    if(a.status==='trialing') return 'Free trial'+(a.trialEnds?' · ends '+longDay(a.trialEnds):'');
+    if(a.status==='active') return 'Active'+(a.nextInvoice?' · next invoice '+longDay(a.nextInvoice):'');
+    if(a.status==='past_due') return 'Payment overdue';
+    if(a.status==='canceled') return 'Cancelled';
+    return a.paymentMethod?'Payment method set up':'Payment method not set up yet';
   }
-  function billingBox(b,title,editBtn){
-    var st=b.closesOn?'Cancelled · closes on '+longDay(b.closesOn):(STATUS[b.status]||(b.status==='none'?'Not started':b.status));
-    return '<div class="box" data-bill="'+esc(b.kind+':'+(b.id||'account'))+'"><h3>'+esc(title)+'</h3>'
-      +dl([['Status',st],['Plan',b.plan?(b.plan+(b.interval?' · '+(IV[b.interval]||b.interval):'')):null],['Next invoice',b.nextInvoice?longDay(b.nextInvoice):null],['Free trial ends',b.trialEnds?longDay(b.trialEnds):null]].concat(companyRows(b.company)))
-      +invoicesHtml(b.invoices)+'<div class="row" style="margin-top:10px">'+editBtn+'</div></div>';
+  function invoiceHtml(inv,places){
+    if(!places.length) return '<p class="note">No place yet. Add one in the Mine tab: it starts as a draft and is billed once it goes live.</p>';
+    var per=PER[inv.interval]||'per month', paused=places.filter(function(p){return p.paused;}), drafts=places.filter(function(p){return p.state==='draft';});
+    var rows=inv.lines.map(function(l){ return '<tr><td>'+esc(l.name||(l.kind==='hotel'?'Hotel':'Apartment'))+'</td><td>'+esc(l.kind==='hotel'?'Hotel · '+l.detail:l.detail)+'</td><td class="r">'+esc(money(l.cents))+'</td></tr>'; });
+    paused.forEach(function(p){ rows.push('<tr><td>'+esc(p.name||'')+'</td><td>Paused'+(p.billedUntil?' · billed until '+esc(longDay(p.billedUntil)):'')+'</td><td class="r">—</td></tr>'); });
+    drafts.forEach(function(p){ rows.push('<tr data-draft><td>'+esc(p.name||'')+'</td><td>Draft — not billed</td><td class="r">—</td></tr>'); });
+    (inv.quote||[]).forEach(function(){ rows.push('<tr><td colspan="3" class="note">A place on a quote: we set its price with you (hello@theshou.com).</td></tr>'); });
+    var vat=inv.vat&&inv.vat.rate===0?'VAT 0%'+(inv.vat.mention?' · '+inv.vat.mention:''):'VAT '+((inv.vat&&inv.vat.rate)||21)+'%';
+    return '<table data-invoice><thead><tr><th>Place</th><th>Plan</th><th class="r">'+esc(IV[inv.interval]||'Monthly')+'</th></tr></thead><tbody>'+rows.join('')
+      +'<tr><td colspan="2">Net</td><td class="r">'+esc(money(inv.net_cents))+'</td></tr>'
+      +'<tr><td colspan="2">'+esc(vat)+'</td><td class="r">'+esc(money(inv.vat_cents))+'</td></tr>'
+      +'<tr class="tot"><td colspan="2">Total '+esc(per)+'</td><td class="r">'+esc(money(inv.gross_cents))+'</td></tr></tbody></table>'
+      +(inv.interval==='year'?'<p class="note">Yearly = 10 months for 12. A place resumed or added mid-year is charged for the rest of the year.</p>':'');
   }
   function renderAccount(j){
-    var h=[];
+    var h=[], d=j.details||{}, a=j.account, places=j.places||[], hasApt=places.some(function(p){return p.kind==='apartment';});
     h.push('<div class="box"><h3>Sign-in</h3>'+dl([['Email',j.email||'']])+'<p class="note">You sign in with a one-time link sent to this address.</p></div>');
-    if(j.hotelsError) h.push('<div class="box"><h3>Hotels</h3><p class="err">Couldn\'t load your hotels\' billing. Please try again later.</p></div>');
-    (j.hotels||[]).forEach(function(b){ h.push(billingBox(b,'Hotel · '+(b.name||''),'<button type="button" class="btn ghost" data-open="hotel" data-id="'+esc(b.id)+'" data-name="'+esc(b.name)+'">Edit billing in the dashboard</button>')); });
-    if(j.apartmentsError) h.push('<div class="box"><h3>Apartments</h3><p class="err">Couldn\'t load your apartment billing. Please try again later.</p></div>');
-    if(j.apartments) h.push(billingBox(j.apartments,'Apartments (one subscription for all your apartments)','<button type="button" class="btn ghost" data-new-apt>Edit billing in the apartment dashboard</button>'));
-    if(!(j.hotels||[]).length&&!j.apartments&&!j.hotelsError&&!j.apartmentsError) h.push('<p class="note">No billing yet: your places are not on a paid plan.</p>');
+    var cc=String(d.country||'BE').toUpperCase(), list=COUNTRIES.indexOf(cc)<0?[cc].concat(COUNTRIES):COUNTRIES;
+    var ivSel=(a&&a.nextInterval)||d.interval;   // a pending switch shows as the chosen one
+    h.push('<div class="box" id="billBox"><h3>Billing — all your places</h3>'
+      +'<p class="note">One account and one invoice for every hotel and apartment you run on Shou, one line per place.</p>'
+      +dl([['Status',billStatus(a)]])
+      +'<form id="billForm" class="bf" novalidate>'
+      +field('bfCompany','Company or name on the invoice',d.company_name,'type="text" autocomplete="organization" maxlength="200"',true)
+      +field('bfAddress','Street and number',d.address,'type="text" autocomplete="street-address" maxlength="300"',true)
+      +field('bfPostal','Postal code',d.postal_code,'type="text" autocomplete="postal-code" maxlength="20"')
+      +field('bfCity','City',d.city,'type="text" autocomplete="address-level2" maxlength="80"')
+      +'<div><label for="bfCountry">Country</label><select id="bfCountry">'+list.map(function(c){return '<option value="'+c+'"'+(c===cc?' selected':'')+'>'+esc(countryName(c))+'</option>';}).join('')+'</select></div>'
+      +field('bfVat','VAT number'+(cc==='BE'?' (optional)':''),d.vat_number,'type="text" maxlength="20" spellcheck="false"')
+      +field('bfEmail','Invoice email (optional)',d.invoice_email,'type="email" autocomplete="email" maxlength="160"',true)
+      +'<div class="w"><span style="font-weight:600;font-size:14px">Billed</span><div class="iv"><label><input type="radio" name="bfIv" value="month"'+(ivSel!=='year'?' checked':'')+'> Monthly</label><label><input type="radio" name="bfIv" value="year"'+(ivSel==='year'?' checked':'')+'> Yearly (10 months for 12)</label></div>'
+      +(a&&a.nextInterval&&a.switchOn?'<p class="note" id="bfSwitch">Switches to '+(a.nextInterval==='year'?'yearly':'monthly')+' on '+esc(longDay(a.switchOn))+'. <button type="button" class="chip" id="bfSwitchCancel">Keep '+(a.interval==='year'?'yearly':'monthly')+'</button></p>'
+        :(a&&a.subscription?'<p class="note">A change takes effect at the end of the current billing cycle: no refund, nothing extra.</p>':''))+'</div>'
+      +(hasApt?'<div><label for="bfPlan">Apartment plan</label><select id="bfPlan"><option value="advanced"'+(d.apt_plan!=='basic'?' selected':'')+'>Advanced</option><option value="basic"'+(d.apt_plan==='basic'?' selected':'')+'>Basic</option></select></div>':'')
+      +'<div class="w row"><button class="btn go" type="submit" id="bfSave">Save billing details</button>'
+      +(j.exists&&a&&a.complete&&!a.paymentMethod?'<button class="btn ghost" type="button" id="bfSetup"'+(j.billingOn?'':' disabled title="Billing is not switched on yet"')+'>Set up payment</button>':'')
+      +(a&&a.paymentMethod?'<span class="note">Payment method set up.</span>':'')+'</div></form>'
+      +'<div id="billMsg" class="msg" role="status" hidden></div>'
+      +(j.exists&&a&&a.complete&&!a.paymentMethod?'<p class="note">Set up payment = a €1.00 check'+(cc==='BE'?' with Bancontact':' by card')+', refunded at once. Your free trial starts then; the first invoice comes when it ends.</p>':'')
+      +(!j.exists?'<p class="note">'+(d.company_name?'We filled this in from your earlier billing details: check it and save.':'Save your details, then set up payment.')+'</p>':'')
+      +'<h3 style="margin-top:14px">Your invoice</h3>'+invoiceHtml(j.invoice||{lines:[]},places)+'</div>');
     $('account').innerHTML=h.join('');
+    $('billForm').onsubmit=saveBilling;
+    if($('bfSetup')) $('bfSetup').onclick=setupPayment;
+    if($('bfSwitchCancel')) $('bfSwitchCancel').onclick=function(){ var b=this; b.disabled=true;
+      api({action:'billing_switch_cancel'}).then(function(r){ b.disabled=false;
+        if(!r.ok){ billMsg((r.j&&r.j.error)||'That did not work. Please try again.',true); return; }
+        loadAccount('The switch is cancelled.'); }); };
   }
-  function loadAccount(){
-    ACCT='loading'; $('account').innerHTML='<p class="note">Loading…</p>';
-    api({action:'account'}).then(function(r){
+  function billMsg(t,err){ var el=$('billMsg'); if(el) msg(el,t,err); }
+  function saveBilling(e){
+    e.preventDefault(); var iv=document.querySelector('input[name="bfIv"]:checked');
+    var body={action:'billing_save',company_name:$('bfCompany').value.trim(),address:$('bfAddress').value.trim(),postal_code:$('bfPostal').value.trim(),
+      city:$('bfCity').value.trim(),country:$('bfCountry').value,vat_number:$('bfVat').value.trim(),invoice_email:$('bfEmail').value.trim(),
+      interval:iv?iv.value:'month',apt_plan:$('bfPlan')?$('bfPlan').value:undefined};
+    if(!body.company_name||!body.address||!body.city){ billMsg('Please add the name on the invoice, the street and the city.',true); return; }
+    var b=$('bfSave'); b.disabled=true;
+    api(body).then(function(r){
+      b.disabled=false;
+      if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }
+      if(!r.ok){ billMsg((r.j&&r.j.error)||'That did not work. Please try again.',true); return; }
+      loadAccount(r.j&&r.j.switchOn?'Billing details saved. Switches to '+(r.j.nextInterval==='year'?'yearly':'monthly')+' on '+longDay(r.j.switchOn)+'.':'Billing details saved.');
+    });
+  }
+  function setupPayment(){
+    var b=$('bfSetup'); b.disabled=true;
+    api({action:'billing_setup'}).then(function(r){
+      b.disabled=false;
+      if(r.ok&&r.j&&/^https:\/\/([a-z0-9-]+\.)*mollie\.com\//.test(r.j.checkoutUrl||'')){ location.href=r.j.checkoutUrl; return; }
+      billMsg((r.j&&r.j.error)||'The payment setup could not start. Please try again.',true);
+    });
+  }
+  function loadAccount(note){
+    ACCT='loading'; if(!note) $('account').innerHTML='<p class="note">Loading…</p>';
+    api({action:'billing_account'}).then(function(r){
       if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }
       if(!r.ok){ ACCT=null; $('account').innerHTML='<p class="err">Couldn\'t load your account. Please try again.</p>'; return; }
-      ACCT=r.j; renderAccount(r.j);
+      ACCT=r.j; renderAccount(r.j); if(note) billMsg(note,false);
     });
   }
 
@@ -456,6 +531,43 @@
       text:kind==='hotel'?'A new hotel with the same look, services, extras, info and after-stay settings. It starts unpublished and is not billed until you start its free trial.'
         :'A new apartment with the same welcome book. It starts as a draft and is not billed until you publish it.',
       body:Object.assign({action:'place_duplicate'},base), done:function(j){return 'Copy created: '+((j&&j.name)||name+' (copy)')+'. It is not live yet.';}});
+  });
+
+  // ---- Live / Paused per place: ask the server what it means (dry), say it, then do it ----
+  function pauseText(j,name){
+    if(j.status==='trialing') return 'The guest page of '+name+' goes offline now. You are in your free trial: nothing is billed for it.';
+    if(j.billedUntil) return 'The guest page of '+name+' goes offline now. It stays billed until '+longDay(j.billedUntil)
+      +(j.interval==='year'?', the end of your paid year, and leaves your invoice at the yearly renewal.':' and leaves your invoice from the next month.')+' Nothing is refunded.';
+    return 'The guest page of '+name+' goes offline now. It is not billed while it is paused.';
+  }
+  function liveText(j,name){
+    var t=name+' goes live now: its guest page opens to guests and it joins your invoice. ';
+    if(j.charge) return t+'For the rest of your paid year ('+j.charge.days+' days, until '+longDay(j.charge.until)+') we charge '+money(j.charge.gross_cents)+(j.charge.vat_rate===0?'':' incl. VAT')+' once.';
+    if(j.status==='trialing') return t+'You are in your free trial: nothing to pay now.';
+    return t+(j.interval==='year'?'It is on your next yearly invoice.':'It is on your next monthly invoice.');
+  }
+  function resumeText(j,name){
+    var t=name+'\'s guest page goes live again now. ';
+    if(j.charge) return t+'For the rest of your paid year ('+j.charge.days+' days, until '+longDay(j.charge.until)+') we charge '+money(j.charge.gross_cents)+(j.charge.vat_rate===0?'':' incl. VAT')+' once.';
+    if(j.paidUntil) return t+'It is still paid until '+longDay(j.paidUntil)+': nothing to pay now.';
+    if(j.status==='trialing') return t+'You are in your free trial: nothing to pay now.';
+    return t+(j.interval==='year'?'It is on your next yearly invoice.':'It is on your next monthly invoice.');
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-bill-act]'); if(!b)return; e.preventDefault();
+    var act=b.getAttribute('data-bill-act'), base={action:'place_'+act,kind:b.getAttribute('data-kind'),id:b.getAttribute('data-id')}, name=b.getAttribute('data-name');
+    b.disabled=true;
+    api(Object.assign({dry:true},base)).then(function(r){
+      b.disabled=false;
+      if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }
+      if(!r.ok){ msg($('appMsg'),(r.j&&r.j.error)||'That did not work. Please try again.',true); if(r.j&&r.j.need==='billing') tab('account'); return; }
+      if(act==='live') ask({title:'Make '+name+' live?', go:r.j.charge?'Pay and go live':'Go live', text:liveText(r.j,name), body:base,
+        done:function(){return name+' is live: its guest page is open to guests.';}});
+      else if(act==='pause') ask({title:'Pause '+name+'?', go:'Pause now', text:pauseText(r.j,name), body:base,
+        done:function(){return name+' is paused: its guest page shows "not available right now".';}});
+      else ask({title:'Make '+name+' live?', go:r.j.charge?'Pay and make live':'Make live', text:resumeText(r.j,name), body:base,
+        done:function(){return name+' is live again.';}});
+    });
   });
 
   // ---- "Add a new place" (shou-backend api/account.js place_add): a link read once by the server, or "No website yet?" ----
@@ -582,6 +694,7 @@
       else msg($('authMsg'),(r.j&&r.j.error)||'That sign-in link is no longer valid. Please ask for a new one.',true);
     });
   } else if(token){ load(); }
+  if(location.hash==='#account'&&token) tab('account');
 })();
 </script>
 <!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
