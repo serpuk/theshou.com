@@ -1061,7 +1061,10 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         { kind: 'apartment', place_id: 'a1', name: 'Canal Loft', detail: 'Advanced · apartment 1', monthly_cents: 2900, cents: 2900 }] },
     places: [{ kind: 'hotel', id: '22', name: 'Paying Hotel', onAccount: true, paused: false }, { kind: 'apartment', id: 'a1', name: 'Canal Loft', onAccount: true, paused: false },
       { kind: 'hotel', id: '21', name: 'Quiet Hotel', onAccount: true, state: 'paused', paused: true, billedUntil: '2027-01-15' },
-      { kind: 'hotel', id: '31', name: 'New Draft Hotel', onAccount: false, state: 'draft', paused: false }] };
+      { kind: 'hotel', id: '31', name: 'New Draft Hotel', onAccount: false, state: 'draft', paused: false }],
+    invoices: [{ date: '2026-12-21', number: 'INV-2026-0001', kind: 'subscription', period: { start: '2026-12-21', end: '2027-01-21' }, gross_cents: 9438, vat_rate: 21, pdf: 'https://www.mollie.com/invoices/nightly.pdf', state: 'issued' },
+      { date: '2026-11-21', number: 'INV-2026-0000', kind: 'subscription', period: { start: '2026-11-21', end: '2026-12-21' }, gross_cents: 9438, vat_rate: 21, pdf: 'https://evil.invalid/x.pdf', state: 'issued' },
+      { date: '2026-10-21', number: null, kind: 'subscription', period: { start: '2026-10-21', end: '2026-11-21' }, gross_cents: 9438, vat_rate: 21, pdf: null, state: 'by_email' }] };
   const billStub = b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_account' ? BILL_ACCT
     : b.action === 'billing_save' ? { ok: true } : b.action === 'billing_setup' ? { _status: 503, error: 'stub: billing is not switched on' } : null;
   await page(browser, 'sign-in: Account tab — ONE billing card for every place, form + Set up payment + invoice (stubbed)', '/signin.html', async pg => {
@@ -1073,7 +1076,12 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const t = await pg.textContent('#account');
     if (!/owner@example\.com/.test(t)) throw new Error('sign-in email missing');
     const boxes = await pg.$$eval('#account .box h3', hs => hs.map(h => h.textContent.trim()));
-    if (boxes.join('|') !== 'Sign-in|Billing — all your places|Your invoice') throw new Error('cards: ' + boxes.join('|'));
+    if (boxes.join('|') !== 'Sign-in|Billing — all your places|Your invoice|Invoices') throw new Error('cards: ' + boxes.join('|'));
+    // Step 4 (shou-backend account-invoices.js): the paid charges' invoices — a number links Mollie's PDF, never another host.
+    const invs = await pg.textContent('#account table[data-invoices]');
+    if (!/INV-2026-0001/.test(invs) || !/€94\.38/.test(invs) || !/Sent by email/.test(invs)) throw new Error('invoices list: ' + invs.replace(/\s+/g, ' ').slice(0, 160));
+    if ((await pg.getAttribute('#account table[data-invoices] a', 'href')) !== 'https://www.mollie.com/invoices/nightly.pdf') throw new Error('invoice PDF link');
+    if (await pg.$('#account table[data-invoices] a[href*="evil"]')) throw new Error('a non-Mollie PDF link is shown');
     if (/read-only|Edit billing in|one subscription for all your apartments/i.test(t) || await pg.$('#account [data-bill]')) throw new Error('old per-product billing shown');
     if ((await pg.inputValue('#bfCompany')) !== 'Paying BV' || (await pg.inputValue('#bfVat')) !== 'BE0123456789' || (await pg.inputValue('#bfCountry')) !== 'BE') throw new Error('form not filled');
     const inv = await pg.textContent('#account table[data-invoice]');
@@ -1096,8 +1104,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if ((await pg.inputValue('#bfCompany')) !== 'Old Apartments BV') throw new Error('no prefill from the earlier details');
     if (await pg.$('#bfSetup')) throw new Error('Set up payment before the details are saved');
     if (!/from your earlier billing details/.test(await pg.textContent('#account'))) throw new Error('prefill not explained');
+    if (!/No invoices yet\./.test(await pg.textContent('#account [data-invoices]'))) throw new Error('no "No invoices yet."');
   }, { apiStub: b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_account'
-    ? { ...BILL_ACCT, exists: false, account: null, details: { ...BILL_ACCT.details, company_name: 'Old Apartments BV' } } : null });
+    ? { ...BILL_ACCT, exists: false, account: null, invoices: [], details: { ...BILL_ACCT.details, company_name: 'Old Apartments BV' } } : null });
   await page(browser, 'sign-in: Account tab — "Switches to yearly on …" + keep monthly (stubbed)', '/signin.html', async pg => {
     await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
     if (!/Switches to yearly on 15 January 2027/.test(await pg.textContent('#bfSwitch'))) throw new Error('no "Switches to yearly on"');
