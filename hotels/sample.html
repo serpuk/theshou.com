@@ -387,6 +387,8 @@
   .tp-amts button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .tp-amts input{font:inherit;font-size:14px;width:96px;padding:8px 10px;border-radius:999px;border:1px solid var(--line)}
   .tp-sum{font-size:13px;color:var(--soft);margin:0 0 8px}
+  .tp-min{font-size:12px;color:var(--dim);margin:-2px 0 8px}
+  .tp-min.err{color:#e11d48;font-weight:600}
   .tp-note{font-size:12px;color:var(--dim);margin:6px 0 0;text-align:center}
   .tp-done{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);
     font-size:14px;font-weight:600;padding:12px 18px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
@@ -696,6 +698,7 @@
     <div class="tp-box" id="tpBox" hidden>
       <p class="tp-h" id="tpH"></p>
       <div class="tp-amts" id="tpAmts"></div>
+      <p class="tp-min" id="tpMin"></p>
       <p class="tp-sum" id="tpSum"></p>
       <button type="button" class="svsend" id="tpPay"></button>
       <p class="tp-note" id="tpNote"></p>
@@ -2351,13 +2354,13 @@ uk:{t:'Подякувати команді',s:'Скажіть, хто зроби
 // Tips through the hotel's OWN provider (2026-12-18): shown only where the hotel set a tip link; the link opens the
 // provider's page — Shou never takes a payment or sees an amount. 7 languages.
 const THX_TIP={
-en:{tip:'Leave a tip',tt:'Thank & tip the team',via:'Tips are handled by {host}, the hotel’s tipping service.',ppl:'Or choose a person',pay:'Pay {total}',pick:'Choose an amount',other:'Other',sum:'Tip {tip} + service fee {fee} = {total}',note:'Paid securely through Mollie to the hotel. The whole tip goes to the team.',paying:'Opening the payment…',tpFail:'The payment could not be started. Please try again.',paid:'Thank you — your tip of {tip} was paid.',pend:'Thank you — your tip is being confirmed.'},
-fr:{tip:'Laisser un pourboire',tt:'Remercier ou laisser un pourboire',via:'Pourboire via {host}, le service de l’hôtel.',ppl:'Ou choisissez une personne',pay:'Payer {total}',pick:'Choisissez un montant',other:'Autre',sum:'Pourboire {tip} + frais de service {fee} = {total}',note:'Paiement sécurisé via Mollie, à l’hôtel. Tout le pourboire va à l’équipe.',paying:'Ouverture du paiement…',tpFail:'Le paiement n’a pas pu démarrer. Réessayez.',paid:'Merci — votre pourboire de {tip} a été payé.',pend:'Merci — votre pourboire est en cours de confirmation.'},
-nl:{tip:'Fooi geven',tt:'Bedank het team of geef een fooi',via:'Fooi via {host}, de fooiendienst van het hotel.',ppl:'Of kies een persoon',pay:'Betaal {total}',pick:'Kies een bedrag',other:'Ander',sum:'Fooi {tip} + servicekosten {fee} = {total}',note:'Veilig betaald via Mollie aan het hotel. De hele fooi gaat naar het team.',paying:'Betaling openen…',tpFail:'De betaling kon niet starten. Probeer opnieuw.',paid:'Dank je — je fooi van {tip} is betaald.',pend:'Dank je — je fooi wordt bevestigd.'},
-de:{tip:'Trinkgeld geben',tt:'Danken oder Trinkgeld geben',via:'Trinkgeld über {host}, den Trinkgeld-Dienst des Hotels.',ppl:'Oder wählen Sie eine Person',pay:'{total} bezahlen',pick:'Betrag wählen',other:'Anderer',sum:'Trinkgeld {tip} + Servicegebühr {fee} = {total}',note:'Sicher über Mollie an das Hotel bezahlt. Das ganze Trinkgeld geht an das Team.',paying:'Zahlung wird geöffnet…',tpFail:'Die Zahlung konnte nicht starten. Bitte erneut versuchen.',paid:'Danke — Ihr Trinkgeld von {tip} wurde bezahlt.',pend:'Danke — Ihr Trinkgeld wird bestätigt.'},
-es:{tip:'Dejar propina',tt:'Dar las gracias o una propina',via:'Propina a través de {host}, el servicio del hotel.',ppl:'O elige a una persona',pay:'Pagar {total}',pick:'Elige un importe',other:'Otro',sum:'Propina {tip} + tarifa de servicio {fee} = {total}',note:'Pago seguro con Mollie al hotel. Toda la propina va al equipo.',paying:'Abriendo el pago…',tpFail:'No se pudo iniciar el pago. Inténtalo de nuevo.',paid:'Gracias: tu propina de {tip} se ha pagado.',pend:'Gracias: tu propina se está confirmando.'},
-it:{tip:'Lascia una mancia',tt:'Ringrazia o lascia una mancia',via:'Mancia tramite {host}, il servizio dell’hotel.',ppl:'Oppure scegli una persona',pay:'Paga {total}',pick:'Scegli un importo',other:'Altro',sum:'Mancia {tip} + commissione di servizio {fee} = {total}',note:'Pagato in sicurezza con Mollie all’hotel. Tutta la mancia va al team.',paying:'Apertura del pagamento…',tpFail:'Impossibile avviare il pagamento. Riprova.',paid:'Grazie: la tua mancia di {tip} è stata pagata.',pend:'Grazie: la tua mancia è in conferma.'},
-uk:{tip:'Залишити чайові',tt:'Подякувати або залишити чайові',via:'Чайові через {host} — сервіс чайових готелю.',ppl:'Або оберіть людину',pay:'Сплатити {total}',pick:'Оберіть суму',other:'Інша',sum:'Чайові {tip} + сервісний збір {fee} = {total}',note:'Безпечна оплата через Mollie готелю. Усі чайові отримує команда.',paying:'Відкриваємо оплату…',tpFail:'Не вдалося почати оплату. Спробуйте ще раз.',paid:'Дякуємо — ваші чайові {tip} сплачено.',pend:'Дякуємо — ваші чайові підтверджуються.'}};
+en:{tip:'Leave a tip',tt:'Thank & tip the team',via:'Tips are handled by {host}, the hotel’s tipping service.',ppl:'Or choose a person',pay:'Pay {total}',pick:'Choose an amount',other:'Other',sum:'Tip {tip} + service fee {fee} = {total}',note:'Paid securely through Mollie to the hotel. The whole tip goes to the team.',paying:'Opening the payment…',tpFail:'The payment could not be started. Please try again.',paid:'Thank you — your tip of {tip} was paid.',pend:'Thank you — your tip is being confirmed.',min:'Minimum {min}',minErr:'A tip is at least {min}.',msgTip:'Choose an amount to leave a message'},
+fr:{tip:'Laisser un pourboire',tt:'Remercier ou laisser un pourboire',via:'Pourboire via {host}, le service de l’hôtel.',ppl:'Ou choisissez une personne',pay:'Payer {total}',pick:'Choisissez un montant',other:'Autre',sum:'Pourboire {tip} + frais de service {fee} = {total}',note:'Paiement sécurisé via Mollie, à l’hôtel. Tout le pourboire va à l’équipe.',paying:'Ouverture du paiement…',tpFail:'Le paiement n’a pas pu démarrer. Réessayez.',paid:'Merci — votre pourboire de {tip} a été payé.',pend:'Merci — votre pourboire est en cours de confirmation.',min:'Minimum {min}',minErr:'Un pourboire est d’au moins {min}.',msgTip:'Choisissez un montant pour laisser un message'},
+nl:{tip:'Fooi geven',tt:'Bedank het team of geef een fooi',via:'Fooi via {host}, de fooiendienst van het hotel.',ppl:'Of kies een persoon',pay:'Betaal {total}',pick:'Kies een bedrag',other:'Ander',sum:'Fooi {tip} + servicekosten {fee} = {total}',note:'Veilig betaald via Mollie aan het hotel. De hele fooi gaat naar het team.',paying:'Betaling openen…',tpFail:'De betaling kon niet starten. Probeer opnieuw.',paid:'Dank je — je fooi van {tip} is betaald.',pend:'Dank je — je fooi wordt bevestigd.',min:'Minimum {min}',minErr:'Een fooi is minstens {min}.',msgTip:'Kies een bedrag om een bericht achter te laten'},
+de:{tip:'Trinkgeld geben',tt:'Danken oder Trinkgeld geben',via:'Trinkgeld über {host}, den Trinkgeld-Dienst des Hotels.',ppl:'Oder wählen Sie eine Person',pay:'{total} bezahlen',pick:'Betrag wählen',other:'Anderer',sum:'Trinkgeld {tip} + Servicegebühr {fee} = {total}',note:'Sicher über Mollie an das Hotel bezahlt. Das ganze Trinkgeld geht an das Team.',paying:'Zahlung wird geöffnet…',tpFail:'Die Zahlung konnte nicht starten. Bitte erneut versuchen.',paid:'Danke — Ihr Trinkgeld von {tip} wurde bezahlt.',pend:'Danke — Ihr Trinkgeld wird bestätigt.',min:'Mindestens {min}',minErr:'Ein Trinkgeld beträgt mindestens {min}.',msgTip:'Betrag wählen, um eine Nachricht zu hinterlassen'},
+es:{tip:'Dejar propina',tt:'Dar las gracias o una propina',via:'Propina a través de {host}, el servicio del hotel.',ppl:'O elige a una persona',pay:'Pagar {total}',pick:'Elige un importe',other:'Otro',sum:'Propina {tip} + tarifa de servicio {fee} = {total}',note:'Pago seguro con Mollie al hotel. Toda la propina va al equipo.',paying:'Abriendo el pago…',tpFail:'No se pudo iniciar el pago. Inténtalo de nuevo.',paid:'Gracias: tu propina de {tip} se ha pagado.',pend:'Gracias: tu propina se está confirmando.',min:'Mínimo {min}',minErr:'La propina mínima es {min}.',msgTip:'Elige un importe para dejar un mensaje'},
+it:{tip:'Lascia una mancia',tt:'Ringrazia o lascia una mancia',via:'Mancia tramite {host}, il servizio dell’hotel.',ppl:'Oppure scegli una persona',pay:'Paga {total}',pick:'Scegli un importo',other:'Altro',sum:'Mancia {tip} + commissione di servizio {fee} = {total}',note:'Pagato in sicurezza con Mollie all’hotel. Tutta la mancia va al team.',paying:'Apertura del pagamento…',tpFail:'Impossibile avviare il pagamento. Riprova.',paid:'Grazie: la tua mancia di {tip} è stata pagata.',pend:'Grazie: la tua mancia è in conferma.',min:'Minimo {min}',minErr:'La mancia minima è {min}.',msgTip:'Scegli un importo per lasciare un messaggio'},
+uk:{tip:'Залишити чайові',tt:'Подякувати або залишити чайові',via:'Чайові через {host} — сервіс чайових готелю.',ppl:'Або оберіть людину',pay:'Сплатити {total}',pick:'Оберіть суму',other:'Інша',sum:'Чайові {tip} + сервісний збір {fee} = {total}',note:'Безпечна оплата через Mollie готелю. Усі чайові отримує команда.',paying:'Відкриваємо оплату…',tpFail:'Не вдалося почати оплату. Спробуйте ще раз.',paid:'Дякуємо — ваші чайові {tip} сплачено.',pend:'Дякуємо — ваші чайові підтверджуються.',min:'Мінімум {min}',minErr:'Мінімальні чайові — {min}.',msgTip:'Оберіть суму, щоб залишити повідомлення'}};
 const thl=k=>(THX_L[lang]||THX_L.en)[k]||(THX_TIP[lang]||THX_TIP.en)[k];
 const thxAnyTip=()=>!!(THX&&(THX.teams.some(t=>t.tipUrl)||(THX.people||[]).some(p=>p.tipUrl)));
 function thxTipUrl(){
@@ -2402,16 +2405,35 @@ function tpRender(){
   const on=!!(THX&&THX.online&&_thxTeam); box.hidden=!on; if(!on)return;
   const o=THX.online; document.getElementById('tpH').textContent=thl('pick');
   const w=document.getElementById('tpAmts');
+  const mn=tpMin();
   w.innerHTML=o.presets.map(c=>'<button type="button" data-c="'+c+'"'+(c===_tpAmt?' class="on"':'')+'>'+esc(tpFmt(c))+'</button>').join('')
-    +'<input type="number" id="tpOther" inputmode="decimal" min="'+(o.min/100)+'" max="'+(o.max/100)+'" step="0.5" placeholder="'+esc(thl('other'))+'">';
+    +'<input type="number" id="tpOther" inputmode="decimal" min="'+(mn/100)+'" max="'+(o.max/100)+'" step="0.5" placeholder="'+esc(thl('other'))+'">';
   w.querySelectorAll('button').forEach(b=>{b.onclick=()=>{_tpAmt=+b.getAttribute('data-c');document.getElementById('tpOther').value='';tpRender();};});
-  const oi=document.getElementById('tpOther');
-  oi.oninput=()=>{const v=Math.round(parseFloat(String(oi.value).replace(',','.'))*100);_tpAmt=(v>=o.min&&v<=o.max)?v:null;
+  const oi=document.getElementById('tpOther'), hint=document.getElementById('tpMin');
+  hint.className='tp-min'; hint.textContent=thl('min').replace('{min}',tpFmt(mn));
+  // "Other" never below the smallest preset (2026-12-22): a lower amount is explained here, never sent.
+  oi.oninput=()=>{const v=Math.round(parseFloat(String(oi.value).replace(',','.'))*100);_tpAmt=(v>=mn&&v<=o.max)?v:null;
+    const low=isFinite(v)&&v>0&&v<mn; hint.className='tp-min'+(low?' err':'');
+    hint.textContent=(low?thl('minErr'):thl('min')).replace('{min}',tpFmt(mn));
     w.querySelectorAll('button').forEach(b=>b.classList.remove('on'));tpSum();};
   tpSum();
 }
+// The smallest tip = the smallest preset (the server refuses less: "A tip is at least 2.00").
+const tpMin=()=>{const o=THX.online,p=(o.presets||[]).filter(c=>c>0);return Math.max(Number(o.min)||0,p.length?Math.min.apply(null,p):0);};
+// "Messages only with a tip" (2026-12-22, public_content thanks.tipOnly): no free "Send my thanks". With online tips the first
+// name + message appear (inside the tip box, above Pay) once an amount is chosen and travel WITH the tip; with the hotel's own
+// tip links only a message can't travel with the payment, so only "Leave a tip" shows.
+function thxFields(){
+  const tipOnly=!!(THX&&THX.tipOnly), online=!!(THX&&THX.online), sb=document.getElementById('thxSend');
+  const show=!tipOnly||(online&&!!_thxTeam&&!!_tpAmt);
+  ['thxName','thxText','thxCnt'].forEach(id=>{document.getElementById(id).style.display=show?'':'none';});
+  if(!tipOnly)return;
+  if(online&&!(_thxTeam&&_tpAmt)){sb.style.display='';sb.disabled=true;sb.textContent=thl('msgTip');}
+  else sb.style.display='none';
+}
 function tpSum(){
   const sum=document.getElementById('tpSum'), pay=document.getElementById('tpPay');
+  thxFields();
   if(!_tpAmt){sum.textContent='';pay.textContent=thl('pick');pay.disabled=true;document.getElementById('tpNote').textContent=thl('note');return;}
   const q=tpQuote(_tpAmt);
   sum.textContent=thl('sum').replace('{tip}',tpFmt(q.tip)).replace('{fee}',tpFmt(q.fee)).replace('{total}',tpFmt(q.total));
@@ -2421,10 +2443,15 @@ function tpSum(){
 async function tpGo(){
   const mg=document.getElementById('tpMsg'), pay=document.getElementById('tpPay');
   if(!_thxTeam||!_tpAmt)return;
+  if(_tpAmt<tpMin()){mg.className='svmsg err';mg.textContent=thl('minErr').replace('{min}',tpFmt(tpMin()));return;}
   pay.disabled=true; mg.className='svmsg'; mg.textContent=thl('paying');
+  // "Messages only with a tip": the first name + message travel with the tip (sent only when written).
+  const extra={};
+  if(THX.tipOnly){const m=document.getElementById('thxText').value.trim().slice(0,280),n=document.getElementById('thxName').value.trim();
+    if(m)extra.message=m; if(n&&!_thxPerson)extra.staffName=n;}
   try{
     const r=await fetch(`${API}/hotel-portal`,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'tip_pay',slug:HSLUG,team:_thxTeam,person:_thxPerson||'',amount:_tpAmt,lang})});
+      body:JSON.stringify(Object.assign({action:'tip_pay',slug:HSLUG,team:_thxTeam,person:_thxPerson||'',amount:_tpAmt,lang},extra))});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.checkoutUrl&&/^https:\/\//.test(j.checkoutUrl)){location.href=j.checkoutUrl;return;}
     throw new Error(j.error||'');
@@ -2463,6 +2490,9 @@ function openThx(){
   thxUpdate();
   document.getElementById('thxName').placeholder=thl('name'); document.getElementById('thxText').placeholder=thl('msg');
   const sb=document.getElementById('thxSend'); sb.textContent=thl('send'); sb.disabled=false; sb.style.display='';
+  if(THX.tipOnly&&THX.online){const box=document.getElementById('tpBox'),pay=document.getElementById('tpPay');   // the message goes above "Pay"
+    ['thxName','thxText','thxCnt'].forEach(id=>box.insertBefore(document.getElementById(id),pay));}
+  thxFields();
   const mg=document.getElementById('thxMsg'); mg.textContent=''; mg.className='svmsg'; thxCount();
   const m=document.getElementById('thxModal'); m.classList.add('on'); m.setAttribute('aria-hidden','false');
 }
@@ -2470,6 +2500,7 @@ function closeThx(){const m=document.getElementById('thxModal');m.classList.remo
 async function sendThx(){
   const mg=document.getElementById('thxMsg'), sb=document.getElementById('thxSend');
   if(!_thxTeam){mg.className='svmsg err';mg.textContent=thl('need');return;}
+  if(THX.tipOnly)return;   // "Messages only with a tip": the message travels with the tip (tpGo)
   sb.disabled=true; mg.className='svmsg'; mg.textContent=thl('sending');
   try{
     const r=await fetch(`${API}/hotel-portal`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'guest_request',slug:HSLUG,kind:'thanks',team:_thxTeam,
@@ -2598,7 +2629,7 @@ async function loadPortal(){
     if(h.thanks&&Array.isArray(h.thanks.teams)){const tt=h.thanks.teams.filter(x=>x&&THX_TEAM[x.key]);
       const pp=Array.isArray(h.thanks.people)?h.thanks.people.filter(p=>p&&p.name&&THX_TEAM[p.team]):[];
       const on=h.thanks.online&&/^(EUR|GBP)$/.test(h.thanks.online.currency||'')?h.thanks.online:null;
-      THX=tt.length?{teams:tt,people:pp,online:on}:null;}
+      THX=tt.length?Object.assign({teams:tt,people:pp,online:on},h.thanks.tipOnly===true?{tipOnly:true}:{}):null;}
     if(Array.isArray(h.info))INFO=h.info.filter(x=>x&&x.key&&x.value);
     if(Array.isArray(h.rooms))ROOMS=h.rooms.filter(r=>r&&r.name);
     const la=Number(h.lat),ln=Number(h.lng);

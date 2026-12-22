@@ -492,6 +492,10 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <button type="button" class="btn btn-ghost btn-sm" id="thAddP">+ Add a person</button>
       <!-- Tips PAID on the guest page (hotel-tips, 2026-12-20): the hotel's own Mollie account; shown only where it's offered. -->
       <div class="tp-dash" id="tpDash" hidden></div>
+      <!-- "Messages only with a tip" (2026-12-22): content.thanks.tipOnly; usable only when guests can tip. -->
+      <div class="grp">Against spam</div>
+      <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="thTipOnly"> Messages only with a tip</label>
+      <p class="muted" id="thTipOnlyNote" style="font-size:12.5px;margin:4px 0 0"></p>
       <p class="th-tip" id="thTipLater">Shou’s own tipping — coming later · <a href="https://tipshou.com" target="_blank" rel="noopener">Join the Tip &amp; Shou list</a></p>
       <p class="muted" style="font-size:12.5px;margin:12px 0 0">Saved with the <b>Save</b> button at the top.</p>
     </div>
@@ -911,7 +915,21 @@ function renderThanksCard(){
       +'<label><input type="checkbox" data-thh="'+k[0]+'"'+(it.hidden?' checked':'')+d+'> Hide</label>'
       +'<input type="url" data-thu="'+k[0]+'" maxlength="300" placeholder="Tip link (optional), https://…" value="'+esc(it.tipUrl||'')+'"'+d+' ></div>';}).join('');
   thPeopleRender(Array.isArray(t.people)?t.people:[]);
+  $('thTipOnly').checked=t.tipOnly===true; thTipOnlyState();
+  if(!$('thxCard').getAttribute('data-to')){$('thxCard').setAttribute('data-to','1');   // follows the tip links / online switch as they change
+    $('thxCard').addEventListener('input',function(e){if(e.target&&e.target.id!=='thTipOnly')thTipOnlyState();});
+    $('thxCard').addEventListener('change',function(e){if(e.target&&e.target.id!=='thTipOnly')thTipOnlyState();});}
   var ad=$('thAddP'); if(ad){ad.disabled=!!DATA.ro; ad.onclick=function(){var l=thPeopleRead();if(l.length>=30)return;l.push({name:'',team:'reception'});thPeopleRender(l);};}
+}
+// "Messages only with a tip": only meaningful where guests can tip — a tip link (team / person) or tips paid on the page.
+function thTipOnlyState(){
+  var cb=$('thTipOnly'), note=$('thTipOnlyNote'); if(!cb||!note)return;
+  var links=Array.prototype.some.call(document.querySelectorAll('#thxCard [data-thu],#thxCard [data-pu]'),function(i){return /^https:\/\/\S+\.\S+/.test((i.value||'').trim());});
+  var o=$('tpOnline'), online=o?o.checked:!!((((DATA.hotel||{}).content||{}).thanks||{}).online&&_tp&&_tp.connection);
+  cb.disabled=!!DATA.ro||!(links||online);
+  note.textContent=!(links||online)?'Needs a tip link above or tips paid on your page. Until then guests can always send a free thank-you.'
+    :online?'Guests write their message (and a first name) when they tip; the free “Send my thanks” without a tip is switched off. The message reaches you once the tip is paid.'
+    :'Your tipping service takes the payment, so a message can’t travel with it: free messages are switched off and guests only see “Leave a tip”.';
 }
 function thPeopleRender(list){
   var d=DATA.ro?' disabled':'';
@@ -1092,7 +1110,7 @@ function renderTips(){
       +', already collected by Mollie.'+(st.testmode?' Test payments: no money moved.':'')+'</p>';
   }
   if(!DATA.ro)h+='<div style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="tpDisc">Disconnect Mollie</button></div>';
-  b.innerHTML=h;
+  b.innerHTML=h; thTipOnlyState();
   if($('tpMonth'))$('tpMonth').onchange=function(){loadTipList(this.value);};
   if($('tpCsv'))$('tpCsv').onclick=function(){var blob=new Blob([L.csv||''],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download='tips-'+(L.month||'month')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
@@ -1109,7 +1127,7 @@ function collectThanks(){
     if(l||hd||u)teams[k[0]]=Object.assign({},l?{label:l}:{},hd?{hidden:true}:{},u?{tipUrl:u}:{});});
   var people=thPeopleRead().filter(function(p){return p.name;}).map(function(p){return Object.assign({name:p.name,team:p.team},p.tipUrl?{tipUrl:p.tipUrl}:{},p.photo?{photo:p.photo,photoOk:!!p.photoOk}:{},p.hidden?{hidden:true}:{});});
   var o=$('tpOnline'); var keep=o?o.checked:!!((((DATA.hotel||{}).content||{}).thanks||{}).online);
-  return Object.assign({on:$('thOn').checked,teams:teams,people:people},keep?{online:true}:{});
+  return Object.assign({on:$('thOn').checked,teams:teams,people:people},keep?{online:true}:{},$('thTipOnly')&&$('thTipOnly').checked?{tipOnly:true}:{});
 }
 function saveThanks(){
   var noOk=thPeopleRead().filter(function(p){return p.name&&p.photo&&!p.photoOk;})[0];
