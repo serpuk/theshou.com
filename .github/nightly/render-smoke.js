@@ -182,6 +182,34 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       if (a[0] !== 'https://hotel-example.com/book' || a[1] !== '_blank' || !/noopener/.test(a[2])) throw new Error(`${sel}: ${a.join(' ')}`);
     }
   });
+  // "Late check-out?" in the concierge (during-stay-parity #15, 2026-12-23): ported from the apartment guide's matchAddon.
+  // The hotel's own requests (SERVICES by kind) then its extras (by label); answered on the page with a Request button that
+  // opens the reception form on that request; nothing offered = the question goes on as before.
+  await page(browser, 'hotel guest page: concierge offers the hotel\'s extras (late check-out, ported from apartments)', '/hotels/sample.html', async pg => {
+    const r = await pg.evaluate(() => {
+      SERVICES = [{ kind: 'late_checkout' }, { kind: 'luggage' }]; EXTRAS = [{ label: 'Airport transfer by car', price: '£45' }];
+      const k = q => { const a = matchAddon(q); return a ? (a.kind || a.extra) : '-'; };
+      return [k('Can we have a late check out?'), k('Kunnen we later uitchecken?'), k('Can you store my luggage after check-out?'),
+        k('Do you do an airport transfer?'), k('What is on tonight?'), k('Best breakfast near the hotel?'), k('Early check in possible?')];
+    });
+    if (r.join() !== 'late_checkout,late_checkout,luggage,Airport transfer by car,-,-,-') throw new Error('matcher: ' + r.join());
+    const before = posted.filter(b => b.query).length;
+    await pg.evaluate(() => { ask('Can we have a late check out?'); });
+    await pg.waitForTimeout(300);
+    const last = await pg.evaluate(() => { const m = [...document.querySelectorAll('.msg.ai')].pop(); const b = m && m.querySelector('button.ex');
+      return m ? [m.textContent, b && b.textContent] : null; });
+    if (!last || !/The hotel offers/.test(last[0]) || !/Late check-out/.test(last[0]) || last[1] !== 'Request') throw new Error('answer: ' + (last && last.join(' | ')));
+    if (posted.filter(b => b.query).length !== before) throw new Error('the question went to the search');
+    await pg.evaluate(() => { [...document.querySelectorAll('.msg.ai button.ex')].pop().click(); });
+    const form = await pg.evaluate(() => [document.getElementById('svcModal').classList.contains('on'), _svcKind]);
+    if (!form[0] || form[1] !== 'late_checkout') throw new Error('request form: ' + form.join());
+    await pg.evaluate(() => { closeSvc(); ask('Do you do an airport transfer?'); });
+    await pg.waitForTimeout(300);
+    await pg.evaluate(() => { [...document.querySelectorAll('.msg.ai button.ex')].pop().click(); });
+    const x = await pg.evaluate(() => [_svcKind, [...document.querySelectorAll('#svcXtras input:checked')].length]);
+    if (x[0] !== 'extras' || x[1] !== 1) throw new Error('extra not ticked: ' + x.join());
+    return 'answered on the page, request form opens on it';
+  });
   // "Can I book direct next time?" in the concierge (during-stay-parity, 2026-12-22): ported from the apartment guide's ask().
   // Answered on the page (lead + code + the hotel's own link), never sent to the search; no link set = no such answer.
   await page(browser, 'hotel guest page: concierge answers "book direct next time" (ported from apartments)', '/hotels/sample.html', async pg => {
