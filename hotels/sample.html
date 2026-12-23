@@ -1498,7 +1498,7 @@ function evCard(e,showDate){
   const d=showDate||e.date;
   const seg=e.seg||catLabel(e.categorySlug)||'';
   const segColor=SEG_COL[(e.categorySlug||'').toLowerCase()]||'var(--dim)';
-  const img=e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" decoding="async">`:'';
+  const img=e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
   const desc=String(e.desc||'').replace(/<[^>]*>/g,' ').replace(/\\n/g,' ').replace(/\s+/g,' ').trim();   // some feeds send HTML / escaped newlines as text
   const venue=[e.venue,e.city].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
   return `<a class="ev ev-res" data-date="${esc(d||'')}" data-id="${esc(e.id||'')}" href="${esc(e.url||'#')}" target="_blank" rel="noopener">
@@ -1795,7 +1795,7 @@ function buildCardHTML(idx){
   const dist=distLabel(e);
   const hasCoord=Number.isFinite(e.lat)&&Number.isFinite(e.lng);
   const dirUrl='https://www.google.com/maps/dir/?api=1&destination='+(hasCoord?e.lat+','+e.lng:encodeURIComponent(((e.venue||'')+' '+(e.city||'')).trim()||'Brussels'));
-  const hero=e.img?`<img class="mv-bg" src="${esc(e.img)}" alt="" aria-hidden="true"><img src="${esc(e.img)}" alt="">`:'';
+  const hero=e.img?`<img class="mv-bg" src="${esc(e.img)}" alt="" aria-hidden="true" referrerpolicy="no-referrer" onerror="this.remove()"><img src="${esc(e.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
   const seg=e.seg||catLabel(e.categorySlug)||'';
   const genre=(e.genre&&e.genre.toLowerCase()!==String(e.seg||'').toLowerCase())?' · '+e.genre:'';
   const segColor=SEG_COL[(e.categorySlug||'').toLowerCase()]||'var(--dim)';
@@ -2043,7 +2043,7 @@ function ansPrice(e){
 function chatCard(e){
   const d=e.date, dist=distLabel(e), tr=fmtTimeRange(e);
   const seg=e.seg||catLabel(e.categorySlug)||'';
-  const img=e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" decoding="async">`:'';
+  const img=e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
   const desc=String(e.desc||'').replace(/<[^>]*>/g,' ').replace(/\\n/g,' ').replace(/\s+/g,' ').trim();
   const venue=[e.venue,e.city].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
   const price=ansPrice(e);
