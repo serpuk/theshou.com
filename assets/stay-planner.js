@@ -94,6 +94,8 @@ var ARW_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 var ARW_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 var SHARE_IC='<svg class="pl-shico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13"/><path d="M8 6l4-4 4 4"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7"/></svg>';
 var PRINT_IC='<svg class="pl-shico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';
+// No address: Brussels for a Belgian place (as before), the place's own pin abroad (apartments-any-country, 2026-12-22).
+function planArea(){var cc=String(U.country||'').toUpperCase();if(!cc||cc==='BE')return 'Brussels';return (U.lat!=null&&U.lng!=null)?U.lat+','+U.lng:'';}
 function plt(k){return str(ctx.lang()||'en',k);}
 function planLoc(){return ctx.locale(curLang)||'en-GB';}
 function planHasN(p){return p&&p.n;}
@@ -128,7 +130,7 @@ function planDay(i,days){
   var aftEv=dayEv.filter(function(e){return !planIsEvening(e);}).slice(0,12),eveEv=dayEv.filter(planIsEvening).slice(0,12);
   var tours=planTours(i);
   if(aftEv.length||tours.length)slots.push({key:iso+':pm',emoji:'📍',label:plt('afternoon'),pool:aftEv.map(function(e){return {t:'ev',e:e,iso:iso};}).concat(tours.map(function(x){return {t:'tour',x:x};}))});
-  else if(PLAN.interests.out)slots.push({key:iso+':pm',emoji:'🌳',label:plt('afternoon'),pool:[{t:'idea',text:plt('walkCap'),href:maps('parks near '+(U.address||U.building||'Brussels'))}]});
+  else if(PLAN.interests.out)slots.push({key:iso+':pm',emoji:'🌳',label:plt('afternoon'),pool:[{t:'idea',text:plt('walkCap'),href:maps('parks near '+(U.address||U.building||planArea()))}]});
   if(PLAN.interests.food&&dinner.length)slots.push({key:iso+':dn',emoji:'🍽️',label:plt('evening'),pool:dinner.map(function(p){return {t:'pick',p:p,kind:'dinner'};})});
   if(eveEv.length)slots.push({key:iso+':nt',emoji:'🎟️',label:plt('tonight'),pool:eveEv.map(function(e){return {t:'ev',e:e,iso:iso};})});
   var extras='';
