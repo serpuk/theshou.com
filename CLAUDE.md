@@ -36,7 +36,7 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   parentOrganization ABSS Analytics, sameAs Instagram + shou.be + discover.theshou.com (the backend's `seo-entity.js` says the same).
 
 ## City pages (2026-12-03)
-- `/london`, `/london/this-weekend`, `/london/tonight` (same for `/paris`, `/berlin` since 2026-12-08, `/warsaw` since 2026-12-09 and `/the-hague` since 2026-12-13 — Den Haag; `/amsterdam` since 2026-12-18, photos already here; its photos `img/the-hague[-weekend|-tonight].jpg` + `img/cards/` since 2026-12-14) are REWRITES (`vercel.json`) to the backend
+- `/london`, `/london/this-weekend`, `/london/tonight` (same for `/paris`, `/berlin` since 2026-12-08, `/warsaw` since 2026-12-09 and `/the-hague` since 2026-12-13 — Den Haag; `/amsterdam` since 2026-12-18, photos already here; `/utrecht` since 2026-12-23, only `img/utrecht.jpg` + `img/cards/utrecht.jpg` here so far — the backend shows that photo on all three windows (`photos: 'week'`) until `img/utrecht-weekend|-tonight.jpg` + cards/ are added from the photo workflow (option utrecht-city); its photos `img/the-hague[-weekend|-tonight].jpg` + `img/cards/` since 2026-12-14) are REWRITES (`vercel.json`) to the backend
   (`shou-backend.vercel.app/api/global-city`): since 2026-12-04 the same page as shou.be's city pages (the backend's
   this-week.js), from the venues' own listings; photos from `img/<city>[-tonight|-weekend].jpg` + `img/cards/` here.
   A city with too few listings answers 404 "coming soon" (noindex). A new city = a row in the backend's
