@@ -2071,6 +2071,7 @@ async function ask(q,forcedIntent){
   logQ(q,forcedIntent);
   hTrack('ask');
   if(WX&&!forcedIntent&&isWeatherQ(q)){ weatherReply(); asking=false; if(btn)btn.disabled=false; return; }
+  if(BOOKD&&/^https?:/i.test(BOOKD.url)&&!forcedIntent&&isBookDirectQ(q)){ bookDirectReply(); asking=false; if(btn)btn.disabled=false; return; }
   maybeWxNudge(q);   // wet day + outdoor ask → a weather-aware line first
   // Answer from the hotel's own picks when the question is about them.
   const pick=conciergePick(q,forcedIntent);
@@ -2315,14 +2316,25 @@ function showRate(id){const a=document.getElementById(id); if(!a)return; if(!REV
   a.href=REVIEW; a.textContent=rvLabel(REVIEW); a.hidden=false;}
 document.addEventListener('click',e=>{if(e.target.closest('.rv-go')){try{hTrack('review_click');}catch(_){}}});
 const BD_L={
-en:{t:'Loved your stay? Book direct next time',foot:'Book your next stay direct',go:'Book direct',code:'Your code:'},
-fr:{t:'Vous avez aimé votre séjour ? Réservez en direct la prochaine fois',foot:'Réservez votre prochain séjour en direct',go:'Réserver en direct',code:'Votre code :'},
-nl:{t:'Genoten van je verblijf? Boek volgende keer rechtstreeks',foot:'Boek je volgende verblijf rechtstreeks',go:'Rechtstreeks boeken',code:'Je code:'},
-de:{t:'Hat Ihnen der Aufenthalt gefallen? Buchen Sie nächstes Mal direkt',foot:'Ihren nächsten Aufenthalt direkt buchen',go:'Direkt buchen',code:'Ihr Code:'},
-es:{t:'¿Te gustó tu estancia? Reserva directo la próxima vez',foot:'Reserva tu próxima estancia directo',go:'Reservar directo',code:'Tu código:'},
-it:{t:'Ti è piaciuto il soggiorno? La prossima volta prenota diretto',foot:'Prenota diretto il tuo prossimo soggiorno',go:'Prenota diretto',code:'Il tuo codice:'},
-uk:{t:'Сподобалося перебування? Наступного разу бронюйте напряму',foot:'Забронюйте наступне перебування напряму',go:'Забронювати напряму',code:'Ваш код:'}};
+en:{t:'Loved your stay? Book direct next time',foot:'Book your next stay direct',go:'Book direct',code:'Your code:',lead:'Coming back? Book direct next time and skip the fees:'},
+fr:{t:'Vous avez aimé votre séjour ? Réservez en direct la prochaine fois',foot:'Réservez votre prochain séjour en direct',go:'Réserver en direct',code:'Votre code :',lead:'Vous revenez ? Réservez en direct la prochaine fois :'},
+nl:{t:'Genoten van je verblijf? Boek volgende keer rechtstreeks',foot:'Boek je volgende verblijf rechtstreeks',go:'Rechtstreeks boeken',code:'Je code:',lead:'Kom je terug? Boek volgende keer rechtstreeks:'},
+de:{t:'Hat Ihnen der Aufenthalt gefallen? Buchen Sie nächstes Mal direkt',foot:'Ihren nächsten Aufenthalt direkt buchen',go:'Direkt buchen',code:'Ihr Code:',lead:'Wiederkommen? Nächstes Mal direkt buchen:'},
+es:{t:'¿Te gustó tu estancia? Reserva directo la próxima vez',foot:'Reserva tu próxima estancia directo',go:'Reservar directo',code:'Tu código:',lead:'¿Vuelves? Reserva directo la próxima vez:'},
+it:{t:'Ti è piaciuto il soggiorno? La prossima volta prenota diretto',foot:'Prenota diretto il tuo prossimo soggiorno',go:'Prenota diretto',code:'Il tuo codice:',lead:'Torni? La prossima volta prenota diretto:'},
+uk:{t:'Сподобалося перебування? Наступного разу бронюйте напряму',foot:'Забронюйте наступне перебування напряму',go:'Забронювати напряму',code:'Ваш код:',lead:'Повертаєтесь? Наступного разу бронюйте напряму:'}};
 const bdl=k=>(BD_L[lang]||BD_L.en)[k];
+// "Can I book direct next time?" in the concierge (during-stay-parity, 2026-12-22): ported verbatim from apartments/u.html
+// (BOOKD_KW / isBookDirectQ / its ask() branch; names rebound: U.content.bookUrl → BOOKD.url, chr('bookLead') → bdl('lead'),
+// fold → Q_FOLD, track('book_direct') → hTrack('book_click')). Only when the hotel set a booking link (public_content bookDirect).
+const BOOKD_KW=['book direct','book directly','book again','book with you','rebook','next time','next stay','come back','stay again','reserver en direct','reserver directement','prochaine fois','revenir','rechtstreeks boeken','opnieuw boeken','volgende keer','direkt buchen','nachstes mal','wiederkommen','reservar directo','proxima vez','volver','prenota diretto','prossima volta','tornare','забронювати напряму','наступного разу','повернутись'];
+function bdToks(q){return ' '+Q_FOLD(q).replace(/[^0-9a-zа-яіїєґё]+/gi,' ').trim()+' ';}
+function isBookDirectQ(q){const s=' '+bdToks(q)+' ';for(let i=0;i<BOOKD_KW.length;i++){const k=Q_FOLD(BOOKD_KW[i]);if(k&&s.indexOf(k)>=0)return true;}return false;}
+function bookDirectReply(){
+  const m=addMsg('ai',esc(bdl('lead'))+(BOOKD.code?'<div style="margin-top:4px">'+esc(bdl('code'))+' <b>'+esc(BOOKD.code)+'</b></div>':''));
+  const a=document.createElement('a');a.className='ex';a.href=BOOKD.url;a.target='_blank';a.rel='noopener';a.textContent=bdl('go');a.style.marginTop='8px';a.style.display='inline-block';
+  a.addEventListener('click',()=>{try{hTrack('book_click');}catch(e){}});m.appendChild(a);
+}
 function renderBookDirect(){
   const f=document.getElementById('bdFoot'), b=document.getElementById('fbBook'); if(!f||!b)return;
   if(!BOOKD){f.hidden=true;b.hidden=true;return;}

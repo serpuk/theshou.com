@@ -182,6 +182,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       if (a[0] !== 'https://hotel-example.com/book' || a[1] !== '_blank' || !/noopener/.test(a[2])) throw new Error(`${sel}: ${a.join(' ')}`);
     }
   });
+  // "Can I book direct next time?" in the concierge (during-stay-parity, 2026-12-22): ported from the apartment guide's ask().
+  // Answered on the page (lead + code + the hotel's own link), never sent to the search; no link set = no such answer.
+  await page(browser, 'hotel guest page: concierge answers "book direct next time" (ported from apartments)', '/hotels/sample.html', async pg => {
+    const r = await pg.evaluate(() => [isBookDirectQ('Can we book direct next time?'), isBookDirectQ('Kunnen we volgende keer rechtstreeks boeken?'),
+      isBookDirectQ('Réserver en direct ?'), isBookDirectQ('What is on tonight?'), isBookDirectQ('Where can I get breakfast?')]);
+    if (r.join() !== 'true,true,true,false,false') throw new Error('matcher: ' + r.join());
+    const before = posted.filter(b => b.query).length;
+    await pg.evaluate(() => { BOOKD = { url: 'https://hotel-example.com/book', code: 'DIRECT10', note: '' }; ask('Can we book direct next time?'); });
+    await pg.waitForTimeout(300);
+    const last = await pg.evaluate(() => { const m = [...document.querySelectorAll('.msg.ai')].pop(); const a = m && m.querySelector('a.ex');
+      return m ? [m.textContent, a && a.getAttribute('href'), a && a.target, a && a.rel] : null; });
+    if (!last || !/Book direct next time/.test(last[0]) || !/DIRECT10/.test(last[0])) throw new Error('answer wording / code missing: ' + (last && last[0]));
+    if (last[1] !== 'https://hotel-example.com/book' || last[2] !== '_blank' || !/noopener/.test(last[3])) throw new Error('link: ' + last.slice(1).join(' '));
+    if (posted.filter(b => b.query).length !== before) throw new Error('the question went to the search');
+    return 'answered on the page';
+  });
   await page(browser, 'hotel dashboard: book-direct fields + copy option', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { after: { on: true }, bookDirect: { url: 'https://hotel-example.com/book', code: 'DIRECT10' } } } }; afterLoad(); });
     if ((await pg.inputValue('#bdUrl')) !== 'https://hotel-example.com/book' || (await pg.inputValue('#bdCode')) !== 'DIRECT10') throw new Error('fields not filled');
