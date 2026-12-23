@@ -180,6 +180,10 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&format=feed"
     },
     {
+      "source": "/utrecht.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=utrecht&format=feed"
+    },
+    {
       "source": "/london/this-weekend.json",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=london&window=weekend&format=feed"
     },
@@ -202,6 +206,10 @@
     {
       "source": "/amsterdam/this-weekend.json",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&window=weekend&format=feed"
+    },
+    {
+      "source": "/utrecht/this-weekend.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=utrecht&window=weekend&format=feed"
     },
     {
       "source": "/london/tonight.json",
@@ -228,6 +236,10 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&window=tonight&format=feed"
     },
     {
+      "source": "/utrecht/tonight.json",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=utrecht&window=tonight&format=feed"
+    },
+    {
       "source": "/london",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=london"
     },
@@ -250,6 +262,10 @@
     {
       "source": "/amsterdam",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam"
+    },
+    {
+      "source": "/utrecht",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=utrecht"
     },
     {
       "source": "/london/this-weekend",
@@ -276,6 +292,10 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&window=weekend"
     },
     {
+      "source": "/utrecht/this-weekend",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=utrecht&window=weekend"
+    },
+    {
       "source": "/london/tonight",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=london&window=tonight"
     },
@@ -300,11 +320,15 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=amsterdam&window=tonight"
     },
     {
+      "source": "/utrecht/tonight",
+      "destination": "https://shou-backend.vercel.app/api/global-city?city=utrecht&window=tonight"
+    },
+    {
       "source": "/cities",
       "destination": "https://shou-backend.vercel.app/api/this-week?format=place&gtopic=cities"
     },
     {
-      "source": "/:city(london|paris|berlin|warsaw|the-hague|amsterdam)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets|musicals|date-night|in-english|outdoor|sports|lgbtq|christmas-markets|nightlife)",
+      "source": "/:city(london|paris|berlin|warsaw|the-hague|amsterdam|utrecht)/:interest(concerts|theatre|exhibitions|cinema|kids|guided-tours|workshops|talks|markets|musicals|date-night|in-english|outdoor|sports|lgbtq|christmas-markets|nightlife)",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
     },
     {
