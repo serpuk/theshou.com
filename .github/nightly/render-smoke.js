@@ -559,6 +559,29 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!(await pg.$('#tpConnect'))) throw new Error('no Connect Mollie button');
     return 'connected · month · CSV · statement · connect';
   }, { mobile: false });
+  // Every tip on its own line + the UK Tips Act note (owner, 24 Dec 2026): a second CSV button when the list carries tipsCsv;
+  // a UK hotel (tips_status country GB) is told Mollie's fee is its own cost; a Belgian hotel sees no such note.
+  await page(browser, 'hotel dashboard: "Download every tip" + UK Tips Act note (stubbed)', '/hotels/dashboard.html', async pg => {
+    const set = cc => pg.evaluate(cc => { DATA = { ro: false, hotel: { content: { thanks: { on: true, online: true } } } };
+      _tp = { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2, payer: 'guest' }, currency: cc === 'GB' ? 'GBP' : 'EUR', country: cc, online: true,
+        connection: { org: 'Nightly Hotel Ltd', canReceive: true, ready: true } };
+      _tpList = { ok: true, month: '2026-12', months: ['2026-12'], summary: { count: 1, tips: 500, fees: 10, currency: _tp.currency,
+        byPerson: [{ team: 'reception', name: 'Ana', count: 1, tips: 500 }], byTeam: { reception: { team: 'reception', count: 1, tips: 500 } } },
+        statement: { fees: 10, net: 10, vat: 0, rate: 0, testmode: true }, csv: 'month,team,person,tips,amount\n',
+        tipsCsv: 'date,time,team,person,tip,shou_fee_paid_by_guest,guest_paid,currency,payment_reference,mode\n2026-12-03,22:41,"Reception","Ana",5.00,0.10,5.10,GBP,"tr_abc",test\n' };
+      renderTips(); }, cc);
+    await set('GB');
+    if (!(await pg.$('#tpAll'))) throw new Error('no "Download every tip" button');
+    const uk = await pg.$('#tpUkNote');
+    if (!uk || !/Mollie’s payment fee is your cost/.test(await uk.textContent()) || !/3 years/.test(await uk.textContent())) throw new Error('UK note missing');
+    const name = await pg.evaluate(() => { let got = null; const orig = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { got = this.download; }; document.getElementById('tpAll').click();
+      HTMLAnchorElement.prototype.click = orig; return got; });
+    if (!/^tips-2026-12-every-tip\.csv$/.test(name || '')) throw new Error('file name: ' + name);
+    await set('BE');
+    if (await pg.$('#tpUkNote')) throw new Error('UK note shown to a Belgian hotel');
+    return 'every-tip CSV downloads · UK note for GB only';
+  }, { mobile: false });
   // "Messages only with a tip" (2026-12-22): the switch is usable only with a tip link / online tips, and is saved (stubbed).
   await page(browser, 'hotel dashboard: "Messages only with a tip" switch saves (stubbed)', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });

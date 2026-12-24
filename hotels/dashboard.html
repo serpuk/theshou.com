@@ -1086,7 +1086,8 @@ function renderTips(){
   var h='<h3>Tips paid on your page'+(t.testmode?'<span class="tp-badge">TEST MODE</span>':'')+'</h3>'
     +'<p class="muted" style="font-size:13px;margin:0 0 8px">Guests tip a team or a person by card, Bancontact or Apple Pay. The money goes straight to <b>your own Mollie account</b>; Shou never holds it. '
     +(fee.payer==='guest'?'Guests see a '+fee.pct+'% Shou service fee on top before paying, so the whole tip goes to your team. ':'Shou keeps '+fee.pct+'% of each tip. ')
-    +'Mollie’s own payment fee is charged to your Mollie account. Pass the tips to your staff through payroll.</p>';
+    +'Mollie’s own payment fee is charged to your Mollie account. Pass the tips to your staff through payroll.</p>'
+    +(t.country==='GB'?'<p class="muted" id="tpUkNote" style="font-size:13px;margin:0 0 8px">🇬🇧 UK Tips Act: every tip must reach your workers in full by the end of the following month. Mollie’s payment fee is your cost — don’t take it from staff tips. Keep a written tipping policy and these tip records for 3 years (download below).</p>':'');
   if(t.missing||!t.enabled){ h+='<p class="muted" style="font-size:13px;margin:0">Online tips aren’t switched on yet.</p>'; b.innerHTML=h; return; }
   var c=t.connection, d=DATA.ro?' disabled':'';
   if(!c){
@@ -1118,7 +1119,9 @@ function renderTips(){
         +(S.byPerson||[]).map(function(p){return '<tr><td>'+esc(p.name)+' <span class="muted">· '+esc(thLabel(p.team))+'</span></td><td class="n">'+p.count+'</td><td class="n">'+tpMoney(p.tips,cur)+'</td></tr>';}).join('')
         +Object.keys(S.byTeam||{}).map(function(k){var x=S.byTeam[k];return '<tr><td><b>'+esc(thLabel(k))+'</b> <span class="muted">(team total)</span></td><td class="n">'+x.count+'</td><td class="n">'+tpMoney(x.tips,cur)+'</td></tr>';}).join('')
         +'</tbody></table>'
-        +'<button type="button" class="btn btn-ghost btn-sm" id="tpCsv">Download for payroll (CSV)</button>';
+        +'<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost btn-sm" id="tpCsv">Download for payroll (CSV)</button>'
+        +(L.tipsCsv?'<button type="button" class="btn btn-ghost btn-sm" id="tpAll">Download every tip (CSV)</button>':'')+'</div>'
+        +'<p class="muted" style="font-size:12px;margin:6px 0 0">Every tip: date, time, team / person, tip, Shou’s fee (paid by the guest on top) and Mollie’s reference — for your cash register and payroll records.</p>';
     } else h+='<p class="muted" style="font-size:13px">No tips paid in this month yet.</p>';
     var st=L.statement;
     if(st&&st.fees)h+='<p class="muted" style="font-size:12.5px;margin:10px 0 0">Shou’s invoice for this month: '+tpMoney(st.fees,cur)
@@ -1128,8 +1131,10 @@ function renderTips(){
   if(!DATA.ro)h+='<div style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="tpDisc">Disconnect Mollie</button></div>';
   b.innerHTML=h; thTipOnlyState();
   if($('tpMonth'))$('tpMonth').onchange=function(){loadTipList(this.value);};
-  if($('tpCsv'))$('tpCsv').onclick=function(){var blob=new Blob([L.csv||''],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='tips-'+(L.month||'month')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
+  var dl=function(text,name){var blob=new Blob([text||''],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
+  if($('tpCsv'))$('tpCsv').onclick=function(){dl(L.csv,'tips-'+(L.month||'month')+'.csv');};
+  if($('tpAll'))$('tpAll').onclick=function(){dl(L.tipsCsv,'tips-'+(L.month||'month')+'-every-tip.csv');};
   if($('tpDisc'))$('tpDisc').onclick=function(){ if(!confirm('Disconnect Mollie? Guests can no longer pay tips on your page.'))return; api('tips_disconnect',{},true).then(function(){_tpList=null;loadTips();}); };
 }
 // Back from Mollie's sign-in (?tips=ok|noprofile|denied|error|expired).
