@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get started — what do you manage? · Shou</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="Paste your hotel's or apartment's link and see your own Shou guest page in 30 seconds. Then make it yours, choose a theme, go live and print your QR code. No demo, no sales call.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://theshou.com/start">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Sign-up first screen (build#theshou/83, 2026-12-24): what do you manage? → a link → shou-backend hotel-portal try_preview
+     (place-type.js reads it once: public addresses, robots.txt, no bot wall; no AI) → the preview right here → "Make it mine"
+     (/hotels/apply?preview=<slug>: the sign-up claims the preview's photo, picks and facts) → sign-in link → the dashboard's
+     "Go live" checklist (theme · billing details · free trial · QR). A rental → the apartments' own import; anything else →
+     "not available yet". Render checks "start: …" in .github/nightly/render-smoke.js. -->
+<style>
+  :root{
+    --ink:#15101b; --text:#1a1622; --text-soft:#5b5566; --text-dim:#8a8494;
+    --bg:#ffffff; --line:rgba(20,16,30,0.10);
+    --pink:#ff3d8b; --orange:#ff9b3d; --cyan:#0e9a8d;
+    --grad:linear-gradient(105deg,var(--pink),var(--orange));
+    --shadow-lift:0 14px 34px -14px rgba(20,16,30,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.6;min-height:100vh}
+  h1,h2{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.015em;line-height:1.1;color:var(--ink)}
+  a{color:inherit}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(255,255,255,0.86);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:'Fraunces',serif;font-weight:700;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
+  .nav-back{font-size:14px;font-weight:600;color:var(--text-soft);text-decoration:none}
+  main{padding:44px 0 80px}
+  .head{text-align:center;margin-bottom:26px}
+  .head h1{font-size:clamp(32px,6vw,46px);margin-bottom:10px}
+  .head p{color:var(--text-soft);font-size:16.5px;max-width:540px;margin:0 auto}
+  .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .kind{font:inherit;text-align:left;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 14px 12px;transition:border-color .15s,box-shadow .15s;color:var(--text)}
+  .kind b{display:block;font-size:15.5px;color:var(--ink)}
+  .kind span{display:block;font-size:12.5px;color:var(--text-dim);margin-top:2px}
+  .kind[aria-pressed="true"]{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,61,139,.12)}
+  @media(max-width:560px){.kinds{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lift);padding:22px 20px}
+  .card label{display:block;font-weight:600;font-size:14px;margin-bottom:8px;color:var(--ink)}
+  .lnk{display:flex;gap:10px}
+  .lnk input{flex:1;min-width:0;font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;color:var(--text)}
+  .lnk input:focus{outline:none;border-color:rgba(255,61,139,.55);box-shadow:0 0 0 3px rgba(255,61,139,.10)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;font-size:15px;padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+  .btn.primary{background:var(--grad);color:#fff;border:none;box-shadow:0 10px 24px -10px rgba(255,61,139,.55)}
+  .btn[disabled]{opacity:.65;cursor:wait}
+  @media(max-width:560px){.lnk{flex-direction:column}}
+  .nosite{margin-top:12px;font-size:14px;color:var(--text-soft)}
+  .nosite a{color:var(--cyan);font-weight:600;text-decoration:none}
+  .out{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#faf8fc;font-size:15px}
+  .out[hidden]{display:none}
+  .out.err{border-color:rgba(255,61,139,.4);background:rgba(255,61,139,.05)}
+  .out p{margin-bottom:10px}
+  .out .row{display:flex;gap:10px;flex-wrap:wrap}
+  .pv{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+  .pv[hidden]{display:none}
+  .phone{width:300px;height:560px;border:10px solid #15101b;border-radius:34px;overflow:hidden;background:#fff;box-shadow:var(--shadow-lift)}
+  .phone iframe{width:100%;height:100%;border:0;display:block}
+  .pv h2{font-size:24px;margin-bottom:8px}
+  .pv p{color:var(--text-soft);font-size:14.5px;margin-bottom:12px}
+  .pv .row{display:flex;gap:10px;flex-wrap:wrap}
+  @media(max-width:640px){.pv{grid-template-columns:1fr}.phone{width:100%;max-width:320px;height:520px;margin:0 auto}}
+  .steps{margin-top:30px;counter-reset:s;list-style:none;display:grid;gap:8px}
+  .steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--text-soft)}
+  .steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+  .steps b{color:var(--ink)}
+  .small{font-size:13px;color:var(--text-dim);margin-top:14px;text-align:center}
+  .small a{color:var(--text-soft)}
+</style>
+</head>
+<body>
+<nav><div class="nav-in">
+  <a class="brand" href="/">shou</a>
+  <a class="nav-back" href="/signin">Sign in</a>
+</div></nav>
+<main><div class="wrap">
+  <div class="head">
+    <h1>What do you manage?</h1>
+    <p>Paste your link and see your own guest page in about 30 seconds. Then make it yours, go live and print your QR code. No demo, no sales call.</p>
+  </div>
+  <div class="kinds" role="group" aria-label="What do you manage?">
+    <button type="button" class="kind" data-kind="hotel" aria-pressed="true"><b>A hotel</b><span>Hotel, B&amp;B, aparthotel, resort</span></button>
+    <button type="button" class="kind" data-kind="apartment" aria-pressed="false"><b>Holiday apartments</b><span>Airbnb, Booking.com, serviced flats</span></button>
+    <button type="button" class="kind" data-kind="other" aria-pressed="false"><b>Something else</b><span>Restaurant, bar, club, salon…</span></button>
+  </div>
+  <div class="card">
+    <form id="stForm" novalidate>
+      <label for="stUrl" id="stLabel">Your hotel's website, or its Booking.com, Tripadvisor or Google Maps link</label>
+      <div class="lnk">
+        <input id="stUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://www.your-hotel.com">
+        <button class="btn primary" id="stGo" type="submit">Show me my page →</button>
+      </div>
+    </form>
+    <p class="nosite" id="stNoSite">No website yet? <a id="stNoSiteGo" href="/hotels/apply">Start without a link →</a></p>
+    <div class="out" id="stOut" role="status" aria-live="polite" hidden></div>
+    <div class="pv" id="stPv" hidden>
+      <div class="phone"><iframe id="stFrame" title="Preview of your guest page" loading="lazy"></iframe></div>
+      <div>
+        <h2 id="stPvName">Your guest page</h2>
+        <p>This is what your guests see when they scan your QR code: places nearby, what's on, and a concierge that answers in their language. The preview is private and disappears after 7 days.</p>
+        <p><b>Make it yours</b>: your name and email, and everything you see here comes with you to your dashboard.</p>
+        <div class="row">
+          <a class="btn primary" id="stMine" href="/hotels/apply">Make it mine →</a>
+          <a class="btn" id="stOpen" href="#" target="_blank" rel="noopener">Open full page ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ol class="steps" aria-label="How it works">
+    <li><span><b>Paste your link</b>: we read your page once and build a preview.</span></li>
+    <li><span><b>Make it mine</b>: your name and email; we send one sign-in link.</span></li>
+    <li><span><b>Check and choose a theme</b> in your dashboard: photo, places, check-in times.</span></li>
+    <li><span><b>Go live</b>: start the 14-day free trial (nothing to pay today).</span></li>
+    <li><span><b>Print your QR code</b> and put it at reception and in the rooms.</span></li>
+  </ol>
+  <p class="small">Already with us? <a href="/signin">Sign in once for all your places</a>. Questions? <a href="mailto:hotels@theshou.com">hotels@theshou.com</a></p>
+</div></main>
+<script>
+(function(){
+  var API='https://shou-backend.vercel.app/api/hotel-portal';
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  // place-type.js types without a product yet (mirrors shou-backend place-add.js KIND_WORDS).
+  var WORDS={restaurant:'restaurants and cafés',bar:'bars and pubs',nightclub:'clubs and nightclubs',salon:'massage, beauty and hair salons',shop:'shops',coworking:'coworking spaces',student_residence:'student residences'};
+  var RENTAL={vacation_rental:1,serviced_apartments:1};
+  var LABEL={hotel:"Your hotel's website, or its Booking.com, Tripadvisor or Google Maps link",apartment:'Your Airbnb or Booking.com listing, or your own website',other:'Its website or Google Maps link'};
+  var PH={hotel:'https://www.your-hotel.com',apartment:'https://www.airbnb.com/rooms/…',other:'https://…'};
+  var kind='hotel';
+  try{var k0=new URLSearchParams(location.search).get('kind');if(k0&&LABEL[k0])kind=k0;}catch(e){}
+  var aptUrl=function(v){return '/apartments/dashboard'+(v?'?import='+encodeURIComponent(v.slice(0,500)):'');};
+  var NOT_YET=function(w){return "Shou isn't available for "+w+' yet. Today it works for hotels and holiday apartments. Write to us and we tell you when it is.';};
+  function setKind(k){
+    kind=k;
+    document.querySelectorAll('.kind').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-kind')===k?'true':'false');});
+    $('stLabel').textContent=LABEL[k]; $('stUrl').placeholder=PH[k];
+    var go=$('stNoSiteGo');
+    if(k==='hotel'){$('stNoSite').hidden=false;go.href='/hotels/apply';}
+    else if(k==='apartment'){$('stNoSite').hidden=false;go.href=aptUrl('');}
+    else $('stNoSite').hidden=true;
+    $('stOut').hidden=true; $('stPv').hidden=true;
+  }
+  document.querySelectorAll('.kind').forEach(function(b){b.onclick=function(){setKind(b.getAttribute('data-kind'));};});
+  setKind(kind);
+  function show(html,err){var o=$('stOut');o.innerHTML=html;o.className='out'+(err?' err':'');o.hidden=false;}
+  function notYet(type){
+    var w=WORDS[type]||'this kind of place';
+    show('<p>'+esc(NOT_YET(w))+'</p><div class="row"><a class="btn" id="stWait" href="mailto:hello@theshou.com?subject=Shou%20for%20my%20place">Write to us</a></div>',true);
+  }
+  function rental(v){
+    show('<p>This looks like a holiday rental. Shou for apartments reads your listing and drafts your guide after you sign in.</p><div class="row"><a class="btn primary" id="stApt" href="'+esc(aptUrl(v))+'">Set up my apartment →</a></div>');
+  }
+  $('stForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=$('stUrl').value.trim();
+    if(v&&!/^https?:\/\//i.test(v)&&/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(v))v='https://'+v;
+    $('stPv').hidden=true;
+    if(kind==='other'){notYet('');return;}
+    if(!/^https?:\/\/[^\s\/]+\.[^\s]+/i.test(v)){show('<p>Paste the full link, for example '+esc(PH[kind])+'</p>',true);$('stUrl').focus();return;}
+    if(kind==='apartment'){rental(v);return;}
+    var btn=$('stGo'),label=btn.textContent;btn.disabled=true;btn.textContent='Building your page…';
+    show('<p>Reading your page and finding places nearby… this takes up to 30 seconds.</p>');
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'try_preview',url:v.slice(0,500)})})
+      .then(function(r){return r.json().catch(function(){return {};});})
+      .then(function(j){
+        if(j&&j.ok&&j.slug&&/^try-[a-z0-9-]+$/.test(j.slug)){
+          $('stOut').hidden=true;
+          var mine=/^https:\/\/(theshou\.com|shou\.be)\/hotels\/apply(\?|$)/.test(j.apply||'')?j.apply.replace(/^https:\/\/[^\/]+/,''):'/hotels/apply?preview='+encodeURIComponent(j.slug);
+          $('stPvName').textContent=(j.name||'Your hotel')+': your guest page';
+          $('stFrame').src='/hotels/sample?slug='+encodeURIComponent(j.slug);
+          $('stOpen').href='/hotels/'+j.slug;
+          $('stMine').href=mine;
+          $('stPv').hidden=false;
+          return;
+        }
+        if(j&&j.code==='not_hotel'){
+          if(RENTAL[j.type])return rental(v);
+          if(WORDS[j.type])return notYet(j.type);
+        }
+        show('<p>'+esc((j&&j.error)||'Something went wrong building the preview. Please try again.')+'</p><div class="row"><a class="btn" id="stSignup" href="/hotels/apply?website='+encodeURIComponent(v)+'">Sign up without a preview →</a></div>',true);
+      })
+      .catch(function(){show('<p>Network error. Please try again, or <a href="/hotels/apply">sign up without a preview</a>.</p>',true);})
+      .then(function(){btn.disabled=false;btn.textContent=label;});
+  });
+})();
+</script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,l:document.documentElement.lang,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+</body>
+</html>
