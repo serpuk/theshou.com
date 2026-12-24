@@ -1515,6 +1515,16 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (await pg.$('[aria-labelledby="val-h"] blockquote, [itemtype*="Review"]')) throw new Error('a quote / review block appeared (needs a real, named hotel)');
     const emoji = await pg.evaluate(() => [...document.querySelectorAll('.chips, .worth, .trust, .ico')].map(e => e.textContent).join(' '));
     if (/\p{Extended_Pictographic}/u.test(emoji)) throw new Error('emoji icons are back: ' + emoji.match(/\p{Extended_Pictographic}/u)[0]);
+    // Step 2 (24 Dec 2026): four acts in order, the stay strip with its three photos, one merged "Why Shou" section.
+    const acts = await pg.$$eval('p.act', ps => ps.map(p => p.id));
+    if (acts.join() !== 'act-guests,act-stay,act-team,act-why') throw new Error('acts: ' + acts.join());
+    await pg.waitForFunction(() => [...document.querySelectorAll('.journey img')].every(i => i.complete), null, { timeout: 8000 }).catch(() => {});
+    const jr = await pg.$$eval('.journey li img', is => is.map(i => i.naturalWidth > 0 && i.alt.length > 10));
+    if (jr.length !== 3 || jr.some(x => !x)) throw new Error('stay strip: photos missing');
+    if ((await pg.$$('#stay .j-after .card')).length !== 2) throw new Error('after the stay / book direct cards missing');
+    const why = await pg.$('#why-shou');
+    if (!why || !(await why.$('table.cmp')) || !(await why.$('ul.worth')) || !(await why.$('ul.chips'))) throw new Error('Why Shou: chips / table / worth not together');
+    for (const id of ['#fit-h', '#ba-h', '#gpt-h']) if (await pg.$(id)) throw new Error(id + ' is back (folded into Why Shou)');
   });
   await page(browser, 'hotels landing: stay, team thanks, PMS and one sign-in are described', '/hotels.html', async pg => {
     for (const id of ['#stay', '#plan', '#thanks', '#pms']) if (!(await pg.isVisible(id))) throw new Error(id + ' missing');

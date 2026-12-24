@@ -301,6 +301,20 @@
     .cmp thead th { font-size: 11px; letter-spacing: .04em; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  /* Four acts + the stay strip (redesign step 2, 24 Dec 2026) */
+  .act { display: flex; align-items: center; gap: 12px; margin: 88px 0 -28px; color: var(--muted); font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+  .act span { width: 30px; height: 30px; border-radius: 50%; background: var(--ivory); border: 1px solid rgba(120,90,60,.18); display: grid; place-items: center; color: var(--ink); font: 650 15px/1 var(--serif); letter-spacing: 0; }
+  .act::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(120,90,60,.22), transparent); }
+  .journey { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .journey li { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(42,34,48,.04); }
+  .journey img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+  .journey .j-t { padding: 18px 20px 22px; display: block; }
+  .journey .j-step { display: block; color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; }
+  .journey h3 { font: 650 20px/1.25 var(--serif); margin: 0 0 8px; }
+  .journey p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.6; }
+  .worth-h { font: 650 22px/1.2 var(--serif); margin: 36px 0 12px; }
+  #why-shou .chips { margin-bottom: 24px; }
+  @media (max-width: 900px) { .journey { grid-template-columns: 1fr; } .act { margin-top: 64px; } }
 </style>
 </head>
 <body>
@@ -423,6 +437,7 @@
       </script>
     </section>
 
+    <p class="act" id="act-guests"><span>1</span>For your guests</p>
     <section class="block" aria-labelledby="why-h">
       <h2 id="why-h">What your guests get</h2>
       <p class="sub">The questions your reception answers every day, answered at any hour from the guest's own phone.</p>
@@ -467,31 +482,6 @@
       </div>
     </section>
 
-    <section class="block" aria-labelledby="gpt-h">
-      <h2 id="gpt-h">Not another chatbot</h2>
-      <p class="sub">A general AI assistant doesn't know your breakfast hours, your bar or what's on round the corner tonight. Your concierge does.</p>
-      <ul class="chips">
-        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M7 9V6"/></svg></span>Your hotel and services</li>
-        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 1.3-2.5 3.3-2.5 6H17v12"/></svg></span>Your restaurant and bar</li>
-        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14zM5 19l7-7"/></svg></span>Your spa and amenities</li>
-        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 11h12M9 20l-2 2M15 20l2 2M9 16v2M15 16v2"/></svg></span>Getting around</li>
-        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M13 7v10"/></svg></span>What's on nearby</li>
-        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg></span>Your FAQ and house info</li>
-        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span>Your neighbourhood</li>
-        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg></span>Your guests' languages</li>
-      </ul>
-    </section>
-
-    <section class="block" aria-labelledby="fit-h">
-      <h2 id="fit-h">Where Shou fits</h2>
-      <p class="sub">Your guests already use these. None of them know your hotel.</p>
-      <div class="fits">
-        <div class="card"><h3>Google Maps</h3><p>Finds places on a map.</p></div>
-        <div class="card"><h3>Tripadvisor</h3><p>Shows reviews of places.</p></div>
-        <div class="card me"><h3>Shou</h3><p>Answers your guests' questions. Knows your hotel. Knows what's on tonight.</p></div>
-      </div>
-    </section>
-
     <section class="block" id="live" aria-labelledby="live-h">
       <h2 id="live-h">See it live</h2>
       <p class="sub">Two sample hotels we set up to show the guest page. They are not real hotels: open one on your phone and ask it something.</p>
@@ -529,6 +519,27 @@
       </div>
     </section>
 
+
+    <p class="act" id="act-stay"><span>2</span>Their stay</p>
+    <section class="block" id="stay" aria-labelledby="stay-h">
+      <h2 id="stay-h">Their stay, start to finish</h2>
+      <p class="sub">The same page follows your guest from the booking to the trip home, in your hotel's name.</p>
+      <ol class="journey">
+        <li><img src="/img/hotels-arrival.jpg" width="1200" height="800" loading="lazy" alt="A guest being welcomed at a hotel reception desk, a small QR card on the desk">
+          <span class="j-t"><span class="j-step">Before and at arrival</span><h3>A warm welcome, in their language</h3>
+          <p>Send your page 1 to 7 days before arrival, with what's on during their stay, or copy a ready message for your own emails. Guests send their arrival time and wishes to reception; at check-in, a QR card opens the page. No app.</p></span></li>
+        <li><img src="/img/hotels-explore.jpg" width="1200" height="800" loading="lazy" alt="A couple stepping out of a hotel onto a sunny cobbled street, one holding a phone">
+          <span class="j-t"><span class="j-step">During the stay</span><h3>Out in the city, with your picks</h3>
+          <p>Guests line up their days, morning to evening, from your favourite places, what's on and tours nearby. Their requests reach reception and, if you like, your own tools too (a secure webhook).</p></span></li>
+        <li><img src="/img/hotels-evening.jpg" width="1200" height="800" loading="lazy" alt="Two friends in a hotel lounge bar in the evening, smiling at one phone">
+          <span class="j-t"><span class="j-step">Every evening</span><h3>What's on tonight, and your own bar</h3>
+          <p>Concerts, theatre and a table for dinner nearby, answered at any hour, with your bar, restaurant and extras where guests are already looking.</p></span></li>
+      </ol>
+      <div class="cards j-after">
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span><h3>After the stay</h3><p>The day after departure, a thank-you in your hotel's name, with a link to your review page and a private feedback form that comes to you rather than a review site, and a button to thank, or tip, your team.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span><h3>Book direct next time</h3><p>Your own booking link and, if you like, a code for returning guests: after the stay and in the page footer, so the next booking comes to you without a commission.</p></div>
+      </div>
+    </section>
 
     <section class="block" aria-labelledby="picks-h">
       <div class="split">
@@ -586,17 +597,17 @@
       </div>
     </section>
 
-    <section class="block" id="stay" aria-labelledby="stay-h">
-      <h2 id="stay-h">Before, during and after the stay</h2>
-      <p class="sub">The same page follows your guest from the booking to the trip home.</p>
-      <div class="cards">
-        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l7 2 2 7z"/><path d="M10 13l11-9"/></svg></span><h3>Before arrival</h3><p>Send a guest your page now or 1 to 7 days before they arrive, in their language and in your hotel's name, with what's on during their stay. Or copy a ready message for your own emails. Guests can send their arrival time and wishes to reception.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Plan my stay</h3><p>During the stay, guests line up their days, morning to evening, from your picks, what's on and tours nearby. Their requests reach reception and, if you like, your own tools too (a secure webhook). You can hide the planner.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span><h3>After the stay</h3><p>The day after departure, a thank-you in your hotel's name, with a link to your review page and a private feedback form that comes to you rather than a review site, and a button to thank, or tip, your team.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span><h3>Book direct next time</h3><p>Your own booking link and, if you like, a code for returning guests: after the stay and in the page footer, so the next booking comes to you without a commission.</p></div>
+    <section class="block wo" aria-labelledby="wo-h">
+      <h2 id="wo-h">What's on nearby, city by city</h2>
+      <p>The events your guests see come from the same daily listings as theshou.com, in more and more cities: London, Paris, Amsterdam, Berlin, Munich, Warsaw, across the UK, the Netherlands and Belgium. See what that looks like:</p>
+      <div class="links">
+        <a class="btn primary" href="/london">What's on in London</a>
+        <a class="btn primary" href="/paris">What's on in Paris</a>
+        <a class="btn" href="/cities">All cities</a>
       </div>
     </section>
 
+    <p class="act" id="act-team"><span>3</span>For your team</p>
     <section class="block" id="thanks" aria-labelledby="thanks-h">
       <h2 id="thanks-h">Thank your team</h2>
       <p class="sub">Guests can thank reception, housekeeping, the restaurant and bar or the whole team, by first name if they like, with a short message: on your page during the stay, and from the email after it.</p>
@@ -636,6 +647,17 @@
         <blockquote><b>Concierge</b>"Certainly. May I suggest Bibim, a short stroll from the hotel."</blockquote>
         <blockquote><b>Brief</b>"Bibim: 340 m, 5 min walk, rated 4.7★."</blockquote>
         <blockquote><b>Playful</b>"Ooh, you'll love Bibim. Five minutes away and always buzzing."</blockquote>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="types-h">
+      <h2 id="types-h">Every hotel gets its own concierge</h2>
+      <p class="sub">You choose the sections your guests see first.</p>
+      <div class="types">
+        <div class="card"><h3>Business hotel</h3><p class="who">For the corporate traveller</p><p>Out of a 6 pm meeting: after-work drinks, live jazz and somewhere good for dinner.</p></div>
+        <div class="card"><h3>Family hotel</h3><p class="who">For guests with kids</p><p>A rainy afternoon: indoor play, a hands-on museum and a park nearby.</p></div>
+        <div class="card"><h3>Luxury hotel</h3><p class="who">For the discerning guest</p><p>A free evening: a fine-dining table, a classical concert and a quiet cocktail bar.</p></div>
+        <div class="card"><h3>Hostel</h3><p class="who">For travellers on a budget</p><p>New in town: free events, a club night and cheap eats.</p></div>
       </div>
     </section>
 
@@ -719,34 +741,20 @@
       </ol>
     </section>
 
-    <section class="block wo" aria-labelledby="wo-h">
-      <h2 id="wo-h">What's on nearby, city by city</h2>
-      <p>The events your guests see come from the same daily listings as theshou.com, in more and more cities: London, Paris, Amsterdam, Berlin, Munich, Warsaw, across the UK, the Netherlands and Belgium. See what that looks like:</p>
-      <div class="links">
-        <a class="btn primary" href="/london">What's on in London</a>
-        <a class="btn primary" href="/paris">What's on in Paris</a>
-        <a class="btn" href="/cities">All cities</a>
-      </div>
-    </section>
-
-    <section class="block" aria-labelledby="ba-h">
-      <h2 id="ba-h">Before and after</h2>
-      <p class="sub">The same reception desk, a different guest experience.</p>
-      <table class="ba">
-        <thead><tr><th scope="col">Today</th><th scope="col">With Shou</th></tr></thead>
-        <tbody>
-          <tr><td>Printed brochures</td><td>A page that stays current</td></tr>
-          <tr><td>Information in one or two languages</td><td>Answers in the guest's own language</td></tr>
-          <tr><td>Staff answer the same questions every day</td><td>A concierge on the guest's phone, at any hour</td></tr>
-          <tr><td>Lists that go out of date</td><td>Events refreshed every day</td></tr>
-          <tr><td>Generic advice for the whole city</td><td>Suggestions near your hotel</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="block" aria-labelledby="cmp-h">
-      <h2 id="cmp-h">Brochure, hotel app or Shou?</h2>
-      <p class="sub">What each one gives your guests.</p>
+    <p class="act" id="act-why"><span>4</span>Why Shou</p>
+    <section class="block" id="why-shou" aria-labelledby="cmp-h">
+      <h2 id="cmp-h">Not another chatbot, brochure or hotel app</h2>
+      <p class="sub">Maps find places and review sites rate them, but none of them know your hotel. A general AI assistant doesn't know your breakfast hours, your bar or what's on round the corner tonight. Your concierge does:</p>
+      <ul class="chips">
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M7 9V6"/></svg></span>Your hotel and services</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 1.3-2.5 3.3-2.5 6H17v12"/></svg></span>Your restaurant and bar</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14zM5 19l7-7"/></svg></span>Your spa and amenities</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 11h12M9 20l-2 2M15 20l2 2M9 16v2M15 16v2"/></svg></span>Getting around</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M13 7v10"/></svg></span>What's on nearby</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg></span>Your FAQ and house info</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span>Your neighbourhood</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg></span>Your guests' languages</li>
+      </ul>
       <table class="cmp">
         <thead><tr><th scope="col"><span class="sr" style="position:absolute;left:-9999px">Feature</span></th><th scope="col">Printed brochure</th><th scope="col">Hotel app</th><th scope="col" class="me">Shou</th></tr></thead>
         <tbody>
@@ -763,22 +771,7 @@
           <tr><td>What your guests asked, in a dashboard</td><td><span class="n" aria-label="No">–</span></td><td><span class="n" aria-label="No">–</span></td><td class="me"><span class="y" aria-label="Yes">✓</span></td></tr>
         </tbody>
       </table>
-    </section>
-
-    <section class="block" aria-labelledby="types-h">
-      <h2 id="types-h">Every hotel gets its own concierge</h2>
-      <p class="sub">You choose the sections your guests see first.</p>
-      <div class="types">
-        <div class="card"><h3>Business hotel</h3><p class="who">For the corporate traveller</p><p>Out of a 6 pm meeting: after-work drinks, live jazz and somewhere good for dinner.</p></div>
-        <div class="card"><h3>Family hotel</h3><p class="who">For guests with kids</p><p>A rainy afternoon: indoor play, a hands-on museum and a park nearby.</p></div>
-        <div class="card"><h3>Luxury hotel</h3><p class="who">For the discerning guest</p><p>A free evening: a fine-dining table, a classical concert and a quiet cocktail bar.</p></div>
-        <div class="card"><h3>Hostel</h3><p class="who">For travellers on a budget</p><p>New in town: free events, a club night and cheap eats.</p></div>
-      </div>
-    </section>
-
-    <section class="block" aria-labelledby="worth-h">
-      <h2 id="worth-h">Worth it?</h2>
-      <p class="sub">One quiet upgrade to every stay, and to every shift at the front desk.</p>
+      <h3 class="worth-h" id="worth-h">Worth it?</h3>
       <ul class="worth">
         <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>One extra five-star review a month</li>
         <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span>One bad review quietly avoided</li>
