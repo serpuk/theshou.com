@@ -2072,6 +2072,7 @@ async function ask(q,forcedIntent){
   hTrack('ask');
   if(WX&&!forcedIntent&&isWeatherQ(q)){ weatherReply(); asking=false; if(btn)btn.disabled=false; return; }
   if(BOOKD&&/^https?:/i.test(BOOKD.url)&&!forcedIntent&&isBookDirectQ(q)){ bookDirectReply(); asking=false; if(btn)btn.disabled=false; return; }
+  if(!forcedIntent){ const _ad=matchAddon(q); if(_ad){ addonReply(_ad); asking=false; if(btn)btn.disabled=false; return; } }
   maybeWxNudge(q);   // wet day + outdoor ask → a weather-aware line first
   // Answer from the hotel's own picks when the question is about them.
   const pick=conciergePick(q,forcedIntent);
@@ -2087,7 +2088,9 @@ async function ask(q,forcedIntent){
       typing.remove();
       leadHtml='<div style="margin-bottom:2px">'+esc(aiLead||pick.lead.fallback)+'</div>';
     }
-    addMsg('ai',leadHtml+pick.html); if(pick.map)drawPlaceMap(pick.map.id,pick.map.pts); asking=false; if(btn)btn.disabled=false; return;
+    const _pm=addMsg('ai',leadHtml+pick.html); if(pick.map)drawPlaceMap(pick.map.id,pick.map.pts);
+    { const _qi=forcedIntent||qIntent(q); const _ra=(_qi==='checkout'||_qi==='checkin')&&relatedAddon(_qi); if(_ra)_pm.appendChild(addonButton(_ra,true)); }
+    asking=false; if(btn)btn.disabled=false; return;
   }
   const typing=document.createElement('div');typing.className='typing';typing.textContent=t('thinking');msgs.appendChild(typing);typing.scrollIntoView({block:'nearest'});
   try{
@@ -2827,10 +2830,48 @@ function planInit(){
   else if(ok&&curTab==='plan')renderPlanner();
   try{syncNav();}catch(e){}
 }
+// "Late check-out?" / "can you keep our bags?" in the concierge (during-stay-parity #15, 2026-12-23): ported verbatim from
+// apartments/u.html (ADDON_CATS / _fq / _hitAny / matchAddon / relatedAddon / addonReply; names rebound: U.content.addons →
+// the hotel's own SERVICES (by kind, SVC_FOR_CAT) then EXTRAS (by label), fold → Q_FOLD, toks → bdToks, chr('addonLead') →
+// adl('lead') ("The host offers" → "The hotel offers"), chr('reqBtn') → adl('req'), openReqModal(…) → openSvc(<kind>) or
+// openSvc('extras') with the extra ticked). Not ported: the apartment's last-resort "any 5-letter word of a label" match —
+// a hotel extra named "Breakfast" or "Parking" would take "breakfast near the hotel?" / "where can I park?" from the picks
+// and the At-the-hotel answers. Nothing offered → no such answer; the question goes on as before.
+const ADDON_CATS=[
+ {mk:['late','tardif','tard','laat','spat','tardi'],kw:['leave later','stay later','later check','check out late','late check out','late departure','depart later','partir plus tard','plus tard','depart tardif','later uitchecken','later vertrek','spater auschecken','spater abreis','salir mas tarde','mas tarde','partire piu tardi','piu tardi','виїхати пізніше','пізніше']},
+ {mk:['early','anticip','vroeg','fruh','tempran'],kw:['early check','check in early','arrive early','early arrival','drop bags early','arriver plus tot','plus tot','arrivee anticipee','vroeg inchecken','vroeg aankomen','fruh einchecken','fruher einchecken','llegar antes','entrada anticipada','arrivo anticipato','ранній заїзд','раніше заїхати']},
+ {mk:['clean','menage','schoonmaak','reinig','limpiez','puliz','прибир','linen','linge','towel','serviett','handdoek','handtuch','toalla','asciugam','рушник'],kw:['cleaning','housekeep','mid-stay clean','fresh towel','fresh linen','change the sheet','change sheets','clean the room','make up the room','room clean','menage','nettoyage','draps propres','serviettes propres','schoonmaak','poetsen','verse handdoek','reinigung','putzen','frische handtuch','limpieza','toallas limpias','pulizia','asciugamani puliti','прибирання','свіжі рушники']},
+ {mk:['night','nuit','nacht','noche','notte','ніч'],kw:['extra night','another night','one more night','extend my stay','extend the stay','stay longer','nuit supplementaire','une nuit de plus','rester plus longtemps','extra nacht','nog een nacht','langer blijven','zusatzliche nacht','noch eine nacht','langer bleiben','noche extra','otra noche','quedarme mas','notte in piu','un altra notte','ще одну ніч','залишитись довше']},
+ {mk:['airport','aeroport','luchthaven','flughafen','aeropuerto','aeroporto','аеропорт','transfer','navette','трансфер'],kw:['airport transfer','transfer to the airport','taxi to the airport','airport pickup','pick up from airport','transfert aeroport','navette aeroport','taxi aeroport','luchthaventransfer','vervoer naar luchthaven','flughafentransfer','transfer al aeropuerto','trasferimento aeroporto','до аеропорту','трансфер до']},
+ {mk:['luggage','bag','bagage','gepack','equipaje','valig','bagagli','багаж','валіз'],kw:['store my luggage','store my bags','left luggage','luggage storage','drop my bags','keep my bags','leave my luggage','consigne bagage','deposer mes bagages','garder mes valises','bagage opslaan','koffers opbergen','gepack aufbewahren','guardar equipaje','dejar las maletas','deposito bagagli','custodia bagagli','зберегти багаж','залишити валізи']},
+ {mk:['basket','welcome','bienvenue','welkom','willkommen','bienvenida','benvenuto','вітальн','grocer','course','boodschap','einkauf','compra','spesa','продукт'],kw:['welcome basket','groceries','stock the fridge','fill the fridge','panier de bienvenue','faire les courses','boodschappen','welkomstmand','willkommenskorb','einkaufe machen','cesta de bienvenida','hacer la compra','cesto di benvenuto','fare la spesa','вітальний кошик','купити продукти']}
+];
+const SVC_FOR_CAT=[['late_checkout'],['early_checkin'],['housekeeping','towels'],[],['transfer'],['luggage'],[]];   // by ADDON_CATS index
+const AD_L={en:{lead:'The hotel offers “{x}” — tap to request:',req:'Request'},fr:{lead:'L’hôtel propose « {x} » — appuyez pour demander :',req:'Demander'},
+nl:{lead:'Het hotel biedt “{x}” — tik om aan te vragen:',req:'Aanvragen'},de:{lead:'Das Hotel bietet „{x}“ — zum Anfragen tippen:',req:'Anfragen'},
+es:{lead:'El hotel ofrece “{x}” — toca para solicitar:',req:'Solicitar'},it:{lead:'L’hotel offre “{x}” — tocca per richiedere:',req:'Richiedi'},
+uk:{lead:'Готель пропонує «{x}» — торкніться, щоб запитати:',req:'Запит'}};
+const adl=k=>(AD_L[lang]||AD_L.en)[k];
+function _fq(q){return bdToks(q);}
+function _hitAny(s,arr){for(let i=0;i<arr.length;i++){const k=Q_FOLD(arr[i]);if(k&&s.indexOf(k)>=0)return true;}return false;}
+function _adExtra(mk){const o=EXTRAS.find(x=>mk.some(m=>Q_FOLD(x.label).indexOf(Q_FOLD(m))>=0));return o?{extra:o.label,label:o.label,price:o.price||''}:null;}
+function _adSvc(kinds){const sv=SERVICES.find(x=>kinds.indexOf(x.kind)>=0);return sv?{kind:sv.kind,label:svk(sv.kind),price:''}:null;}
+function matchAddon(q){
+  if(!SERVICES.length&&!EXTRAS.length)return null; const s=_fq(q);
+  for(let ci=0;ci<ADDON_CATS.length;ci++){const cat=ADDON_CATS[ci]; if(!_hitAny(s,cat.kw))continue;
+    const a=_adSvc(SVC_FOR_CAT[ci]||[])||_adExtra(cat.mk); if(a)return a;}
+  return null;
+}
+function relatedAddon(id){const ci={checkout:0,checkin:1}[id]; if(ci==null)return null; return _adSvc(SVC_FOR_CAT[ci])||_adExtra(ADDON_CATS[ci].mk);}
+function tickExtra(l){EXTRAS.forEach((o,i)=>{if(o.label===l){const c=document.querySelector('#svcXtras input[data-xi="'+i+'"]');if(c)c.checked=true;}});}
+function openAddon(a){ if(a.kind)openSvc(a.kind); else { openSvc('extras'); tickExtra(a.extra); } }
+function addonButton(a,withLabel){const b=document.createElement('button');b.className='ex';b.type='button';
+  b.textContent=adl('req')+(withLabel?' — '+a.label+(a.price?' ('+a.price+')':''):'');b.style.marginTop='8px';
+  b.addEventListener('click',()=>openAddon(a));return b;}
+function addonReply(a){const m=addMsg('ai',esc(adl('lead').replace('{x}',a.label))+(a.price?' '+esc(a.price):''));m.appendChild(addonButton(a,false));}
 // An extra on the arrival / departure day opens the request form with it ticked.
 document.addEventListener('click',function(ev){const b=ev.target.closest&&ev.target.closest('.sp-xreq');if(!b)return;
-  openSvc('extras');const l=b.getAttribute('data-xl');
-  EXTRAS.forEach((o,i)=>{if(o.label===l){const c=document.querySelector('#svcXtras input[data-xi="'+i+'"]');if(c)c.checked=true;}});});
+  openSvc('extras');tickExtra(b.getAttribute('data-xl'));});
 
 async function boot(){ await loadPortal(); hTrack('page_open'); applyChrome(); try{handleArriveParam();}catch(e){} try{handleFbParam();}catch(e){} try{handleTipReturn();}catch(e){} try{handleThxParam();}catch(e){} fetchWeather(); wireRecent(); loadCatalog(); loadExperiences(); loadTiqets(); }
 boot();
