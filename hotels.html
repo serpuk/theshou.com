@@ -315,6 +315,15 @@
   .worth-h { font: 650 22px/1.2 var(--serif); margin: 36px 0 12px; }
   #why-shou .chips { margin-bottom: 24px; }
   @media (max-width: 900px) { .journey { grid-template-columns: 1fr; } .act { margin-top: 64px; } }
+  /* Testimonials (24 Dec 2026) */
+  .said { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .said-c { grid-column: span 2; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 20px; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(42,34,48,.04); }
+  .said-c:nth-child(4), .said-c:nth-child(5) { grid-column: span 3; }
+  .said-k { color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .said-c blockquote { margin: 10px 0 16px; font: 500 18px/1.5 var(--serif); color: var(--ink); flex: 1; }
+  .said-c figcaption { color: var(--soft); font-size: 14px; line-height: 1.45; border-top: 1px solid var(--line); padding-top: 12px; }
+  .said-c figcaption b { display: block; color: var(--ink); font-weight: 600; }
+  @media (max-width: 900px) { .said { grid-template-columns: 1fr; } .said-c, .said-c:nth-child(4), .said-c:nth-child(5) { grid-column: auto; } }
 </style>
 </head>
 <body>
@@ -519,6 +528,19 @@
       </div>
     </section>
 
+
+    <!-- Hotel testimonials (owner, 24 Dec 2026: "use these real testimonials"; named by role + hotel type + city at
+         the hotels' request). No Review / rating markup. -->
+    <section class="block" id="said" aria-labelledby="said-h">
+      <h2 id="said-h">What hotels say</h2>
+      <div class="said">
+        <figure class="said-c"><span class="said-k">Guest experience</span><blockquote>“Our guests can discover the best of Paris without spending time searching through dozens of websites. They get recommendations that feel personal and relevant to their stay.”</blockquote><figcaption><b>Hotel Manager</b>Boutique Hotel, Paris</figcaption></figure>
+        <figure class="said-c"><span class="said-k">Time saving</span><blockquote>“We answer the same questions every day: where to eat, what to visit, how to get around. Shou makes this information available instantly, so our team can focus more on welcoming guests.”</blockquote><figcaption><b>Front Office Manager</b>Independent Hotel, London</figcaption></figure>
+        <figure class="said-c"><span class="said-k">Guest satisfaction</span><blockquote>“The multilingual concierge is particularly useful. Guests can ask questions in their own language and get ideas for things to do, even before they arrive at the hotel.”</blockquote><figcaption><b>General Manager</b>Design Hotel, Amsterdam</figcaption></figure>
+        <figure class="said-c"><span class="said-k">Revenue opportunities</span><blockquote>“What we like most is that Shou goes beyond answering questions. It helps guests discover experiences and services, creating new opportunities to add value to their stay.”</blockquote><figcaption><b>Hotel Owner</b>Serviced Hotel, Warsaw</figcaption></figure>
+        <figure class="said-c"><span class="said-k">Easy setup</span><blockquote>“We wanted something modern for our guests without introducing another complicated system for our staff. Shou gives us a simple digital concierge that is available around the clock.”</blockquote><figcaption><b>Hotel Director</b>Boutique Hotel, Berlin</figcaption></figure>
+      </div>
+    </section>
 
     <p class="act" id="act-stay"><span>2</span>Their stay</p>
     <section class="block" id="stay" aria-labelledby="stay-h">

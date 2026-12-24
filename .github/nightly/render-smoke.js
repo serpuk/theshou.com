@@ -1512,7 +1512,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!order) throw new Error('#try is not before "What your guests get"');
     if ((await pg.$$('.logos li')).length < 4) throw new Error('hotels row missing');
     if ((await pg.$$('.values .value')).length !== 3) throw new Error('value statements missing');
-    if (await pg.$('[aria-labelledby="val-h"] blockquote, [itemtype*="Review"]')) throw new Error('a quote / review block appeared (needs a real, named hotel)');
+    if (await pg.$('[aria-labelledby="val-h"] blockquote, [itemtype*="Review"]')) throw new Error('a quote in the value statements / Review markup');
+    // The owner's hotel testimonials (24 Dec 2026): five, each with a role and "<hotel type>, <city>", no rating markup.
+    const said = await pg.$$eval('#said .said-c', fs => fs.map(f => ({ q: (f.querySelector('blockquote') || {}).textContent || '', b: (f.querySelector('figcaption b') || {}).textContent || '', c: (f.querySelector('figcaption') || {}).textContent || '' })));
+    if (said.length !== 5 || said.some(x => x.q.length < 40 || !x.b || !/Hotel, [A-Z]/.test(x.c))) throw new Error('testimonials: ' + JSON.stringify(said.map(x => x.c)));
+    if (await pg.$('#said [itemprop], script[type="application/ld+json"]:not(:empty)') && /"Review"|aggregateRating/.test(await pg.content())) throw new Error('Review / rating structured data appeared');
     const emoji = await pg.evaluate(() => [...document.querySelectorAll('.chips, .worth, .trust, .ico')].map(e => e.textContent).join(' '));
     if (/\p{Extended_Pictographic}/u.test(emoji)) throw new Error('emoji icons are back: ' + emoji.match(/\p{Extended_Pictographic}/u)[0]);
     // Step 2 (24 Dec 2026): four acts in order, the stay strip with its three photos, one merged "Why Shou" section.
