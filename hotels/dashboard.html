@@ -344,6 +344,13 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
 
   <!-- APP -->
   <div id="app">
+    <!-- GO LIVE checklist (sign-up build#theshou/83): a new self-service hotel's path to a live page + QR, each step a link to
+         its card below. Shown until every step is done; publishing = the existing free trial (start_checkout), nothing new. -->
+    <div class="card" id="goLive" style="display:none;border-color:rgba(14,154,141,.4)">
+      <div class="sec-head"><h2>Go live in 5 steps</h2><span class="sub" id="glCount"></span></div>
+      <ol id="glSteps" style="list-style:none;margin:0;padding:0"></ol>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">Your page stays private until the free trial starts. <a href="#" id="glPreview" style="color:var(--cyan);font-weight:600;text-decoration:none">Preview it now ↗</a></p>
+    </div>
     <!-- QUICK SETUP from the hotel's own website (theshou P3.1; backend site_setup) -->
     <div class="card" id="setupCard" style="display:none;border-color:rgba(255,61,139,.35);background:linear-gradient(170deg,rgba(255,61,139,.06),rgba(255,155,61,.04))">
       <div class="sec-head"><h2>✨ Fill your page from your website</h2><span class="sub">About a minute</span></div>
@@ -370,6 +377,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
         <div style="flex:1;min-width:220px">
           <div style="font-size:14px;word-break:break-all"><a id="qrUrl" href="#" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:600"></a></div>
           <p class="muted" style="font-size:13px;margin:6px 0 14px">Guests scan it and the page opens in their browser — no app, no login, in their own language.</p>
+          <p id="qrPrivate" style="display:none;font-size:13px;margin:-6px 0 14px;background:#fff4e0;border:1px solid rgba(165,115,26,.25);border-radius:10px;padding:8px 10px;color:#7a5512">Your page is private until you start the free trial: guests who scan now see “not available”. You can print the card already.</p>
           <div class="row">
             <a class="btn btn-primary btn-sm" id="flyerBtn" target="_blank" rel="noopener">🖨 Printable guest card</a>
             <a class="btn btn-ghost btn-sm" id="qrDl" download="shou-qr.png">Download QR</a>
@@ -600,7 +608,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
     </div>
 
     <!-- SUBSCRIPTION -->
-    <div class="card">
+    <div class="card" id="billCard">
       <div class="sec-head"><h2>Subscription</h2><span class="sub" id="billStatus"></span></div>
       <dl class="kv" id="billInfo"></dl>
       <div class="plans" id="plans"></div>
@@ -721,6 +729,7 @@ function saveAll(){
   Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
     if(btn){btn.disabled=false;btn.textContent=old;}
     toast('Saved — live now','ok');
+    renderGoLive();
   }).catch(function(err){
     if(btn){btn.disabled=false;btn.textContent=old;}
     toast((err&&err.message)||'Could not save. Please try again.','err');
@@ -805,7 +814,7 @@ async function enterApp(){
   // Global Save + Preview: shown whenever content is editable (incl. demo hotels).
   if(!DATA.ro){ $('hdrSave').style.display=''; $('hdrPreview').style.display=''; }
   $('who').textContent=(DATA.hotel&&DATA.hotel.name)||'';
-  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();
+  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();renderGoLive();
   wireCollapse();
   // Admin view: make it unmistakable whose account this is, and remove the
   // controls that would act on the customer's behalf (the API refuses them too).
@@ -1424,7 +1433,55 @@ function renderQr(){
   $('qrDl').href=qr;
   $('qrDl').setAttribute('download',h.portal_slug+'-shou-qr.png');
   $('flyerBtn').href='/hotels/flyer?slug='+encodeURIComponent(h.portal_slug)+'&name='+encodeURIComponent(h.name||'');
+  const b=DATA.billing||{};
+  $('qrPrivate').style.display=(b.self_signup&&!b.page_live)?'':'none';
+  ['flyerBtn','qrDl'].forEach(function(id){ $(id).addEventListener('click',function(){ qrDone(true); renderGoLive(); }); });
   document.getElementById('qrCard').style.display='';
+}
+
+/* ---------- "Go live in 5 steps" (sign-up build#theshou/83) ---------- */
+// Each step reads what the dashboard already knows: the page's content, the theme, the billing details, the trial
+// (billing.page_live = the guest page is open) and whether the QR card was printed / downloaded on this device.
+function qrDoneKey(){ return 'shou_hotel_qr_done:'+(((DATA||{}).hotel||{}).portal_slug||''); }
+function qrDone(set){
+  try{ if(set)localStorage.setItem(qrDoneKey(),'1'); return localStorage.getItem(qrDoneKey())==='1'; }catch(e){ return !!set; }
+}
+function goLiveSteps(){
+  const h=DATA.hotel||{}, b=DATA.billing||{}, br=h.branding||{};
+  const live=!!b.page_live;
+  return [
+    { k:'page', done:!pageIsEmpty(), label:'Check your page', hint:'Photo, places nearby and “At the hotel” facts', to:pageIsEmpty()&&$('setupCard')&&$('setupCard').style.display!=='none'?'setupCard':'picksCard' },
+    { k:'theme', done:!!br.theme, label:'Choose your theme', hint:'Colours and the voice your concierge answers in', to:'brandCard' },
+    { k:'billing', done:live||!!(DATA.legal&&DATA.legal.complete), label:'Add your billing details', hint:'Company name and address for your invoices', to:'legalCard' },
+    { k:'live', done:live, label:'Go live: start your 14-day free trial', hint:'Nothing to pay today — cancel before the trial ends and you pay nothing', to:'billCard' },
+    { k:'qr', done:qrDone(false), label:'Print your QR code', hint:'For reception and the rooms', to:'qrCard' },
+  ];
+}
+function renderGoLive(){
+  const card=$('goLive'); if(!card||!DATA)return;
+  const b=DATA.billing||{};
+  const steps=goLiveSteps(), n=steps.filter(function(x){return x.done;}).length;
+  if(DATA.ro||!b.self_signup||n===steps.length){ card.style.display='none'; return; }
+  $('glCount').textContent=n+' of '+steps.length+' done';
+  const next=steps.findIndex(function(x){return !x.done;});
+  $('glSteps').innerHTML=steps.map(function(x,i){
+    return '<li data-step="'+x.k+'" data-done="'+(x.done?'1':'0')+'" style="display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:'+(i?'1px solid var(--line)':'0')+'">'
+      +'<span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;'
+      +(x.done?'background:var(--cyan,#0e9a8d);color:#fff">✓':'border:1.5px solid var(--line);color:var(--muted,#8a8494)">'+(i+1))+'</span>'
+      +'<span style="flex:1;min-width:0"><a href="#'+x.to+'" data-to="'+x.to+'" style="font-weight:'+(i===next?'700':'600')+';text-decoration:none;color:'+(x.done?'var(--muted,#8a8494)':'inherit')+'">'
+      +esc(x.label)+(i===next?' →':'')+'</a>'+(x.done?' <span class="muted" style="font-size:12.5px">done</span>':'')
+      +'<br><span class="muted" style="font-size:12.5px">'+esc(x.hint)+'</span></span></li>';
+  }).join('');
+  $('glSteps').querySelectorAll('a[data-to]').forEach(function(a){
+    a.onclick=function(e){
+      e.preventDefault();
+      const el=$(a.getAttribute('data-to')); if(!el)return;
+      el.classList.remove('collapsed');
+      el.scrollIntoView({behavior:'smooth',block:'start'});
+    };
+  });
+  $('glPreview').onclick=function(e){ e.preventDefault(); hdrPreview(); };
+  card.style.display='';
 }
 
 /* ---------- your hotels (groups) ---------- */
@@ -1573,6 +1630,7 @@ document.getElementById('lgSave').onclick=async function(){
   if(!r.ok||!r.j||!r.j.ok) return msg(box,(r.j&&r.j.error)||'Could not save.','err');
   DATA.legal=r.j.legal||DATA.legal;
   DATA.billing=DATA.billing||{};
+  renderGoLive();
   if(r.j.vat){DATA.billing.vat_rate=r.j.vat.rate;DATA.billing.reverse_charge=r.j.vat.reverse_charge;DATA.billing.vat_code=r.j.vat.code;}
   if(r.j.checkout_method)DATA.billing.checkout_method=r.j.checkout_method;
   DATA.billing.vat=DATA.legal.vat; DATA.billing.address=DATA.legal.address;
@@ -1711,7 +1769,7 @@ async function changeRooms(){
 }
 async function reloadBilling(){
   const r=await api('me',{},true);
-  if(r.ok&&r.j){DATA.billing=r.j.billing||DATA.billing;DATA.legal=r.j.legal||DATA.legal;renderBilling();}
+  if(r.ok&&r.j){DATA.billing=r.j.billing||DATA.billing;DATA.legal=r.j.legal||DATA.legal;renderBilling();renderGoLive();}
 }
 async function sendRequest(action,extra,btn,okText){
   clearMsg($('billMsg'));

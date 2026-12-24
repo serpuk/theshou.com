@@ -92,6 +92,18 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   message + "Sign up instead". Checked nightly by the backend's smoke ("hotel instant preview…": the box is on the page). Merge the
   backend first; until its schema-hotel-previews.sql runs the box answers "not switched on yet".
 
+## Sign-up first screen (2026-12-24, build#theshou/83; shou-backend docs/signup-flow-83.md)
+- `start.html` (/start, noindex; /hotels "Get started" opens `/start?kind=hotel`): "What do you manage?" Hotel · Holiday apartments ·
+  Something else + one link box → backend `try_preview` → the preview in a phone frame (/hotels/sample?slug=) + "Make it mine" (the
+  answer's `apply`, which now carries `preview=<slug>`); 422 `not_hotel` routes by its `type`: rental → /apartments/dashboard?import=,
+  bar / restaurant / … → "Shou isn't available for … yet" (words mirror backend place-add.js KIND_WORDS).
+- `hotels/apply.html` takes `?preview=` (a try-… slug only), shows "Your preview comes with you" and sends it with `signup` (the
+  backend starts the hotel with the preview's photo, picks and facts).
+- `hotels/dashboard.html`: "Go live in 5 steps" (`#goLive`, `goLiveSteps` / `renderGoLive`: page · theme · billing details · free
+  trial = live · QR printed on this device, localStorage `shou_hotel_qr_done:<slug>`) for a self-service hotel until all are done;
+  the QR card says the page is private before the trial (`#qrPrivate`). Render checks "start: …", "hotel sign-up: from an instant
+  preview…", "hotel dashboard: go-live checklist".
+
 ## News link (2026-12-10)
 - The footers of the home, /hotels, /add-your-events and /privacy link "News" → https://discover.theshou.com (Shou's
   Knowledge catalog; posts are drafted in Strybai and published by the owner), and llms.txt has a line for it. Not on the

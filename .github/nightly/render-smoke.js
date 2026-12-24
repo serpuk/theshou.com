@@ -958,6 +958,62 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (v !== 'Nightly Hotel|Ghent|24|https://hotel-nightly.example') throw new Error('prefill: ' + v);
     if (posted.filter(b => b.action === 'signup').length !== signups0) throw new Error('a sign-up was sent');
   });
+  // Sign-up first screen (build#theshou/83, 2026-12-24): /start "What do you manage?" → a link → try_preview → the preview on
+  // the page + "Make it mine" (the sign-up with ?preview=, which claims the preview's content) → the dashboard's checklist.
+  const ST_APPLY = 'https://theshou.com/hotels/apply?name=Nightly%20Start&city=Ghent&preview=try-nightly-start-abc123';
+  await page(browser, 'start: a hotel link → preview + Make it mine (stubbed)', '/start.html', async pg => {
+    await pg.fill('#stUrl', 'https://hotel-nightly-start.example');
+    await pg.click('#stGo'); await pg.waitForTimeout(800);
+    if (!(await pg.isVisible('#stPv'))) throw new Error('preview not shown: ' + (await pg.textContent('#stOut')).slice(0, 80));
+    const mine = await pg.$eval('#stMine', a => a.getAttribute('href'));
+    if (mine !== ST_APPLY.replace('https://theshou.com', '')) throw new Error('Make it mine → ' + mine);
+    const src = await pg.$eval('#stFrame', f => f.getAttribute('src'));
+    if (src !== '/hotels/sample?slug=try-nightly-start-abc123') throw new Error('preview frame ' + src);
+    const sent = posted.filter(b => b.action === 'try_preview').pop();
+    if (!sent || sent.url !== 'https://hotel-nightly-start.example') throw new Error('try_preview not sent right');
+    return 'preview + Make it mine';
+  }, { apiStub: b => b.action === 'try_preview' ? { ok: true, slug: 'try-nightly-start-abc123', name: 'Nightly Start',
+      guestUrl: 'https://theshou.com/hotels/try-nightly-start-abc123', expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(), apply: ST_APPLY } : null });
+  await page(browser, 'start: a rental link → apartments, a bar link → not yet (stubbed)', '/start.html', async pg => {
+    await pg.fill('#stUrl', 'https://www.airbnb.com/rooms/123');
+    await pg.click('#stGo'); await pg.waitForTimeout(600);
+    const apt = await pg.$eval('#stApt', a => a.getAttribute('href'));
+    if (apt !== '/apartments/dashboard?import=' + encodeURIComponent('https://www.airbnb.com/rooms/123')) throw new Error('rental → ' + apt);
+    await pg.fill('#stUrl', 'https://bar-nightly.example');
+    await pg.click('#stGo'); await pg.waitForTimeout(600);
+    const t = await pg.textContent('#stOut');
+    if (!/isn't available for bars and pubs yet/.test(t)) throw new Error('bar: ' + t.slice(0, 80));
+    if (await pg.isVisible('#stPv')) throw new Error('a preview shown for a bar');
+    await pg.click('[data-kind="other"]');
+    if (await pg.isVisible('#stNoSite')) throw new Error('"No website yet?" offered for another kind of place');
+    await pg.click('[data-kind="apartment"]');
+    if ((await pg.$eval('#stNoSiteGo', a => a.getAttribute('href'))) !== '/apartments/dashboard') throw new Error('apartment without a link');
+  }, { apiStub: b => b.action === 'try_preview' ? { _status: 422, error: 'This doesn’t look like a hotel.', code: 'not_hotel',
+      type: /airbnb/.test(b.url) ? 'vacation_rental' : 'bar' } : null });
+  await page(browser, 'hotel sign-up: from an instant preview sends its slug (stubbed)', '/hotels/apply.html?name=Nightly%20Start&city=Ghent&rooms=20&preview=try-nightly-start-abc123', async pg => {
+    if (!(await pg.isVisible('#pvNote'))) throw new Error('"your preview comes with you" note hidden');
+    await pg.fill('#contactName', 'Nightly Tester'); await pg.fill('#email', 'nightly@example.com');
+    await pg.click('#submitBtn'); await pg.waitForTimeout(600);
+    const sent = posted.filter(b => b.action === 'signup').pop();
+    if (!sent || sent.preview !== 'try-nightly-start-abc123' || sent.hotelName !== 'Nightly Start') throw new Error('signup not sent with the preview');
+    if (!(await pg.isVisible('#donePv'))) throw new Error('done box without the preview line');
+  }, { apiStub: b => b.action === 'signup' ? { ok: true, emailed: true, fromPreview: true } : null });
+  await page(browser, 'hotel dashboard: go-live checklist (stubbed)', '/hotels/dashboard.html', async pg => {
+    if (!(await pg.isVisible('#goLive'))) throw new Error('checklist hidden for a new self-service hotel');
+    const done = await pg.$$eval('#glSteps li', x => x.map(e => e.getAttribute('data-step') + '=' + e.getAttribute('data-done')).join(','));
+    if (done !== 'page=1,theme=0,billing=0,live=0,qr=0') throw new Error('steps ' + done);
+    if (!/1 of 5 done/.test(await pg.textContent('#glCount'))) throw new Error('count');
+    if (!(await pg.isVisible('#qrPrivate'))) throw new Error('QR card does not say the page is private');
+    await pg.click('#glSteps a[data-to="billCard"]');
+    await pg.evaluate(() => { qrDone(true); renderGoLive(); });
+    if (!/2 of 5 done/.test(await pg.textContent('#glCount'))) throw new Error('QR step not counted');
+    await pg.evaluate(() => { DATA.billing.page_live = true; DATA.hotel.branding = { theme: 'warm' }; renderGoLive(); });
+    if (await pg.isVisible('#goLive')) throw new Error('checklist still shown when every step is done');
+  }, { session: true, apiStub: b => b.action === 'me' ? { ok: true, admin: false,
+      hotel: { id: 1, name: 'Nightly Start', portal_slug: 'nightly-start-ghent', website: 'https://hotel-nightly-start.example', contacts: [],
+        content: { picks: { coffee: [{ n: 'Nightly Café', lat: 51.05, lng: 3.72 }] } }, branding: {} },
+      billing: { status: 'none', rooms: 20, vat_rate: 21, self_signup: true, page_live: false }, legal: { complete: false }, invoices: [],
+      questions: { total: 0, intents: [], langs: [] } } : null });
   await page(browser, 'hotel dashboard: fill the page from the website (stubbed)', '/hotels/dashboard.html', async pg => {
     if (!(await pg.isVisible('#setupCard'))) throw new Error('quick-setup card hidden on an empty page');
     await pg.click('#su_go'); await pg.waitForTimeout(500);

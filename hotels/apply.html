@@ -116,6 +116,8 @@
   </div>
 
   <div class="card">
+    <div id="pvNote" hidden style="margin:0 0 18px;font-size:14px;background:rgba(14,154,141,.06);border:1px solid rgba(14,154,141,.3);border-radius:12px;padding:10px 14px;color:var(--text-soft)">✓ <b style="color:var(--ink)">Your preview comes with you</b>: its photo, places nearby and hotel facts are already on your page when you open your dashboard.</div>
+    <p id="pvTry" style="margin:0 0 18px;font-size:13.5px;color:var(--text-soft);text-align:center">Have a website? <a href="/start" style="color:var(--cyan);font-weight:600;text-decoration:none">See your own guest page first, in 30 seconds →</a></p>
     <form id="applyForm" novalidate>
       <div class="field">
         <label for="hotelName">Hotel name <span class="req">*</span></label>
@@ -161,6 +163,7 @@
     <div class="tick"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h2>Check your inbox.</h2>
     <p>We sent a sign-in link for <b id="doneHotel">your hotel</b> to <b id="doneEmail">your email</b>. Open it to set up your page, then start your 14-day free trial from the dashboard.</p>
+    <p id="donePv" hidden style="font-size:14.5px;color:var(--text-soft)">Your preview's photo, places and hotel facts are already on your page. In the dashboard, a short checklist takes you to a live page and your QR code.</p>
     <p style="font-size:13.5px;color:var(--text-soft)">No email after a few minutes? Check your spam folder, or <a href="/hotels/dashboard">request a new link</a>.</p>
     <a class="btn-back" href="/hotels">← Back to overview</a>
   </div>
@@ -173,6 +176,7 @@
   var err  = document.getElementById('errBox');
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+  var PREVIEW = '';
   function showErr(msg){ err.textContent = msg; err.classList.add('show'); }
 
   // Pre-filled from the apartments dashboard's "Import from a listing" when the link was a hotel
@@ -186,6 +190,14 @@
       if (f[1] === 'website' && !/^https?:\/\//i.test(v)) return;
       el.value = v;
     });
+    // "Make it mine" on an instant preview (build#theshou/83): ?preview=<try-… slug> → the sign-up claims that preview's
+    // content (backend hotel-preview.js claimSeed). Only a preview slug is kept.
+    var pv = (qp.get('preview') || '').trim();
+    if (/^try-[a-z0-9][a-z0-9-]{0,39}-[0-9a-f]{4,16}$/.test(pv)) {
+      PREVIEW = pv;
+      document.getElementById('pvNote').hidden = false;
+      document.getElementById('pvTry').hidden = true;
+    }
   } catch (e) { /* old browser: an empty form, as before */ }
 
 
@@ -203,6 +215,7 @@
       website:     document.getElementById('website').value.trim(),
       company_url: document.getElementById('company_url').value
     };
+    if (PREVIEW) payload.preview = PREVIEW;
 
     if(!payload.hotelName || !payload.contactName || !payload.email || !payload.city || !payload.rooms){
       return showErr('Please fill in the hotel name, your name, email, city and number of rooms.');
@@ -235,6 +248,7 @@
       document.querySelectorAll('.foot-note,.terms').forEach(function(el){ el.style.display='none'; });
       if(payload.hotelName) document.getElementById('doneHotel').textContent = payload.hotelName;
       document.getElementById('doneEmail').textContent = payload.email;
+      if (res.j && res.j.fromPreview) document.getElementById('donePv').hidden = false;
       document.getElementById('doneBox').classList.add('show');
       window.scrollTo({ top:0, behavior:'smooth' });
     }).catch(function(){
