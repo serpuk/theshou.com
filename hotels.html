@@ -178,6 +178,23 @@
   .ex-pie { width: 104px; height: 104px; border-radius: 50%; }
   .ex-leg { display: flex; align-items: center; gap: 7px; font-size: 12.5px; margin-top: 5px; color: var(--soft); }
   .ex-leg i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  /* PMS flow (2026-12-24): three boxes in the cards' style, gradient arrows between; stacked with down arrows on a phone. */
+  .pms-flow { display: grid; grid-template-columns: minmax(0,1fr) 64px minmax(0,1fr) 64px minmax(0,1fr); align-items: stretch; margin: 0 0 14px; }
+  .pms-box { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 18px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; }
+  .pms-box .ico { width: 36px; height: 36px; border-radius: 11px; background: var(--grad); display: grid; place-items: center; color: #fff; font: 700 16px/1 var(--sans); margin-bottom: 2px; }
+  .pms-box h3 { font: 600 19px/1.2 var(--serif); margin: 0; }
+  .pms-box p { margin: 0; color: var(--soft); font-size: 14.5px; }
+  .pms-box .k { color: var(--muted); font-size: 12.5px; margin-top: auto; padding-top: 4px; }
+  .pms-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 11.5px; text-align: center; line-height: 1.25; padding: 0 4px; }
+  .pms-arrow i { display: block; width: 100%; height: 3px; border-radius: 3px; background: var(--grad); position: relative; }
+  .pms-arrow i::after { content: ""; position: absolute; right: -2px; top: 50%; width: 9px; height: 9px; border-top: 3px solid var(--orange); border-right: 3px solid var(--orange); transform: translateY(-50%) rotate(45deg); }
+  .pms-note { color: var(--muted); font-size: 13.5px; margin: 0 0 10px; }
+  @media (max-width: 760px) {
+    .pms-flow { grid-template-columns: 1fr; }
+    .pms-arrow { flex-direction: row; padding: 8px 0; }
+    .pms-arrow i { width: 3px; height: 26px; flex: none; }
+    .pms-arrow i::after { right: auto; left: 50%; top: auto; bottom: -2px; transform: translateX(-50%) rotate(135deg); }
+  }
   .dash-more { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
   .dash-more .dash { padding: 18px; }
   .dash-more h3 { font-size: 17px; margin-bottom: 2px; }
@@ -551,6 +568,14 @@
     <section class="block" id="pms" aria-labelledby="pms-h">
       <h2 id="pms-h">Connects to your hotel system</h2>
       <p class="sub">Connect Mews and your dashboard shows the next 7 days' arrivals and today's and tomorrow's departures, read-only: first name, dates, number of guests and language. Shou stores nothing about your guests.</p>
+      <div class="pms-flow" role="img" aria-label="How the Mews connection works: your reservations stay in Mews; Shou reads them read-only when you open your dashboard, which lists who arrives in the next 7 days and their language; you then share your guest page or QR code with them. Nothing is written back to Mews.">
+        <div class="pms-box"><span class="ico" aria-hidden="true">▤</span><h3>Mews</h3><p>Your reservations stay where they are. You connect Shou once with an access token.</p><span class="k">Shou never writes to Mews</span></div>
+        <div class="pms-arrow" aria-hidden="true"><i></i>read-only, when you open your dashboard</div>
+        <div class="pms-box"><span class="ico" aria-hidden="true">▦</span><h3>Your Shou dashboard</h3><p>Who arrives in the next 7 days and who leaves today or tomorrow: first name, dates, guests, language.</p><span class="k">Nothing about guests is stored</span></div>
+        <div class="pms-arrow" aria-hidden="true"><i></i>you share your page</div>
+        <div class="pms-box"><span class="ico" aria-hidden="true">✦</span><h3>Your guests</h3><p>Send each arriving guest your guest page link, or hand them the QR at check-in. They read it in their own language.</p><span class="k">No app for them</span></div>
+      </div>
+      <p class="pms-note">No message goes to a guest on its own: you decide when and how to share your page.</p>
       <p class="sub"><b>Early access:</b> ask us to switch Mews on for your hotel. Using Cloudbeds, apaleo, Oracle OPERA or protel? Tell us in your dashboard: they are next.</p>
     </section>
 

@@ -1507,6 +1507,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const t = await pg.textContent('body');
     if (/tips for your team: coming soon/i.test(t)) throw new Error('old "tips coming soon" line is back');
     if (!/Early access/.test(await pg.textContent('#pms'))) throw new Error('Mews not worded as early access');
+    // The Mews flow (2026-12-24): three steps, read-only, no automatic message — and no horizontal scroll on a phone.
+    if ((await pg.$$('#pms .pms-flow .pms-box')).length !== 3) throw new Error('PMS flow: not three steps');
+    const pt = await pg.textContent('#pms');
+    if (!/never writes to Mews/.test(pt) || !/No message goes to a guest on its own/.test(pt)) throw new Error('PMS flow wording');
+    if (await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('page scrolls sideways');
     if (!(await pg.$('a[href="/signin"]'))) throw new Error('no link to theshou.com/signin');
     // The example view mirrors the real dashboard's panels and labels (owner, 20 Dec 2026: "make sure it matches the real one").
     const all = await pg.textContent('[aria-labelledby="dash-h"]');
