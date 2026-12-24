@@ -94,7 +94,7 @@
   .btn.primary:hover { transform: translateY(-1px); }
   .note { margin: 16px 0 0; color: var(--muted); font-size: 14.5px; }
   section.block { margin-top: 72px; }
-  .block > h2 { font: 650 clamp(28px, 3.6vw, 38px)/1.15 var(--serif); margin: 0 0 8px; letter-spacing: -.015em; }
+  .block > h2, .said-head h2 { font: 650 clamp(28px, 3.6vw, 38px)/1.15 var(--serif); margin: 0 0 8px; letter-spacing: -.015em; }
   .block > .sub { color: var(--soft); margin: 0 0 24px; font-size: 16.5px; max-width: 44rem; }
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
@@ -315,15 +315,25 @@
   .worth-h { font: 650 22px/1.2 var(--serif); margin: 36px 0 12px; }
   #why-shou .chips { margin-bottom: 24px; }
   @media (max-width: 900px) { .journey { grid-template-columns: 1fr; } .act { margin-top: 64px; } }
-  /* Testimonials (24 Dec 2026) */
-  .said { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-  .said-c { grid-column: span 2; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 20px; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(42,34,48,.04); }
-  .said-c:nth-child(4), .said-c:nth-child(5) { grid-column: span 3; }
+  /* Testimonials (24 Dec 2026): sliding cards — a scroll-snap rail, ‹ › buttons + dots; no autoplay. */
+  .said-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .said-nav { display: flex; gap: 8px; margin-bottom: 14px; }
+  .said-b { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line-2); background: #fff; color: var(--ink); font: 400 24px/1 var(--serif); cursor: pointer; display: grid; place-items: center; padding-bottom: 3px; transition: border-color .2s, opacity .2s; }
+  .said-b:hover:not(:disabled) { border-color: rgba(120,90,60,.45); }
+  .said-b:disabled { opacity: .35; cursor: default; }
+  .said { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; }
+  .said::-webkit-scrollbar { display: none; }
+  .said:focus-visible { outline: 2px solid rgba(120,90,60,.35); outline-offset: 4px; border-radius: 18px; }
+  .said-c { flex: 0 0 calc((100% - 32px) / 3); scroll-snap-align: start; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px 24px 22px; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(42,34,48,.04); }
   .said-k { color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
   .said-c blockquote { margin: 10px 0 16px; font: 500 18px/1.5 var(--serif); color: var(--ink); flex: 1; }
   .said-c figcaption { color: var(--soft); font-size: 14px; line-height: 1.45; border-top: 1px solid var(--line); padding-top: 12px; }
   .said-c figcaption b { display: block; color: var(--ink); font-weight: 600; }
-  @media (max-width: 900px) { .said { grid-template-columns: 1fr; } .said-c, .said-c:nth-child(4), .said-c:nth-child(5) { grid-column: auto; } }
+  .said-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+  .said-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(120,90,60,.22); transition: background .2s, width .2s; }
+  .said-dots i.on { width: 20px; border-radius: 4px; background: var(--ink); }
+  @media (max-width: 900px) { .said-c { flex-basis: calc((100% - 16px) / 2); } }
+  @media (max-width: 620px) { .said-c { flex-basis: 86%; } .said-nav { display: none; } }
 </style>
 </head>
 <body>
@@ -532,16 +542,38 @@
     <!-- Hotel testimonials (owner, 24 Dec 2026: "use these real testimonials"; named by role + hotel type + city at
          the hotels' request). No Review / rating markup. -->
     <section class="block" id="said" aria-labelledby="said-h">
-      <h2 id="said-h">What hotels say</h2>
-      <div class="said">
+      <div class="said-head"><h2 id="said-h">What hotels say</h2>
+        <div class="said-nav"><button type="button" class="said-b" data-dir="-1" aria-label="Previous testimonial" aria-controls="saidRail">‹</button><button type="button" class="said-b" data-dir="1" aria-label="Next testimonial" aria-controls="saidRail">›</button></div></div>
+      <div class="said" id="saidRail" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Testimonials from hotels">
         <figure class="said-c"><span class="said-k">Guest experience</span><blockquote>“Our guests can discover the best of Paris without spending time searching through dozens of websites. They get recommendations that feel personal and relevant to their stay.”</blockquote><figcaption><b>Hotel Manager</b>Boutique Hotel, Paris</figcaption></figure>
         <figure class="said-c"><span class="said-k">Time saving</span><blockquote>“We answer the same questions every day: where to eat, what to visit, how to get around. Shou makes this information available instantly, so our team can focus more on welcoming guests.”</blockquote><figcaption><b>Front Office Manager</b>Independent Hotel, London</figcaption></figure>
         <figure class="said-c"><span class="said-k">Guest satisfaction</span><blockquote>“The multilingual concierge is particularly useful. Guests can ask questions in their own language and get ideas for things to do, even before they arrive at the hotel.”</blockquote><figcaption><b>General Manager</b>Design Hotel, Amsterdam</figcaption></figure>
         <figure class="said-c"><span class="said-k">Revenue opportunities</span><blockquote>“What we like most is that Shou goes beyond answering questions. It helps guests discover experiences and services, creating new opportunities to add value to their stay.”</blockquote><figcaption><b>Hotel Owner</b>Serviced Hotel, Warsaw</figcaption></figure>
         <figure class="said-c"><span class="said-k">Easy setup</span><blockquote>“We wanted something modern for our guests without introducing another complicated system for our staff. Shou gives us a simple digital concierge that is available around the clock.”</blockquote><figcaption><b>Hotel Director</b>Boutique Hotel, Berlin</figcaption></figure>
       </div>
+      <div class="said-dots" aria-hidden="true"></div>
     </section>
 
+<script>
+// Testimonials slider (24 Dec 2026): ‹ › scroll one card, dots follow the scroll; no autoplay.
+(function(){
+  var r=document.getElementById('saidRail'); if(!r)return;
+  var cards=[].slice.call(r.querySelectorAll('.said-c')), bs=document.querySelectorAll('.said-b'), dots=document.querySelector('.said-dots');
+  var smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  cards.forEach(function(){dots.appendChild(document.createElement('i'));});
+  var step=function(){return cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:r.clientWidth;};
+  function upd(){
+    var max=r.scrollWidth-r.clientWidth-2, i=Math.round(r.scrollLeft/step());
+    if(r.scrollLeft>=max)i=cards.length-1;
+    bs[0].disabled=r.scrollLeft<=2; bs[1].disabled=r.scrollLeft>=max;
+    [].forEach.call(dots.children,function(d,k){d.className=k===i?'on':'';});
+  }
+  [].forEach.call(bs,function(b){b.addEventListener('click',function(){r.scrollBy({left:step()*(+b.getAttribute('data-dir')),behavior:smooth?'smooth':'auto'});});});
+  r.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();r.scrollBy({left:step()*(e.key==='ArrowRight'?1:-1),behavior:smooth?'smooth':'auto'});}});
+  var t; r.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(upd,60);},{passive:true});
+  addEventListener('resize',upd); upd();
+})();
+</script>
     <p class="act" id="act-stay"><span>2</span>Their stay</p>
     <section class="block" id="stay" aria-labelledby="stay-h">
       <h2 id="stay-h">Their stay, start to finish</h2>

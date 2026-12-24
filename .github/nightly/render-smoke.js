@@ -1496,6 +1496,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click(`${cardOf('apartment', 'd1')} [data-bill-act="live"]`); await pg.waitForTimeout(800);
     if (!/Set up payment in the Account tab first/.test(await pg.textContent('#appMsg')) || !(await pg.isVisible('#account'))) throw new Error('need-billing not shown');
   }, { apiStub: lpStub });
+  // "Ask for a quote" on the pricing page (24 Dec 2026): the band links to the form, a bad email is refused in the page,
+  // a good request posts quote_request (stubbed here) and shows the thank-you.
+  await page(browser, 'hotel pricing: ask for a quote (stubbed)', '/hotels/pricing.html', async pg => {
+    if (!(await pg.$('.band.q a[href="#quote"]'))) throw new Error('quote band does not link the form');
+    await pg.fill('#quoteForm [name=name]', 'Nightly Group'); await pg.fill('#quoteForm [name=email]', 'nope');
+    await pg.fill('#quoteForm [name=rooms]', '420');
+    await pg.click('#quoteForm button[type=submit]'); await pg.waitForTimeout(300);
+    if (!/valid work email/.test(await pg.textContent('#quoteMsg'))) throw new Error('bad email not refused in the page');
+    const n = posted.length;
+    await pg.fill('#quoteForm [name=email]', 'nightly@example.com'); await pg.fill('#quoteForm [name=hotels]', '6');
+    await pg.click('#quoteForm button[type=submit]'); await pg.waitForTimeout(800);
+    const sent = posted.slice(n).find(x => x.action === 'quote_request');
+    if (!sent || sent.rooms !== '420' || sent.hotels !== '6' || sent.website !== '') throw new Error('quote_request not posted as expected: ' + JSON.stringify(sent));
+    if (!/we’ll reply to nightly@example\.com/.test(await pg.textContent('#quoteMsg'))) throw new Error('no thank-you: ' + await pg.textContent('#quoteMsg'));
+    if (await pg.$eval('#quoteForm .qhp', e => e.getBoundingClientRect().right > 0)) throw new Error('honeypot on screen');
+  }, { apiStub: b => b.action === 'quote_request' ? { ok: true } : null });
   await page(browser, 'hotels landing: every link stays on theshou.com', '/hotels.html', async pg => {
     const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));
@@ -1529,6 +1545,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const why = await pg.$('#why-shou');
     if (!why || !(await why.$('table.cmp')) || !(await why.$('ul.worth')) || !(await why.$('ul.chips'))) throw new Error('Why Shou: chips / table / worth not together');
     for (const id of ['#fit-h', '#ba-h', '#gpt-h']) if (await pg.$(id)) throw new Error(id + ' is back (folded into Why Shou)');
+  });
+  // Testimonials as sliding cards (24 Dec 2026): › moves the rail one card, the dots follow, ‹ is off at the start.
+  await page(browser, 'hotels landing: testimonials slide (buttons + dots)', '/hotels.html', async pg => {
+    await pg.$eval('#said', e => e.scrollIntoView());
+    if ((await pg.$$('#saidRail .said-c')).length !== 5 || (await pg.$$('.said-dots i')).length !== 5) throw new Error('5 cards / 5 dots expected');
+    if (!(await pg.$eval('.said-b[data-dir="-1"]', b => b.disabled))) throw new Error('‹ not disabled at the start');
+    await pg.click('.said-b[data-dir="1"]'); await pg.waitForTimeout(900);
+    const x = await pg.$eval('#saidRail', r => r.scrollLeft);
+    if (!(x > 100)) throw new Error('› did not move the rail (' + x + ')');
+    if (await pg.$eval('.said-dots i', d => d.classList.contains('on'))) throw new Error('dots did not follow');
+    if (await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('page scrolls sideways');
+    return 'moved ' + x + ' px';
+  }, { mobile: false });
+  await page(browser, 'hotels landing: testimonials on a phone (swipe rail, no page overflow)', '/hotels.html', async pg => {
+    const w = await pg.$eval('#saidRail .said-c', c => c.getBoundingClientRect().width);
+    if (!(w > 250 && w < 340)) throw new Error('card width ' + w);
   });
   await page(browser, 'hotels landing: stay, team thanks, PMS and one sign-in are described', '/hotels.html', async pg => {
     for (const id of ['#stay', '#plan', '#thanks', '#pms']) if (!(await pg.isVisible(id))) throw new Error(id + ' missing');
