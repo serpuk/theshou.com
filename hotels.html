@@ -39,7 +39,9 @@
 <style>
   /* Light editorial palette, as the hotel offer page (owner, 15 Dec 2026): the guest page, dashboard and city pages are light too. */
   :root {
-    --bg: #ffffff;
+    --bg: #fcfaf7;
+    --ivory: #f5efe6;
+    --ink: #2a2230;
     --panel: #ffffff;
     --panel-soft: #faf8fc;
     --line: rgba(20,16,30,.10);
@@ -62,8 +64,8 @@
     margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
     font: 400 17px/1.6 var(--sans); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; overflow-x: hidden;
     background-image:
-      radial-gradient(60rem 36rem at 90% -8%, rgba(255,61,139,.09), transparent 60%),
-      radial-gradient(46rem 30rem at -10% 12%, rgba(255,155,61,.08), transparent 60%);
+      radial-gradient(60rem 36rem at 90% -8%, rgba(255,61,139,.05), transparent 60%),
+      radial-gradient(46rem 30rem at -10% 12%, rgba(255,155,61,.045), transparent 60%);
     background-repeat: no-repeat;
   }
   a { color: inherit; }
@@ -98,10 +100,10 @@
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
   .card h3 { font: 600 21px/1.2 var(--serif); margin: 0; }
   .card p { margin: 0; color: var(--soft); font-size: 15.5px; }
-  .card .ico { width: 36px; height: 36px; border-radius: 11px; background: var(--grad); display: grid; place-items: center; color: #fff; font: 700 16px/1 var(--sans); margin-bottom: 4px; }
+  .card .ico { width: 38px; height: 38px; border-radius: 12px; background: var(--ivory); border: 1px solid rgba(120,90,60,.14); display: grid; place-items: center; color: var(--ink); font: 600 16px/1 var(--sans); margin-bottom: 4px; }
   .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
   .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; counter-increment: s; box-shadow: var(--shadow); }
-  .steps li::before { content: counter(s); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font: 700 18px/1 var(--serif); background: var(--grad); color: #fff; margin-bottom: 12px; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font: 600 19px/1 var(--serif); background: var(--ivory); border: 1px solid rgba(120,90,60,.18); color: var(--ink); margin-bottom: 12px; }
   .steps h3 { font: 600 20px/1.2 var(--serif); margin: 0 0 6px; }
   .steps p { margin: 0; color: var(--soft); font-size: 15.5px; }
   .asks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
@@ -139,7 +141,8 @@
   .film-cap { text-align: center; color: var(--muted); font-size: 14px; margin: 12px 0 0; }
   .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
   .chips li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 15px; display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow); }
-  .chips li span { font-size: 20px; }
+  .chips li span { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--ivory); flex: none; }
+  svg.li { width: 17px; height: 17px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .fits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .fits .card.me { background: linear-gradient(135deg, rgba(255,61,139,.08), rgba(255,155,61,.08)); border-color: rgba(255,61,139,.35); }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
@@ -152,7 +155,14 @@
   .voices blockquote { margin: 0; background: var(--panel-soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 15px; color: var(--soft); }
   .voices b { display: block; color: var(--text); font: 600 14px/1.3 var(--sans); margin-bottom: 4px; }
   .live { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .live a.card { text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+  .live a.card { text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+  .live a.live-c { padding: 0; overflow: hidden; gap: 0; }
+  .live a.live-c:hover { transform: translateY(-2px); box-shadow: var(--lift); }
+  .live-img { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--ivory); }
+  .live-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+  .live a.live-c:hover .live-img img { transform: scale(1.03); }
+  .live-pill { position: absolute; left: 14px; top: 14px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; }
+  .live-t { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; }
   .live a.card:hover { border-color: rgba(255,61,139,.4); box-shadow: var(--lift); }
   .live .go { color: var(--pink); font-weight: 600; font-size: 15px; margin-top: 4px; }
   .dash { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--lift); }
@@ -181,7 +191,8 @@
   /* PMS flow (2026-12-24): three boxes in the cards' style, gradient arrows between; stacked with down arrows on a phone. */
   .pms-flow { display: grid; grid-template-columns: minmax(0,1fr) 64px minmax(0,1fr) 64px minmax(0,1fr); align-items: stretch; margin: 0 0 14px; }
   .pms-box { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 18px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; }
-  .pms-box .ico { width: 36px; height: 36px; border-radius: 11px; background: var(--grad); display: grid; place-items: center; color: #fff; font: 700 16px/1 var(--sans); margin-bottom: 2px; }
+  .card .ico svg.li, .pms-box .ico svg.li { width: 19px; height: 19px; }
+  .pms-box .ico { width: 38px; height: 38px; border-radius: 12px; background: var(--ivory); border: 1px solid rgba(120,90,60,.14); display: grid; place-items: center; color: var(--ink); font: 600 16px/1 var(--sans); margin-bottom: 2px; }
   .pms-box h3 { font: 600 19px/1.2 var(--serif); margin: 0; }
   .pms-box p { margin: 0; color: var(--soft); font-size: 14.5px; }
   .pms-box .k { color: var(--muted); font-size: 12.5px; margin-top: auto; padding-top: 4px; }
@@ -195,6 +206,16 @@
     .pms-arrow i { width: 3px; height: 26px; flex: none; }
     .pms-arrow i::after { right: auto; left: 50%; top: auto; bottom: -2px; transform: translateX(-50%) rotate(135deg); }
   }
+  .logos-cap { text-align: center; color: var(--muted); font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 14px; }
+  .logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 48px; margin: 0 0 56px; padding: 0; list-style: none; }
+  .logos img { height: 46px; width: auto; display: block; filter: grayscale(1) brightness(0); opacity: .62; }
+  .logos .word { font: 600 21px/1 var(--serif); color: #5f5866; letter-spacing: -.01em; }
+  .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .value { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px 22px; box-shadow: var(--shadow); position: relative; }
+  .value::before { content: ''; position: absolute; left: 22px; top: 0; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--grad); }
+  .value h3 { font: 600 20px/1.25 var(--serif); margin: 0 0 10px; }
+  .value p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  @media (max-width: 900px) { .values { grid-template-columns: 1fr; } .logos { gap: 16px 32px; } }
   .dash-more { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
   .dash-more .dash { padding: 18px; }
   .dash-more h3 { font-size: 17px; margin-bottom: 2px; }
@@ -223,7 +244,8 @@
   .types .who { color: var(--pink); font-size: 13px; font-weight: 600; margin: -2px 0 2px; }
   .worth { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; padding: 0; list-style: none; }
   .worth li { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; font-size: 15.5px; box-shadow: var(--shadow); }
-  .worth li span { display: block; font-size: 24px; margin-bottom: 6px; }
+  .worth li span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--ivory); margin-bottom: 10px; }
+  .worth li span svg.li { width: 19px; height: 19px; }
   /* plans (hotels-page-pricing, 17 Dec 2026): filled from the backend's GET /api/hotel-portal?pricing=1, never typed here */
   .plans { width: 100%; border-collapse: collapse; font-size: 15.5px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
   .plans th, .plans td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--line); }
@@ -251,7 +273,8 @@
   .cmp .p { color: var(--soft); font-size: 13.5px; }
   .trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
   .trust li { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14.5px; color: var(--soft); box-shadow: var(--shadow); }
-  .trust li span { font-size: 16px; }
+  .trust li span { display: inline-grid; place-items: center; }
+  .trust li span svg.li { width: 16px; height: 16px; stroke: var(--soft); }
   .tipline { text-align: center; color: var(--soft); font-size: 15px; margin: 18px 0 0; }
   .tipline a { color: var(--pink); font-weight: 600; }
   @media (max-width: 900px) {
@@ -309,7 +332,7 @@
           <a class="btn primary" href="/hotels/pricing">See plans and start a free trial</a>
           <a class="btn" href="#live">See a live sample</a>
         </div>
-        <p class="note" id="heroNote">14-day free trial. Plans are priced by the number of rooms.</p>
+        <p class="note" id="heroNote">Live in minutes · 14 days free · No app for your guests</p>
       </div>
       <figure style="margin:0">
         <div class="phones">
@@ -330,102 +353,15 @@
       </div>
     </section>
 
-    <section class="block" aria-labelledby="why-h">
-      <h2 id="why-h">What your guests get</h2>
-      <p class="sub">The questions your reception answers every day, answered at any hour from the guest's own phone.</p>
-      <ul class="asks" aria-label="Example guest questions">
-        <li>What time is breakfast?</li>
-        <li>Somewhere good for dinner nearby?</li>
-        <li>Is there live music tonight?</li>
-        <li>Was können wir morgen mit den Kindern machen?</li>
-        <li>¿Qué exposiciones hay esta semana?</li>
-      </ul>
-      <div class="cards">
-        <div class="card">
-          <span class="ico" aria-hidden="true">?</span>
-          <h3>Answers about your hotel</h3>
-          <p>Breakfast, check-out, parking, Wi-Fi: answered from the facts you fill in, never guessed.</p>
-        </div>
-        <div class="card">
-          <span class="ico" aria-hidden="true">→</span>
-          <h3>Places to eat and things to do</h3>
-          <p>Recommendations near your hotel, so guests get a local answer rather than a generic search.</p>
-        </div>
-        <div class="card">
-          <span class="ico" aria-hidden="true">★</span>
-          <h3>What's on nearby</h3>
-          <p>Concerts, theatre, exhibitions, tours and more, from the venues' own listings, updated every day.</p>
-        </div>
-        <div class="card">
-          <span class="ico" aria-hidden="true">✉</span>
-          <h3>Requests to reception</h3>
-          <p>If you switch it on, guests can send a service request (late check-out, extra towels…) to reception from the same page. You manage everything in your dashboard.</p>
-        </div>
-        <div class="card">
-          <span class="ico" aria-hidden="true">☂</span>
-          <h3>Weather-aware</h3>
-          <p>A 7-day forecast for your hotel's location on the page, and on a wet day the concierge points guests to indoor ideas.</p>
-        </div>
-        <div class="card">
-          <span class="ico" aria-hidden="true">✦</span>
-          <h3>Tours and tickets nearby</h3>
-          <p>Guided tours, attractions and museum tickets near your hotel, from our partners Viator and Tiqets, on the same page.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="block" aria-labelledby="gpt-h">
-      <h2 id="gpt-h">Not another chatbot</h2>
-      <p class="sub">A general AI assistant doesn't know your breakfast hours, your bar or what's on round the corner tonight. Your concierge does.</p>
-      <ul class="chips">
-        <li><span aria-hidden="true">🏨</span>Your hotel and services</li>
-        <li><span aria-hidden="true">🍽</span>Your restaurant and bar</li>
-        <li><span aria-hidden="true">💆</span>Your spa and amenities</li>
-        <li><span aria-hidden="true">🚆</span>Getting around</li>
-        <li><span aria-hidden="true">🎭</span>What's on nearby</li>
-        <li><span aria-hidden="true">💬</span>Your FAQ and house info</li>
-        <li><span aria-hidden="true">📍</span>Your neighbourhood</li>
-        <li><span aria-hidden="true">🌍</span>Your guests' languages</li>
-      </ul>
-    </section>
-
-    <section class="block" aria-labelledby="fit-h">
-      <h2 id="fit-h">Where Shou fits</h2>
-      <p class="sub">Your guests already use these. None of them know your hotel.</p>
-      <div class="fits">
-        <div class="card"><h3>Google Maps</h3><p>Finds places on a map.</p></div>
-        <div class="card"><h3>Tripadvisor</h3><p>Shows reviews of places.</p></div>
-        <div class="card me"><h3>Shou</h3><p>Answers your guests' questions. Knows your hotel. Knows what's on tonight.</p></div>
-      </div>
-    </section>
-
-    <section class="block" id="live" aria-labelledby="live-h">
-      <h2 id="live-h">See it live</h2>
-      <p class="sub">Two sample hotels we set up to show the guest page. They are not real hotels: open one on your phone and ask it something.</p>
-      <div class="live">
-        <a class="card" href="/hotels/sample-london" target="_blank" rel="noopener">
-          <span class="ico" aria-hidden="true">↗</span>
-          <h3>Sample Hotel London</h3>
-          <p>Covent Garden: what's on in London this week, tours and attractions nearby, in 7 languages.</p>
-          <span class="go">Open the sample page →</span>
-        </a>
-        <a class="card" href="/hotels/sample-paris" target="_blank" rel="noopener">
-          <span class="ico" aria-hidden="true">↗</span>
-          <h3>Sample Hotel Paris</h3>
-          <p>Le Marais: concerts, exhibitions and theatre nearby, answered in the guest's own language.</p>
-          <span class="go">Open the sample page →</span>
-        </a>
-      </div>
-    </section>
-
     <!-- "Paste your hotel's website" (hotel-instant-preview, 18 Dec 2026): a 7-day preview of the hotel's own guest page,
          no sign-up. shou-backend hotel-portal try_preview reads the link once (public addresses, robots.txt, no bot wall),
          drafts the page by rules (no AI) and adds a few places nearby; "Make it yours" on the preview → the sign-up, pre-filled.
          Kept in its own section (its CSS + script inside it). -->
     <section class="block" id="try" aria-labelledby="try-h">
       <style>
-        .try-box { max-width: 760px; margin: 0 auto; padding: 28px 26px 22px; border: 1px solid var(--line-2); border-radius: 24px; background: var(--panel-soft); text-align: center; }
-        .try-box h2 { margin-top: 0; }
+        .try-box { max-width: 820px; margin: 0 auto; padding: 34px 30px 26px; border: 1px solid rgba(120,90,60,.16); border-radius: 26px; background: var(--ivory); text-align: center; box-shadow: var(--shadow); }
+        .try-box h2 { margin: 0 0 8px; font: 650 clamp(26px, 3.2vw, 34px)/1.15 var(--serif); letter-spacing: -.015em; }
+        .try-box .sub { margin: 0 auto; max-width: 40rem; color: var(--soft); }
         .try-form { display: flex; gap: 10px; max-width: 620px; margin: 18px auto 0; }
         .try-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 13px 16px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; color: var(--text); }
         .try-form input:focus { outline: 2px solid var(--pink); outline-offset: 1px; border-color: transparent; }
@@ -487,6 +423,113 @@
       </script>
     </section>
 
+    <section class="block" aria-labelledby="why-h">
+      <h2 id="why-h">What your guests get</h2>
+      <p class="sub">The questions your reception answers every day, answered at any hour from the guest's own phone.</p>
+      <ul class="asks" aria-label="Example guest questions">
+        <li>What time is breakfast?</li>
+        <li>Somewhere good for dinner nearby?</li>
+        <li>Is there live music tonight?</li>
+        <li>Was können wir morgen mit den Kindern machen?</li>
+        <li>¿Qué exposiciones hay esta semana?</li>
+      </ul>
+      <div class="cards">
+        <div class="card">
+          <span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></span>
+          <h3>Answers about your hotel</h3>
+          <p>Breakfast, check-out, parking, Wi-Fi: answered from the facts you fill in, never guessed.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span>
+          <h3>Places to eat and things to do</h3>
+          <p>Recommendations near your hotel, so guests get a local answer rather than a generic search.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>
+          <h3>What's on nearby</h3>
+          <p>Concerts, theatre, exhibitions, tours and more, from the venues' own listings, updated every day.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>
+          <h3>Requests to reception</h3>
+          <p>If you switch it on, guests can send a service request (late check-out, extra towels…) to reception from the same page. You manage everything in your dashboard.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span>
+          <h3>Weather-aware</h3>
+          <p>A 7-day forecast for your hotel's location on the page, and on a wet day the concierge points guests to indoor ideas.</p>
+        </div>
+        <div class="card">
+          <span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M13 7v10"/></svg></span>
+          <h3>Tours and tickets nearby</h3>
+          <p>Guided tours, attractions and museum tickets near your hotel, from our partners Viator and Tiqets, on the same page.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="gpt-h">
+      <h2 id="gpt-h">Not another chatbot</h2>
+      <p class="sub">A general AI assistant doesn't know your breakfast hours, your bar or what's on round the corner tonight. Your concierge does.</p>
+      <ul class="chips">
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M7 9V6"/></svg></span>Your hotel and services</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 1.3-2.5 3.3-2.5 6H17v12"/></svg></span>Your restaurant and bar</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14zM5 19l7-7"/></svg></span>Your spa and amenities</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 11h12M9 20l-2 2M15 20l2 2M9 16v2M15 16v2"/></svg></span>Getting around</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M13 7v10"/></svg></span>What's on nearby</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg></span>Your FAQ and house info</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span>Your neighbourhood</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg></span>Your guests' languages</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="fit-h">
+      <h2 id="fit-h">Where Shou fits</h2>
+      <p class="sub">Your guests already use these. None of them know your hotel.</p>
+      <div class="fits">
+        <div class="card"><h3>Google Maps</h3><p>Finds places on a map.</p></div>
+        <div class="card"><h3>Tripadvisor</h3><p>Shows reviews of places.</p></div>
+        <div class="card me"><h3>Shou</h3><p>Answers your guests' questions. Knows your hotel. Knows what's on tonight.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="live" aria-labelledby="live-h">
+      <h2 id="live-h">See it live</h2>
+      <p class="sub">Two sample hotels we set up to show the guest page. They are not real hotels: open one on your phone and ask it something.</p>
+      <div class="live">
+        <a class="card live-c" href="/hotels/sample-london" target="_blank" rel="noopener">
+          <span class="live-img"><img src="/img/cards/london-weekend.jpg" width="720" height="480" loading="lazy" alt="An evening in Covent Garden, London"><span class="live-pill">Live sample</span></span>
+          <span class="live-t"><h3>Sample Hotel London</h3>
+          <p>Covent Garden: what's on in London this week, tours and attractions nearby, in 7 languages.</p>
+          <span class="go">Try the London concierge →</span></span>
+        </a>
+        <a class="card live-c" href="/hotels/sample-paris" target="_blank" rel="noopener">
+          <span class="live-img"><img src="/img/cards/paris-weekend.jpg" width="720" height="480" loading="lazy" alt="A weekend evening in Paris"><span class="live-pill">Live sample</span></span>
+          <span class="live-t"><h3>Sample Hotel Paris</h3>
+          <p>Le Marais: concerts, exhibitions and theatre nearby, answered in the guest's own language.</p>
+          <span class="go">Try the Paris concierge →</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Hotels using Shou (owner OK, 24 Dec 2026) + what Shou does: the owner's three lines, written as OUR value statements —
+         not quotes or testimonials (no names, no job titles): a real quote goes here only once a hotel gives one. -->
+    <section class="block" aria-labelledby="val-h">
+      <p class="logos-cap">Already guiding guests at</p>
+      <ul class="logos" aria-label="Hotels and apartments using Shou">
+        <li><img src="/hotels/nhow-brussels-bloom-logo.png" width="228" height="93" alt="nhow Brussels Bloom" loading="lazy"></li>
+        <li><img src="/hotels/the-dominican-logo-dark.png" width="100" height="153" alt="The Dominican, Brussels" loading="lazy"></li>
+        <li class="word">Made in Louise</li>
+        <li class="word">Getaway Studios Leuven</li>
+      </ul>
+      <h2 id="val-h">More than a digital concierge</h2>
+      <div class="values">
+        <div class="value"><h3>A better guest experience, without adding work for your team.</h3><p>Guests get local recommendations, useful hotel information and personal help whenever they need it.</p></div>
+        <div class="value"><h3>A local guide in every guest's pocket.</h3><p>From a great restaurant to what's on tonight, exploring the city is effortless, in their own language.</p></div>
+        <div class="value"><h3>New revenue from every stay.</h3><p>Shou connects guests with local experiences and your own services and extras, right where they are looking.</p></div>
+      </div>
+    </section>
+
+
     <section class="block" aria-labelledby="picks-h">
       <div class="split">
         <div>
@@ -547,10 +590,10 @@
       <h2 id="stay-h">Before, during and after the stay</h2>
       <p class="sub">The same page follows your guest from the booking to the trip home.</p>
       <div class="cards">
-        <div class="card"><span class="ico" aria-hidden="true">✈</span><h3>Before arrival</h3><p>Send a guest your page now or 1 to 7 days before they arrive, in their language and in your hotel's name, with what's on during their stay. Or copy a ready message for your own emails. Guests can send their arrival time and wishes to reception.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">▤</span><h3>Plan my stay</h3><p>During the stay, guests line up their days, morning to evening, from your picks, what's on and tours nearby. Their requests reach reception and, if you like, your own tools too (a secure webhook). You can hide the planner.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">★</span><h3>After the stay</h3><p>The day after departure, a thank-you in your hotel's name, with a link to your review page and a private feedback form that comes to you rather than a review site, and a button to thank, or tip, your team.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">↻</span><h3>Book direct next time</h3><p>Your own booking link and, if you like, a code for returning guests: after the stay and in the page footer, so the next booking comes to you without a commission.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l7 2 2 7z"/><path d="M10 13l11-9"/></svg></span><h3>Before arrival</h3><p>Send a guest your page now or 1 to 7 days before they arrive, in their language and in your hotel's name, with what's on during their stay. Or copy a ready message for your own emails. Guests can send their arrival time and wishes to reception.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Plan my stay</h3><p>During the stay, guests line up their days, morning to evening, from your picks, what's on and tours nearby. Their requests reach reception and, if you like, your own tools too (a secure webhook). You can hide the planner.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span><h3>After the stay</h3><p>The day after departure, a thank-you in your hotel's name, with a link to your review page and a private feedback form that comes to you rather than a review site, and a button to thank, or tip, your team.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span><h3>Book direct next time</h3><p>Your own booking link and, if you like, a code for returning guests: after the stay and in the page footer, so the next booking comes to you without a commission.</p></div>
       </div>
     </section>
 
@@ -558,10 +601,10 @@
       <h2 id="thanks-h">Thank your team</h2>
       <p class="sub">Guests can thank reception, housekeeping, the restaurant and bar or the whole team, by first name if they like, with a short message: on your page during the stay, and from the email after it.</p>
       <div class="cards">
-        <div class="card"><span class="ico" aria-hidden="true">♥</span><h3>Every thank-you in one place</h3><p>See them per month, per team and per person in your dashboard: a good read for the next team meeting. You choose which teams guests see.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">☺</span><h3>Faces, not just names</h3><p>Add your staff with a photo, once they've agreed to show it, so guests recognise who helped them. No photo? Their initial shows instead.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">€</span><h3>Tips paid on your page</h3><p><b>Early access.</b> Guests tip a team or a person by card, Bancontact or Apple Pay, straight into your hotel's own Mollie account. A 2% service fee is added for the guest and shown before they pay. Your dashboard totals tips per month and per person, with a payroll export.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">↗</span><h3>Or your own tipping service</h3><p>Already use one? Add its link for a team or a person, and guests get a “Leave a tip” button that opens your provider's page. Then Shou never handles the money and takes no fee.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><h3>Every thank-you in one place</h3><p>See them per month, per team and per person in your dashboard: a good read for the next team meeting. You choose which teams guests see.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/></svg></span><h3>Faces, not just names</h3><p>Add your staff with a photo, once they've agreed to show it, so guests recognise who helped them. No photo? Their initial shows instead.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A6 6 0 0 0 7.5 12 6 6 0 0 0 17 17.5M5 10.5h8M5 13.5h8"/></svg></span><h3>Tips paid on your page</h3><p><b>Early access.</b> Guests tip a team or a person by card, Bancontact or Apple Pay, straight into your hotel's own Mollie account. A 2% service fee is added for the guest and shown before they pay. Your dashboard totals tips per month and per person, with a payroll export.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span><h3>Or your own tipping service</h3><p>Already use one? Add its link for a team or a person, and guests get a “Leave a tip” button that opens your provider's page. Then Shou never handles the money and takes no fee.</p></div>
       </div>
     </section>
 
@@ -569,11 +612,11 @@
       <h2 id="pms-h">Connects to your hotel system</h2>
       <p class="sub">Connect Mews and your dashboard shows the next 7 days' arrivals and today's and tomorrow's departures, read-only: first name, dates, number of guests and language. Shou stores nothing about your guests.</p>
       <div class="pms-flow" role="img" aria-label="How the Mews connection works: your reservations stay in Mews; Shou reads them read-only when you open your dashboard, which lists who arrives in the next 7 days and their language; you then share your guest page or QR code with them. Nothing is written back to Mews.">
-        <div class="pms-box"><span class="ico" aria-hidden="true">▤</span><h3>Mews</h3><p>Your reservations stay where they are. You connect Shou once with an access token.</p><span class="k">Shou never writes to Mews</span></div>
+        <div class="pms-box"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Mews</h3><p>Your reservations stay where they are. You connect Shou once with an access token.</p><span class="k">Shou never writes to Mews</span></div>
         <div class="pms-arrow" aria-hidden="true"><i></i>read-only, when you open your dashboard</div>
-        <div class="pms-box"><span class="ico" aria-hidden="true">▦</span><h3>Your Shou dashboard</h3><p>Who arrives in the next 7 days and who leaves today or tomorrow: first name, dates, guests, language.</p><span class="k">Nothing about guests is stored</span></div>
+        <div class="pms-box"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg></span><h3>Your Shou dashboard</h3><p>Who arrives in the next 7 days and who leaves today or tomorrow: first name, dates, guests, language.</p><span class="k">Nothing about guests is stored</span></div>
         <div class="pms-arrow" aria-hidden="true"><i></i>you share your page</div>
-        <div class="pms-box"><span class="ico" aria-hidden="true">✦</span><h3>Your guests</h3><p>Send each arriving guest your guest page link, or hand them the QR at check-in. They read it in their own language.</p><span class="k">No app for them</span></div>
+        <div class="pms-box"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M13 7v10"/></svg></span><h3>Your guests</h3><p>Send each arriving guest your guest page link, or hand them the QR at check-in. They read it in their own language.</p><span class="k">No app for them</span></div>
       </div>
       <p class="pms-note">No message goes to a guest on its own: you decide when and how to share your page.</p>
       <p class="sub"><b>Early access:</b> ask us to switch Mews on for your hotel. Using Cloudbeds, apaleo, Oracle OPERA or protel? Tell us in your dashboard: they are next.</p>
@@ -583,10 +626,10 @@
       <h2 id="yours-h">Make it unmistakably yours</h2>
       <p class="sub">Your page, your look, your voice: set once in the dashboard, live straight away. No designer, no code.</p>
       <div class="cards">
-        <div class="card"><span class="ico" aria-hidden="true">◐</span><h3>Six themes</h3><p>Warm, Nordic, Botanical, Mediterranean, Bold or Boutique: pick the mood that matches your hotel.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">“</span><h3>Four voices</h3><p>From a warm host to a formal concierge or a playful local. The voice carries across every language.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">m</span><h3>Your logo</h3><p>Pull it from your website in one click, or upload your own.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">▣</span><h3>Cover photo and links</h3><p>Your own hero photo and links to your restaurant, spa, booking and services.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z"/></svg></span><h3>Six themes</h3><p>Warm, Nordic, Botanical, Mediterranean, Bold or Boutique: pick the mood that matches your hotel.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg></span><h3>Four voices</h3><p>From a warm host to a formal concierge or a playful local. The voice carries across every language.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9.5" cy="9.5" r="1.6"/><path d="M20 16l-5-5-8 9"/></svg></span><h3>Your logo</h3><p>Pull it from your website in one click, or upload your own.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><h3>Cover photo and links</h3><p>Your own hero photo and links to your restaurant, spa, booking and services.</p></div>
       </div>
       <div class="voices" aria-label="The same answer in each voice">
         <blockquote><b>Host</b>"We love Bibim just around the corner. We always send our guests there."</blockquote>
@@ -652,8 +695,8 @@
         </div>
       </div>
       <div class="cards" style="margin-top:18px">
-        <div class="card"><span class="ico" aria-hidden="true">✉</span><h3>A weekly email</h3><p>Every Monday: page opens, questions, requests and languages of the week before. Switch it off any time.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">▦</span><h3>All your places, one sign-in</h3><p>Sign in once at <a href="/signin">theshou.com/signin</a> to see every hotel and apartment you manage: what needs your attention, guest activity this week and AI use per place.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><h3>A weekly email</h3><p>Every Monday: page opens, questions, requests and languages of the week before. Switch it off any time.</p></div>
+        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg></span><h3>All your places, one sign-in</h3><p>Sign in once at <a href="/signin">theshou.com/signin</a> to see every hotel and apartment you manage: what needs your attention, guest activity this week and AI use per place.</p></div>
       </div>
     </section>
 
@@ -737,10 +780,10 @@
       <h2 id="worth-h">Worth it?</h2>
       <p class="sub">One quiet upgrade to every stay, and to every shift at the front desk.</p>
       <ul class="worth">
-        <li><span aria-hidden="true">⭐</span>One extra five-star review a month</li>
-        <li><span aria-hidden="true">🛟</span>One bad review quietly avoided</li>
-        <li><span aria-hidden="true">⏱</span>Time back at reception, every day</li>
-        <li><span aria-hidden="true">🍸</span>More guests finding your own bar and restaurant</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>One extra five-star review a month</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span>One bad review quietly avoided</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Time back at reception, every day</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l-7 8zM12 12v8M8 20h8"/></svg></span>More guests finding your own bar and restaurant</li>
       </ul>
       <p class="note" style="margin-top:0">Any one of these pays for it.</p>
     </section>
@@ -812,11 +855,11 @@
 
     <section class="block" aria-label="Why hotels trust Shou" style="margin-top:32px">
       <ul class="trust">
-        <li><span aria-hidden="true">🇧🇪</span>Built in Belgium</li>
-        <li><span aria-hidden="true">🇪🇺</span>Data hosted in the EU</li>
-        <li><span aria-hidden="true">📱</span>No app to install</li>
-        <li><span aria-hidden="true">🙋</span>No guest accounts</li>
-        <li><span aria-hidden="true">↩</span>Cancel anytime from your dashboard</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg></span>Built in Belgium</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span>Data hosted in the EU</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>No app to install</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/></svg></span>No guest accounts</li>
+        <li><span aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg></span>Cancel anytime from your dashboard</li>
       </ul>
       <p class="tipline">Guests can <a href="#thanks">thank and tip your team</a> from your page. Restaurant, bar or club? <a href="https://tipshou.com" rel="noopener">Join the Tip &amp; Shou list</a>.</p>
     </section>

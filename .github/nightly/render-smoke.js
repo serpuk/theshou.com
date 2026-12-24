@@ -1500,6 +1500,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));
   });
+  // Calmer, more premium look (step 1, 24 Dec 2026): sample cards with photos, the preview box right after the film,
+  // the hotels row + value statements (never quotes / testimonials), line icons instead of emoji.
+  await page(browser, 'hotels landing: premium look (sample photos, preview box up, line icons, no fake quotes)', '/hotels.html', async pg => {
+    await pg.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }));
+    await pg.waitForFunction(() => [...document.querySelectorAll('.live-img img')].every(i => i.complete), null, { timeout: 8000 }).catch(() => {});
+    const cards = await pg.$$eval('.live a.live-c', as => as.map(a => { const i = a.querySelector('.live-img img'); return { ok: !!i && i.naturalWidth > 0, go: a.textContent }; }));
+    if (cards.length !== 2 || cards.some(c => !c.ok)) throw new Error('sample hotel cards: missing photo');
+    if (!cards.every(c => /concierge →/.test(c.go))) throw new Error('sample hotel cards: CTA wording');
+    const order = await pg.evaluate(() => { const t = document.querySelector('#try'), w = document.querySelector('#why-h'); return !!(t && w && (t.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+    if (!order) throw new Error('#try is not before "What your guests get"');
+    if ((await pg.$$('.logos li')).length < 4) throw new Error('hotels row missing');
+    if ((await pg.$$('.values .value')).length !== 3) throw new Error('value statements missing');
+    if (await pg.$('[aria-labelledby="val-h"] blockquote, [itemtype*="Review"]')) throw new Error('a quote / review block appeared (needs a real, named hotel)');
+    const emoji = await pg.evaluate(() => [...document.querySelectorAll('.chips, .worth, .trust, .ico')].map(e => e.textContent).join(' '));
+    if (/\p{Extended_Pictographic}/u.test(emoji)) throw new Error('emoji icons are back: ' + emoji.match(/\p{Extended_Pictographic}/u)[0]);
+  });
   await page(browser, 'hotels landing: stay, team thanks, PMS and one sign-in are described', '/hotels.html', async pg => {
     for (const id of ['#stay', '#plan', '#thanks', '#pms']) if (!(await pg.isVisible(id))) throw new Error(id + ' missing');
     await pg.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }));
