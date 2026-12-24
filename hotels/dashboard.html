@@ -525,6 +525,11 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <p class="muted" style="font-size:13px;margin:0 0 8px">Shown in the same card; the concierge answers “do you have family rooms?” from them.</p>
       <div id="rmList"></div>
       <button type="button" class="btn btn-ghost btn-sm" id="rmAdd">＋ Add a room type</button>
+      <!-- "Before you leave" (during-stay parity #17, 2026-12-24): the apartment dashboard's departure notes (f_departure),
+           ported. Shown in the "At the hotel" card and under the check-out time in the concierge's answer. -->
+      <div class="grp">Before you leave</div>
+      <p class="muted" style="font-size:13px;margin:0 0 8px">Check-out-day notes — key cards, luggage, the minibar, a taxi. Shown in the “At the hotel” card, and the concierge adds them when a guest asks about check-out.</p>
+      <label class="lfield full"><textarea id="f_departure" rows="4" maxlength="1200" placeholder="Leave your key card at reception or in the box by the lift. We keep your luggage for free after check-out. Taxi? Ask reception the evening before."></textarea></label>
       <p class="muted" style="font-size:12.5px;margin:12px 0 0">Saved with the <b>Save</b> button at the top.</p>
     </div>
 
@@ -733,7 +738,7 @@ function saveAll(){
   // savePicks()/saveBranding() with no button return a promise and throw on failure.
   // Picks, request settings, extras and the "At the hotel" card all write the hotel's content: run them one after
   // another, or a later write can put back an older copy of what the first one saved.
-  Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
+  Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveDeparture).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
     if(btn){btn.disabled=false;btn.textContent=old;}
     toast('Saved — live now','ok');
     renderGoLive();
@@ -821,7 +826,7 @@ async function enterApp(){
   // Global Save + Preview: shown whenever content is editable (incl. demo hotels).
   if(!DATA.ro){ $('hdrSave').style.display=''; $('hdrPreview').style.display=''; }
   $('who').textContent=(DATA.hotel&&DATA.hotel.name)||'';
-  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();renderGoLive();
+  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();renderDepartureCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();renderGoLive();
   wireCollapse();
   // Admin view: make it unmistakable whose account this is, and remove the
   // controls that would act on the customer's behalf (the API refuses them too).
@@ -1183,6 +1188,21 @@ function savePlanner(){
   return api('save_planner',{planner:{off:off}},true).then(function(r){
     if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save “Plan my stay”.');
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{planner:r.j.planner});
+  });
+}
+
+/* ---------- Before you leave (content.departure; backend api/_shared/hotel-departure.js) ---------- */
+// Saved only when the text differs from what is stored (other hotels' content stays as it was).
+function renderDepartureCard(){
+  var d=((DATA.hotel&&DATA.hotel.content)||{}).departure||'';
+  $('f_departure').value=d; $('f_departure').disabled=!!DATA.ro;
+}
+function saveDeparture(){
+  var v=$('f_departure').value.trim(), was=String(((DATA.hotel&&DATA.hotel.content)||{}).departure||'').trim();
+  if(v===was)return Promise.resolve();
+  return api('save_departure',{departure:v},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save “Before you leave”.');
+    var c=Object.assign({},DATA.hotel.content||{}); if(r.j.departure)c.departure=r.j.departure; else delete c.departure; DATA.hotel.content=c;
   });
 }
 

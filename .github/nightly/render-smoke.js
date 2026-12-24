@@ -671,6 +671,36 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (/\?thx=1/.test(noThx)) throw new Error('"Thank the team" offered while it is off');
     return 'fr texts · link · folded';
   }, { mobile: false });
+  // "Before you leave" (during-stay parity #17, 2026-12-24): the checklist is a row of the "At the hotel" card and joins the
+  // concierge's check-out answer (under the check-out time); answered on the page, never sent to the search.
+  await page(browser, 'hotel guest page: "Before you leave" checklist (card + check-out answer, ported from apartments)', '/hotels/sample.html', async pg => {
+    const none = await pg.evaluate(() => infoAnswer('checkout'));
+    if (none && /Before you leave/.test(none.html)) throw new Error('checklist shown for a hotel without one');
+    await pg.evaluate(() => { INFO = [{ key: 'checkout', value: 'By 11:00' }]; DEPART = 'Leave your key card at reception.\nWe keep your luggage.'; renderInfoCard(); openInfo(); });
+    if (!/Before you leave/.test(await pg.textContent('#infoS'))) throw new Error('card summary without "Before you leave"');
+    const row = await pg.$eval('#infoList [data-depart] .inf-v', e => e.textContent);
+    if (!/key card at reception/.test(row) || !/luggage/.test(row)) throw new Error('card row: ' + row);
+    await pg.evaluate(() => closeInfo());
+    const q0 = posted.filter(b => b.query).length;
+    await pg.evaluate(() => { lang = 'fr'; ask('À quelle heure est le check-out ?'); });
+    await pg.waitForTimeout(400);
+    const last = await pg.evaluate(() => { const m = [...document.querySelectorAll('.msg.ai')].pop(); return m ? m.textContent : ''; });
+    if (!/By 11:00/.test(last) || !/Avant de partir/.test(last) || !/key card/.test(last)) throw new Error('check-out answer: ' + last.slice(0, 160));
+    if (posted.filter(b => b.query).length !== q0) throw new Error('the check-out question went to the search');
+    const only = await pg.evaluate(() => { INFO = []; return (infoAnswer('checkout') || {}).html || ''; });
+    if (!/key card/.test(only)) throw new Error('checklist alone (no check-out time) not answered');
+  });
+  await page(browser, 'hotel dashboard: "Before you leave" saves the checklist', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderDepartureCard(); });
+    if (await pg.$eval('#f_departure', e => e.value)) throw new Error('empty hotel shows a checklist');
+    const from = posted.length;
+    await pg.evaluate(() => saveDeparture());
+    if (posted.slice(from).some(b => b.action === 'save_departure')) throw new Error('saved without a change');
+    await pg.evaluate(() => { $('f_departure').value = '  Key cards in the box by the lift.  '; return saveDeparture().catch(() => {}); });
+    const sent = posted.slice(from).find(b => b.action === 'save_departure');
+    if (!sent || sent.departure !== 'Key cards in the box by the lift.') throw new Error('not sent: ' + JSON.stringify(sent));
+    if ((await pg.$eval('#f_departure', e => e.getAttribute('maxlength'))) !== '1200') throw new Error('maxlength');
+  }, { mobile: false, apiStub: b => b.action === 'save_departure' ? { ok: true, departure: String(b.departure).trim() || null } : null });
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
     if (!(await pg.$eval('#plOn', e => e.checked))) throw new Error('planner should be on by default');
