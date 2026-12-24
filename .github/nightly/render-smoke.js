@@ -1130,6 +1130,13 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     demos: [{ kind: 'hotel', id: 4, name: 'The Dominican', city: 'Brussels', country: 'BE', sample: true, sampleKind: 'sales', state: 'sample', slug: 'the-dominican', access: 'edit', guestUrl: 'https://theshou.com/hotels/the-dominican' }],
     results: [{ kind: 'hotel', id: 3, name: 'Real Hotel', city: 'Brussels', state: 'live', access: 'view' }, { kind: 'apartment', id: 'u9', name: 'A Host Flat', access: 'guest', guestUrl: 'https://theshou.com/apartments/u/x' }] };
   const signedIn = async (pg) => { await pg.evaluate(() => { localStorage.setItem('shou_acct_sess', 'nightly-fixture'); localStorage.removeItem('shou_acct_recent'); }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); };
+  // The home page sends hotels / hosts to /start, "What do you manage?" (owner, 24 Dec 2026: build#theshou/83).
+  await page(browser, 'home page: "see your guest page in a minute" link to /start', '/index.html', async pg => {
+    const a = await pg.$('#hosts a[href="/start"][data-start-link]');
+    if (!a) throw new Error('no /start link in the hotels and apartments block');
+    if (!/guest page in a minute/.test(await a.textContent())) throw new Error('link wording');
+    return 'linked';
+  });
   await page(browser, 'sign-in: email form + "check your inbox" (stubbed)', '/signin.html', async pg => {
     await need(pg, '#authForm', 'sign-in form');
     await pg.fill('#email', 'not-an-email'); await pg.click('#authGo');
@@ -1224,6 +1231,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!(await pg.isVisible('#empty'))) throw new Error('no empty state');
     if (!/manage a place yet/.test(await pg.textContent('#empty'))) throw new Error('empty text');
     if (!(await pg.$('#empty a[href="/hotels/apply"]')) || !(await pg.$('#empty [data-new-apt]'))) throw new Error('add links missing');
+    if (!(await pg.$('#empty a[href="/start"][data-start-link]'))) throw new Error('no "Add your first place" link to /start');
     if (await pg.isVisible('#tabs') || await pg.isVisible('#attn')) throw new Error('admin tabs or attention for a new account');
   }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'new@example.com', admin: false, places: [], attention: [] } : null });
   await page(browser, 'sign-in: the emailed link (?t=) signs in once and leaves the address bar (stubbed)', '/signin.html?t=nightly-link', async pg => {
