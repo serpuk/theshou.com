@@ -267,6 +267,13 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   book-direct question (`BOOKD_KW` / `isBookDirectQ`, verbatim from apartments/u.html) on the page — lead + code + the hotel's own
   link (`bookDirectReply`) — only when public_content has `bookDirect`; never sent to the search. Parity table + next gaps: shou-backend
   `docs/during-stay-parity.md`. Render check "hotel guest page: concierge answers "book direct next time"…".
+- **"Report a problem" (2026-12-24, during-stay-parity part 3):** `hotels/sample.html` has the apartment guide's card (`#issCard`, in
+  "How can we help you today?") + modal (`#issueModal`: 10 categories, urgent box, the hotel's country's emergency number via
+  `PLACE_EMG` / `emgText`, room or name, optional contact) and its chat detection (`hasTrouble` / `guessIssueCat` / `TROUBLE…`, 7
+  languages) verbatim; "your host" → reception (`ISS_H`). Sends backend hotel-portal `guest_request` kind `issue`. Only on a real
+  hotel's page (`ISS_OK`; not the bare demo, not an instant preview). No AI fallback (the apartment's classify_issue). The dashboard
+  inbox shows it as "Problem: <category>" + an URGENT chip (`rqIssue`, a copy of the backend's ISSUE_HEAD_RE). Render checks
+  "hotel guest page: "Report a problem"…" and "hotel dashboard: reported problems in the guest requests inbox".
 
 ### Hotel "Thank the team" (2026-12-17, hotel-thank-team)
 - `hotels/sample.html`: a "Thank the team" card (`#thxCard`, 💐) + form (`#thxModal`: team chips, optional first name, ≤ 280
