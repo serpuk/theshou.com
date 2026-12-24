@@ -206,16 +206,12 @@
     .pms-arrow i { width: 3px; height: 26px; flex: none; }
     .pms-arrow i::after { right: auto; left: 50%; top: auto; bottom: -2px; transform: translateX(-50%) rotate(135deg); }
   }
-  .logos-cap { text-align: center; color: var(--muted); font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 14px; }
-  .logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 48px; margin: 0 0 56px; padding: 0; list-style: none; }
-  .logos img { height: 46px; width: auto; display: block; filter: grayscale(1) brightness(0); opacity: .62; }
-  .logos .word { font: 600 21px/1 var(--serif); color: #5f5866; letter-spacing: -.01em; }
   .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .value { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px 22px; box-shadow: var(--shadow); position: relative; }
   .value::before { content: ''; position: absolute; left: 22px; top: 0; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--grad); }
   .value h3 { font: 600 20px/1.25 var(--serif); margin: 0 0 10px; }
   .value p { margin: 0; color: var(--soft); font-size: 15.5px; }
-  @media (max-width: 900px) { .values { grid-template-columns: 1fr; } .logos { gap: 16px 32px; } }
+  @media (max-width: 900px) { .values { grid-template-columns: 1fr; } }
   .dash-more { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
   .dash-more .dash { padding: 18px; }
   .dash-more h3 { font-size: 17px; margin-bottom: 2px; }
@@ -510,16 +506,9 @@
       </div>
     </section>
 
-    <!-- Hotels using Shou (owner OK, 24 Dec 2026) + what Shou does: the owner's three lines, written as OUR value statements —
-         not quotes or testimonials (no names, no job titles): a real quote goes here only once a hotel gives one. -->
+    <!-- What Shou does: the owner's three lines as OUR value statements. No hotel names / logos here (owner, 24 Dec 2026:
+         the four Belgian hotels were demos, not customers). -->
     <section class="block" aria-labelledby="val-h">
-      <p class="logos-cap">Already guiding guests at</p>
-      <ul class="logos" aria-label="Hotels and apartments using Shou">
-        <li><img src="/hotels/nhow-brussels-bloom-logo.png" width="228" height="93" alt="nhow Brussels Bloom" loading="lazy"></li>
-        <li><img src="/hotels/the-dominican-logo-dark.png" width="100" height="153" alt="The Dominican, Brussels" loading="lazy"></li>
-        <li class="word">Made in Louise</li>
-        <li class="word">Getaway Studios Leuven</li>
-      </ul>
       <h2 id="val-h">More than a digital concierge</h2>
       <div class="values">
         <div class="value"><h3>A better guest experience, without adding work for your team.</h3><p>Guests get local recommendations, useful hotel information and personal help whenever they need it.</p></div>
