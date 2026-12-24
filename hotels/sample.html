@@ -364,6 +364,15 @@
   .svsend:disabled{opacity:.6}
   .svmsg{font-size:13.5px;margin-top:10px;text-align:center;color:var(--soft)}
   .svmsg.ok{color:var(--cyan)} .svmsg.err{color:#e11d48}
+  /* "Report a problem" (during-stay-parity #16): verbatim from apartments/u.html */
+  .iss-emg{font-size:12.5px;line-height:1.45;color:#a8560a;background:rgba(255,155,61,.13);border:1px solid rgba(255,155,61,.3);border-radius:11px;padding:9px 12px;margin:2px 0 14px}
+  .iss-catlbl{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:8px}
+  .iss-cats{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .iss-cat{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel-soft);border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;transition:.12s}
+  .iss-cat:hover{border-color:color-mix(in srgb,var(--pink) 45%,var(--line))}
+  .iss-cat.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 10%,var(--card));color:var(--pink)}
+  .iss-urg{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--ink);margin:0 0 12px;cursor:pointer}
+  .iss-urg input{width:18px;height:18px;accent-color:var(--pink);cursor:pointer}
   .rv-go{display:block;text-align:center;margin-top:12px;font-weight:600;font-size:14.5px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none}
   .rv-go[hidden]{display:none}
   .bd-box{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel-soft);text-align:center}
@@ -635,6 +644,7 @@
     <button type="button" class="svc-card" id="svcCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17h16"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M12 11V9.5M10.5 9.5h3"/><path d="M3 20h18"/></svg></span><span class="svc-b"><span class="svc-t" id="svcT"></span><span class="svc-s" id="svcS"></span></span><span class="svc-go">→</span></button>
     <button type="button" class="svc-card" id="xtCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="12" rx="1.5"/><path d="M12 8.5v12M3.5 12.5h17"/><path d="M12 8.5c-1.5-3-5-3.5-5-1.2 0 1.6 3 1.2 5 1.2zm0 0c1.5-3 5-3.5 5-1.2 0 1.6-3 1.2-5 1.2z"/></svg></span><span class="svc-b"><span class="svc-t" id="xtT"></span><span class="svc-s" id="xtS"></span></span><span class="svc-go">→</span></button>
     <button type="button" class="svc-card" id="thxCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span class="svc-b"><span class="svc-t" id="thxT"></span><span class="svc-s" id="thxS"></span></span><span class="svc-go">→</span></button>
+    <button type="button" class="svc-card" id="issCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.4-.4-2.3z"/></svg></span><span class="svc-b"><span class="svc-t" id="issT"></span><span class="svc-s" id="issS"></span></span><span class="svc-go">→</span></button>
     </section>
 
     <div class="tabs">
@@ -730,6 +740,19 @@
     <input class="svin" id="svcContact" maxlength="80" autocomplete="off">
     <button type="button" class="svsend" id="svcSend"></button>
     <div class="svmsg" id="svcMsg"></div>
+  </div></div>
+  <div class="svm" id="issueModal" aria-hidden="true"><div class="svbox" role="dialog" aria-modal="true" aria-labelledby="issTitle">
+    <button type="button" class="svx" id="issClose" aria-label="Close">&times;</button>
+    <div class="svh" id="issTitle"></div>
+    <div class="iss-emg" id="issEmg"></div>
+    <div class="iss-catlbl" id="issCatLbl"></div>
+    <div class="iss-cats" id="issCats"></div>
+    <textarea class="svin" id="issDesc" rows="3" maxlength="1000"></textarea>
+    <label class="iss-urg"><input type="checkbox" id="issUrgent"><span id="issUrgLbl"></span></label>
+    <div class="svrow"><input class="svin" id="issRoom" maxlength="20" autocomplete="off"><input class="svin" id="issName" maxlength="80" autocomplete="name"></div>
+    <input class="svin" id="issContact" maxlength="80" autocomplete="off">
+    <button type="button" class="svsend" id="issSend"></button>
+    <div class="svmsg" id="issMsg"></div>
   </div></div>
   </main>
 
@@ -2002,7 +2025,7 @@ document.getElementById('tabAskBtn').onclick=()=>setTab(false);
 document.getElementById('tabPlanBtn').onclick=()=>setTab('plan');
 // Phones (2026-12-21, step 2 of the hotel-page review): Discover · My stay · Concierge · My plan, always one tap away.
 function syncNav(){
-  const any=['infoCard','svcCard','xtCard','thxCard'].some(id=>{const c=document.getElementById(id);return c&&!c.hidden;});
+  const any=['infoCard','svcCard','xtCard','thxCard','issCard'].some(id=>{const c=document.getElementById(id);return c&&!c.hidden;});
   const st=document.getElementById('stay'); if(st)st.hidden=!any;
   const gs=document.getElementById('gnavStay'); if(gs)gs.hidden=!any;
   const gp=document.getElementById('gnavPlan'), tp=document.getElementById('tabPlanBtn'); if(gp&&tp)gp.hidden=tp.hidden;
@@ -2011,7 +2034,7 @@ function syncNav(){
 }
 // The section (and the bar's "My stay") follows its cards whoever shows or hides them.
 try{const _mo=new MutationObserver(()=>{try{syncNav();}catch(e){}});
-  ['infoCard','svcCard','xtCard','thxCard','tabPlanBtn'].forEach(id=>{const c=document.getElementById(id);if(c)_mo.observe(c,{attributes:true,attributeFilter:['hidden']});});}catch(e){}
+  ['infoCard','svcCard','xtCard','thxCard','issCard','tabPlanBtn'].forEach(id=>{const c=document.getElementById(id);if(c)_mo.observe(c,{attributes:true,attributeFilter:['hidden']});});}catch(e){}
 document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>{
   const g=b.getAttribute('data-go');
   if(g==='stay'){document.getElementById('stay').scrollIntoView({behavior:'smooth',block:'start'});return;}
@@ -2071,6 +2094,7 @@ async function ask(q,forcedIntent){
   logQ(q,forcedIntent);
   hTrack('ask');
   if(WX&&!forcedIntent&&isWeatherQ(q)){ weatherReply(); asking=false; if(btn)btn.disabled=false; return; }
+  if(ISS_OK&&!forcedIntent&&hasTrouble(q)){ troubleReply(q); asking=false; if(btn)btn.disabled=false; return; }
   if(BOOKD&&/^https?:/i.test(BOOKD.url)&&!forcedIntent&&isBookDirectQ(q)){ bookDirectReply(); asking=false; if(btn)btn.disabled=false; return; }
   if(!forcedIntent){ const _ad=matchAddon(q); if(_ad){ addonReply(_ad); asking=false; if(btn)btn.disabled=false; return; } }
   maybeWxNudge(q);   // wet day + outdoor ask → a weather-aware line first
@@ -2550,6 +2574,7 @@ function applyChrome(){
   try{renderThxCard();}catch(e){}
   try{renderBookDirect();}catch(e){}
   try{renderInfoCard();}catch(e){}
+  try{renderIssueCard();}catch(e){}
   try{syncNav();}catch(e){}
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-i]').forEach(el=>{const v=t(el.getAttribute('data-i'));if(v)el.textContent=v;});
@@ -2636,6 +2661,7 @@ async function loadPortal(){
     PORTAL=true;                                       // a real hotel — stop using the hardcoded demo cards
     {const rb=document.querySelector('.ribbon'); if(rb)rb.style.display='none';}   // hide the "Sample concierge page" marketing bar — a real guest shouldn't see it
     if(h.preview)showPreviewBar(h.preview);            // an instant preview: "your page — Make it yours" instead
+    ISS_OK=!h.preview;                                 // "Report a problem": a real hotel's page (a preview sends nothing)
     if(hasPick)PICKS=h.picks;
     if(Array.isArray(h.services))SERVICES=h.services.filter(s=>s&&SVC_K[s.kind]);
     if(Array.isArray(h.extras))EXTRAS=h.extras.filter(o=>o&&o.label);
@@ -2872,6 +2898,106 @@ function addonReply(a){const m=addMsg('ai',esc(adl('lead').replace('{x}',a.label
 // An extra on the arrival / departure day opens the request form with it ticked.
 document.addEventListener('click',function(ev){const b=ev.target.closest&&ev.target.closest('.sp-xreq');if(!b)return;
   openSvc('extras');tickExtra(b.getAttribute('data-xl'));});
+
+// "Report a problem" (during-stay-parity #16, 2026-12-24): ported verbatim from apartments/u.html — the card, the modal
+// (categories, urgency, the emergency line), and the chat's complaint detection in 7 languages (ISSUE_L / ISSUE_CAT_IC /
+// ISSUE_CAT_ORDER / ISSUE_HINT_KW / TROUBLE… / hasTrouble / guessIssueCat / troubleShow). Names rebound: report_issue on
+// /apt → hotel-portal guest_request kind 'issue' (reception inbox + email + webhook, like every request), "your host" →
+// reception (ISS_H overrides only the strings that name the host), the room number joins the name (a room OR a name, as in
+// every hotel request; the contact is optional), aptAbroad() → the hotel's country (PLACE_EMG, a mirror of shou-backend
+// api/_shared/country.js EMERGENCY), toks → bdToks, fold → Q_FOLD, classify(q) → qIntent(q), the welcome-book self-help line
+// → the hotel's own "At the hotel" field (INFO_FOR / infoGet / infoRow), track('issue_report') → hTrack('issue_report').
+// NOT ported: the AI fallback (apt.js classify_issue, a Gemini call per question the keywords missed) — the hotel's AI fair
+// use counts answers, and a second paid call per question would double it; the keywords + the card cover it.
+// Only on a real hotel's page (ISS_OK, set by loadPortal): the bare marketing demo and instant previews send nothing.
+let ISS_OK=false;
+const ISSUE_CAT_IC={heating:'🔥',water:'💧',electricity:'⚡',wifi:'📶',appliance:'📺',bathroom:'🚿',access:'🔑',cleanliness:'🧹',noise:'🔊',other:'❓'};
+const ISSUE_CAT_ORDER=['heating','water','electricity','wifi','appliance','bathroom','access','cleanliness','noise','other'];
+const ISSUE_L={en:{card:'Something not working?',cardSub:'Report it — your host is notified right away.',cta:'Report a problem',title:'Report a problem',catLbl:"What’s the problem?",descPh:'Describe it — what happened, which room…',urgent:'Needs urgent attention',namePh:'Your name',contactPh:'Phone or email so your host can reply',send:'Send report',sending:'Sending…',sent:'Reported — your host has been notified.',fail:'Could not send — please try again or contact your host directly.',needCat:'Pick what kind of problem it is.',needDesc:'Add a short description.',needName:'Please add your name.',needContact:'Add a phone or email so your host can reach you.',cxLead:'Sounds like something isn’t working. Want me to report it to your host?',cxBtn:'🔧 Report this to your host',emergency:'Emergency (gas, fire, injury)? Call 112 or your host directly — don’t wait for this.',cats:{heating:'Heating / AC',water:'Water / plumbing',electricity:'Electricity',wifi:'Wi‑Fi',appliance:'TV / appliance',bathroom:'Bathroom',access:'Lock / keys',cleanliness:'Cleanliness',noise:'Noise',other:'Other'}},fr:{card:'Un souci dans le logement ?',cardSub:'Signalez-le — votre hôte est prévenu immédiatement.',cta:'Signaler un problème',title:'Signaler un problème',catLbl:'Quel est le problème ?',descPh:'Décrivez-le — ce qui s’est passé, quelle pièce…',urgent:'À traiter en urgence',namePh:'Votre nom',contactPh:'Téléphone ou e-mail pour vous répondre',send:'Envoyer le signalement',sending:'Envoi…',sent:'Signalé — votre hôte a été prévenu.',fail:'Échec de l’envoi — réessayez ou contactez votre hôte directement.',needCat:'Choisissez le type de problème.',needDesc:'Ajoutez une courte description.',needName:'Veuillez indiquer votre nom.',needContact:'Ajoutez un téléphone ou e-mail pour vous joindre.',cxLead:'On dirait que quelque chose ne fonctionne pas. Voulez-vous le signaler à votre hôte ?',cxBtn:'🔧 Signaler à votre hôte',emergency:'Urgence (gaz, incendie, blessure) ? Appelez le 112 ou votre hôte directement — n’attendez pas.',cats:{heating:'Chauffage / clim',water:'Eau / plomberie',electricity:'Électricité',wifi:'Wi‑Fi',appliance:'TV / appareil',bathroom:'Salle de bain',access:'Serrure / clés',cleanliness:'Propreté',noise:'Bruit',other:'Autre'}},nl:{card:'Werkt er iets niet?',cardSub:'Meld het — je host wordt meteen op de hoogte gebracht.',cta:'Een probleem melden',title:'Een probleem melden',catLbl:'Wat is er aan de hand?',descPh:'Beschrijf het — wat er gebeurde, welke ruimte…',urgent:'Vereist dringende aandacht',namePh:'Je naam',contactPh:'Telefoon of e-mail zodat je host kan reageren',send:'Melding versturen',sending:'Versturen…',sent:'Gemeld — je host is op de hoogte gebracht.',fail:'Versturen mislukt — probeer opnieuw of neem rechtstreeks contact op met je host.',needCat:'Kies om wat voor probleem het gaat.',needDesc:'Voeg een korte beschrijving toe.',needName:'Vul je naam in.',needContact:'Voeg een telefoon of e-mail toe zodat je host je kan bereiken.',cxLead:'Het lijkt erop dat er iets niet werkt. Wil je het bij je host melden?',cxBtn:'🔧 Meld dit bij je host',emergency:'Noodgeval (gas, brand, letsel)? Bel 112 of je host rechtstreeks — wacht hier niet op.',cats:{heating:'Verwarming / airco',water:'Water / sanitair',electricity:'Elektriciteit',wifi:'Wifi',appliance:'Tv / apparaat',bathroom:'Badkamer',access:'Slot / sleutels',cleanliness:'Netheid',noise:'Geluid',other:'Overig'}},de:{card:'Etwas funktioniert nicht?',cardSub:'Melden Sie es — Ihr Gastgeber wird sofort benachrichtigt.',cta:'Problem melden',title:'Problem melden',catLbl:'Worum geht es?',descPh:'Beschreiben Sie es — was passiert ist, welcher Raum…',urgent:'Dringend',namePh:'Ihr Name',contactPh:'Telefon oder E-Mail für die Antwort',send:'Meldung senden',sending:'Senden…',sent:'Gemeldet — Ihr Gastgeber wurde benachrichtigt.',fail:'Senden fehlgeschlagen — bitte erneut versuchen oder den Gastgeber direkt kontaktieren.',needCat:'Wählen Sie die Art des Problems.',needDesc:'Fügen Sie eine kurze Beschreibung hinzu.',needName:'Bitte geben Sie Ihren Namen an.',needContact:'Bitte geben Sie Telefon oder E-Mail an, damit Ihr Gastgeber Sie erreichen kann.',cxLead:'Es klingt, als würde etwas nicht funktionieren. Möchten Sie es Ihrem Gastgeber melden?',cxBtn:'🔧 Dem Gastgeber melden',emergency:'Notfall (Gas, Feuer, Verletzung)? Rufen Sie 112 oder Ihren Gastgeber direkt an — warten Sie nicht hierauf.',cats:{heating:'Heizung / Klima',water:'Wasser / Sanitär',electricity:'Strom',wifi:'WLAN',appliance:'TV / Gerät',bathroom:'Badezimmer',access:'Schloss / Schlüssel',cleanliness:'Sauberkeit',noise:'Lärm',other:'Sonstiges'}},es:{card:'¿Algo no funciona?',cardSub:'Repórtalo — tu anfitrión recibe aviso al instante.',cta:'Reportar un problema',title:'Reportar un problema',catLbl:'¿Cuál es el problema?',descPh:'Descríbelo — qué pasó, en qué habitación…',urgent:'Necesita atención urgente',namePh:'Tu nombre',contactPh:'Teléfono o correo para responderte',send:'Enviar reporte',sending:'Enviando…',sent:'Reportado — tu anfitrión ha sido avisado.',fail:'No se pudo enviar — inténtalo de nuevo o contacta a tu anfitrión directamente.',needCat:'Elige qué tipo de problema es.',needDesc:'Añade una breve descripción.',needName:'Añade tu nombre.',needContact:'Añade un teléfono o correo para que tu anfitrión te contacte.',cxLead:'Parece que algo no funciona. ¿Quieres reportarlo a tu anfitrión?',cxBtn:'🔧 Reportar a tu anfitrión',emergency:'¿Emergencia (gas, fuego, herida)? Llama al 112 o a tu anfitrión directamente — no esperes a esto.',cats:{heating:'Calefacción / A/C',water:'Agua / fontanería',electricity:'Electricidad',wifi:'Wi‑Fi',appliance:'TV / electrodoméstico',bathroom:'Baño',access:'Cerradura / llaves',cleanliness:'Limpieza',noise:'Ruido',other:'Otro'}},it:{card:'Qualcosa non funziona?',cardSub:'Segnalalo — il tuo host viene avvisato subito.',cta:'Segnala un problema',title:'Segnala un problema',catLbl:'Qual è il problema?',descPh:'Descrivilo — cosa è successo, quale stanza…',urgent:'Richiede attenzione urgente',namePh:'Il tuo nome',contactPh:'Telefono o email per risponderti',send:'Invia segnalazione',sending:'Invio…',sent:'Segnalato — il tuo host è stato avvisato.',fail:'Invio non riuscito — riprova o contatta direttamente il tuo host.',needCat:'Scegli il tipo di problema.',needDesc:'Aggiungi una breve descrizione.',needName:'Aggiungi il tuo nome.',needContact:'Aggiungi un telefono o email per farti contattare.',cxLead:'Sembra che qualcosa non funzioni. Vuoi segnalarlo al tuo host?',cxBtn:'🔧 Segnala al tuo host',emergency:'Emergenza (gas, incendio, ferita)? Chiama il 112 o il tuo host direttamente — non aspettare.',cats:{heating:'Riscaldamento / clima',water:'Acqua / idraulica',electricity:'Elettricità',wifi:'Wi‑Fi',appliance:'TV / elettrodomestico',bathroom:'Bagno',access:'Serratura / chiavi',cleanliness:'Pulizia',noise:'Rumore',other:'Altro'}},uk:{card:'Щось не працює?',cardSub:'Повідомте — господар одразу отримає сповіщення.',cta:'Повідомити про проблему',title:'Повідомити про проблему',catLbl:'Що саме сталося?',descPh:'Опишіть — що сталося, яка кімната…',urgent:'Потребує термінової уваги',namePh:'Ваше ім’я',contactPh:'Телефон або e-mail для відповіді',send:'Надіслати',sending:'Надсилання…',sent:'Надіслано — господар отримав сповіщення.',fail:'Не вдалося надіслати — спробуйте ще раз або зверніться до господаря.',needCat:'Оберіть тип проблеми.',needDesc:'Додайте короткий опис.',needName:'Вкажіть ваше ім’я.',needContact:'Додайте телефон або e-mail, щоб господар міг зв’язатися.',cxLead:'Схоже, щось не працює. Повідомити про це господарю?',cxBtn:'🔧 Повідомити господарю',emergency:'Надзвичайна ситуація (газ, пожежа, травма)? Телефонуйте 112 або господарю — не чекайте.',cats:{heating:'Опалення / кондиціонер',water:'Вода / сантехніка',electricity:'Електрика',wifi:'Wi‑Fi',appliance:'ТВ / прилад',bathroom:'Ванна',access:'Замок / ключі',cleanliness:'Чистота',noise:'Шум',other:'Інше'}}};
+const ISS_H={en:{cardSub:'Report it — reception is notified right away.',sent:'Reported — reception has been notified.',fail:'Could not send — please try again or call reception.',cxLead:'Sounds like something isn’t working. Want me to report it to reception?',cxBtn:'🔧 Report this to reception',emergency:'Emergency (gas, fire, injury)? Call 112 or reception directly — don’t wait for this.'},
+fr:{card:'Un souci dans la chambre ?',cardSub:'Signalez-le — la réception est prévenue immédiatement.',sent:'Signalé — la réception a été prévenue.',fail:'Échec de l’envoi — réessayez ou appelez la réception.',cxLead:'On dirait que quelque chose ne fonctionne pas. Voulez-vous le signaler à la réception ?',cxBtn:'🔧 Signaler à la réception',emergency:'Urgence (gaz, incendie, blessure) ? Appelez le 112 ou la réception directement — n’attendez pas.'},
+nl:{cardSub:'Meld het — de receptie wordt meteen op de hoogte gebracht.',sent:'Gemeld — de receptie is op de hoogte gebracht.',fail:'Versturen mislukt — probeer opnieuw of bel de receptie.',cxLead:'Het lijkt erop dat er iets niet werkt. Wil je het bij de receptie melden?',cxBtn:'🔧 Meld dit bij de receptie',emergency:'Noodgeval (gas, brand, letsel)? Bel 112 of de receptie rechtstreeks — wacht hier niet op.'},
+de:{cardSub:'Melden Sie es — die Rezeption wird sofort benachrichtigt.',sent:'Gemeldet — die Rezeption wurde benachrichtigt.',fail:'Senden fehlgeschlagen — bitte erneut versuchen oder die Rezeption anrufen.',cxLead:'Es klingt, als würde etwas nicht funktionieren. Möchten Sie es der Rezeption melden?',cxBtn:'🔧 Der Rezeption melden',emergency:'Notfall (Gas, Feuer, Verletzung)? Rufen Sie 112 oder direkt die Rezeption an — warten Sie nicht hierauf.'},
+es:{cardSub:'Repórtalo — recepción recibe aviso al instante.',sent:'Reportado — recepción ha sido avisada.',fail:'No se pudo enviar — inténtalo de nuevo o llama a recepción.',cxLead:'Parece que algo no funciona. ¿Quieres reportarlo a recepción?',cxBtn:'🔧 Reportar a recepción',emergency:'¿Emergencia (gas, fuego, herida)? Llama al 112 o a recepción directamente — no esperes a esto.'},
+it:{cardSub:'Segnalalo — la reception viene avvisata subito.',sent:'Segnalato — la reception è stata avvisata.',fail:'Invio non riuscito — riprova o chiama la reception.',cxLead:'Sembra che qualcosa non funzioni. Vuoi segnalarlo alla reception?',cxBtn:'🔧 Segnala alla reception',emergency:'Emergenza (gas, incendio, ferita)? Chiama il 112 o la reception direttamente — non aspettare.'},
+uk:{cardSub:'Повідомте — рецепція одразу отримає сповіщення.',sent:'Надіслано — рецепція отримала сповіщення.',fail:'Не вдалося надіслати — спробуйте ще раз або зателефонуйте на рецепцію.',cxLead:'Схоже, щось не працює. Повідомити про це рецепцію?',cxBtn:'🔧 Повідомити рецепцію',emergency:'Надзвичайна ситуація (газ, пожежа, травма)? Телефонуйте 112 або на рецепцію — не чекайте.'}};
+function isl(k){const h=ISS_H[lang]||ISS_H.en;if(h[k]!=null)return h[k];const d=ISSUE_L[lang]||ISSUE_L.en;return d[k]!=null?d[k]:ISSUE_L.en[k];}
+const PLACE_EMG={GB:'999',US:'911',CA:'911',AU:'000'};
+function hotelAbroad(){const cc=String(HOTEL.country||'').toUpperCase();return /^[A-Z]{2}$/.test(cc)&&cc!=='BE'?cc:'';}
+function emgText(s){const n=PLACE_EMG[hotelAbroad()];return n?String(s).replace(/\b112\b/g,n):s;}
+function renderIssueCard(){
+  const c=document.getElementById('issCard'); if(!c)return;
+  if(!ISS_OK){c.hidden=true;return;}
+  c.hidden=false; document.getElementById('issT').textContent=isl('card'); document.getElementById('issS').textContent=isl('cardSub');
+}
+let _issCat=null;
+function openIssueModal(preCat,preDesc,preUrgent){
+  _issCat=preCat||null;
+  document.getElementById('issTitle').textContent=isl('title');
+  document.getElementById('issEmg').textContent=emgText(isl('emergency'));
+  document.getElementById('issCatLbl').textContent=isl('catLbl');
+  const cats=ISSUE_CAT_ORDER.map(function(k){return '<button type="button" class="iss-cat'+(_issCat===k?' on':'')+'" data-cat="'+k+'">'+ISSUE_CAT_IC[k]+' '+esc((isl('cats')||{})[k]||k)+'</button>';}).join('');
+  const cw=document.getElementById('issCats');cw.innerHTML=cats;
+  cw.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){_issCat=b.getAttribute('data-cat');cw.querySelectorAll('.iss-cat').forEach(function(x){x.classList.toggle('on',x===b);});};});
+  const ds=document.getElementById('issDesc');ds.value=preDesc||'';ds.placeholder=isl('descPh');
+  document.getElementById('issUrgent').checked=(preUrgent==='urgent');document.getElementById('issUrgLbl').textContent=isl('urgent');
+  const rm=document.getElementById('issRoom');rm.value='';rm.placeholder=svl('room');
+  const nm=document.getElementById('issName');nm.value='';nm.placeholder=isl('namePh');
+  const ct=document.getElementById('issContact');ct.value='';ct.placeholder=svl('contact');
+  const sb=document.getElementById('issSend');sb.textContent=isl('send');sb.disabled=false;sb.style.display='';
+  const mg=document.getElementById('issMsg');mg.textContent='';mg.className='svmsg';
+  const m=document.getElementById('issueModal');m.classList.add('on');m.setAttribute('aria-hidden','false');
+  hTrack('issue_open');
+  setTimeout(function(){try{ds.focus();}catch(e){}},40);
+}
+function closeIssueModal(){const m=document.getElementById('issueModal');m.classList.remove('on');m.setAttribute('aria-hidden','true');_issCat=null;}
+function submitIssue(){
+  const mg=document.getElementById('issMsg');
+  if(!_issCat){mg.className='svmsg err';mg.textContent=isl('needCat');return;}
+  const desc=document.getElementById('issDesc').value.trim();
+  if(!desc){mg.className='svmsg err';mg.textContent=isl('needDesc');return;}
+  const room=document.getElementById('issRoom').value.trim(),name=document.getElementById('issName').value.trim(),contact=document.getElementById('issContact').value.trim();
+  if(!room&&!name){mg.className='svmsg err';mg.textContent=svl('needWho');return;}
+  const urgency=document.getElementById('issUrgent').checked?'urgent':'normal';
+  const sb=document.getElementById('issSend');sb.disabled=true;mg.className='svmsg';mg.textContent=isl('sending');
+  const cat=_issCat;
+  fetch(API+'/hotel-portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'guest_request',slug:HSLUG,kind:'issue',category:cat,urgency:urgency,description:desc,room:room,guestName:name,contact:contact,lang:lang})}).then(function(r){return r.json().catch(function(){return{};});}).then(function(d){if(d&&d.ok){mg.className='svmsg ok';mg.textContent=isl('sent');try{hTrack('issue_report');}catch(e){}sb.style.display='none';setTimeout(closeIssueModal,2600);}else{sb.disabled=false;mg.className='svmsg err';mg.textContent=isl('fail');}}).catch(function(){sb.disabled=false;mg.className='svmsg err';mg.textContent=isl('fail');});
+}
+document.getElementById('issClose').onclick=closeIssueModal;
+document.getElementById('issSend').onclick=submitIssue;
+document.getElementById('issueModal').onclick=function(e){if(e.target===this)closeIssueModal();};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('issueModal').classList.contains('on'))closeIssueModal();});
+document.getElementById('issCard').onclick=()=>openIssueModal();
+const INTENT_ISSUE={wifi:'wifi',heating:'heating',checkin:'access',laundry:'appliance',coffee:'appliance',rules:'noise'};
+const ISSUE_ORDER=['wifi','heating','water','electricity','appliance','bathroom','access','noise','cleanliness','other'];
+const ISSUE_HINT_KW={
+  wifi:['wifi','wi fi','internet','wlan'],
+  heating:['heating','heater','heat','thermostat','radiator','chauffage','chauffe','radiateur','verwarming','heizung','heizkorper','riscaldamento','termosifone','calefaccion','radiador','froid','koud','kalt','freddo','frio','ac','aircon','air con','air conditioning','boiler','furnace'],
+  water:['water','plumbing','tap','faucet','sink','drain','flush','leak','leaking','eau','robinet','fuite','plomberie','evier','kraan','lekt','lekkage','gootsteen','wasser','wasserhahn','undicht','agua','grifo','fuga','fregadero','acqua','rubinetto','perdita','lavandino'],
+  electricity:['electricity','power','socket','plug','fuse','outlet','breaker','courant','prise','fusible','disjoncteur','stroom','stopcontact','zekering','strom','steckdose','sicherung','enchufe','corriente','corrente','presa','fusibile','light','lights','lamp','bulb','lightbulb'],
+  appliance:['tv','television','remote','fridge','freezer','oven','stove','hob','microwave','dishwasher','washer','washing machine','dryer','kettle','nespresso','coffee machine','appareil','frigo','four','micro ondes','lave vaisselle','lave linge','seche linge','bouilloire','toestel','koelkast','fornuis','magnetron','vaatwasser','wasmachine','wasdroger','waterkoker','gerat','kuhlschrank','herd','backofen','mikrowelle','geschirrspuler','waschmaschine','wasserkocher','aparato','nevera','horno','microondas','lavavajillas','lavadora','secadora','hervidor','elettrodomestico','forno','microonde','lavastoviglie','lavatrice','asciugatrice','bollitore','tele','telly','televiseur','telly box','set top box'],
+  bathroom:['bathroom','shower','toilet','toilette','wc','bath','salle de bain','douche','toilettes','badkamer','bad','badezimmer','dusche','wanne','bano','ducha','inodoro','bagno','doccia','gabinetto','vasca'],
+  access:['door','lock','key','keys','keypad','lockbox','code','entry','porte','serrure','cle','cles','clef','digicode','deur','slot','sleutel','sleutels','tur','schloss','schlussel','puerta','cerradura','llave','llaves','porta','serratura','chiave','chiavi'],
+  noise:['noise','noisy','loud','neighbour','neighbor','neighbours','bruit','voisin','voisins','lawaai','buren','larm','nachbar','ruido','vecino','rumore','vicino','vicini'],
+  cleanliness:['dirty','unclean','stain','stained','smell','smelly','mould','mold','sale','tache','odeur','moisi','vuil','vlek','geur','schimmel','schmutzig','fleck','geruch','sucio','mancha','olor','moho','sporco','macchia','odore','muffa']
+};
+const TROUBLE=[' not working ',' not work ',' does not work ',' doesnt work ',' isnt working ',' is not working ',' stopped working ',' wont work ',' will not work ',' out of order ',' broken ',' broke ',' wont turn on ',' not turning on ',' doesnt turn on ',' wont switch on ',' not switching on ',' wont start ',' not starting ',' no longer works ',' not heating ',' isnt heating ',' not cooling ',' no signal ',' cant connect ',' not connecting ',' keeps dropping ',' keeps disconnecting ',' keeps cutting out ',' no hot water ',' no water ',' no power ',' no electricity ',' no heat ',' no heating ',' leaking ',' flooded ',' clogged ',' blocked ',' ne marche pas ',' ne fonctionne pas ',' fonctionne pas ',' en panne ',' casse ',' cassee ',' fuite ',' bouche ',' bouchee ',' plus deau ',' pas deau ',' plus de chauffage ',' ne sallume pas ',' sallume pas ',' ne demarre pas ',' werkt niet ',' doet het niet ',' kapot ',' stuk ',' defect ',' lekt ',' lekkage ',' geen water ',' geen warm water ',' verstopt ',' gaat niet aan ',' doet niets ',' funktioniert nicht ',' geht nicht ',' geht nicht an ',' kaputt ',' defekt ',' undicht ',' kein wasser ',' kein warmwasser ',' verstopft ',' startet nicht ',' no funciona ',' roto ',' rota ',' averiado ',' averiada ',' fuga ',' atascado ',' sin agua ',' no hay agua ',' no hay luz ',' no enciende ',' no arranca ',' non funziona ',' rotto ',' rotta ',' guasto ',' guasta ',' perdita ',' intasato ',' senza acqua ',' non ce acqua ',' non si accende ',' non parte ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c ',' \u0437\u043b\u0430\u043c\u0430\u0432\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043b\u0430\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043d\u0435 ',' \u043f\u0440\u043e\u0442\u0456\u043a\u0430\u0454 ',' \u043d\u0435\u043c\u0430\u0454 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0433\u0430\u0440\u044f\u0447\u043e\u0456 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u0432\u0456\u0442\u043b\u0430 ',' \u0437\u0430\u0441\u043c\u0456\u0442\u0438\u043b\u043e\u0441\u044f ',' \u043d\u0435 \u0432\u043c\u0438\u043a\u0430\u0454\u0442\u044c\u0441\u044f '];const TROUBLE_STATE=[' is off ',' are off ',' turned off ',' switched off ',' not on ',' isnt on ',' arent on ',' stuck ',' jammed ',' dead ',' stopped ',' too cold ',' too hot ',' slow ',' too slow ',' very slow ',' so slow ',' really slow ',' weak ',' too weak ',' not strong ',' barely works ',' barely working ',' hardly works ',' intermittent ',' spotty ',' patchy ',' laggy ',' keeps buffering ',' unreliable ',' not hot ',' lukewarm ',' low pressure ',' no pressure ',' pressure is low ',' no water pressure ',' eteint ',' est eteint ',' lent ',' trop lent ',' faible ',' staat uit ',' ist aus ',' traag ',' te traag ',' zwak ',' langsam ',' zu langsam ',' schwach ',' apagado ',' lento ',' muy lento ',' debil ',' spento ',' troppo lento ',' debole ',' \u0432\u0438\u043c\u043a\u043d\u0435\u043d\u043e ',' \u043f\u043e\u0432\u0456\u043b\u044c\u043d\u043e ',' \u0441\u043b\u0430\u0431\u043a\u0438\u0439 '];const REPORT_INTENT=[' complaint ',' complaints ',' complain ',' complaint form ',' report a problem ',' report an issue ',' report a fault ',' file a complaint ',' make a complaint ',' file a report ',' raise an issue ',' report it to ',' something is wrong ',' something wrong ',' there is a problem ',' theres a problem ',' i have a problem ',' i have an issue ',' issue with the ',' plainte ',' me plaindre ',' reclamation ',' signaler un probleme ',' faire une reclamation ',' il y a un probleme ',' jai un probleme ',' un probleme avec ',' klacht ',' klagen ',' probleem melden ',' een probleem melden ',' er is een probleem ',' ik heb een probleem ',' iets is mis ',' beschwerde ',' beschweren ',' problem melden ',' ein problem melden ',' es gibt ein problem ',' ich habe ein problem ',' etwas stimmt nicht ',' queja ',' quejarme ',' reclamacion ',' reportar un problema ',' hay un problema ',' tengo un problema ',' reclamo ',' lamentela ',' segnalare un problema ',' ce un problema ',' ho un problema ',' \u0441\u043a\u0430\u0440\u0433\u0430 ',' \u043f\u043e\u0441\u043a\u0430\u0440\u0436\u0438\u0442\u0438\u0441\u044f ',' \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u0438\u0442\u0438 \u043f\u0440\u043e \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0443 ',' \u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 ',' \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 \u0437 '];const NO_TROUBLE=[' no complaint ',' no complaints ',' no problems ',' no issues ',' no problem ',' all good ',' everything works ',' everything is fine ',' works fine ',' working fine ',' all fine ',' pas de plainte ',' aucune plainte ',' aucun probleme ',' tout va bien ',' tout fonctionne ',' geen klacht ',' geen klachten ',' geen probleem ',' geen problemen ',' alles werkt ',' alles goed ',' keine beschwerde ',' kein problem ',' keine probleme ',' alles gut ',' alles funktioniert ',' sin quejas ',' sin problemas ',' ningun problema ',' todo bien ',' todo funciona ',' nessun reclamo ',' nessun problema ',' tutto bene ',' tutto funziona ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u043a\u0430\u0440\u0433 ',' \u043d\u0435\u043c\u0430\u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c ',' \u0432\u0441\u0435 \u0434\u043e\u0431\u0440\u0435 ',' \u0432\u0441\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 '];function hasTrouble(q){var s=bdToks(q.replace(/['’ʼ‘]/g,''));for(var i=0;i<TROUBLE.length;i++){if(s.indexOf(TROUBLE[i])>=0)return true;}if(guessIssueCat(q)){for(var j=0;j<TROUBLE_STATE.length;j++){if(s.indexOf(TROUBLE_STATE[j])>=0)return true;}}for(var k=0;k<REPORT_INTENT.length;k++){if(s.indexOf(REPORT_INTENT[k])>=0){for(var n=0;n<NO_TROUBLE.length;n++){if(s.indexOf(NO_TROUBLE[n])>=0)return false;}return true;}}return false;}
+function guessIssueCat(q){var s=bdToks(q);for(var i=0;i<ISSUE_ORDER.length;i++){var c=ISSUE_ORDER[i],kw=ISSUE_HINT_KW[c]||[];for(var j=0;j<kw.length;j++){if(s.indexOf(' '+Q_FOLD(kw[j])+' ')>=0)return c;}}return '';}
+function troubleReply(q){
+  const intent=qIntent(q);
+  const cat=INTENT_ISSUE[intent]||guessIssueCat(q)||'other';
+  const it=INFO_FOR[intent]&&infoGet(INFO_FOR[intent]);
+  troubleShow(q,cat,'normal',it||null);
+}
+// The offer line + a pre-filled report button; `it` = the hotel's own "At the hotel" field for the question (Wi-Fi…), shown above it.
+function troubleShow(q,cat,urg,it){
+  let html=esc(isl('cxLead'));
+  if(it)html+='<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:8px">'+infoRow(it)+'</div>';
+  const m=addMsg('ai',html);
+  const b=document.createElement('button');b.className='ex';b.type='button';b.textContent=isl('cxBtn');b.style.marginTop='8px';
+  b.addEventListener('click',function(){openIssueModal(cat,q,urg);});
+  m.appendChild(b);
+}
 
 async function boot(){ await loadPortal(); hTrack('page_open'); applyChrome(); try{handleArriveParam();}catch(e){} try{handleFbParam();}catch(e){} try{handleTipReturn();}catch(e){} try{handleThxParam();}catch(e){} fetchWeather(); wireRecent(); loadCatalog(); loadExperiences(); loadTiqets(); }
 boot();

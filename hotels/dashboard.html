@@ -161,6 +161,7 @@
   .rq-st.done{color:var(--cyan);background:rgba(14,154,141,.12)} .rq-st.declined{color:var(--dim);background:var(--panel-soft)}
   .rq-a{font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:34px}
   .rq-done{opacity:.6}
+  .rq-urg{font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 9px;border-radius:999px;color:#fff;background:#e11d48}
   .rm-row{display:grid;grid-template-columns:1fr 1fr 70px 34px;gap:6px;margin-bottom:10px;align-items:center}
   .rm-row input{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
   .rm-row .rm-z,.rm-row .rm-n{grid-column:1/4}
@@ -433,7 +434,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
     <!-- GUEST REQUESTS (theshou P3.3 "Hotel actions") -->
     <div class="card" id="svcCard">
       <div class="sec-head"><h2>Guest requests</h2><span class="sub" id="rqSub">Late check-out, breakfast, housekeeping…</span></div>
-      <p class="muted" style="font-size:13px;margin:-4px 0 10px">Guests ask from your page; reception gets an email and handles it here. Requests only — you arrange and charge as you normally do, shou takes no payment.</p>
+      <p class="muted" style="font-size:13px;margin:-4px 0 10px">Guests ask from your page; reception gets an email and handles it here. Requests only — you arrange and charge as you normally do, shou takes no payment. Problems guests report (“Report a problem”, always on your page) land here too.</p>
       <div class="grp" style="margin-top:6px">Inbox</div>
       <div id="rqList"><p class="muted" style="font-size:13px">No requests yet.</p></div>
       <div class="grp">What guests can ask for</div>
@@ -829,7 +830,11 @@ async function enterApp(){
 /* ---------- guest service requests (theshou P3.3) ---------- */
 var SV_KINDS=[['late_checkout','Late check-out'],['early_checkin','Early check-in'],['breakfast','Breakfast'],['housekeeping','Housekeeping / cleaning'],
   ['towels','Extra towels or pillows'],['transfer','Airport transfer'],['luggage','Luggage storage'],['taxi','Taxi'],['other','Something else']];
-var SV_LBL={extras:'Extras'}; SV_KINDS.forEach(function(k){SV_LBL[k[0]]=k[1];});
+var SV_LBL={extras:'Extras',issue:'Problem reported'}; SV_KINDS.forEach(function(k){SV_LBL[k[0]]=k[1];});
+// "Report a problem" (kind 'issue', 2026-12-24): category + urgency ride at the top of the note — a copy of shou-backend
+// api/_shared/hotel-requests.js ISSUE_HEAD_RE ("Problem: Heating / AC · URGENT\n<description>").
+var RQ_ISSUE_RE=/^Problem: ([^\n·]+?)( · URGENT)?(?:\n|$)/;
+function rqIssue(r){if(!r||r.kind!=='issue')return null;var m=RQ_ISSUE_RE.exec(String(r.note||''));return m?{label:m[1],urgent:!!m[2],text:String(r.note).slice(m[0].length)}:{label:'',urgent:false,text:r.note||''};}
 var _rq=[];
 function renderServicesCard(){
   var s=((DATA.hotel&&DATA.hotel.content)||{}).services||{}, items=s.items||{};
@@ -888,8 +893,10 @@ function renderRequests(){
       if(st==='new'||st==='confirmed')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'done\')">Done</button>';
       if(st==='done'||st==='declined')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'new\')">Reopen</button>';
     }
-    var b=[r.wanted?'When: '+r.wanted:'',r.note||'',r.guest_name?'Guest: '+r.guest_name:'',r.contact?'Contact: '+r.contact:''].filter(Boolean).join('\n');
-    return '<div class="rq-card'+(st==='done'||st==='declined'?' rq-done':'')+'"><div class="rq-h"><span class="rq-k">'+esc(SV_LBL[r.kind]||r.kind)+'</span>'
+    var iss=rqIssue(r);
+    var b=[r.wanted?'When: '+r.wanted:'',iss?iss.text:(r.note||''),r.guest_name?'Guest: '+r.guest_name:'',r.contact?'Contact: '+r.contact:''].filter(Boolean).join('\n');
+    return '<div class="rq-card'+(st==='done'||st==='declined'?' rq-done':'')+'"><div class="rq-h"><span class="rq-k">'+esc(iss&&iss.label?'Problem: '+iss.label:(SV_LBL[r.kind]||r.kind))+'</span>'
+      +(iss&&iss.urgent?'<span class="rq-urg">URGENT</span>':'')
       +(r.room?'<span class="rq-room">Room '+esc(r.room)+'</span>':'')+(r.lang?'<span class="rq-room">'+esc(String(r.lang).toUpperCase())+'</span>':'')
       +'<span class="rq-when">'+esc(rqAgo(r.created_at))+'</span></div>'
       +(b?'<div class="rq-b">'+esc(b)+'</div>':'')

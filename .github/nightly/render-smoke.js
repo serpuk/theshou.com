@@ -210,6 +210,42 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (x[0] !== 'extras' || x[1] !== 1) throw new Error('extra not ticked: ' + x.join());
     return 'answered on the page, request form opens on it';
   });
+  // "Report a problem" (during-stay-parity #16, 2026-12-24): ported from the apartment guide. A real hotel's page shows the card;
+  // "the heating is broken" is answered on the page with a pre-filled report (never the search); the modal names the hotel's
+  // country's emergency number; sending = guest_request kind 'issue' (stubbed here). The bare demo / a preview: no card.
+  await page(browser, 'hotel guest page: "Report a problem" (card, chat detection, modal, ported from apartments)', '/hotels/sample.html', async pg => {
+    if (!(await pg.evaluate(() => PORTAL)) && await pg.isVisible('#issCard')) throw new Error('card shown on the bare demo');
+    const r = await pg.evaluate(() => [hasTrouble('The heating is not working'), hasTrouble('Le chauffage ne marche pas'), hasTrouble('De wifi werkt niet'),
+      hasTrouble('Die Dusche ist kaputt'), hasTrouble('What is on tonight?'), hasTrouble('Where can I get breakfast?'), hasTrouble('No complaints, all good'),
+      guessIssueCat('The heating is not working'), guessIssueCat('De wifi werkt niet')]);
+    if (r.join() !== 'true,true,true,true,false,false,false,heating,wifi') throw new Error('detection: ' + r.join());
+    await pg.evaluate(() => { ISS_OK = true; HOTEL.country = 'GB'; applyChrome(); });
+    if (!(await pg.isVisible('#issCard'))) throw new Error('card not shown on a hotel page');
+    if (!/Something not working/.test(await pg.textContent('#issCard')) || !/reception/.test(await pg.textContent('#issCard'))) throw new Error('card wording');
+    const before = posted.filter(b => b.query).length;
+    await pg.evaluate(() => { setTab(false); ask('The heating is not working in my room'); });
+    await pg.waitForTimeout(300);
+    const last = await pg.evaluate(() => { const m = [...document.querySelectorAll('.msg.ai')].pop(); const b = m && m.querySelector('button.ex');
+      return m ? [m.textContent, b && b.textContent] : null; });
+    if (!last || !/report it to reception/.test(last[0]) || !/Report this to reception/.test(last[1] || '')) throw new Error('answer: ' + (last && last.join(' | ')));
+    if (posted.filter(b => b.query).length !== before) throw new Error('the question went to the search');
+    await pg.evaluate(() => { [...document.querySelectorAll('.msg.ai button.ex')].pop().click(); });
+    const form = await pg.evaluate(() => [document.getElementById('issueModal').classList.contains('on'), _issCat, document.getElementById('issDesc').value,
+      document.getElementById('issEmg').textContent, document.querySelectorAll('#issCats .iss-cat').length]);
+    if (!form[0] || form[1] !== 'heating' || !/heating/.test(form[2])) throw new Error('modal: ' + form.slice(0, 3).join());
+    if (!/\b999\b/.test(form[3]) || /\b112\b/.test(form[3])) throw new Error('emergency line: ' + form[3]);
+    if (form[4] !== 10) throw new Error('categories: ' + form[4]);
+    await pg.click('#issSend');
+    if (!/room number or name/.test(await pg.textContent('#issMsg'))) throw new Error('sent without a room or a name');
+    await pg.fill('#issRoom', '204'); await pg.check('#issUrgent'); await pg.click('#issSend');
+    await pg.waitForTimeout(400);
+    const b = posted.filter(x => x.action === 'guest_request' && x.kind === 'issue').pop();
+    if (!b || b.category !== 'heating' || b.urgency !== 'urgent' || b.room !== '204' || !b.description) throw new Error('request: ' + JSON.stringify(b));
+    if (!/reception has been notified/.test(await pg.textContent('#issMsg'))) throw new Error('no confirmation');
+    await pg.evaluate(() => { HOTEL.country = 'BE'; openIssueModal(); });
+    if (!/\b112\b/.test(await pg.textContent('#issEmg'))) throw new Error('Belgian emergency line');
+    return 'card, chat offer, modal (999 / 112), issue sent (stubbed)';
+  });
   // "Can I book direct next time?" in the concierge (during-stay-parity, 2026-12-22): ported from the apartment guide's ask().
   // Answered on the page (lead + code + the hotel's own link), never sent to the search; no link set = no such answer.
   await page(browser, 'hotel guest page: concierge answers "book direct next time" (ported from apartments)', '/hotels/sample.html', async pg => {
@@ -232,6 +268,17 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const bd = await pg.evaluate(() => { document.getElementById('bdNote').value = 'Free breakfast'; return collectBookDirect(); });
     if (!bd || bd.note !== 'Free breakfast' || bd.code !== 'DIRECT10') throw new Error('collect lost a field');
     if (!(await pg.evaluate(() => GRP_PARTS.some(p => p[0] === 'bookdirect')))) throw new Error('copy option missing');
+  }, { mobile: false });
+  // "Report a problem" (during-stay-parity #16): a guest's report shows in the reception inbox with its category + URGENT.
+  await page(browser, 'hotel dashboard: reported problems in the guest requests inbox', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; _rq = [
+      { id: 'a', kind: 'issue', room: '204', note: 'Problem: Heating / AC · URGENT\nThe heater is off', status: 'new', created_at: '2026-12-24T09:00:00Z' },
+      { id: 'b', kind: 'late_checkout', room: '12', wanted: '13:00', status: 'new', created_at: '2026-12-24T08:00:00Z' }]; renderRequests(); });
+    const cards = await pg.$$eval('#rqList .rq-card', c => c.map(x => x.textContent));
+    if (cards.length !== 2) throw new Error('cards: ' + cards.length);
+    if (!/Problem: Heating \/ AC/.test(cards[0]) || !/URGENT/.test(cards[0]) || !/The heater is off/.test(cards[0]) || /Problem: Heating \/ AC · URGENT/.test(cards[0])) throw new Error('issue card: ' + cards[0]);
+    if (!/Late check-out/.test(cards[1]) || /URGENT/.test(cards[1])) throw new Error('request card: ' + cards[1]);
+    return 'problem + urgent chip';
   }, { mobile: false });
   // "What your guests asked" by language (hotel-insight-languages, 2026-12-17): the topics bars + the "By language" pie.
   await page(browser, 'hotel dashboard: guest questions by language', '/hotels/dashboard.html', async pg => {
