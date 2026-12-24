@@ -175,6 +175,22 @@
   .incl li b{color:var(--ink);font-weight:600}
   @media(max-width:900px){ .bands{grid-template-columns:repeat(2,1fr);max-width:520px} .bands .band.q{grid-column:1/-1} }
   @media(max-width:620px){ .incl ul{grid-template-columns:1fr} .incl{padding:22px 18px} }
+  /* Ask for a quote (2026-12-24) */
+  .quote-box{background:var(--panel-soft);border:1px solid var(--line);border-radius:var(--radius);padding:34px 32px;max-width:860px;margin:0 auto}
+  .quote-box h2{font-size:clamp(26px,3vw,32px);margin-bottom:8px}
+  .qsub{color:var(--text-soft);margin-bottom:22px}
+  .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-bottom:20px}
+  .qgrid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
+  .qgrid .qwide{grid-column:1/-1}
+  .qgrid .opt{font-weight:400;color:var(--text-dim)}
+  .qgrid input,.qgrid textarea{font:inherit;font-weight:400;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}
+  .qgrid input:focus,.qgrid textarea:focus{outline:2px solid rgba(255,61,139,.35);border-color:transparent}
+  .qhp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .qmsg{margin-top:14px;font-size:15px;min-height:1.4em}
+  .qmsg.ok{color:#0e7a6f;font-weight:600}
+  .qmsg.err{color:#c0264f}
+  .qnote{font-size:13px;color:var(--text-dim);margin-top:6px}
+  @media (max-width:700px){.qgrid{grid-template-columns:1fr}.quote-box{padding:26px 18px}}
 </style>
 <!-- Cookieless Vercel Web Analytics (same loader as /hosts) — page visits per URL, no consent needed -->
 <script src="/assets/shou-analytics.js"></script>
@@ -211,7 +227,7 @@
     <div class="band" data-band="r60" data-min="21" data-max="60"><div class="bl">21–60 rooms</div><div class="bp">€79<small> /mo</small></div><div class="bf">up to 1,200 AI answers a month</div></div>
     <div class="band" data-band="r150" data-min="61" data-max="150"><div class="bl">61–150 rooms</div><div class="bp">€99<small> /mo</small></div><div class="bf">up to 3,000 AI answers a month</div></div>
     <div class="band" data-band="r300" data-min="151" data-max="300"><div class="bl">151–300 rooms</div><div class="bp">€149<small> /mo</small></div><div class="bf">up to 6,000 AI answers a month</div></div>
-    <div class="band q" data-band="quote" data-min="301" data-max="100000"><div class="bl">More than 300 rooms</div><div class="bp" style="font-size:26px;padding:6px 0">Quote</div><div class="bf">or a group of 5+ hotels — <a href="mailto:hotels@theshou.com?subject=shou%20for%20a%20large%20hotel" style="color:var(--pink)">talk to us</a></div></div>
+    <div class="band q" data-band="quote" data-min="301" data-max="100000"><div class="bl">More than 300 rooms</div><div class="bp" style="font-size:26px;padding:6px 0">Quote</div><div class="bf">or a group of 5+ hotels — <a href="#quote" style="color:var(--pink)">ask for a quote</a></div></div>
   </div>
   <div class="roomq"><label for="roomsIn">How many rooms does your hotel have?</label><input id="roomsIn" type="number" min="1" max="100000" inputmode="numeric" placeholder="e.g. 45"><output id="roomsOut" aria-live="polite"></output></div>
 
@@ -234,12 +250,55 @@
   <p class="monthly-line" style="font-size:13px;color:var(--text-dim);margin-top:12px">Optional: we set it all up for you — <span data-p="setup">€199</span> one-off. Month-to-month, with advance notice of any price change.</p>
 </div></section>
 
+<!-- QUOTE (2026-12-24): more than 300 rooms or a group of 5+ hotels → shou-backend hotel-portal `quote_request`
+     (stored + one note to our team; nothing is sent to the visitor). -->
+<section id="quote" style="padding-top:10px"><div class="wrap">
+  <div class="quote-box">
+    <h2>Ask for a quote</h2>
+    <p class="qsub">More than 300 rooms, or a group of 5 or more hotels? Tell us a little about it and we'll reply within one working day.</p>
+    <form id="quoteForm" novalidate>
+      <div class="qgrid">
+        <label>Hotel or group name<input name="name" required maxlength="120" autocomplete="organization"></label>
+        <label>Your name<input name="contact" maxlength="80" autocomplete="name"></label>
+        <label>Work email<input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+        <label>Number of hotels<input name="hotels" type="number" min="1" max="500" value="1" inputmode="numeric"></label>
+        <label>Rooms (all hotels together)<input name="rooms" type="number" min="1" max="100000" required inputmode="numeric" placeholder="e.g. 420"></label>
+        <label>City and country<input name="city" maxlength="80" placeholder="e.g. Paris, France"></label>
+        <label class="qwide"><span>Anything we should know? <span class="opt">(optional)</span></span><textarea name="message" rows="3" maxlength="1500"></textarea></label>
+        <label class="qhp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <button class="btn btn-primary" type="submit">Send my request</button>
+      <p class="qmsg" id="quoteMsg" role="status" aria-live="polite"></p>
+      <p class="qnote">We use these details only to reply to you. <a href="https://theshou.com/privacy">Privacy</a></p>
+    </form>
+  </div>
+</div></section>
+<script>
+(function(){
+  var f=document.getElementById('quoteForm'), m=document.getElementById('quoteMsg'); if(!f)return;
+  var rin=document.getElementById('roomsIn');
+  document.querySelectorAll('a[href="#quote"]').forEach(function(a){a.addEventListener('click',function(){var n=rin&&parseInt(rin.value,10);if(n>300&&!f.rooms.value)f.rooms.value=n;});});
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); m.className='qmsg';
+    var d={action:'quote_request',site:'theshou.com'}; ['name','contact','email','hotels','rooms','city','message','website'].forEach(function(k){d[k]=(f[k].value||'').trim();});
+    if(!d.name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)||!(parseInt(d.rooms,10)>0)){m.textContent='Please fill in the name, a valid work email and the number of rooms.';m.className='qmsg err';return;}
+    var b=f.querySelector('button[type=submit]'); b.disabled=true; m.textContent='Sending…';
+    fetch('https://shou-backend.vercel.app/api/hotel-portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(x){ if(x.ok&&x.j.ok){f.reset();f.hidden=false;m.textContent='Thank you — we\u2019ll reply to '+d.email+' within one working day.';m.className='qmsg ok';}
+        else{m.textContent=(x.j&&x.j.error)||'Could not send — please write to hotels@theshou.com.';m.className='qmsg err';} })
+      .catch(function(){m.textContent='Could not send — please write to hotels@theshou.com.';m.className='qmsg err';})
+      .then(function(){b.disabled=false;});
+  });
+})();
+</script>
+
 <!-- FAQ -->
 <section style="padding-top:20px"><div class="wrap faq">
   <h2>Questions</h2>
   <details>
     <summary>Why is the price based on rooms?</summary>
-    <div class="a">Every hotel gets the same product, with everything included. A bigger hotel has more guests asking questions, so the price follows the number of rooms: from <span data-p="from">€49</span> a month for up to 20 rooms. Several hotels? Run them all from one sign-in: each is priced by its own rooms, with one free trial for the group. More than 300 rooms, or a group of 5 or more hotels? We'll make you a quote.</div>
+    <div class="a">Every hotel gets the same product, with everything included. A bigger hotel has more guests asking questions, so the price follows the number of rooms: from <span data-p="from">€49</span> a month for up to 20 rooms. Several hotels? Run them all from one sign-in: each is priced by its own rooms, with one free trial for the group. More than 300 rooms, or a group of 5 or more hotels? <a href="#quote" style="color:var(--pink)">Ask for a quote</a> and we'll reply within one working day.</div>
   </details>
   <details>
     <summary>Is there a setup fee?</summary>
