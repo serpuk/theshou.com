@@ -313,6 +313,9 @@
     transition:opacity .2s ease,transform .2s ease,visibility .2s}
   .totop.show{opacity:1;visibility:visible;transform:translateY(0)}
   .totop:hover{color:var(--pink);border-color:rgba(255,61,139,.5)}
+  /* Tip links of a tipping service: shown only with "I already use a tipping service" (2026-12-24, online tips first). */
+  #thxCard:not(.links-on) [data-thu], #thxCard:not(.links-on) [data-pu], #thxCard:not(.links-on) .th-links-note{display:none}
+  .tp-badge.rec{background:#e7f6ec;color:#1d6b3a}
 </style>
 </head>
 <body>
@@ -489,18 +492,21 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <div class="sec-head"><h2>Team thanks</h2><span class="sub" id="thSub">Guests thank your team from your page</span></div>
       <p class="muted" style="font-size:13px;margin:-4px 0 10px">A “Thank the team” card on your guest page (and after the stay): guests pick a team, may add a first name and a short message. Only you see it here — nothing is emailed to staff, and there is no money involved. Share the kind words with your team.</p>
       <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="thOn"> Show “Thank the team” on my guest page</label>
+      <!-- Tips PAID on the guest page (hotel-tips, 2026-12-20; FIRST since 2026-12-24, owner: online tips are the default, a tipping
+           service's links are the alternative): the hotel's own Mollie account; shown only where it's offered. -->
+      <div class="tp-dash" id="tpDash" hidden></div>
       <div class="grp">This month</div>
       <div id="thBody"><p class="muted" style="font-size:13px">No thanks yet.</p></div>
       <div class="grp">Teams guests can thank</div>
-      <p class="muted" style="font-size:13px;margin:0 0 6px">Rename a team (e.g. “Front desk”) or hide one you don’t have. Optional: paste the team’s tip link from your tipping service (e.g. GlobalTips) — guests then see “Leave a tip”, which opens that page. Shou never handles the money.</p>
+      <p class="muted" style="font-size:13px;margin:0 0 6px">Rename a team (e.g. “Front desk”) or hide one you don’t have.</p>
+      <label class="row" style="font-size:13px;gap:8px;cursor:pointer;margin:0 0 6px"><input type="checkbox" id="thLinksOn"> I already use a tipping service (e.g. GlobalTips) — add its links instead</label>
+      <p class="muted th-links-note" style="font-size:12.5px;margin:0 0 6px">Paste each team’s (or person’s) link from your tipping service: guests then see “Leave a tip”, which opens that page. The money and any fees stay with that service.</p>
       <div class="th-teams" id="thTeams"></div>
       <div class="grp">People (optional)</div>
       <p class="muted" style="font-size:13px;margin:0 0 6px">Guests can pick a first name in a team. A person’s own tip link is used instead of the team’s. A photo is optional and shows only once you tick that the person agreed. Up to 30.</p>
       <p class="th-note" id="thStaffNote">These first names (and a photo, if you add one) are shown to your guests. Add only staff who agreed, tell your team their name appears on your guest page, and remove anyone who asks. Tips, pay and tax stay between your team, your hotel and your tipping service.</p>
       <div id="thPeople"></div>
       <button type="button" class="btn btn-ghost btn-sm" id="thAddP">+ Add a person</button>
-      <!-- Tips PAID on the guest page (hotel-tips, 2026-12-20): the hotel's own Mollie account; shown only where it's offered. -->
-      <div class="tp-dash" id="tpDash" hidden></div>
       <!-- "Messages only with a tip" (2026-12-22): content.thanks.tipOnly; usable only when guests can tip. -->
       <div class="grp">Against spam</div>
       <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="thTipOnly"> Messages only with a tip</label>
@@ -931,6 +937,12 @@ function renderThanksCard(){
       +'<label><input type="checkbox" data-thh="'+k[0]+'"'+(it.hidden?' checked':'')+d+'> Hide</label>'
       +'<input type="url" data-thu="'+k[0]+'" maxlength="300" placeholder="Tip link (optional), https://…" value="'+esc(it.tipUrl||'')+'"'+d+' ></div>';}).join('');
   thPeopleRender(Array.isArray(t.people)?t.people:[]);
+  // A tipping service's links: shown when the hotel already has one (any link saved) or ticks the box.
+  var hasLinks=TH_TEAMS.some(function(k){return !!((teams[k[0]]||{}).tipUrl);})||(Array.isArray(t.people)&&t.people.some(function(p){return p&&p.tipUrl;}));
+  $('thLinksOn').checked=hasLinks; $('thLinksOn').disabled=!!DATA.ro; $('thxCard').classList.toggle('links-on',hasLinks);
+  $('thLinksOn').onchange=function(){ var any=Array.prototype.some.call(document.querySelectorAll('#thxCard [data-thu],#thxCard [data-pu]'),function(e){return e.value.trim();});
+    if(!this.checked&&any){ this.checked=true; alert('Clear the tip links first to hide them — they are still used on your guest page.'); return; }
+    $('thxCard').classList.toggle('links-on',this.checked); };
   $('thTipOnly').checked=t.tipOnly===true; thTipOnlyState();
   if(!$('thxCard').getAttribute('data-to')){$('thxCard').setAttribute('data-to','1');   // follows the tip links / online switch as they change
     $('thxCard').addEventListener('input',function(e){if(e.target&&e.target.id!=='thTipOnly')thTipOnlyState();});
@@ -1083,7 +1095,7 @@ function renderTips(){
   var b=$('tpDash'), t=_tp; if(!b||!t)return; b.hidden=false;
   var later=$('thTipLater'); if(later)later.style.display='none';
   var fee=t.fee||{pct:2,payer:'guest'};
-  var h='<h3>Tips paid on your page'+(t.testmode?'<span class="tp-badge">TEST MODE</span>':'')+'</h3>'
+  var h='<h3>Tips paid on your page <span class="tp-badge rec">Recommended</span>'+(t.testmode?'<span class="tp-badge">TEST MODE</span>':'')+'</h3>'
     +'<p class="muted" style="font-size:13px;margin:0 0 8px">Guests tip a team or a person by card, Bancontact or Apple Pay. The money goes straight to <b>your own Mollie account</b>; Shou never holds it. '
     +(fee.payer==='guest'?'Guests see a '+fee.pct+'% Shou service fee on top before paying, so the whole tip goes to your team. ':'Shou keeps '+fee.pct+'% of each tip. ')
     +'Mollie’s own payment fee is charged to your Mollie account. Pass the tips to your staff through payroll.</p>'

@@ -582,6 +582,23 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (await pg.$('#tpUkNote')) throw new Error('UK note shown to a Belgian hotel');
     return 'every-tip CSV downloads · UK note for GB only';
   }, { mobile: false });
+  // Online tips first (owner, 24 Dec 2026): "Tips paid on your page" sits right under the Thank the team switch, marked
+  // Recommended; a tipping service's links are hidden until "I already use a tipping service" (or a saved link) shows them.
+  await page(browser, 'hotel dashboard: online tips first, tipping-service links behind a toggle', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });
+    const order = await pg.evaluate(() => { const c = document.getElementById('thxCard'); const kids = [...c.querySelectorAll('#thOn, #tpDash, #thTeams')];
+      return kids.map(e => e.id).join(','); });
+    if (order !== 'thOn,tpDash,thTeams') throw new Error('order: ' + order);
+    const shown = () => pg.$eval('[data-thu="reception"]', e => getComputedStyle(e).display !== 'none');
+    if (await shown()) throw new Error('tip link field shown without the toggle');
+    await pg.$eval('#thLinksOn', e => { e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    if (!(await shown())) throw new Error('toggle does not show the tip links');
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, teams: { reception: { tipUrl: 'https://tips.example.com/r' } } } } } }; renderThanksCard(); });
+    if (!(await pg.$eval('#thLinksOn', e => e.checked)) || !(await shown())) throw new Error('saved link hidden');
+    await pg.evaluate(() => { _tp = { ok: true, allowed: true, enabled: true, testmode: false, fee: { pct: 2, payer: 'guest' }, currency: 'EUR', online: false, connection: null }; renderTips(); });
+    if (!/Recommended/.test(await pg.textContent('#tpDash'))) throw new Error('no Recommended badge');
+    return 'online tips first · links behind the toggle · saved link shown';
+  }, { mobile: false });
   // "Messages only with a tip" (2026-12-22): the switch is usable only with a tip link / online tips, and is saved (stubbed).
   await page(browser, 'hotel dashboard: "Messages only with a tip" switch saves (stubbed)', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });
