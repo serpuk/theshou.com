@@ -760,6 +760,24 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!sent || JSON.stringify(sent.tabs) !== '[]') throw new Error('not sent: ' + JSON.stringify(sent));
     if (await pg.evaluate(() => JSON.stringify(DATA.hotel.content.tabs)) !== '[]') throw new Error('stored copy not updated');
   }, { mobile: false, apiStub: b => b.action === 'save_tabs' ? { ok: true, tabs: (b.tabs || []).includes('week') ? null : [] } : null });
+  // "Show all N" card groups (during-stay parity #21, 2026-12-25): a long picks category folds to 3 cards on a phone, opens with
+  // "Show all N", and stays open when the tab is rebuilt (a language switch).
+  for (const [label, mobile, folded] of [['phone', true, 3], ['desktop', false, 6]]) {
+    await page(browser, `hotel guest page: picks fold into "Show all N" groups (ported from apartments, ${label})`, '/hotels/sample.html', async pg => {
+      await pg.evaluate(() => { setTab(true); PICKS = { bar: Array.from({ length: 8 }, (_, i) => ({ n: 'Nightly bar ' + (i + 1) })), coffee: [{ n: 'Nightly coffee' }, { n: 'Nightly coffee 2' }] }; GRP_OPEN = {}; renderWeek(); });
+      const vis = sel => pg.$$eval(sel, els => els.filter(e => e.getClientRects().length > 0).length);
+      if (await vis('[data-grp="pk-bar"] .pick') !== folded) throw new Error('folded bar picks: ' + await vis('[data-grp="pk-bar"] .pick'));
+      const btn = await pg.$eval('[data-grp="pk-bar"] .grp-more', e => e.textContent);
+      if (!/Show all 8/.test(btn)) throw new Error('button: ' + btn);
+      if (await vis('[data-grp="pk-coffee"] .grp-more')) throw new Error('a 2-card group has a button');
+      await pg.click('[data-grp="pk-bar"] .grp-more');
+      if (await vis('[data-grp="pk-bar"] .pick') !== 8) throw new Error('opened group does not show all 8');
+      await pg.evaluate(() => { lang = 'fr'; renderWeek(); });
+      if (await vis('[data-grp="pk-bar"] .pick') !== 8) throw new Error('group snapped shut on a re-render');
+      if (!/Afficher moins/.test(await pg.$eval('[data-grp="pk-bar"] .grp-more', e => e.textContent))) throw new Error('fr label');
+      if (mobile && await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('horizontal overflow at 375 px');
+    }, { mobile });
+  }
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
     if (!(await pg.$eval('#plOn', e => e.checked))) throw new Error('planner should be on by default');
