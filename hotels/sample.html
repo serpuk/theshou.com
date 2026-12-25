@@ -1002,6 +1002,13 @@ function infoValHtml(it){
   }
   return esc(String(it.value||''));
 }
+// "Before you leave" (during-stay parity #17, 2026-12-24): the apartment guide's departure checklist (content.departure,
+// MEDIA_L.departure strings verbatim) on the hotel page — a row at the end of the "At the hotel" card and, under the
+// check-out time, in the concierge's check-out answer. Only when public_content has `departure`.
+const DEP_L={en:'Before you leave',fr:'Avant de partir',nl:'Voordat je vertrekt',de:'Vor der Abreise',es:'Antes de salir',it:'Prima di partire',uk:'Перед від’їздом'};
+let DEPART='';
+const depl=()=>DEP_L[lang]||DEP_L.en;
+function departRow(){return DEPART?'<div class="inf-row" data-depart><div class="inf-l">🧳 '+esc(depl())+'</div><div class="inf-v">'+esc(DEPART)+'</div></div>':'';}
 function infoRow(it){return '<div class="inf-row"><div class="inf-l">'+esc(infk(it.key))+'</div><div class="inf-v">'+infoValHtml(it)+'</div></div>';}
 // Concierge intent → card field. Breakfast asks about the HOTEL's breakfast first.
 const INFO_FOR={wifi:'wifi',checkin:'checkin',checkout:'checkout',breakfast:'breakfast',luggage:'luggage',parking:'parking',
@@ -1029,22 +1036,23 @@ function infoAnswer(intent){
       +(HOTEL.website?'<a class="pick-more" href="'+esc(HOTEL.website)+'" target="_blank" rel="noopener">'+esc(rml('book'))+' ↗</a>':'') };
   }
   const it=INFO_FOR[intent]&&infoGet(INFO_FOR[intent]);
-  if(!it)return null;
+  const dep=intent==='checkout'?departRow():'';   // "Before you leave": the checklist under the check-out time
+  if(!it&&!dep)return null;
   return { html:'<div style="margin-bottom:2px">'+esc(infl('lead'))+'</div>'
-    +'<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:8px">'+infoRow(it)+'</div>' };
+    +'<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:8px">'+(it?infoRow(it):'')+dep+'</div>' };
 }
 function renderInfoCard(){
   const c=document.getElementById('infoCard'); if(!c)return;
-  if(!INFO.length&&!ROOMS.length){c.hidden=true;return;}
+  if(!INFO.length&&!ROOMS.length&&!DEPART){c.hidden=true;return;}
   c.hidden=false;
   document.getElementById('infoT').textContent=infl('t');
-  const parts=INFO.map(x=>infk(x.key)); if(ROOMS.length)parts.push(rml('t'));
+  const parts=INFO.map(x=>infk(x.key)); if(ROOMS.length)parts.push(rml('t')); if(DEPART)parts.push(depl());
   document.getElementById('infoS').textContent=parts.slice(0,4).join(' · ')+(parts.length>4?' …':'');
 }
 function openInfo(){
   document.getElementById('infoH').textContent=infl('t');
   document.getElementById('infoList').innerHTML=INFO.map(infoRow).join('')
-    +(ROOMS.length?'<div class="inf-row"><div class="inf-l">'+esc(rml('t'))+'</div></div>'+ROOMS.map(roomRow).join(''):'');
+    +(ROOMS.length?'<div class="inf-row"><div class="inf-l">'+esc(rml('t'))+'</div></div>'+ROOMS.map(roomRow).join(''):'')+departRow();
   const m=document.getElementById('infoModal'); m.classList.add('on'); m.setAttribute('aria-hidden','false');
   hTrack('info_open');
 }
@@ -2673,6 +2681,7 @@ async function loadPortal(){
       THX=tt.length?Object.assign({teams:tt,people:pp,online:on},h.thanks.tipOnly===true?{tipOnly:true}:{}):null;}
     if(Array.isArray(h.info))INFO=h.info.filter(x=>x&&x.key&&x.value);
     if(Array.isArray(h.rooms))ROOMS=h.rooms.filter(r=>r&&r.name);
+    if(typeof h.departure==='string'&&h.departure.trim())DEPART=h.departure.trim();   // "Before you leave" (parity #17)
     const la=Number(h.lat),ln=Number(h.lng);
     if(isFinite(la)&&isFinite(ln)){ HOTEL.lat=la; HOTEL.lng=ln; }   // events + map centre on the real hotel
     if(h.country)HOTEL.country=String(h.country); if(h.tz)HOTEL.tz=String(h.tz);   // the hotel's place: search's "today" + wording follow it
