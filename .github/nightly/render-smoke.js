@@ -730,6 +730,36 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     for (let i = 0; i < 9; i++) await pg.evaluate(() => $('vidAdd').click());
     if ((await pg.$$('#vidList .vid-row')).length !== 8) throw new Error('more than 8 video rows');
   }, { mobile: false, apiStub: b => b.action === 'save_media' ? { ok: true, videos: b.videos.length ? b.videos : null, playlist: b.playlist || null } : null });
+  // Which tabs guests see (during-stay parity #20, 2026-12-25): a hidden Discover (public_content tabs: []) opens the page on
+  // the Concierge; ?tabs= can only hide (the apartment guide's display override); one tab left = no tab bar.
+  await page(browser, 'hotel guest page: the hotel picks which tabs guests see (ported from apartments)', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { HTABS = null; applyTabs(); });
+    if (await pg.$eval('#tabWeekBtn', e => e.hidden)) throw new Error('Discover hidden by default');
+    await pg.evaluate(() => { setTab(true); HTABS = []; applyTabs(); });
+    if (!(await pg.$eval('#tabWeekBtn', e => e.hidden))) throw new Error('Discover tab still shown');
+    if (!(await pg.$eval('#gnav button[data-go="week"]', e => e.hidden))) throw new Error('bar Discover button still shown');
+    if (await pg.evaluate(() => curTab) !== 'ask') throw new Error('page did not open on the Concierge');
+    await pg.evaluate(() => setTab(true));
+    if (await pg.evaluate(() => curTab) !== 'ask') throw new Error('setTab(true) reached a hidden Discover');
+    const plan = await pg.$eval('#tabPlanBtn', e => e.hidden);
+    if (plan && !(await pg.$eval('.tabs', e => e.hidden))) throw new Error('tab bar shown with only the Concierge');
+    if (!(await pg.evaluate(() => tabOn('ask')))) throw new Error('Concierge must stay on');
+  });
+  await page(browser, 'hotel guest page: ?tabs=ask = concierge only (display override)', '/hotels/sample.html?tabs=ask', async pg => {
+    const r = await pg.evaluate(() => ({ week: tabOn('week'), plan: tabOn('plan'), cur: curTab, bar: document.querySelector('.tabs').hidden }));
+    if (r.week || r.plan || r.cur !== 'ask' || !r.bar) throw new Error(JSON.stringify(r));
+  });
+  await page(browser, 'hotel dashboard: guest page tabs (Discover switch)', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderTabsCard(); });
+    if (!(await pg.$eval('#tbWeek', e => e.checked))) throw new Error('Discover should be on by default');
+    const from = posted.length;
+    await pg.evaluate(() => saveTabs());
+    if (posted.slice(from).some(b => b.action === 'save_tabs')) throw new Error('saved without a change');
+    await pg.evaluate(() => { $('tbWeek').checked = false; return saveTabs().catch(() => {}); });
+    const sent = posted.slice(from).find(b => b.action === 'save_tabs');
+    if (!sent || JSON.stringify(sent.tabs) !== '[]') throw new Error('not sent: ' + JSON.stringify(sent));
+    if (await pg.evaluate(() => JSON.stringify(DATA.hotel.content.tabs)) !== '[]') throw new Error('stored copy not updated');
+  }, { mobile: false, apiStub: b => b.action === 'save_tabs' ? { ok: true, tabs: (b.tabs || []).includes('week') ? null : [] } : null });
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
     if (!(await pg.$eval('#plOn', e => e.checked))) throw new Error('planner should be on by default');
