@@ -701,6 +701,35 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!sent || sent.departure !== 'Key cards in the box by the lift.') throw new Error('not sent: ' + JSON.stringify(sent));
     if ((await pg.$eval('#f_departure', e => e.getAttribute('maxlength'))) !== '1200') throw new Error('maxlength');
   }, { mobile: false, apiStub: b => b.action === 'save_departure' ? { ok: true, departure: String(b.departure).trim() || null } : null });
+  // Video guide + playlist (during-stay parity #18, 2026-12-25): a "Video guide" card opening a modal with the apartment
+  // guide's embeds; players are built only when the modal opens and emptied when it closes.
+  await page(browser, 'hotel guest page: video guide + playlist (card + modal, ported from apartments)', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { VIDEOS = []; PLAYLIST = ''; renderVidCard(); });
+    if (!(await pg.$eval('#vidCard', e => e.hidden))) throw new Error('card shown for a hotel without videos');
+    await pg.evaluate(() => { PLAYLIST = 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M'; renderVidCard(); });
+    if (!/The playlist/.test(await pg.textContent('#vidT'))) throw new Error('playlist-only card title: ' + await pg.textContent('#vidT'));
+    await pg.evaluate(() => { VIDEOS = [{ url: 'https://www.youtube.com/watch?v=abcdefg12', title: 'Welcome' }, { url: 'https://vimeo.com/123456' }]; lang = 'fr'; renderVidCard(); });
+    if (!/Guide vidéo/.test(await pg.textContent('#vidT'))) throw new Error('fr card title');
+    if ((await pg.$$('#vidList iframe')).length) throw new Error('players built before the modal opened');
+    await pg.evaluate(() => openVid());
+    const srcs = await pg.$$eval('#vidList iframe', f => f.map(x => x.src));
+    if (srcs.length !== 3 || !/youtube\.com\/embed\/abcdefg12/.test(srcs[0]) || !/player\.vimeo\.com\/video\/123456/.test(srcs[1]) || !/open\.spotify\.com\/embed\/playlist\//.test(srcs[2])) throw new Error('embeds: ' + srcs.join(' '));
+    if (!/Welcome/.test(await pg.textContent('#vidList'))) throw new Error('video title missing');
+    await pg.evaluate(() => closeVid());
+    if ((await pg.$$('#vidList iframe')).length) throw new Error('players kept after closing');
+  });
+  await page(browser, 'hotel dashboard: video guide + playlist save', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderMediaCard(); });
+    if ((await pg.$$('#vidList .vid-row')).length || await pg.$eval('#f_playlist', e => e.value)) throw new Error('empty hotel shows media');
+    const from = posted.length;
+    await pg.evaluate(() => saveMedia());
+    if (posted.slice(from).some(b => b.action === 'save_media')) throw new Error('saved without a change');
+    await pg.evaluate(() => { $('vidAdd').click(); const r = document.querySelector('#vidList .vid-row'); r.querySelector('.vd-t').value = 'Welcome'; r.querySelector('.vd-u').value = 'youtu.be/abcdefg12'; $('f_playlist').value = ' https://open.spotify.com/playlist/abc123 '; return saveMedia().catch(() => {}); });
+    const sent = posted.slice(from).find(b => b.action === 'save_media');
+    if (!sent || JSON.stringify(sent.videos) !== JSON.stringify([{ url: 'https://youtu.be/abcdefg12', title: 'Welcome' }]) || sent.playlist !== 'https://open.spotify.com/playlist/abc123') throw new Error('not sent: ' + JSON.stringify(sent));
+    for (let i = 0; i < 9; i++) await pg.evaluate(() => $('vidAdd').click());
+    if ((await pg.$$('#vidList .vid-row')).length !== 8) throw new Error('more than 8 video rows');
+  }, { mobile: false, apiStub: b => b.action === 'save_media' ? { ok: true, videos: b.videos.length ? b.videos : null, playlist: b.playlist || null } : null });
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
     if (!(await pg.$eval('#plOn', e => e.checked))) throw new Error('planner should be on by default');

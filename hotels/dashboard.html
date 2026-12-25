@@ -167,6 +167,8 @@
   .rm-row .rm-z,.rm-row .rm-n{grid-column:1/4}
   .rm-row .xt-x{border:0;background:none;font-size:18px;color:var(--dim);cursor:pointer;grid-row:1/4;grid-column:4}
   @media (max-width:520px){.rm-row{grid-template-columns:1fr 70px 34px}.rm-row .rm-b{grid-column:1/3}.rm-row .rm-z,.rm-row .rm-n{grid-column:1/3}.rm-row .xt-x{grid-row:1/5;grid-column:3}}
+  .rm-row.vid-row{grid-template-columns:1fr 1.4fr 34px}.rm-row.vid-row .xt-x{grid-row:auto;grid-column:3}
+  @media (max-width:520px){.rm-row.vid-row{grid-template-columns:1fr 34px}.rm-row.vid-row .vd-u{grid-column:1}.rm-row.vid-row .xt-x{grid-row:1/3;grid-column:2}}
   .wh-box{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--panel-soft);border:1px solid var(--line);border-radius:10px;padding:9px 11px;word-break:break-all;white-space:pre-wrap;margin-top:6px}
   .xt-row{display:grid;grid-template-columns:1fr 110px 34px;gap:6px;margin-bottom:8px;align-items:center}
   .xt-row input{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
@@ -530,6 +532,13 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <div class="grp">Before you leave</div>
       <p class="muted" style="font-size:13px;margin:0 0 8px">Check-out-day notes — key cards, luggage, the minibar, a taxi. Shown in the “At the hotel” card, and the concierge adds them when a guest asks about check-out.</p>
       <label class="lfield full"><textarea id="f_departure" rows="4" maxlength="1200" placeholder="Leave your key card at reception or in the box by the lift. We keep your luggage for free after check-out. Taxi? Ask reception the evening before."></textarea></label>
+      <!-- Video guide + playlist (during-stay parity #18, 2026-12-25): the apartment dashboard's video rows (title + link, ≤ 8)
+           and Spotify field, ported. Shown as a "Video guide" card on the guest page. -->
+      <div class="grp">Video guide &amp; playlist</div>
+      <p class="muted" style="font-size:13px;margin:0 0 8px">Add a welcome video or how-to clips (YouTube, Vimeo, or a video link) and a Spotify playlist. Guests watch and listen right on the page.</p>
+      <div id="vidList"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="vidAdd">＋ Add a video</button>
+      <label class="lfield full" style="margin-top:10px"><span>Spotify link</span><input id="f_playlist" maxlength="300" placeholder="https://open.spotify.com/playlist/..."></label>
       <p class="muted" style="font-size:12.5px;margin:12px 0 0">Saved with the <b>Save</b> button at the top.</p>
     </div>
 
@@ -738,7 +747,7 @@ function saveAll(){
   // savePicks()/saveBranding() with no button return a promise and throw on failure.
   // Picks, request settings, extras and the "At the hotel" card all write the hotel's content: run them one after
   // another, or a later write can put back an older copy of what the first one saved.
-  Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveDeparture).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
+  Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveDeparture).then(saveMedia).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
     if(btn){btn.disabled=false;btn.textContent=old;}
     toast('Saved — live now','ok');
     renderGoLive();
@@ -826,7 +835,7 @@ async function enterApp(){
   // Global Save + Preview: shown whenever content is editable (incl. demo hotels).
   if(!DATA.ro){ $('hdrSave').style.display=''; $('hdrPreview').style.display=''; }
   $('who').textContent=(DATA.hotel&&DATA.hotel.name)||'';
-  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();renderDepartureCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();renderGoLive();
+  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();renderDepartureCard();renderMediaCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();renderGoLive();
   wireCollapse();
   // Admin view: make it unmistakable whose account this is, and remove the
   // controls that would act on the customer's behalf (the API refuses them too).
@@ -1203,6 +1212,38 @@ function saveDeparture(){
   return api('save_departure',{departure:v},true).then(function(r){
     if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save “Before you leave”.');
     var c=Object.assign({},DATA.hotel.content||{}); if(r.j.departure)c.departure=r.j.departure; else delete c.departure; DATA.hotel.content=c;
+  });
+}
+
+/* ---------- Video guide + playlist (content.videos / content.playlist; backend api/_shared/hotel-media.js) ---------- */
+// The apartment dashboard's vidRow / collectVideos, rebound to the rooms' row style. Saved only when something changed.
+function vidRowHtml(v){v=v||{};var d=DATA.ro?' disabled':'';
+  return '<div class="rm-row vid-row"><input class="vd-t" maxlength="80" placeholder="Welcome to the hotel" value="'+esc(v.title||'')+'"'+d+'>'
+    +'<input class="vd-u" maxlength="300" placeholder="https://youtube.com/watch?v=..." value="'+esc(v.url||'')+'"'+d+'>'
+    +(DATA.ro?'':'<button type="button" class="xt-x" title="Remove">&times;</button>')+'</div>';}
+function renderMediaCard(){
+  var c=(DATA.hotel&&DATA.hotel.content)||{};
+  $('vidList').innerHTML=(Array.isArray(c.videos)?c.videos:[]).map(vidRowHtml).join('');
+  $('vidAdd').style.display=DATA.ro?'none':'';
+  $('f_playlist').value=c.playlist||''; $('f_playlist').disabled=!!DATA.ro;
+}
+$('vidAdd').onclick=function(){ if($('vidList').querySelectorAll('.vid-row').length>=8){toast('Up to 8 videos.','err');return;}
+  $('vidList').insertAdjacentHTML('beforeend',vidRowHtml(null)); };
+$('vidList').addEventListener('click',function(e){var x=e.target.closest('.xt-x'); if(x)x.closest('.vid-row').remove();});
+function collectVideos(){var out=[];$('vidList').querySelectorAll('.vid-row').forEach(function(r){var u=r.querySelector('.vd-u').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u.replace(/^\/+/,'');var o={url:u};var t=r.querySelector('.vd-t').value.trim();if(t)o.title=t;out.push(o);});return out.slice(0,8);}
+function saveMedia(){
+  var c=(DATA.hotel&&DATA.hotel.content)||{};
+  var vids=collectVideos(), pl=$('f_playlist').value.trim();
+  if(JSON.stringify(vids)===JSON.stringify(Array.isArray(c.videos)?c.videos:[])&&pl===String(c.playlist||''))return Promise.resolve();
+  return api('save_media',{videos:vids,playlist:pl},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the video guide.');
+    var n=Object.assign({},DATA.hotel.content||{});
+    if(r.j.videos)n.videos=r.j.videos; else delete n.videos;
+    if(r.j.playlist)n.playlist=r.j.playlist; else delete n.playlist;
+    DATA.hotel.content=n;
+    // A link the guest page can't play is dropped by the server: say so instead of losing it silently.
+    if(vids.length>(r.j.videos||[]).length||(pl&&!r.j.playlist))toast('Some links were not saved — use YouTube, Vimeo, a video file or a Spotify link.','err');
+    renderMediaCard();
   });
 }
 
