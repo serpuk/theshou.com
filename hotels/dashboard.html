@@ -481,12 +481,15 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       </div>
     </div>
 
-    <!-- PLAN MY STAY (hotel-stay-planner, 2026-12-18): the day-by-day planner tab on the guest page; a business hotel can hide it. -->
+    <!-- GUEST PAGE TABS (during-stay parity #20, 2026-12-25; was "Plan my stay", hotel-stay-planner 2026-12-18): the apartment
+         dashboard's tab picker — Discover (content.tabs, save_tabs) · Plan my stay (content.planner, save_planner) · Concierge (always on). -->
     <div class="card" id="planCard">
-      <div class="sec-head"><h2>Plan my stay</h2><span class="sub">Day-by-day ideas for your guests</span></div>
+      <div class="sec-head"><h2>Guest page tabs</h2><span class="sub">Choose which tabs your guests see</span></div>
+      <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="tbWeek"> Show “Discover” (what’s on nearby, your picks, tours)</label>
+      <label class="row" style="font-size:13.5px;gap:8px;margin:0 0 10px;color:var(--dim)"><input type="checkbox" checked disabled> Concierge (always on — it answers from your whole guest page, so it still knows your picks and what’s on)</label>
       <p class="muted" style="font-size:13px;margin:-4px 0 10px">A “Plan my stay” tab on your guest page: a day-by-day plan from what’s on nearby, the weather forecast, your picks and tours, tuned to who’s travelling (couple, family, business…). Guests can share or print it. Its one-line AI day summary counts as one AI answer in your plan’s fair use.</p>
       <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="plOn"> Show “Plan my stay” on my guest page</label>
-      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Mostly business guests? Switch it off. Saved with the <b>Save</b> button at the top.</p>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Mostly business guests? Switch “Plan my stay” off. With only the Concierge left, guests land straight in the chat. Saved with the <b>Save</b> button at the top.</p>
     </div>
 
     <!-- TEAM THANKS (hotel-thank-team, 2026-12-17): guests thank the team from the guest page; only you read it here. -->
@@ -747,7 +750,7 @@ function saveAll(){
   // savePicks()/saveBranding() with no button return a promise and throw on failure.
   // Picks, request settings, extras and the "At the hotel" card all write the hotel's content: run them one after
   // another, or a later write can put back an older copy of what the first one saved.
-  Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveDeparture).then(saveMedia).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
+  Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveTabs).then(saveDeparture).then(saveMedia).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
     if(btn){btn.disabled=false;btn.textContent=old;}
     toast('Saved — live now','ok');
     renderGoLive();
@@ -835,7 +838,7 @@ async function enterApp(){
   // Global Save + Preview: shown whenever content is editable (incl. demo hotels).
   if(!DATA.ro){ $('hdrSave').style.display=''; $('hdrPreview').style.display=''; }
   $('who').textContent=(DATA.hotel&&DATA.hotel.name)||'';
-  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();renderDepartureCard();renderMediaCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();renderGoLive();
+  renderSetupCard();loadGroup();renderHotel();renderQr();renderServicesCard();renderExtras();renderThanksCard();loadThanks();loadTips();renderPlannerCard();renderTabsCard();renderDepartureCard();renderMediaCard();loadPms();renderInfoCard();renderRooms();renderWebhook();loadUsage();paInit();loadRequests();renderPicksCard();renderBrandingCard();renderLegal();renderBilling();renderInvoices();renderQuestions();renderGoLive();
   wireCollapse();
   // Admin view: make it unmistakable whose account this is, and remove the
   // controls that would act on the customer's behalf (the API refuses them too).
@@ -1197,6 +1200,19 @@ function savePlanner(){
   return api('save_planner',{planner:{off:off}},true).then(function(r){
     if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save “Plan my stay”.');
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{planner:r.j.planner});
+  });
+}
+
+/* ---------- Guest page tabs (content.tabs = the visible ones, absent = all; backend api/_shared/hotel-tabs.js) ---------- */
+// Only Discover is a choice here (Plan my stay has its switch above, the Concierge is always on). Saved only when it changes.
+function tabsWeekOn(){var t=((DATA.hotel&&DATA.hotel.content)||{}).tabs;return !Array.isArray(t)||t.indexOf('week')>=0;}
+function renderTabsCard(){ $('tbWeek').checked=tabsWeekOn(); $('tbWeek').disabled=!!DATA.ro; }
+function saveTabs(){
+  var on=$('tbWeek').checked;
+  if(on===tabsWeekOn())return Promise.resolve();
+  return api('save_tabs',{tabs:on?['week']:[]},true).then(function(r){
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the guest page tabs.');
+    var c=Object.assign({},DATA.hotel.content||{}); if(r.j.tabs)c.tabs=r.j.tabs; else delete c.tabs; DATA.hotel.content=c;
   });
 }
 

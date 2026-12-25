@@ -315,6 +315,7 @@
   .hlink svg{width:17px;height:17px}
   .stay{max-width:none;margin:30px 0 0}
   .stay[hidden]{display:none}
+  .tabs[hidden],.tabs .tab[hidden]{display:none!important}
   .stay-h{font-size:24px;font-weight:500;margin:0 0 4px}
   .stay .svc-card{max-width:none;margin:10px 0 0;border-radius:14px;box-shadow:none;padding:14px 16px}
   .stay .svc-card:hover{border-color:var(--pink)}
@@ -1697,7 +1698,7 @@ function weatherReply(){
     +'<div class="wx-tip">'+esc(wet?wx('wxTipWet'):wx('wxTipFair'))+'</div></div></div>');
   // Fair weather → straight to what's on this week. (No welcome-book tab here,
   // so a wet day just gets the indoor tip.)
-  if(!wet){var b=document.createElement('button');b.className='wx-btn';b.type='button';
+  if(!wet&&tabOn('week')){var b=document.createElement('button');b.className='wx-btn';b.type='button';
     b.textContent=t('tabWeek');b.addEventListener('click',function(){setTab(true);window.scrollTo({top:0,behavior:'smooth'});});m.appendChild(b);}
 }
 // A wet day + an OUTDOOR ask → a short weather-aware line before the answer.
@@ -2058,8 +2059,26 @@ async function loadCatalog(){
 
 // tabs
 // setTab(true) = This week, setTab(false) = Ask, setTab('plan') = Plan my stay (hotel-stay-planner).
+// The hotel picks which tabs guests see (during-stay parity #20, 2026-12-25): the apartment guide's build#161, ported.
+// public_content `tabs` = the visible ones (absent = every tab); Concierge is always on. Display-only override, as on the
+// apartment guide: ?tabs=week,ask (or ?tabs=ask for concierge only) — it can only hide tabs. Plan my stay also keeps the
+// hotel's own planner switch (PLAN_OK).
+let HTABS=null;
+const TAB_OVR=(function(){const q=new URLSearchParams(location.search).get('tabs');
+  if(q==null)return null;
+  return q.split(',').map(x=>x.trim()).filter(x=>['week','plan'].indexOf(x)>=0);})();
+function tabOn(k){if(k==='ask')return true;if(TAB_OVR&&TAB_OVR.indexOf(k)<0)return false;return !Array.isArray(HTABS)||k==='plan'||HTABS.indexOf(k)>=0;}
+// Hidden tabs: their buttons go, and with one tab left the bar goes too.
+function applyTabs(){
+  const wOn=tabOn('week');
+  document.getElementById('tabWeekBtn').hidden=!wOn;
+  const gw=document.querySelector('#gnav button[data-go="week"]'); if(gw)gw.hidden=!wOn;
+  const shown=[...document.querySelectorAll('.tabs .tab')].filter(b=>!b.hidden).length;
+  document.querySelector('.tabs').hidden=shown<2;
+  if(!wOn&&curTab==='week')setTab(false);
+}
 let curTab='week';
-function setTab(w){const k=w==='plan'?'plan':(w?'week':'ask');curTab=k;
+function setTab(w){let k=w==='plan'?'plan':(w?'week':'ask');if(k==='week'&&!tabOn('week'))k='ask';curTab=k;
   document.getElementById('tabWeekBtn').classList.toggle('on',k==='week');document.getElementById('tabAskBtn').classList.toggle('on',k==='ask');
   document.getElementById('tabPlanBtn').classList.toggle('on',k==='plan');
   document.getElementById('week').style.display=k==='week'?'block':'none';document.getElementById('ask').classList.toggle('on',k==='ask');
@@ -2081,7 +2100,7 @@ function syncNav(){
 }
 // The section (and the bar's "My stay") follows its cards whoever shows or hides them.
 try{const _mo=new MutationObserver(()=>{try{syncNav();}catch(e){}});
-  ['infoCard','svcCard','xtCard','thxCard','issCard','tabPlanBtn'].forEach(id=>{const c=document.getElementById(id);if(c)_mo.observe(c,{attributes:true,attributeFilter:['hidden']});});}catch(e){}
+  ['infoCard','svcCard','xtCard','thxCard','vidCard','issCard','tabPlanBtn'].forEach(id=>{const c=document.getElementById(id);if(c)_mo.observe(c,{attributes:true,attributeFilter:['hidden']});});}catch(e){}
 document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>{
   const g=b.getAttribute('data-go');
   if(g==='stay'){document.getElementById('stay').scrollIntoView({behavior:'smooth',block:'start'});return;}
@@ -2733,6 +2752,7 @@ async function loadPortal(){
     if(h.country)HOTEL.country=String(h.country); if(h.tz)HOTEL.tz=String(h.tz);   // the hotel's place: search's "today" + wording follow it
     if(h.city)HOTEL.city=String(h.city);
     try{setEyebrow();}catch(e){}
+    if(Array.isArray(h.tabs))HTABS=h.tabs.filter(x=>typeof x==='string');   // which tabs guests see (parity #20)
     PLAN_OK=h.planner!==false;                         // "Plan my stay": a hotel may switch it off (business hotels; dashboard)
     if(h.website)HOTEL.website=/^https?:\/\//i.test(h.website)?h.website:'https://'+h.website;   // "Book a room" → the hotel's own site (protocol-safe)
     if(h.name){
@@ -2898,7 +2918,7 @@ const SPH=window.StayPlanner?StayPlanner.create({
   tourLabel:x=>({name:x.title||'',meta:[x.rating?'★ '+(+x.rating).toFixed(1):'',x.duration||''].filter(Boolean).join(' · ')}),
   cleanTitle:x=>cleanTitle(x), catLabel:x=>catLabel(x), distLabel:e=>distLabel(e), pickKindLabel:(p,k)=>pickKindLabel(p,k)
 }):null;
-function planAllowed(){return !!(SPH&&PLAN_OK&&HOTEL.lat&&HOTEL.lng);}
+function planAllowed(){return !!(SPH&&PLAN_OK&&tabOn('plan')&&HOTEL.lat&&HOTEL.lng);}
 function renderPlanner(){if(planAllowed())SPH.render();}
 // Tab label (each language) + shown only where allowed; ?view=plan opens the standalone itinerary.
 let _planBooted=false;
@@ -2909,6 +2929,7 @@ function planInit(){
   if(!ok&&curTab==='plan')setTab(true);
   if(ok&&!_planBooted){_planBooted=true; if(SPH.PLANNER){document.body.classList.add('planner');setTab('plan');}}
   else if(ok&&curTab==='plan')renderPlanner();
+  try{applyTabs();}catch(e){}
   try{syncNav();}catch(e){}
 }
 // "Late check-out?" / "can you keep our bags?" in the concierge (during-stay-parity #15, 2026-12-23): ported verbatim from
