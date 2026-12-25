@@ -495,6 +495,15 @@
   .picks{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0 14px;align-items:start}
   @media(min-width:520px){ .picks{grid-template-columns:repeat(2,1fr)} }
   @media(min-width:760px){ .picks{grid-template-columns:repeat(3,1fr)} }
+  /* "Show all N" card groups (during-stay parity #21, 2026-12-25): the apartment guide's .grp / .mx / .grp-more, rebound to this
+     page's picks grid (1 / 2 / 3 columns): folded = 3 cards on a phone, 4 from 520 px (two rows), 6 from 760 px (two rows). */
+  .mx{display:contents}
+  .grp:not(.open) .picks>.mx:nth-child(n+4){display:none}
+  .grp-more{display:block;margin:2px 0 14px;background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:12px;cursor:pointer}
+  .grp-more:hover{border-color:var(--pink);color:var(--pink)}
+  .grp[data-n="1"] .grp-more,.grp[data-n="2"] .grp-more,.grp[data-n="3"] .grp-more{display:none}
+  @media(min-width:520px){ .grp:not(.open) .picks>.mx:nth-child(n+4){display:contents} .grp:not(.open) .picks>.mx:nth-child(n+5){display:none} .grp[data-n="4"] .grp-more{display:none} }
+  @media(min-width:760px){ .grp:not(.open) .picks>.mx:nth-child(n+5){display:contents} .grp:not(.open) .picks>.mx:nth-child(n+7){display:none} .grp[data-n="5"] .grp-more,.grp[data-n="6"] .grp-more{display:none} }
   .pick{display:grid;grid-template-columns:1fr;gap:0;align-items:start;padding:0;overflow:hidden;
     border:1px solid var(--line);border-radius:16px;background:var(--card);text-decoration:none;color:inherit;
     box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s,transform .15s}
@@ -1463,6 +1472,25 @@ function eventPoints(list){
   });
   return pts.map(eventPoint);
 }
+// "Show all N" card groups (during-stay parity #21, 2026-12-25): the apartment guide's GRP_OPEN / GRP_L / grpLbl / grpHtml and
+// its click handler, verbatim (curLang → lang, the grid class 'hp' → 'picks'). The open state is kept in memory, not in the DOM,
+// because renderWeek() rebuilds the tab on a language switch and when tours load — a group must not snap shut under the guest.
+var GRP_OPEN={};
+var GRP_L={en:['Show all {n}','Show less'],fr:['Tout afficher ({n})','Afficher moins'],nl:['Alle {n} tonen','Minder tonen'],de:['Alle {n} anzeigen','Weniger anzeigen'],es:['Ver los {n}','Ver menos'],it:['Mostra tutti ({n})','Mostra meno'],uk:['Показати всі ({n})','Згорнути']};
+function grpLbl(open,n){var l=GRP_L[lang]||GRP_L.en;return open?l[1]:l[0].replace('{n}',n);}
+// cards: array of card HTML. extraCls: classes for the grid.
+function grpHtml(id,cards,extraCls){
+  var n=cards.length,open=!!GRP_OPEN[id];
+  return '<div class="grp'+(open?' open':'')+'" data-grp="'+esc(id)+'" data-n="'+n+'"><div class="picks'+(extraCls?' '+extraCls:'')+'">'
+    +cards.map(function(c){return '<div class="mx">'+c+'</div>';}).join('')
+    +'</div><button type="button" class="grp-more" aria-expanded="'+open+'">'+esc(grpLbl(open,n))+'</button></div>';
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.grp-more');if(!b)return;
+  var g=b.closest('.grp');if(!g)return;var id=g.getAttribute('data-grp'),open=!g.classList.contains('open');
+  g.classList.toggle('open',open);GRP_OPEN[id]=open;b.setAttribute('aria-expanded',String(open));
+  b.textContent=grpLbl(open,+g.getAttribute('data-n')||0);
+  if(!open){try{var y=g.getBoundingClientRect().top;if(y<0)window.scrollBy({top:y-90,behavior:'smooth'});}catch(_){}}
+});
 // "Your picks": the map (drawn after innerHTML) + cards grouped by category.
 function picksSectionHTML(){
   if(!PICKS)return '';
@@ -1471,9 +1499,9 @@ function picksSectionHTML(){
   PICK_ORDER.forEach(function(kind){
     var arr=(PICKS[kind]||[]).filter(function(p){return p&&p.n;});
     if(!arr.length)return;
-    var cards=arr.map(function(p){return pickCard(p,kind,'');}).join('');
+    var cards=arr.map(function(p){return pickCard(p,kind,'');});
     out+='<h2 class="wk-h"><span class="wk-emoji">'+(ICON[kind]||'📍')+'</span>'+esc(catL(kind))
-      +'<span class="cnt">'+arr.length+'</span></h2><div class="picks">'+cards+'</div>';
+      +'<span class="cnt">'+arr.length+'</span></h2>'+grpHtml('pk-'+kind,cards);
   });
   return out;
 }
