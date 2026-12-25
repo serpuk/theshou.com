@@ -778,6 +778,20 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       if (mobile && await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('horizontal overflow at 375 px');
     }, { mobile });
   }
+  // Language flag beside the menu (during-stay parity #22, 2026-12-25): an SVG flag that follows the picked language; hidden on phones.
+  await page(browser, 'hotel guest page: language flag beside the menu (ported from apartments)', '/hotels/sample.html', async pg => {
+    const fill = () => pg.$eval('#langFlag', e => [...e.querySelectorAll('rect,path')].map(x => x.getAttribute('fill') || '').join(','));
+    if (!(await pg.$('#langFlag svg'))) throw new Error('no flag');
+    await pg.selectOption('#langSel', 'fr');
+    await pg.waitForTimeout(300);
+    if (!/#002395/.test(await fill())) throw new Error('flag did not follow French: ' + await fill());
+    await pg.selectOption('#langSel', 'uk');
+    await pg.waitForTimeout(300);
+    if (!/#0057B7/.test(await fill())) throw new Error('flag did not follow Ukrainian');
+  }, { mobile: false });
+  await page(browser, 'hotel guest page: language flag hidden on a phone', '/hotels/sample.html', async pg => {
+    if (await pg.$eval('#langFlag', e => e.getClientRects().length > 0)) throw new Error('flag shown at 375 px');
+  });
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
     if (!(await pg.$eval('#plOn', e => e.checked))) throw new Error('planner should be on by default');

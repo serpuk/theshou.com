@@ -131,7 +131,11 @@
   .hlogo-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
   .hname{font-family:'Fraunces';font-weight:700;font-size:18px;color:var(--ink);line-height:1.05}
   .hpow{font-size:11px;color:var(--dim)}
-  .lang{margin-left:auto}
+  .lang{margin-left:auto;display:flex;align-items:center;gap:8px}
+  /* Language flag beside the menu (during-stay parity #22, 2026-12-25): the apartment guide's .langflag CSS, verbatim. */
+  .langflag{line-height:0;flex:none}
+  .langflag svg{width:24px;height:16px;border-radius:3px;box-shadow:0 1px 3px rgba(20,16,30,.25);display:block}
+  @media(max-width:560px){ .langflag{display:none} }
   .lang select{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer;outline:none}
 
   .welcome{padding:20px 0 4px;display:flex;flex-direction:column;gap:24px}
@@ -615,7 +619,7 @@
   <header><div class="bar">
     <div class="hlogo">S</div>
     <div><div class="hname">Sample Hotel Brussels</div><div class="hpow" data-i="pow">Your hotel concierge</div></div>
-    <div class="lang">
+    <div class="lang"><span class="langflag" id="langFlag" role="img" aria-hidden="true"></span>
       <select id="langSel" aria-label="Language">
         <option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option><option value="nl">🇳🇱 Nederlands</option>
         <option value="de">🇩🇪 Deutsch</option><option value="es">🇪🇸 Español</option><option value="it">🇮🇹 Italiano</option><option value="uk">🇺🇦 Українська</option>
@@ -2667,7 +2671,23 @@ function setEyebrow(){const eb=document.getElementById('welcomeEyebrow'); if(!eb
 document.getElementById('atForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('atInput');const v=i.value.trim();if(!v)return;i.value='';
   document.getElementById('chatInput').value=v;setTab(false);ask(v);document.getElementById('msgs').scrollIntoView({behavior:'smooth',block:'nearest'});};
 
+// Language flag beside the menu (during-stay parity #22, 2026-12-25): the apartment guide's FLAG_SVG / flagSvg / setLangFlag,
+// verbatim (curLang → lang at the call site). Emoji flags in the menu show as letter pairs on Windows; this one is an SVG.
+// Inline SVG flags — emoji flags (LANGS[].f) render as bare letter-pairs on
+// Windows, which has no regional-indicator glyphs. Used beside the picker.
+var FLAG_SVG={
+  en:'<svg viewBox="0 0 60 30" preserveAspectRatio="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30 M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  fr:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#002395"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#ED2939"/></svg>',
+  nl:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#AE1C28"/><rect width="3" height=".667" y="0.667" fill="#fff"/><rect width="3" height=".667" y="1.333" fill="#21468B"/></svg>',
+  de:'<svg viewBox="0 0 5 3" preserveAspectRatio="none"><rect width="5" height="1" y="0" fill="#000"/><rect width="5" height="1" y="1" fill="#DD0000"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg>',
+  es:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y=".5" fill="#F1BF00"/></svg>',
+  it:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#008C45"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CD212A"/></svg>',
+  uk:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#0057B7"/><rect width="3" height="1" y="1" fill="#FFDD00"/></svg>'
+};
+function flagSvg(c){return FLAG_SVG[c]||FLAG_SVG.en;}
+function setLangFlag(c){var el=document.getElementById('langFlag');if(el)el.innerHTML=flagSvg(c);}
 function applyChrome(){
+  try{setLangFlag(lang);}catch(e){}
   try{renderSvcCard();}catch(e){}
   try{renderThxCard();}catch(e){}
   try{renderBookDirect();}catch(e){}
