@@ -338,6 +338,14 @@
   .inf-l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
   .inf-v{font-size:15px;color:var(--ink);white-space:pre-wrap;word-break:break-word;margin-top:2px}
   .inf-list{max-height:62vh;overflow:auto;margin-top:6px}
+  /* Video guide + playlist (during-stay parity #18): the apartment guide's CSS, verbatim. */
+  .vids{display:flex;flex-direction:column;gap:12px;margin:2px 0 6px}
+  .vid-t{font-weight:600;font-size:14px;color:var(--ink)}
+  .vid-embed{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+  .vid-embed iframe,.vid-embed video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .spot-embed{border-radius:14px;overflow:hidden;margin:2px 0 6px}
+  .spot-embed iframe{width:100%;height:152px;border:0;display:block}
+  .vid-sec{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
   .svm{position:fixed;inset:0;z-index:200;background:rgba(20,16,30,.55);display:none;align-items:flex-end;justify-content:center}
   .svm.on{display:flex}
   .svbox{background:var(--card);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 20px 26px;box-sizing:border-box;position:relative}
@@ -644,6 +652,7 @@
     <button type="button" class="svc-card" id="svcCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17h16"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M12 11V9.5M10.5 9.5h3"/><path d="M3 20h18"/></svg></span><span class="svc-b"><span class="svc-t" id="svcT"></span><span class="svc-s" id="svcS"></span></span><span class="svc-go">→</span></button>
     <button type="button" class="svc-card" id="xtCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="12" rx="1.5"/><path d="M12 8.5v12M3.5 12.5h17"/><path d="M12 8.5c-1.5-3-5-3.5-5-1.2 0 1.6 3 1.2 5 1.2zm0 0c1.5-3 5-3.5 5-1.2 0 1.6-3 1.2-5 1.2z"/></svg></span><span class="svc-b"><span class="svc-t" id="xtT"></span><span class="svc-s" id="xtS"></span></span><span class="svc-go">→</span></button>
     <button type="button" class="svc-card" id="thxCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span class="svc-b"><span class="svc-t" id="thxT"></span><span class="svc-s" id="thxS"></span></span><span class="svc-go">→</span></button>
+    <button type="button" class="svc-card" id="vidCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><span class="svc-b"><span class="svc-t" id="vidT"></span><span class="svc-s" id="vidS"></span></span><span class="svc-go">→</span></button>
     <button type="button" class="svc-card" id="issCard" hidden><span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.4-.4-2.3z"/></svg></span><span class="svc-b"><span class="svc-t" id="issT"></span><span class="svc-s" id="issS"></span></span><span class="svc-go">→</span></button>
     </section>
 
@@ -727,6 +736,11 @@
     <button type="button" class="svx" id="infoClose" aria-label="Close">&times;</button>
     <div class="svh" id="infoH"></div>
     <div class="inf-list" id="infoList"></div>
+  </div></div>
+  <div class="svm" id="vidModal" aria-hidden="true"><div class="svbox" role="dialog" aria-modal="true" aria-labelledby="vidH">
+    <button type="button" class="svx" id="vidClose" aria-label="Close">&times;</button>
+    <div class="svh" id="vidH"></div>
+    <div class="inf-list" id="vidList"></div>
   </div></div>
   <div class="svm" id="svcModal" aria-hidden="true"><div class="svbox" role="dialog" aria-modal="true" aria-labelledby="svcH">
     <button type="button" class="svx" id="svcClose" aria-label="Close">&times;</button>
@@ -1056,6 +1070,31 @@ function openInfo(){
   const m=document.getElementById('infoModal'); m.classList.add('on'); m.setAttribute('aria-hidden','false');
   hTrack('info_open');
 }
+// Video guide + playlist (during-stay parity #18, 2026-12-25): the apartment guide's videoEmbed / spotifyEmbed and MEDIA_L
+// strings, verbatim, on the hotel page — a "Video guide" card (title "The playlist" when there is only a playlist) opening a
+// modal. Only when public_content has `videos` / `playlist`; the players are built when the modal opens (no request on load).
+var MEDIA_L={en:{video:'Video guide',playlist:'The playlist'},fr:{video:'Guide vidéo',playlist:'La playlist'},nl:{video:'Videogids',playlist:'De playlist'},de:{video:'Video-Guide',playlist:'Die Playlist'},es:{video:'Guía en vídeo',playlist:'La lista'},it:{video:'Guida video',playlist:'La playlist'},uk:{video:'Відеогід',playlist:'Плейлист'}};
+function videoEmbed(url){var u=String(url||'').trim();if(!u)return '';var yt=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);if(yt)return '<div class="vid-embed"><iframe src="https://www.youtube.com/embed/'+yt[1]+'" title="video" loading="lazy" allowfullscreen frameborder="0"></iframe></div>';var vm=u.match(/vimeo\.com\/(?:video\/)?(\d+)/);if(vm)return '<div class="vid-embed"><iframe src="https://player.vimeo.com/video/'+vm[1]+'" title="video" loading="lazy" allowfullscreen frameborder="0"></iframe></div>';if(/\.(mp4|webm|mov)(\?|$)/i.test(u))return '<div class="vid-embed"><video src="'+esc(u)+'" controls preload="metadata"></video></div>';return '';}
+function spotifyEmbed(url){var m=String(url||'').match(/open\.spotify\.com\/(?:embed\/)?(playlist|album|track|artist|show|episode)\/(\w+)/);if(!m)return '';return '<div class="spot-embed"><iframe src="https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'" title="Spotify" loading="lazy" frameborder="0" allow="encrypted-media"></iframe></div>';}
+let VIDEOS=[], PLAYLIST='';
+const mdl=()=>MEDIA_L[lang]||MEDIA_L.en;
+function renderVidCard(){
+  const c=document.getElementById('vidCard'); if(!c)return;
+  if(!VIDEOS.length&&!PLAYLIST){c.hidden=true;return;}
+  c.hidden=false;
+  document.getElementById('vidT').textContent=VIDEOS.length?mdl().video:mdl().playlist;
+  const parts=VIDEOS.map(v=>v.title).filter(Boolean); if(VIDEOS.length&&PLAYLIST)parts.push(mdl().playlist);
+  document.getElementById('vidS').textContent=parts.slice(0,3).join(' · ')+(parts.length>3?' …':'');
+}
+function openVid(){
+  document.getElementById('vidH').textContent=VIDEOS.length?mdl().video:mdl().playlist;
+  const vids=VIDEOS.length?'<div class="vids">'+VIDEOS.map(v=>{const em=videoEmbed(v.url);return em?((v.title?'<div class="vid-t">'+esc(v.title)+'</div>':'')+em):'';}).join('')+'</div>':'';
+  const pl=PLAYLIST?spotifyEmbed(PLAYLIST):'';
+  document.getElementById('vidList').innerHTML=vids+(pl?(VIDEOS.length?'<div class="vid-sec">🎧 '+esc(mdl().playlist)+'</div>':'')+pl:'');
+  const m=document.getElementById('vidModal'); m.classList.add('on'); m.setAttribute('aria-hidden','false');
+}
+// Closing empties the modal, so a playing video / song stops.
+function closeVid(){const m=document.getElementById('vidModal');m.classList.remove('on');m.setAttribute('aria-hidden','true');document.getElementById('vidList').innerHTML='';}
 function closeInfo(){const m=document.getElementById('infoModal');m.classList.remove('on');m.setAttribute('aria-hidden','true');}
 
 function conciergePick(q,forcedIntent){
@@ -2033,7 +2072,7 @@ document.getElementById('tabAskBtn').onclick=()=>setTab(false);
 document.getElementById('tabPlanBtn').onclick=()=>setTab('plan');
 // Phones (2026-12-21, step 2 of the hotel-page review): Discover · My stay · Concierge · My plan, always one tap away.
 function syncNav(){
-  const any=['infoCard','svcCard','xtCard','thxCard','issCard'].some(id=>{const c=document.getElementById(id);return c&&!c.hidden;});
+  const any=['infoCard','svcCard','xtCard','thxCard','vidCard','issCard'].some(id=>{const c=document.getElementById(id);return c&&!c.hidden;});
   const st=document.getElementById('stay'); if(st)st.hidden=!any;
   const gs=document.getElementById('gnavStay'); if(gs)gs.hidden=!any;
   const gp=document.getElementById('gnavPlan'), tp=document.getElementById('tabPlanBtn'); if(gp&&tp)gp.hidden=tp.hidden;
@@ -2330,6 +2369,10 @@ document.getElementById('infoCard').onclick=openInfo;
 document.getElementById('infoClose').onclick=closeInfo;
 document.getElementById('infoModal').onclick=function(e){if(e.target===this)closeInfo();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('infoModal').classList.contains('on'))closeInfo();});
+document.getElementById('vidCard').onclick=openVid;
+document.getElementById('vidClose').onclick=closeVid;
+document.getElementById('vidModal').onclick=function(e){if(e.target===this)closeVid();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('vidModal').classList.contains('on'))closeVid();});
 document.getElementById('xtCard').onclick=()=>openSvc('extras');
 document.getElementById('svcClose').onclick=closeSvc;
 document.getElementById('svcSend').onclick=sendSvc;
@@ -2582,6 +2625,7 @@ function applyChrome(){
   try{renderThxCard();}catch(e){}
   try{renderBookDirect();}catch(e){}
   try{renderInfoCard();}catch(e){}
+  try{renderVidCard();}catch(e){}
   try{renderIssueCard();}catch(e){}
   try{syncNav();}catch(e){}
   document.documentElement.lang=lang;
@@ -2682,6 +2726,8 @@ async function loadPortal(){
     if(Array.isArray(h.info))INFO=h.info.filter(x=>x&&x.key&&x.value);
     if(Array.isArray(h.rooms))ROOMS=h.rooms.filter(r=>r&&r.name);
     if(typeof h.departure==='string'&&h.departure.trim())DEPART=h.departure.trim();   // "Before you leave" (parity #17)
+    if(Array.isArray(h.videos))VIDEOS=h.videos.filter(v=>v&&v.url&&videoEmbed(v.url));   // video guide + playlist (parity #18)
+    if(typeof h.playlist==='string'&&spotifyEmbed(h.playlist))PLAYLIST=h.playlist;
     const la=Number(h.lat),ln=Number(h.lng);
     if(isFinite(la)&&isFinite(ln)){ HOTEL.lat=la; HOTEL.lng=ln; }   // events + map centre on the real hotel
     if(h.country)HOTEL.country=String(h.country); if(h.tz)HOTEL.tz=String(h.tz);   // the hotel's place: search's "today" + wording follow it
