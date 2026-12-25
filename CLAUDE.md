@@ -74,7 +74,7 @@ Strybai Build workspace "theshou.com" (pillar build#28).
   answers 404 "coming soon"); Christmas markets only 1 Nov – 6 Jan (else 404). Photos: `img/interest-english.jpg` and
   `img/interest-xmas.jpg` (+ cards/) are copies of shou.be's (a pub comedy night, an invented Christmas market: nothing Belgian);
   date night, outdoor and LGBTQ+ have their own since 2026-12-25 (`img/interest-datenight|outdoor|lgbtq.jpg` + cards/,
-  the photo workflow's option interest-more, owner's picks); sports still borrows easter until its new scene (no rainbow arch). Merge THIS repo first.
+  the photo workflow's option interest-more, owner's picks); sports has its own since 2026-12-26 (park football, owner's pick). Merge THIS repo first.
 - Local holidays + nightlife (2026-12-16, interests-abroad-local): `/<city>/halloween`, `/sinterklaas`, `/carnival` are in the ONE
   holiday rewrite's list; the backend offers them only in their countries (Halloween UK, Sinterklaas NL, Carnival NL + Köln) and in
   season, else 404 "coming soon". `/<city>/nightlife` (club nights) is in the interest rewrite's list. llms.txt names all four (the
