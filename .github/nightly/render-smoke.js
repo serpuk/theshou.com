@@ -258,6 +258,8 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.evaluate(() => { INFO = [{ key: 'wifi', value: 'SampleGuest · pass hello' }, { key: 'checkout', value: '11:00' }]; ISS_OK = true; applyChrome(); renderInfoCard(); });
     const q = await pg.evaluate(() => [...document.querySelectorAll('#qTiles .qtile')].map(b => b.getAttribute('data-qt')).join());
     if (q !== 'info,info,issue') throw new Error('tiles: ' + q);
+    if (await pg.isVisible('#issCard')) throw new Error('"Something not working?" shown twice (tile + card)');
+    if (await pg.$$eval('#qTiles .qt-ic svg', x => x.length) !== 3) throw new Error('tiles without line icons');
     await pg.click('#qTiles .qtile[data-qt="info"]');
     if (!(await pg.evaluate(() => document.getElementById('infoModal').classList.contains('on')))) throw new Error('Wi-Fi tile did not open the info');
     const v = await pg.evaluate(() => [getComputedStyle(document.querySelector('.tabs')).display, getComputedStyle(document.getElementById('langFlag')).display,
