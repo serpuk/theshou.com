@@ -168,7 +168,10 @@
   @media(min-width:720px){ .qtiles{grid-template-columns:repeat(4,1fr)} }
   .qtile{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;box-shadow:var(--shadow)}
   .qtile:hover{border-color:var(--pink)}
-  .qt-ic{font-size:20px;line-height:1;flex:none}
+  .qt-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel-soft);color:var(--pink)}
+  .qt-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  /* The problem tile replaces its card in "How can we help" (no second "Something not working?"). */
+  .svc-card.in-tiles{display:none}
   .qt-b{display:flex;flex-direction:column;min-width:0}
   .qt-l{font-weight:700;font-size:13.5px}
   .qt-v{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2168,7 +2171,13 @@ function syncNav(){
 }
 // Quick tiles under the ask box (2026-12-26): the hotel's own Wi-Fi / breakfast / check-out lines + "Report a problem",
 // one tap from the first screen. Each opens what the "How can we help" cards open; no tile without its data.
-const QT_KEYS=[['wifi','📶'],['breakfast','🥐'],['checkout','🚪']];
+// Line icons like the cards' (.svc-ic): Wi-Fi, a cup, a door, the problem card's wrench.
+const QT_SVG={wifi:'<path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M8.7 16a5 5 0 0 1 6.6 0"/><path d="M12 19.5h.01"/>',
+  breakfast:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5v2.5M11.5 3.5v2.5"/>',
+  checkout:'<path d="M13 4H6.5A1.5 1.5 0 0 0 5 5.5v14h8"/><path d="M13 3.5v16.5l5-1.5V5z"/><path d="M15.5 12h.01"/>',
+  issue:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.4-.4-2.3z"/>'};
+const qtIc=k=>'<span class="qt-ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+QT_SVG[k]+'</svg></span>';
+const QT_KEYS=['wifi','breakfast','checkout'];
 // The tile's one line: Wi-Fi = network · password (an object), else the value's first sentence.
 function qtVal(it){const v=it.value;
   if(v&&typeof v==='object')return [v.network,v.password].filter(Boolean).join(' · ');
@@ -2176,13 +2185,14 @@ function qtVal(it){const v=it.value;
 function renderQuick(){
   const box=document.getElementById('qTiles'); if(!box)return;
   const tiles=[];
-  QT_KEYS.forEach(([k,ic])=>{const it=INFO.find(x=>x.key===k); if(!it)return;
-    tiles.push('<button type="button" class="qtile" data-qt="info"><span class="qt-ic" aria-hidden="true">'+ic+'</span><span class="qt-b"><span class="qt-l">'+esc(infk(k))+'</span><span class="qt-v">'+esc(qtVal(it))+'</span></span></button>');});
+  QT_KEYS.forEach(k=>{const it=INFO.find(x=>x.key===k); if(!it)return;
+    tiles.push('<button type="button" class="qtile" data-qt="info">'+qtIc(k)+'<span class="qt-b"><span class="qt-l">'+esc(infk(k))+'</span><span class="qt-v">'+esc(qtVal(it))+'</span></span></button>');});
   const ic=document.getElementById('issCard');
-  if(ic&&!ic.hidden)tiles.push('<button type="button" class="qtile" data-qt="issue"><span class="qt-ic" aria-hidden="true">🛠</span><span class="qt-b"><span class="qt-l">'+esc(document.getElementById('issT').textContent||'')+'</span></span></button>');
+  if(ic&&!ic.hidden)tiles.push('<button type="button" class="qtile" data-qt="issue">'+qtIc('issue')+'<span class="qt-b"><span class="qt-l">'+esc(document.getElementById('issT').textContent||'')+'</span></span></button>');
   const html=tiles.length>1?tiles.join(''):'';
   if(box.innerHTML!==html)box.innerHTML=html;
   box.hidden=!html;
+  if(ic)ic.classList.toggle('in-tiles',!!html&&!ic.hidden);
 }
 document.getElementById('qTiles').addEventListener('click',e=>{const b=e.target.closest('.qtile'); if(!b)return;
   if(b.getAttribute('data-qt')==='issue')openIssueModal(); else openInfo();});
