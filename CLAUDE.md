@@ -287,6 +287,14 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   inbox shows it as "Problem: <category>" + an URGENT chip (`rqIssue`, a copy of the backend's ISSUE_HEAD_RE). Render checks
   "hotel guest page: "Report a problem"…" and "hotel dashboard: reported problems in the guest requests inbox".
 
+- **Quick fixes from the page review (2026-12-26, owner "go"):** `hotels/sample.html` — weak Google picks are hidden at load
+  (`weakPick` / `cleanPicks`: a pick with `gpid` and < 5 reviews, or no photo and < 10; the hotel's own picks always stay; the
+  backend's picker skips them for new suggestions too); quick tiles under the ask box (`#qTiles`, `renderQuick`: the hotel's Wi-Fi /
+  breakfast / check-out lines open the info card, "Report a problem" its modal; only with ≥ 2 tiles); on phones a shorter hero
+  without the repeated hotel name, no inner tab row where the bottom bar shows (`body.has-gnav .tabs`), picks as swipeable rails
+  (no "Show all" under 520 px); event cards drop "No description available" (`NO_DESC_RE`) and calm ALL-CAPS titles (`calmCaps`);
+  one language flag at every width (plain option labels). Render check "hotel guest page: quick fixes …".
+
 ### Hotel "Thank the team" (2026-12-17, hotel-thank-team)
 - `hotels/sample.html`: a "Thank the team" card (`#thxCard`, 💐) + form (`#thxModal`: team chips, optional first name, ≤ 280
   characters) shown only when public_content has `thanks` (the hotel switched it on); also a link in the after-stay feedback form
