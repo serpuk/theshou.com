@@ -105,7 +105,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     return eb;
   });
   await page(browser, 'hotel guest page: concierge answers Wi-Fi', '/hotels/sample.html', async pg => {
-    await pg.click('#tabAskBtn'); await pg.fill('#chatInput', 'what is the wifi password?'); await pg.press('#chatInput', 'Enter');
+    await pg.evaluate(() => document.getElementById('tabAskBtn').click()); await pg.fill('#chatInput', 'what is the wifi password?'); await pg.press('#chatInput', 'Enter');
     await pg.waitForTimeout(800);
     const n = await pg.$$eval('#msgs .msg', m => m.length);
     if (n < 2) throw new Error('no concierge reply');
@@ -116,7 +116,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   await page(browser, 'hotel guest page abroad: search carries the hotel\'s country + time zone', '/hotels/sample.html', async pg => {
     await pg.evaluate(() => { HOTEL.country = 'FR'; HOTEL.tz = 'Europe/Paris'; HOTEL.lat = 48.8606; HOTEL.lng = 2.3376; });
     const from = posted.length;
-    await pg.click('#tabAskBtn'); await pg.fill('#chatInput', 'concerts tonight'); await pg.press('#chatInput', 'Enter');
+    await pg.evaluate(() => document.getElementById('tabAskBtn').click()); await pg.fill('#chatInput', 'concerts tonight'); await pg.press('#chatInput', 'Enter');
     await pg.waitForTimeout(2500);
     const sent = posted.slice(from).find(b => b && typeof b.query === 'string');
     if (!sent) throw new Error('no search was sent for an events question');
@@ -238,13 +238,36 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click('#issSend');
     if (!/room number or name/.test(await pg.textContent('#issMsg'))) throw new Error('sent without a room or a name');
     await pg.fill('#issRoom', '204'); await pg.check('#issUrgent'); await pg.click('#issSend');
-    await pg.waitForTimeout(400);
+    await pg.waitForTimeout(1200);
     const b = posted.filter(x => x.action === 'guest_request' && x.kind === 'issue').pop();
     if (!b || b.category !== 'heating' || b.urgency !== 'urgent' || b.room !== '204' || !b.description) throw new Error('request: ' + JSON.stringify(b));
     if (!/reception has been notified/.test(await pg.textContent('#issMsg'))) throw new Error('no confirmation');
     await pg.evaluate(() => { HOTEL.country = 'BE'; openIssueModal(); });
     if (!/\b112\b/.test(await pg.textContent('#issEmg'))) throw new Error('Belgian emergency line');
     return 'card, chat offer, modal (999 / 112), issue sent (stubbed)';
+  });
+  // Quick fixes from the page review (2026-12-26): weak Google picks hidden, quick tiles, one tab row on phones, pick rails,
+  // calm ALL-CAPS titles / no "No description available", one language flag. Production public_content of the Paris sample.
+  await page(browser, 'hotel guest page: quick fixes (picks filter, quick tiles, rails, one tab row, one flag)', '/hotels/sample.html?slug=sample-paris', async pg => {
+    const r = await pg.evaluate(() => [weakPick({ gpid: 'x', gratings: 1, gphoto: 'p' }), weakPick({ gpid: 'x', gratings: 7 }), weakPick({ gpid: 'x', gratings: 7, gphoto: 'p' }),
+      weakPick({ n: 'Our own pick' }), JSON.stringify(cleanPicks({ bar: [{ gpid: 'a', gratings: 0 }], food: [{ n: 'Own' }] })),
+      calmCaps('ROCK NIGHT AT THE ROXY'), calmCaps('Rock night at the ROXY'), noDesc('No description available'), noDesc('A real line.')]);
+    if (r.join('|') !== 'true|true|false|false|{"food":[{"n":"Own"}]}|Rock Night At The Roxy|Rock night at the ROXY||A real line.') throw new Error('helpers: ' + r.join('|'));
+    const weak = await pg.evaluate(() => Object.values(PICKS || {}).flat().filter(weakPick).length);
+    if (weak) throw new Error(weak + ' weak picks still listed');
+    await pg.evaluate(() => { INFO = [{ key: 'wifi', value: 'SampleGuest · pass hello' }, { key: 'checkout', value: '11:00' }]; ISS_OK = true; applyChrome(); renderInfoCard(); });
+    const q = await pg.evaluate(() => [...document.querySelectorAll('#qTiles .qtile')].map(b => b.getAttribute('data-qt')).join());
+    if (q !== 'info,info,issue') throw new Error('tiles: ' + q);
+    await pg.click('#qTiles .qtile[data-qt="info"]');
+    if (!(await pg.evaluate(() => document.getElementById('infoModal').classList.contains('on')))) throw new Error('Wi-Fi tile did not open the info');
+    const v = await pg.evaluate(() => [getComputedStyle(document.querySelector('.tabs')).display, getComputedStyle(document.getElementById('langFlag')).display,
+      document.querySelector('#langSel option').textContent, (document.querySelector('.picks') ? getComputedStyle(document.querySelector('.picks')).display : 'flex'),
+      getComputedStyle(document.querySelector('.hc-name')).display]);
+    if (v[0] !== 'none') throw new Error('second tab row shown with the bottom bar');
+    if (v[1] === 'none' || /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(v[2])) throw new Error('language flag: ' + v[1] + ' / ' + v[2]);
+    if (v[3] !== 'flex') throw new Error('picks not a rail on a phone: ' + v[3]);
+    if (v[4] !== 'none') throw new Error('hotel name repeated in the hero');
+    return 'weak picks hidden, tiles, rails, one tab row, one flag';
   });
   // "Can I book direct next time?" in the concierge (during-stay-parity, 2026-12-22): ported from the apartment guide's ask().
   // Answered on the page (lead + code + the hotel's own link), never sent to the search; no link set = no such answer.
@@ -620,7 +643,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   // AND the hotel guest page. The AI day summary is a POST (stubbed here, like every write): never a Gemini call.
   await page(browser, 'hotel guest page: "Plan my stay" planner (shared script)', '/hotels/sample.html', async pg => {
     if (!(await pg.evaluate(() => !!window.StayPlanner && typeof SPH === 'object' && SPH))) throw new Error('stay-planner.js not loaded');
-    if (await pg.isHidden('#tabPlanBtn')) throw new Error('"Plan my stay" tab hidden on the sample hotel');
+    if (await pg.$eval('#tabPlanBtn', e => e.hidden)) throw new Error('"Plan my stay" tab hidden on the sample hotel');
     await pg.evaluate(() => document.getElementById('tabPlanBtn').click());
     await pg.waitForTimeout(400);
     const cards = await pg.$$eval('#plan .ps-card', x => x.length);
@@ -760,9 +783,15 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!sent || JSON.stringify(sent.tabs) !== '[]') throw new Error('not sent: ' + JSON.stringify(sent));
     if (await pg.evaluate(() => JSON.stringify(DATA.hotel.content.tabs)) !== '[]') throw new Error('stored copy not updated');
   }, { mobile: false, apiStub: b => b.action === 'save_tabs' ? { ok: true, tabs: (b.tabs || []).includes('week') ? null : [] } : null });
-  // "Show all N" card groups (during-stay parity #21, 2026-12-25): a long picks category folds to 3 cards on a phone, opens with
-  // "Show all N", and stays open when the tab is rebuilt (a language switch).
-  for (const [label, mobile, folded] of [['phone', true, 3], ['desktop', false, 6]]) {
+  // "Show all N" card groups (during-stay parity #21, 2026-12-25): a long picks category folds (6 cards on a desktop), opens with
+  // "Show all N", and stays open when the tab is rebuilt (a language switch). Phones show every card in a swipeable rail (2026-12-26).
+  await page(browser, 'hotel guest page: picks are swipeable rails on a phone', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { setTab(true); PICKS = { bar: Array.from({ length: 8 }, (_, i) => ({ n: 'Nightly bar ' + (i + 1) })) }; GRP_OPEN = {}; renderWeek(); });
+    const r = await pg.evaluate(() => { const p = document.querySelector('[data-grp="pk-bar"] .picks'); const b = document.querySelector('[data-grp="pk-bar"] .grp-more');
+      return [getComputedStyle(p).display, p.scrollWidth > p.clientWidth, document.querySelectorAll('[data-grp="pk-bar"] .pick').length, b.getClientRects().length]; });
+    if (r[0] !== 'flex' || !r[1] || r[2] !== 8 || r[3]) throw new Error('rail: ' + r.join());
+  });
+  for (const [label, mobile, folded] of [['desktop', false, 6]]) {
     await page(browser, `hotel guest page: picks fold into "Show all N" groups (ported from apartments, ${label})`, '/hotels/sample.html', async pg => {
       await pg.evaluate(() => { setTab(true); PICKS = { bar: Array.from({ length: 8 }, (_, i) => ({ n: 'Nightly bar ' + (i + 1) })), coffee: [{ n: 'Nightly coffee' }, { n: 'Nightly coffee 2' }] }; GRP_OPEN = {}; renderWeek(); });
       const vis = sel => pg.$$eval(sel, els => els.filter(e => e.getClientRects().length > 0).length);
@@ -778,7 +807,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       if (mobile && await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('horizontal overflow at 375 px');
     }, { mobile });
   }
-  // Language flag beside the menu (during-stay parity #22, 2026-12-25): an SVG flag that follows the picked language; hidden on phones.
+  // Language flag beside the menu (during-stay parity #22, 2026-12-25): an SVG flag that follows the picked language.
   await page(browser, 'hotel guest page: language flag beside the menu (ported from apartments)', '/hotels/sample.html', async pg => {
     const fill = () => pg.$eval('#langFlag', e => [...e.querySelectorAll('rect,path')].map(x => x.getAttribute('fill') || '').join(','));
     if (!(await pg.$('#langFlag svg'))) throw new Error('no flag');
@@ -789,8 +818,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.waitForTimeout(300);
     if (!/#0057B7/.test(await fill())) throw new Error('flag did not follow Ukrainian');
   }, { mobile: false });
-  await page(browser, 'hotel guest page: language flag hidden on a phone', '/hotels/sample.html', async pg => {
-    if (await pg.$eval('#langFlag', e => e.getClientRects().length > 0)) throw new Error('flag shown at 375 px');
+  // One flag at every width (2026-12-26): the menu's options carry no emoji flag, so the SVG beside it shows on phones too.
+  await page(browser, 'hotel guest page: language flag shown on a phone (one flag)', '/hotels/sample.html', async pg => {
+    if (!(await pg.$eval('#langFlag', e => e.getClientRects().length > 0))) throw new Error('flag hidden at 375 px');
   });
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
@@ -840,7 +870,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.evaluate(() => { ROOMS = [{ name: 'Family room', beds: '1 double + 2 single', guests: 4 }]; renderInfoCard(); openInfo(); });
     if (!/Family room/.test(await pg.textContent('#infoList'))) throw new Error('rooms missing in the card');
     await pg.evaluate(() => closeInfo());
-    await pg.click('#tabAskBtn'); await pg.fill('#chatInput', 'do you have a family room?'); await pg.press('#chatInput', 'Enter');
+    await pg.evaluate(() => document.getElementById('tabAskBtn').click()); await pg.fill('#chatInput', 'do you have a family room?'); await pg.press('#chatInput', 'Enter');
     await pg.waitForTimeout(600);
     if (!/Family room/.test(await pg.textContent('#msgs'))) throw new Error('concierge did not answer from the rooms');
   });

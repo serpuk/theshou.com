@@ -135,7 +135,6 @@
   /* Language flag beside the menu (during-stay parity #22, 2026-12-25): the apartment guide's .langflag CSS, verbatim. */
   .langflag{line-height:0;flex:none}
   .langflag svg{width:24px;height:16px;border-radius:3px;box-shadow:0 1px 3px rgba(20,16,30,.25);display:block}
-  @media(max-width:560px){ .langflag{display:none} }
   .lang select{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer;outline:none}
 
   .welcome{padding:20px 0 4px;display:flex;flex-direction:column;gap:24px}
@@ -158,6 +157,22 @@
   .hc-badges{display:flex;flex-wrap:wrap;gap:8px}
   .hc-badges[hidden],.hc-stars[hidden]{display:none}
   .hc-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.30);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+  /* Guest-page quick fixes (2026-12-26, owner "go" on the page review): a shorter hero on phones without repeating the
+     header's hotel name, quick tiles (Wi-Fi · Breakfast · Check-out · Report a problem) under the ask box, no second tab row
+     where the bottom bar shows, picks as swipeable rails on phones. */
+  @media(max-width:560px){ .hotelcard{min-height:190px} .hc-name{display:none} .welcome{gap:16px;padding-top:14px}
+    .welcome h1{font-size:28px;margin:6px 0 8px} .welcome p{font-size:15px} }
+  .qtiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 0}
+  .qtiles[hidden]{display:none}
+  @media(min-width:720px){ .qtiles{grid-template-columns:repeat(4,1fr)} }
+  .qtile{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;box-shadow:var(--shadow)}
+  .qtile:hover{border-color:var(--pink)}
+  .qt-ic{font-size:20px;line-height:1;flex:none}
+  .qt-b{display:flex;flex-direction:column;min-width:0}
+  .qt-l{font-weight:700;font-size:13.5px}
+  .qt-v{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:720px){ body.has-gnav .tabs{display:none} body.has-gnav .subpage{margin-top:22px;border-radius:18px} }
 
   /* Folder tabs: the open tab shares its subpage's colour and welds onto the panel */
   .tabs{display:flex;gap:5px;width:fit-content;margin:26px auto 0;padding:0}
@@ -508,6 +523,14 @@
   .grp[data-n="1"] .grp-more,.grp[data-n="2"] .grp-more,.grp[data-n="3"] .grp-more{display:none}
   @media(min-width:520px){ .grp:not(.open) .picks>.mx:nth-child(n+4){display:contents} .grp:not(.open) .picks>.mx:nth-child(n+5){display:none} .grp[data-n="4"] .grp-more{display:none} }
   @media(min-width:760px){ .grp:not(.open) .picks>.mx:nth-child(n+5){display:contents} .grp:not(.open) .picks>.mx:nth-child(n+7){display:none} .grp[data-n="5"] .grp-more,.grp[data-n="6"] .grp-more{display:none} }
+  /* Phones: picks as swipeable rails (quick fixes 2026-12-26), every card in the rail, no "Show all". */
+  @media(max-width:519px){
+    .picks{display:flex;grid-template-columns:none;overflow-x:auto;gap:10px;padding:2px 2px 8px;scrollbar-width:none}
+    .picks::-webkit-scrollbar{display:none}
+    .picks .pick{flex:0 0 78%;max-width:300px}
+    .grp:not(.open) .picks>.mx:nth-child(n+4){display:contents}
+    .grp-more{display:none}
+  }
   .pick{display:grid;grid-template-columns:1fr;gap:0;align-items:start;padding:0;overflow:hidden;
     border:1px solid var(--line);border-radius:16px;background:var(--card);text-decoration:none;color:inherit;
     box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s,transform .15s}
@@ -621,8 +644,8 @@
     <div><div class="hname">Sample Hotel Brussels</div><div class="hpow" data-i="pow">Your hotel concierge</div></div>
     <div class="lang"><span class="langflag" id="langFlag" role="img" aria-hidden="true"></span>
       <select id="langSel" aria-label="Language">
-        <option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option><option value="nl">🇳🇱 Nederlands</option>
-        <option value="de">🇩🇪 Deutsch</option><option value="es">🇪🇸 Español</option><option value="it">🇮🇹 Italiano</option><option value="uk">🇺🇦 Українська</option>
+        <option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option>
+        <option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option>
       </select>
     </div>
   </div></header>
@@ -659,6 +682,7 @@
       <div class="at-chips" id="atChips"></div>
       <div class="at-lang" data-i="atLang">Available in your language</div>
     </div>
+    <div class="qtiles" id="qTiles" hidden></div>
 
     <section class="stay" id="stay" hidden>
       <h2 class="stay-h" data-i="helpH">How can we help you today?</h2>
@@ -1076,6 +1100,7 @@ function renderInfoCard(){
   document.getElementById('infoT').textContent=infl('t');
   const parts=INFO.map(x=>infk(x.key)); if(ROOMS.length)parts.push(rml('t')); if(DEPART)parts.push(depl());
   document.getElementById('infoS').textContent=parts.slice(0,4).join(' · ')+(parts.length>4?' …':'');
+  try{renderQuick();}catch(e){}
 }
 function openInfo(){
   document.getElementById('infoH').textContent=infl('t');
@@ -1277,6 +1302,11 @@ const HOTEL_CARDS=()=>[
    below is inert until a valid ?slug= loads picks (PICKS stays null),
    so the default marketing page renders byte-for-byte as before.
    =================================================================== */
+// Picks quality (2026-12-26): a Google pick (gpid) with under 5 reviews, or no photo and under 10, is hidden — junk listings stacked
+// at one address (Paris sample: three "bars" with no photo, no rating). Picks the hotel added itself are always kept.
+function weakPick(p){if(!p||!p.gpid)return false;const n=Number(p.gratings)||0;return n<5||(!p.gphoto&&n<10);}
+function cleanPicks(o){const r={};Object.keys(o||{}).forEach(k=>{const a=Array.isArray(o[k])?o[k].filter(p=>!weakPick(p)):o[k];
+  if(!Array.isArray(a)||a.length)r[k]=a;});return r;}
 let PICKS=null;                        // category-keyed DB picks, or null for the demo
 let PORTAL=false;                      // true once a real hotel (?slug=) resolves — gates the hardcoded demo cards off
 // category → emoji (ported from u.html ICON{})
@@ -1596,19 +1626,24 @@ function nextOccurrence(e){
 }
 // Shared event card (This week rails + concierge results): thumb, category
 // pill, title, short description, date, venue · distance. Opens the modal.
+// Feeds' stand-ins for a missing text ("No description available") are no text; ALL-CAPS titles read in title case.
+const NO_DESC_RE=/^(no description( available| provided)?|description not available|pas de description( disponible)?|geen beschrijving( beschikbaar)?|keine beschreibung( verfügbar)?|sin descripción|nessuna descrizione|n\/a|-|tba)[.!]?$/i;
+function noDesc(d){return NO_DESC_RE.test(d)?'':d;}
+function calmCaps(t){const s=String(t||''); if(!/\p{Lu}{2}/u.test(s)||/\p{Ll}/u.test(s))return s;
+  return s.toLowerCase().replace(/(^|[\s\-–(\/"'«])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());}
 function evCard(e,showDate){
   const dist=distLabel(e), tr=fmtTimeRange(e), time=tr?' · '+tr:'';
   const d=showDate||e.date;
   const seg=e.seg||catLabel(e.categorySlug)||'';
   const segColor=SEG_COL[(e.categorySlug||'').toLowerCase()]||'var(--dim)';
   const img=e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
-  const desc=String(e.desc||'').replace(/<[^>]*>/g,' ').replace(/\\n/g,' ').replace(/\s+/g,' ').trim();   // some feeds send HTML / escaped newlines as text
+  const desc=noDesc(String(e.desc||'').replace(/<[^>]*>/g,' ').replace(/\\n/g,' ').replace(/\s+/g,' ').trim());   // some feeds send HTML / escaped newlines as text
   const venue=[e.venue,e.city].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
   return `<a class="ev ev-res" data-date="${esc(d||'')}" data-id="${esc(e.id||'')}" href="${esc(e.url||'#')}" target="_blank" rel="noopener">
     <span class="thumb">${img}</span>
     <span class="meta">
       ${seg?`<span class="qpill" style="background:${segColor}">${esc(seg)}</span>`:''}
-      <span class="t">${esc(cleanTitle(e.name))}</span>
+      <span class="t">${esc(calmCaps(cleanTitle(e.name)))}</span>
       ${desc?`<span class="qdesc">${esc(desc)}</span>`:''}
       <span class="date">${esc(fmtDate(d))}${esc(time)}</span>
       <span class="venue">${esc(venue||'TBA')}</span>
@@ -2129,7 +2164,28 @@ function syncNav(){
   const gp=document.getElementById('gnavPlan'), tp=document.getElementById('tabPlanBtn'); if(gp&&tp)gp.hidden=tp.hidden;
   document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-go')===curTab));
   document.body.classList.add('has-gnav');
+  renderQuick();
 }
+// Quick tiles under the ask box (2026-12-26): the hotel's own Wi-Fi / breakfast / check-out lines + "Report a problem",
+// one tap from the first screen. Each opens what the "How can we help" cards open; no tile without its data.
+const QT_KEYS=[['wifi','📶'],['breakfast','🥐'],['checkout','🚪']];
+// The tile's one line: Wi-Fi = network · password (an object), else the value's first sentence.
+function qtVal(it){const v=it.value;
+  if(v&&typeof v==='object')return [v.network,v.password].filter(Boolean).join(' · ');
+  const t=String(v||'').replace(/\s+/g,' ').trim(); const m=t.match(/^(.+?)\.(\s|$)/); return m?m[1]:t;}
+function renderQuick(){
+  const box=document.getElementById('qTiles'); if(!box)return;
+  const tiles=[];
+  QT_KEYS.forEach(([k,ic])=>{const it=INFO.find(x=>x.key===k); if(!it)return;
+    tiles.push('<button type="button" class="qtile" data-qt="info"><span class="qt-ic" aria-hidden="true">'+ic+'</span><span class="qt-b"><span class="qt-l">'+esc(infk(k))+'</span><span class="qt-v">'+esc(qtVal(it))+'</span></span></button>');});
+  const ic=document.getElementById('issCard');
+  if(ic&&!ic.hidden)tiles.push('<button type="button" class="qtile" data-qt="issue"><span class="qt-ic" aria-hidden="true">🛠</span><span class="qt-b"><span class="qt-l">'+esc(document.getElementById('issT').textContent||'')+'</span></span></button>');
+  const html=tiles.length>1?tiles.join(''):'';
+  if(box.innerHTML!==html)box.innerHTML=html;
+  box.hidden=!html;
+}
+document.getElementById('qTiles').addEventListener('click',e=>{const b=e.target.closest('.qtile'); if(!b)return;
+  if(b.getAttribute('data-qt')==='issue')openIssueModal(); else openInfo();});
 // The section (and the bar's "My stay") follows its cards whoever shows or hides them.
 try{const _mo=new MutationObserver(()=>{try{syncNav();}catch(e){}});
   ['infoCard','svcCard','xtCard','thxCard','vidCard','issCard','tabPlanBtn'].forEach(id=>{const c=document.getElementById(id);if(c)_mo.observe(c,{attributes:true,attributeFilter:['hidden']});});}catch(e){}
@@ -2137,7 +2193,7 @@ document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>{
   const g=b.getAttribute('data-go');
   if(g==='stay'){document.getElementById('stay').scrollIntoView({behavior:'smooth',block:'start'});return;}
   setTab(g==='week'?true:g==='plan'?'plan':false);
-  document.querySelector(g==='ask'?'.ask-teaser':'.tabs').scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelector(g==='ask'?'.ask-teaser':(getComputedStyle(document.querySelector('.tabs')).display==='none'?'#subpage':'.tabs')).scrollIntoView({behavior:'smooth',block:'start'});
 });
 
 // chat — mirrors beta.shou.be anonymous search: AI reasoning + a grid of the
@@ -2165,7 +2221,7 @@ function chatCard(e){
   const d=e.date, dist=distLabel(e), tr=fmtTimeRange(e);
   const seg=e.seg||catLabel(e.categorySlug)||'';
   const img=e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
-  const desc=String(e.desc||'').replace(/<[^>]*>/g,' ').replace(/\\n/g,' ').replace(/\s+/g,' ').trim();
+  const desc=noDesc(String(e.desc||'').replace(/<[^>]*>/g,' ').replace(/\\n/g,' ').replace(/\s+/g,' ').trim());
   const venue=[e.venue,e.city].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
   const price=ansPrice(e);
   const geo=Number.isFinite(Number(e.lat))&&Number.isFinite(Number(e.lng))&&e.lat!=null&&e.geoPrecision!=='city';
@@ -2174,7 +2230,7 @@ function chatCard(e){
   return `<div class="ev ans" role="button" tabindex="0" data-date="${esc(d||'')}" data-id="${esc(e.id||'')}">
     ${img?`<span class="ans-img">${img}${seg?`<span class="ans-seg">${esc(seg)}</span>`:''}</span>`:''}
     <span class="ans-b">${!img&&seg?`<span class="ans-seg ans-seg-in">${esc(seg)}</span>`:''}
-      <span class="t">${esc(cleanTitle(e.name))}</span>
+      <span class="t">${esc(calmCaps(cleanTitle(e.name)))}</span>
       ${desc?`<span class="qdesc">${esc(desc)}</span>`:''}
       <span class="date">${esc(fmtDate(d))}${tr?' · '+esc(tr):''}</span>
       <span class="venue">${esc(venue||'TBA')}${dist?` · <span class="ans-walk">${esc(dist)}</span>`:''}</span>
@@ -2781,7 +2837,7 @@ async function loadPortal(){
     {const rb=document.querySelector('.ribbon'); if(rb)rb.style.display='none';}   // hide the "Sample concierge page" marketing bar — a real guest shouldn't see it
     if(h.preview)showPreviewBar(h.preview);            // an instant preview: "your page — Make it yours" instead
     ISS_OK=!h.preview;                                 // "Report a problem": a real hotel's page (a preview sends nothing)
-    if(hasPick)PICKS=h.picks;
+    if(hasPick)PICKS=cleanPicks(h.picks);
     if(Array.isArray(h.services))SERVICES=h.services.filter(s=>s&&SVC_K[s.kind]);
     if(Array.isArray(h.extras))EXTRAS=h.extras.filter(o=>o&&o.label);
     if(h.review&&/^https:\/\//i.test(h.review.url||''))REVIEW=String(h.review.url);
@@ -3053,6 +3109,7 @@ function renderIssueCard(){
   const c=document.getElementById('issCard'); if(!c)return;
   if(!ISS_OK){c.hidden=true;return;}
   c.hidden=false; document.getElementById('issT').textContent=isl('card'); document.getElementById('issS').textContent=isl('cardSub');
+  try{renderQuick();}catch(e){}
 }
 let _issCat=null;
 function openIssueModal(preCat,preDesc,preUrgent){
