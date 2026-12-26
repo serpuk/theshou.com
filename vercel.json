@@ -366,6 +366,14 @@
     {
       "source": "/france/this-week",
       "destination": "https://shou-backend.vercel.app/api/global-city?country=france&window=week"
+    },
+    {
+      "source": "/poland",
+      "destination": "https://shou-backend.vercel.app/api/global-city?country=poland"
+    },
+    {
+      "source": "/poland/this-week",
+      "destination": "https://shou-backend.vercel.app/api/global-city?country=poland&window=week"
     }
   ]
 }
