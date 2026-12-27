@@ -142,7 +142,8 @@ const BE_CITIES = new Set(['brussels', 'bruxelles', 'brussel', 'antwerp', 'antwe
 const norm = x => String(x || '').trim().toLowerCase();
 // A shou.be (Belgian) link — never theshou.com.
 const SHOU_BE_LINK = /(^|[^a-z0-9.-])(app\.|www\.)?shou\.be(?![a-z0-9-])/i;
-const BE_WORDS = /\b(belgium|belgique|belgië|belgie|belgien|belgio|bélgica)\b/i;
+// Letter-aware edges (2026-12-27): `\b` fails next to an accented letter, so "België" / "Bélgica" were never caught.
+const BE_WORDS = /(?<![a-zà-ÿ])(belgium|belgique|belgië|belgie|belgien|belgio|bélgica)(?![a-zà-ÿ])/i;
 // Is a search card a Belgian event? Country BE, or a card with no country (= Belgium in the
 // events table) in a Belgian city or inside Belgium's box, or any card in a Belgian city or
 // linking to a shou.be page.
@@ -160,7 +161,7 @@ function isBelgianEvent(e) {
   return false;
 }
 // Words of an honest "nothing listed" reply (global-search.js SAY.none / .other, the AI's own).
-const NOTHING_RE = /\b(nothing|no events|not listed|don't list|do not list|none|reception|rien|aucun|aucune|pas encore|pas de|réception)\b|n'avons pas|n’avons pas/i;
+const NOTHING_RE = /\b(nothing|no events|not listed|don't list|do not list|none|reception|rien|aucun|aucune|pas encore|pas de|réception|niets|geen|nog geen|receptie)\b|n'avons pas|n’avons pas/i;   // + Dutch (qa-netherlands)
 // q = an ABROAD_QUESTIONS row; r as in scoreAnswer; ctx = { today: the city's day, hotel: {lat, lng} }.
 function scoreAbroad(q, r, ctx) {
   const base = scoreAnswer(q, r, ctx);

@@ -11,7 +11,7 @@
 // 'shou-sample', welcome book from APT_FIXTURE; ~16 searches ≈ €0.10–0.15).
 // --page=hotel-abroad asks the same hotel page for a test hotel in London and one in Paris
 // (questions.js ABROAD_HOTELS; ~30 searches) and scores with scoreAbroad (no Belgian event,
-// the city's own day). It refuses to run unless both test hotels load with their country.
+// the city's own day). It refuses to run unless the test hotels load with their country (--city=london,paris,amsterdam picks).
 // Writes are stubbed (question log, usage beacons, guest requests). The demo hotel's
 // "At the hotel" facts are replaced by FIXTURE so the answers can be checked. Search
 // calls carry x-shou-caller: qa (the admin AI-usage panel counts them apart).
@@ -39,18 +39,25 @@ const srv = http.createServer((q, r) => {
 const PAGES = {
   hotel: { path: '/hotels/sample.html?slug=sample-hotel', label: 'hotels/sample.html (sample-hotel, Brussels)', qs: QUESTIONS, ask: '#tabAskBtn', input: '#chatInput' },
   apartment: { path: '/apartments/sample.html', label: 'apartments/sample.html (shou-sample, Brussels)', qs: APT_QUESTIONS, ask: '#tAsk', input: '#ci' },
-  'hotel-abroad': { abroad: true, label: 'hotels/sample.html (test hotels in London + Paris)', qs: ABROAD_QUESTIONS, ask: '#tabAskBtn', input: '#chatInput' },
+  'hotel-abroad': { abroad: true, label: 'hotels/sample.html (test hotels in London, Paris + Amsterdam; --city= to pick)', qs: ABROAD_QUESTIONS, ask: '#tabAskBtn', input: '#chatInput' },
 };
 
 async function main() {
   const P = PAGES[arg('page') || 'hotel'];
   if (!P) throw new Error('--page must be hotel, apartment or hotel-abroad');
   let qs = P.qs;
+  // --city=london,paris (2026-12-27): only those cities' questions and test hotels — London + Paris still run before Amsterdam is seeded.
+  const cities = P.abroad && arg('city') ? arg('city').split(',').map(c => c.trim()).filter(Boolean) : null;
+  if (cities) {
+    const bad = cities.filter(c => !ABROAD_CITIES[c]);
+    if (bad.length) throw new Error(`--city: unknown ${bad.join(', ')} (known: ${Object.keys(ABROAD_CITIES).join(', ')})`);
+    qs = qs.filter(q => cities.includes(q.city));
+  }
   if (P.abroad) {
-    const missing = Object.keys(ABROAD_CITIES).filter(c => !ABROAD_HOTELS[c]);
+    const missing = Object.keys(ABROAD_CITIES).filter(c => (!cities || cities.includes(c)) && !ABROAD_HOTELS[c]);
     if (missing.length) throw new Error(`--page=hotel-abroad needs a test hotel in ${missing.join(', ')} (questions.js ABROAD_HOTELS — an owner decision); nothing was asked`);
     // Each test hotel must exist with its city's country before any paid search (one free read each).
-    for (const [city, slug] of Object.entries(ABROAD_HOTELS)) {
+    for (const [city, slug] of Object.entries(ABROAD_HOTELS).filter(([c]) => !cities || cities.includes(c))) {
       const r = await fetch(`${API}/hotel-portal`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'public_content', slug }) });
       const h = r.ok ? ((await r.json().catch(() => ({}))).hotel || null) : null;
       if (!h || h.country !== ABROAD_CITIES[city].country) throw new Error(`test hotel '${slug}' (${city}) ${h ? `is in ${h.country}, not ${ABROAD_CITIES[city].country}` : `not found (HTTP ${r.status})`}: run shou-backend seed-sample-hotels-abroad.js --write first; nothing was asked`);
