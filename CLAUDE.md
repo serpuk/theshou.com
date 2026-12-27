@@ -187,6 +187,12 @@ Paused; the invoice preview lists drafts as "Draft — not billed". A monthly �
 "Switches to yearly on <date>" + "Keep monthly" (`billing_switch_cancel`). Render checks "sign-in: Account tab — ONE billing card …",
 "… first visit pre-filled …", "… Switches to yearly on …", "sign-in: Draft · Live · Paused …".
 
+One place to subscribe (2026-12-27, unified billing step 5; shou-backend billing-door.js): a hotel / apartment with no billing of
+its own (`door: 'account'`) shows "One bill for all your places" → /signin#account in its dashboard instead of the trial buttons (hotel:
+Subscription card, go-live checklist steps billing + live link the account, Billing details card hidden; apartment: #billing card, the
+publish prompt says to start the trial in the account). A place on its own running subscription keeps its card + a "move to one bill"
+line (`#moveLine`). Render checks "… one place to subscribe" / "… keeps its card + the move line".
+
 ## Hotel + apartment page notes (moved from shou-landing CLAUDE.md, 2026-12-20)
 Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `/apartments`; "verify on shou.be" = verify on theshou.com).
 

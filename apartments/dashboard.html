@@ -1548,12 +1548,27 @@ function wireChooser(){
   pc.querySelectorAll('[data-pv]').forEach(function(x){ x.onclick=function(){ pickPlan=x.getAttribute('data-pv'); re(); }; });
   var go=$('cpGo'); if(go)go.onclick=function(){ changePlan(pickPlan,go); };
 }
+// One place to subscribe (2026-12-27, unified billing step 5; backend billing-door.js): a host without its own apartment
+// subscription starts the trial and pays in the billing account for all their places (theshou.com/signin → Account).
+var ACCT_T={
+ en:{t:'One bill for all your places',s:'Your free trial, payment method, invoices and the plan of every apartment and hotel you run are in your account.',cta:'Manage billing for all your places →',live:'Billed in your account',pub:'Start your free trial in your account, then publish: theshou.com/signin → Account.',move:'Run more than one place? You can move to one bill for all of them at '},
+ fr:{t:'Une seule facture pour tous vos lieux',s:'Votre essai gratuit, votre moyen de paiement, vos factures et la formule de chaque logement et hôtel sont dans votre compte.',cta:'Gérer la facturation de tous vos lieux →',live:'Facturé dans votre compte',pub:'Démarrez votre essai gratuit dans votre compte, puis publiez : theshou.com/signin → Compte.',move:'Plusieurs lieux ? Passez à une seule facture pour tous sur '},
+ nl:{t:'Eén factuur voor al je plekken',s:'Je gratis proefperiode, betaalmethode, facturen en het abonnement van elk appartement en hotel staan in je account.',cta:'Facturatie voor al je plekken beheren →',live:'Gefactureerd in je account',pub:'Start je gratis proefperiode in je account en publiceer daarna: theshou.com/signin → Account.',move:'Meer dan één plek? Stap over op één factuur voor allemaal via '}
+};
+function at(k){var d=ACCT_T[uiLang]||ACCT_T.en;return d[k]!=null?d[k]:ACCT_T.en[k];}
+function acctUrl(){return (lastBilling&&lastBilling.account_url)||'/signin#account';}
+function acctBillHtml(d){
+  return '<div class="bill" id="acctBill"><div class="bill-t">'+esc(at('t'))+'</div>'
+    +'<div class="bill-s">'+(d.account_ok?'<b>'+esc(at('live'))+'.</b> ':'')+esc(at('s'))+'</div>'
+    +'<div class="bill-plans"><a class="btn btn-primary btn-sm" id="acctLink" href="'+esc(d.account_url||'/signin#account')+'" style="text-decoration:none">'+esc(at('cta'))+'</a></div>'
+    +'<div class="msg" id="billMsg"></div></div>';
+}
 function renderBilling(d){
   var b=d.billing||{}, st=b.billing_status||'none', el=$('billing');
   // Paid-through: a canceled sub keeps its pages live until current_period_end
   // (cancel-at-period-end) — mirrors pageLive() in the backend.
   var _pt = st==='canceled' && b.current_period_end && Date.now() < Date.parse(b.current_period_end);
-  DARK = !!d.configured && !(st==='trialing'||st==='active'||st==='past_due'||_pt);
+  DARK = !!d.configured && !(st==='trialing'||st==='active'||st==='past_due'||_pt||(d.door==='account'&&d.account_ok));
   lastBilling=d; curPlan=b.plan||''; curInterval=(b.billing_interval==='year'?'year':'month'); billInterval=curInterval;
   if(d.pricing&&d.pricing.plans)PRICING=d.pricing;
   var cp=normPlan(b.plan); pickPlan=normPlan(b.pending_plan)||cp||(PRICING.trial_plan||'advanced');
@@ -1577,11 +1592,14 @@ function renderBilling(d){
     var offS = _pt ? t('bOffUntil').replace('{d}','<b>'+esc(fmtD(b.current_period_end))+'</b>') : esc(t('bOffS'));
     el.innerHTML='<div class="bill warn"><div class="bill-t">'+esc(t('bOffT'))+'</div><div class="bill-s">'+offS+'</div><div class="bill-plans"><button class="btn btn-primary btn-sm" data-plan="'+(cp||'advanced')+'">'+esc(t('restart'))+'</button></div><div class="msg" id="billMsg"></div></div>';
     wirePlans();
+  } else if(d.door==='account'){
+    el.innerHTML=acctBillHtml(d);
   } else {
     if(!d.configured){ el.innerHTML='<div class="bill"><div class="bill-t">'+esc(t('billNotT'))+'</div><div class="bill-s">'+esc(t('billNotS'))+'</div></div>'; return; }
     el.innerHTML=billSetupHtml();
     wireBillSetup();
   }
+  if(st==='trialing'||st==='active')el.insertAdjacentHTML('beforeend','<div class="muted" id="moveLine" style="font-size:12.5px;margin-top:10px">'+esc(at('move'))+'<a href="'+esc(d.account_url||'/signin#account')+'" style="color:var(--pink);font-weight:600;text-decoration:none">theshou.com/signin</a>.</div>');
   var cx=$('billCancel'); if(cx)cx.onclick=cancelBilling;
   var chg=$('billChange'); if(chg)chg.onclick=function(){ var pc=$('planChooser'); if(pc)pc.style.display=(pc.style.display==='none'?'block':'none'); };
   wireChooser();
@@ -1604,6 +1622,7 @@ function startBilling(plan,btn,publishUnitId){
   api('POST',{action:'billing_start',plan:plan,interval:billInterval,publishUnitId:publishUnitId||undefined},true).then(function(r){
     if(r.ok&&r.j.checkoutUrl){ location.href=r.j.checkoutUrl; return; }
     if(btn){btn.disabled=false;btn.textContent=ot;}
+    if(r.j&&r.j.use==='account'){ closePubModal(); msg($('edMsg'),at('pub'),'err'); if(m)msg(m,at('pub'),'err'); return; }
     if(m)msg(m,(r.j&&r.j.error)||t('couldNotStart'),'err');
     var pm=$('pubMsg'); if(pm&&$('pubModal')&&$('pubModal').classList.contains('on'))msg(pm,(r.j&&r.j.error)||t('couldNotStart'),'err');
   });
@@ -3034,7 +3053,7 @@ $('pubBtn').onclick=function(){
     return api('POST',{action:'publish',id:editing.id,published:true},true).then(function(r){
       if(!r.ok){
         updatePubBtn();
-        if(r.j&&r.j.code==='billing_required'){ openPubModal(); return; }
+        if(r.j&&r.j.code==='billing_required'){ if(r.j.door==='account'){ msg($('edMsg'),at('pub'),'err'); return; } openPubModal(); return; }
         return msg($('edMsg'),(r.j&&r.j.error)||t('couldNotSave'),'err');
       }
       if(!wasLive&&window.shouEvent)shouEvent('Went live',{via:'button'});

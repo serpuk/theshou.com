@@ -1109,6 +1109,23 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       return document.getElementById('billing').textContent; });
     if (/by card/.test(be) || !/\+ VAT/.test(be)) throw new Error('Belgian billing step changed');
   });
+  // One place to subscribe (2026-12-27, unified billing step 5): a new host (door 'account') is sent to the billing account — no
+  // plan buttons here; a running account shows the host's apartments as live; a host on their own trial keeps it + the move line.
+  await page(browser, 'apartment dashboard: a new host subscribes in the account (one place to subscribe)', '/apartments/dashboard.html', async pg => {
+    const r = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, door: 'account', account_ok: false, account_url: 'https://theshou.com/signin#account',
+      billing: { billing_status: 'none' }, vat: { rate: 21, reverse_charge: false, code: 'be' }, checkout_method: 'bancontact' });
+      const el = document.getElementById('billing');
+      return [!!el.querySelector('[data-plan]'), (el.querySelector('#acctLink') || {}).href || '', DARK]; });
+    if (r[0]) throw new Error('plan buttons still offered');
+    if (r[1] !== 'https://theshou.com/signin#account') throw new Error('account link: ' + r[1]);
+    if (r[2] !== true) throw new Error('pages should read not live before the account runs');
+    const live = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, door: 'account', account_ok: true, billing: { billing_status: 'none' }, vat: { rate: 21, code: 'be' } });
+      return [DARK, document.getElementById('billing').textContent]; });
+    if (live[0] !== false || !/Billed in your account/.test(live[1])) throw new Error('running account not shown as live');
+    const own = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, door: 'own', billing: { billing_status: 'trialing', plan: 'advanced', trial_ends_at: '2027-01-10T00:00:00Z' }, vat: { rate: 21, code: 'be' } });
+      return [!!document.getElementById('moveLine'), !!document.getElementById('acctLink')]; });
+    if (!own[0] || own[1]) throw new Error('own trial: move line ' + own[0] + ', account card ' + own[1]);
+  });
   // URL importer drafts (backend url-importer-draft, 2026-12-15): a hotel link → the hotel sign-up, pre-filled (no
   // apartment draft); an apartment link → the editor, filled, with the detected type noted. Answers stubbed.
   await page(browser, 'apartment dashboard: import a hotel / an apartment link (stubbed)', '/apartments/dashboard.html', async pg => {
@@ -1254,6 +1271,31 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         content: { picks: { coffee: [{ n: 'Nightly Café', lat: 51.05, lng: 3.72 }] } }, branding: {} },
       billing: { status: 'none', rooms: 20, vat_rate: 21, self_signup: true, page_live: false }, legal: { complete: false }, invoices: [],
       questions: { total: 0, intents: [], langs: [] } } : null });
+  // One place to subscribe (2026-12-27, unified billing step 5; backend billing-door.js): a NEW self-service hotel (door 'account')
+  // starts its trial in the billing account at theshou.com/signin — no "Start free trial" here, the checklist links the account,
+  // the per-hotel billing details card is hidden. A hotel on its own running subscription keeps its card + a "move" line.
+  const DOOR_ME = (billing) => (b => b.action === 'me' ? { ok: true, admin: false,
+    hotel: { id: 1, name: 'Nightly Door', portal_slug: 'nightly-door', website: 'https://hotel-nightly-door.example', contacts: [],
+      content: { picks: { coffee: [{ n: 'Nightly Café', lat: 51.05, lng: 3.72 }] } }, branding: {} },
+    billing: Object.assign({ rooms: 20, vat_rate: 21, self_signup: true, terms: { plan: 'r20', monthly_cents: 4900 }, account_url: 'https://theshou.com/signin#account' }, billing),
+    legal: { complete: false }, invoices: [], questions: { total: 0, intents: [], langs: [] } } : null);
+  await page(browser, 'hotel dashboard: a new hotel subscribes in its account (one place to subscribe, stubbed)', '/hotels/dashboard.html', async pg => {
+    if (await pg.$('#startSub')) throw new Error('"Start free trial" still offered on the dashboard');
+    const href = await pg.$eval('#acctLink', a => a.getAttribute('href')).catch(() => null);
+    if (href !== 'https://theshou.com/signin#account') throw new Error('account link: ' + href);
+    if (!/Not live yet/.test(await pg.textContent('#billStatus'))) throw new Error('status: ' + await pg.textContent('#billStatus'));
+    if (await pg.isVisible('#legalCard')) throw new Error('per-hotel billing details still shown');
+    const gl = await pg.$$eval('#glSteps li[data-step="live"] a, #glSteps li[data-step="billing"] a', x => x.map(a => a.getAttribute('href')).join(','));
+    if (gl !== 'https://theshou.com/signin#account,https://theshou.com/signin#account') throw new Error('checklist links: ' + gl);
+    await pg.evaluate(() => { DATA.billing.account = 'live'; renderBilling(); renderGoLive(); });
+    if (!/Live — billed in your account/.test(await pg.textContent('#billStatus'))) throw new Error('live state not shown');
+  }, { session: true, apiStub: DOOR_ME({ status: 'none', door: 'account', account: null, page_live: false }) });
+  await page(browser, 'hotel dashboard: a running own subscription keeps its card + the move line (stubbed)', '/hotels/dashboard.html', async pg => {
+    if (!/Free trial running/.test(await pg.textContent('#plans'))) throw new Error('own subscription card missing');
+    if (!(await pg.isVisible('#moveLine'))) throw new Error('no "move to one bill" line');
+    if (await pg.$('#acctLink')) throw new Error('account card shown to a hotel on its own subscription');
+    if (!(await pg.isVisible('#legalCard'))) throw new Error('billing details hidden for an own subscription');
+  }, { session: true, apiStub: DOOR_ME({ status: 'trialing', door: 'own', trial_ends_at: '2027-01-10T00:00:00Z', page_live: true }) });
   await page(browser, 'hotel dashboard: fill the page from the website (stubbed)', '/hotels/dashboard.html', async pg => {
     if (!(await pg.isVisible('#setupCard'))) throw new Error('quick-setup card hidden on an empty page');
     await pg.click('#su_go'); await pg.waitForTimeout(500);
