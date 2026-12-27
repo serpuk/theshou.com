@@ -1549,7 +1549,19 @@ function qrDone(set){
 }
 function goLiveSteps(){
   const h=DATA.hotel||{}, b=DATA.billing||{}, br=h.branding||{};
-  const live=!!b.page_live;
+  const live=!!b.page_live||b.account==='live';
+  // One place to subscribe (2026-12-27, unified billing step 5): a hotel without its own subscription sets up billing and its
+  // trial in the billing account for all its places (theshou.com/signin → Account), not here.
+  if(b.door==='account'){
+    const AU=b.account_url||'/signin#account';
+    return [
+      { k:'page', done:!pageIsEmpty(), label:'Check your page', hint:'Photo, places nearby and “At the hotel” facts', to:pageIsEmpty()&&$('setupCard')&&$('setupCard').style.display!=='none'?'setupCard':'picksCard' },
+      { k:'theme', done:!!br.theme, label:'Choose your theme', hint:'Colours and the voice your concierge answers in', to:'brandCard' },
+      { k:'billing', done:live, label:'Add your billing details in your account', hint:'One bill for all your places, at theshou.com/signin → Account', url:AU },
+      { k:'live', done:live, label:'Go live: start your 14-day free trial', hint:'In your account — nothing to pay today, cancel before the trial ends and you pay nothing', url:AU },
+      { k:'qr', done:qrDone(false), label:'Print your QR code', hint:'For reception and the rooms', to:'qrCard' },
+    ];
+  }
   return [
     { k:'page', done:!pageIsEmpty(), label:'Check your page', hint:'Photo, places nearby and “At the hotel” facts', to:pageIsEmpty()&&$('setupCard')&&$('setupCard').style.display!=='none'?'setupCard':'picksCard' },
     { k:'theme', done:!!br.theme, label:'Choose your theme', hint:'Colours and the voice your concierge answers in', to:'brandCard' },
@@ -1569,7 +1581,7 @@ function renderGoLive(){
     return '<li data-step="'+x.k+'" data-done="'+(x.done?'1':'0')+'" style="display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:'+(i?'1px solid var(--line)':'0')+'">'
       +'<span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;'
       +(x.done?'background:var(--cyan,#0e9a8d);color:#fff">✓':'border:1.5px solid var(--line);color:var(--muted,#8a8494)">'+(i+1))+'</span>'
-      +'<span style="flex:1;min-width:0"><a href="#'+x.to+'" data-to="'+x.to+'" style="font-weight:'+(i===next?'700':'600')+';text-decoration:none;color:'+(x.done?'var(--muted,#8a8494)':'inherit')+'">'
+      +'<span style="flex:1;min-width:0"><a '+(x.url?'href="'+esc(x.url)+'"':'href="#'+x.to+'" data-to="'+x.to+'"')+' style="font-weight:'+(i===next?'700':'600')+';text-decoration:none;color:'+(x.done?'var(--muted,#8a8494)':'inherit')+'">'
       +esc(x.label)+(i===next?' →':'')+'</a>'+(x.done?' <span class="muted" style="font-size:12.5px">done</span>':'')
       +'<br><span class="muted" style="font-size:12.5px">'+esc(x.hint)+'</span></span></li>';
   }).join('');
@@ -1759,6 +1771,8 @@ function fmtDate(d){if(!d)return '—';try{return new Date(d).toLocaleDateString
 let BILL_IV='month';
 function renderBilling(){
   const b=DATA.billing||{};
+  // The invoice details live in the billing account when it holds the billing (unified billing step 5).
+  { const lc=$('legalCard'); if(lc) lc.style.display=b.door==='account'?'none':''; }
   const legalOk=!!(DATA.legal&&DATA.legal.complete);
   const vat=(b.vat_rate!=null?b.vat_rate:21), YM=b.year_months||10;
   // 0% = reverse charge (EU business outside Belgium) or a UK business (vat_code
@@ -1800,6 +1814,22 @@ function renderBilling(){
   const banner=(b.self_signup&&!b.page_live)
     ?'<div style="font-size:13.5px;margin-bottom:12px;background:#fff4e0;border:1px solid rgba(165,115,26,.25);border-radius:10px;padding:10px 12px;color:#7a5512">Your guest page is private until you start the free trial. You can already set it up and preview it.</div>':'';
 
+  // One place to subscribe (2026-12-27, unified billing step 5; backend billing-door.js): a hotel without its own subscription
+  // starts its trial and pays in the billing account for all its places — no start / cancel / interval buttons here.
+  if(b.door==='account'){
+    const AU=b.account_url||'/signin#account';
+    const st=b.account==='live'?'Live — billed in your account':(b.account==='paused'?'Paused in your account':'Not live yet');
+    $('billStatus').textContent=st;
+    $('plans').innerHTML=(b.account==='live'?'':'<div style="font-size:13.5px;margin-bottom:12px;background:#fff4e0;border:1px solid rgba(165,115,26,.25);border-radius:10px;padding:10px 12px;color:#7a5512">'
+        +(b.account==='paused'?'Your guest page is paused. Make it live again in your account.':'Your guest page is private until it goes live: start your 14-day free trial in your account. You can already set it up and preview it.')+'</div>')
+      +'<div id="acctBill" style="border:1px solid rgba(14,154,141,.45);background:rgba(14,154,141,.05);border-radius:14px;padding:16px 18px">'
+      +'<div style="font-family:Fraunces,serif;font-weight:600;font-size:17px">One bill for all your places</div>'
+      +'<div class="muted" style="font-size:13.5px;margin-top:4px">Your free trial, payment method, invoices and the plan of every hotel and apartment you run are in your account.</div>'
+      +'<a class="btn btn-primary" id="acctLink" href="'+esc(AU)+'" style="margin-top:12px;display:inline-block;text-decoration:none">Manage billing for all your places →</a>'
+      +'</div>';
+    if(pa)pa.style.display='none'; if(pn)pn.style.display='none';
+    return;
+  }
   if(running){
     const firstCharge=b.status==='trialing'?(b.trial_ends_at||b.current_period_end):b.current_period_end;
     $('plans').innerHTML=banner+'<div style="border:1px solid rgba(14,154,141,.45);background:rgba(14,154,141,.05);border-radius:14px;padding:16px 18px">'
@@ -1809,7 +1839,8 @@ function renderBilling(){
       +(terms?' · € '+gross(periodNet)+' / '+per+' '+VATW:'')+'</div>'
       +(firstCharge?'<div class="muted" style="font-size:13px;margin-top:4px">'+(b.status==='trialing'?'First charge on ':'Next charge on ')+fmtDate(firstCharge)
         +(b.status==='trialing'?' — cancel before then and you pay nothing.':'.')+'</div>':'')
-      +'</div>';
+      +'</div>'
+      +'<div class="muted" id="moveLine" style="font-size:12.5px;margin-top:10px">Run more than one place? You can move to one bill for all of them at <a href="'+esc(b.account_url||'/signin#account')+'" style="color:var(--pink);font-weight:600;text-decoration:none">theshou.com/signin</a>.</div>';
     return;
   }
   if(!terms){
