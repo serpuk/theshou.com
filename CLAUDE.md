@@ -325,7 +325,9 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   (`#ff3d8b` → `#ff9b3d`), Fraunces (display) + Inter (text), the gradient-bars icon.
 - Only claim what is live: city pages for London, Paris, Berlin (2026-12-08), Warsaw (2026-12-09), The Hague (2026-12-13) and Amsterdam (2026-12-18), Belgium on shou.be, the hotel / apartment concierge live in
   Belgium. No prices on the home page, no invented testimonials or customer logos.
-- No third-party analytics and no cookies. `privacy.html` (/privacy, 2026-12-07) is theshou.com's own notice: keep it in step with any
+- No cookies, and no third-party analytics besides Vercel Web Analytics (owner, 2026-12-27: cookieless, on the home, /hotels,
+  /add-your-events, /privacy and 404 via `/_vercel/insights/script.js`; the apartment pages load it through `assets/shou-analytics.js`;
+  privacy.html "Visit statistics" names it). `privacy.html` (/privacy, 2026-12-07) is theshou.com's own notice: keep it in step with any
   change (tracking, a new form, a new partner).
 - **Visitor counter (2026-12-14, traffic-counter):** the home, /hotels and /add-your-events end with a small inline script — an exact
   copy of shou-backend `api/_shared/hit-script.js` `hitScript('theshou.com')` — that posts `{ site, path, ref }` to
