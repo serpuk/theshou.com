@@ -1722,6 +1722,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.waitForFunction(() => { const i = document.querySelector('#plan img'); return i && i.complete; }, null, { timeout: 8000 }).catch(() => {});
     const t = await pg.textContent('body');
     if (/tips for your team: coming soon/i.test(t)) throw new Error('old "tips coming soon" line is back');
+    // "Report a problem" (built 24 Dec 2026) is described, and no city is named that has no page (Munich, until it has one).
+    if (!/Something not working\?/.test(t) || !/report a problem in a tap/i.test(t)) throw new Error('"Report a problem" not described');
+    if (!/The Hague, Utrecht/.test(t) || /Berlin, Munich, Warsaw, across/.test(t)) throw new Error('city list out of date');
     if (!/Early access/.test(await pg.textContent('#pms'))) throw new Error('Mews not worded as early access');
     // The Mews flow (2026-12-24): three steps, read-only, no automatic message — and no horizontal scroll on a phone.
     if ((await pg.$$('#pms .pms-flow .pms-box')).length !== 3) throw new Error('PMS flow: not three steps');
