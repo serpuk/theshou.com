@@ -336,6 +336,14 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
     },
     {
+      "source": "/uk/hotels",
+      "destination": "/uk/hotels"
+    },
+    {
+      "source": "/uk/apartments",
+      "destination": "/uk/apartments"
+    },
+    {
       "source": "/uk",
       "destination": "https://shou-backend.vercel.app/api/global-city?country=uk"
     },
