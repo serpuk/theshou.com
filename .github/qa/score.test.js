@@ -200,3 +200,39 @@ test('langMismatch: names of French / Dutch venues in a reply are not a wrong la
   assert.strictEqual(S.langMismatch('Here are some great concerts tonight near your hotel, enjoy the music!', 'fr'), 'en');
   assert.strictEqual(S.langMismatch('Toots Jazz Club', 'de'), null);
 });
+
+// ---- Amsterdam (qa-netherlands, 2026-12-27) ---------------------------------------------
+test('Amsterdam set: ~32 questions, EN + NL, every shape; Sample Hotel Amsterdam in NL', () => {
+  assert.strictEqual(ABROAD_HOTELS.amsterdam, 'sample-amsterdam');
+  assert.deepStrictEqual(ABROAD_CITIES.amsterdam, { country: 'NL', tz: 'Europe/Amsterdam' });
+  const a = ABROAD_QUESTIONS.filter(q => q.city === 'amsterdam');
+  assert.ok(a.length >= 30 && a.length <= 36, `${a.length} Amsterdam questions`);
+  for (const lang of ['en', 'nl']) assert.ok(a.filter(q => q.lang === lang && q.kind === 'events').length >= 10, lang);
+  const ev = a.filter(q => q.kind === 'events');
+  for (const w of ['today', 'tomorrow', 'weekend', 'week']) assert.ok(ev.some(q => q.window === w), w);
+  assert.ok(ev.some(q => /^(mon|tues|wednes|thurs|fri)day$/.test(q.window)), 'a weekday');
+  assert.ok(ev.some(q => /kids|kinderen|famil/i.test(q.q)), 'kids');
+  assert.ok(ev.some(q => /rain|regent/i.test(q.q)), 'rain');
+  assert.ok(ev.some(q => /open (right )?now|nu open/i.test(q.q)), 'open now');
+  assert.strictEqual(ev.filter(q => q.honest).length, 4, 'honest-nothing questions');
+});
+
+test('scoreAbroad: a Dutch answer in Amsterdam — its own day, no Belgian event, Dutch reply, Dutch "nothing"', () => {
+  const ctx = { today: S.localDay('Europe/Amsterdam'), hotel: { lat: 52.37, lng: 4.88 } };   // an Amsterdam hotel (test only)
+  const q = ABROAD_QUESTIONS.find(x => x.city === 'amsterdam' && x.lang === 'nl' && x.window === 'today' && !x.honest);
+  assert.ok(q);
+  const card = o => ({ id: 'a', name: 'Concert', date: ctx.today, lat: 52.368, lng: 4.883, city: 'Amsterdam', country: 'NL', global: true, url: 'https://venue.example/x', ...o });
+  const res = (events, reasoning, extra = {}) => ({ answer: reasoning, shown: events.map(e => e.id), search: { replyLang: 'nl', reasoning, events, suggestedEvents: [], ...extra } });
+  const nl = 'Vanavond is er een concert in de buurt van het hotel, een leuke avond voor u.';
+  const ok = S.scoreAbroad(q, res([card()], nl), ctx);
+  assert.ok(ok.pass, JSON.stringify(ok.checks.filter(c => !c.ok)));
+  // a Belgian event (Ghent) fails, an English reply to a Dutch question fails, "België" in the reply fails
+  assert.ok(!S.scoreAbroad(q, res([card({ id: 'b', city: 'Gent', country: 'BE', lat: 51.05, lng: 3.72 })], nl), ctx).pass);
+  assert.ok(!S.scoreAbroad(q, res([card()], 'Here is a concert near the hotel tonight, enjoy the evening.', { replyLang: 'en' }), ctx).pass);
+  assert.ok(!S.scoreAbroad(q, res([card()], 'Vanavond is er een concert in België, een leuke avond voor u.'), ctx).pass);
+  // the wrong day (not Amsterdam's today) fails
+  assert.ok(!S.scoreAbroad(q, res([card({ date: S.addDays(ctx.today, 3) })], nl), ctx).pass);
+  // an honest Dutch "nothing" passes
+  const h = ABROAD_QUESTIONS.find(x => x.city === 'amsterdam' && x.lang === 'nl' && x.honest);
+  assert.ok(S.scoreAbroad(h, res([], 'We hebben voor deze data nog geen evenementen in de buurt. De receptie helpt u graag verder.'), ctx).pass);
+});
