@@ -1859,6 +1859,36 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       return 'hidden';
     }, { getStub: ukStub({ be: '21% Belgian VAT' }) });
   }
+  // gtm-netherlands (28 Dec 2026): theshou.com/netherlands/hotels + /apartments, English and Dutch (?lang=nl). Prices ONLY from the
+  // pricing answers (stubbed: invented amounts), in euros; the EU VAT line only when the answer carries vat.eu; noindex.
+  {
+    const hp = vat => ({ pricing: { trial_days: 14, year_months: 10, vat_note: 'excl. VAT', quote: { min: 301, label: 'More than 300 rooms' },
+      bands: [{ min: 1, max: 20, label: 'Up to 20 rooms', price_cents: 4900, year_cents: 49000 }, { min: 21, max: 60, label: '21–60 rooms', price_cents: 7900, year_cents: 79000 }] }, vat });
+    const ap = { trial_days: 14, plans: [{ key: 'basic', label: 'Basic', bands: [{ from: 1, net_cents: 990 }, { from: 3, net_cents: 790 }, { from: 10, net_cents: 650 }] }] };
+    const stub = vat => u => /hotel-portal\?pricing=1/.test(u) ? hp(vat) : /apt\?pricing=1/.test(u) ? ap : null;
+    const EU = { be: '+ 21% VAT', eu: 'excl. VAT — reverse charge' };
+    for (const [kind, sample] of [['hotels', '/hotels/sample-london'], ['apartments', '/apartments/sample']]) {
+      for (const [lang, h1, from, vatw] of [['en', /A local concierge|A digital welcome book/, 'From €', 'reverse charge'], ['nl', /Een lokale conciërge|Een digitaal welkomstboek/, 'Vanaf €', 'btw verlegd']]) {
+        await page(browser, `NL ${kind} page (${lang}): prices from the answer, EU VAT line, 112, noindex`, `/netherlands/${kind}.html${lang === 'nl' ? '?lang=nl' : ''}`, async pg => {
+          if (!await pg.$('meta[name="robots"][content^="noindex"]')) throw new Error('noindex missing');
+          if (await pg.getAttribute('link[rel="canonical"]', 'href') !== `https://theshou.com/netherlands/${kind}`) throw new Error('canonical');
+          if (!await pg.$(`a[href="${sample}"]`)) throw new Error(`no link to ${sample}`);
+          if (!await pg.$('footer a[href="https://discover.theshou.com"]')) throw new Error('footer News link missing');
+          if (await pg.evaluate(() => document.documentElement.lang) !== lang) throw new Error('html lang');
+          if (!h1.test(await pg.textContent('h1'))) throw new Error(`h1: ${await pg.textContent('h1')}`);
+          if (await pg.$('#plansBox[hidden]') || !(await pg.textContent('#plansFrom')).startsWith(from)) throw new Error('prices not filled');
+          if (await pg.$('#euVat[hidden]') || !(await pg.textContent('#plansVat')).includes(vatw)) throw new Error('EU VAT line missing');
+          if (!/112/.test(await pg.textContent('#local'))) throw new Error('112 missing');
+          if (/£/.test(await pg.textContent('#plans'))) throw new Error('a £ price');
+          return (await pg.textContent('#plansFrom')).slice(0, 60);
+        }, { getStub: stub(EU) });
+      }
+      await page(browser, `NL ${kind} page: no vat.eu → no EU VAT claim`, `/netherlands/${kind}.html?lang=nl`, async pg => {
+        if (!await pg.$('#euVat[hidden]') || /verlegd/.test(await pg.textContent('#plansVat'))) throw new Error('an EU VAT claim without vat.eu');
+        return 'hidden';
+      }, { getStub: stub({ be: '+ 21% VAT' }) });
+    }
+  }
   await browser.close(); srv.close();
 
   const failed = results.filter(r => !r.ok);
