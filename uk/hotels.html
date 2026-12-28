@@ -6,7 +6,6 @@
 <title>Shou for hotels in the UK — an AI concierge for your guests</title>
 <meta name="description" content="An AI concierge your guests open from a QR code, no app: your hotel, places to eat and what's on in London nearby, in their own language.">
 <!-- gtm-uk (27 Dec 2026): not indexed and in no sitemap until the owner says so. -->
-<meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://theshou.com/uk/hotels">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
@@ -373,7 +372,7 @@
         <li><b>What's on in London, every day.</b> Concerts, theatre, exhibitions, tours and more near your hotel, from the venues' own listings, the same as <a href="/london">theshou.com/london</a>. Manchester, Bristol and Edinburgh are listed too.</li>
         <li><b>999 in “Report a problem”.</b> Your page shows the UK emergency number next to the form guests use to report a problem to reception.</li>
         <li><b>Guests from everywhere.</b> The page comes in 7 languages and the concierge replies in the language each guest writes in.</li>
-        <li id="ukCard" hidden><b>Pay by card.</b> You start your plan with a card; prices are in euros and billed in euros.</li>
+        <li id="ukCard" hidden><b>Pay by card.</b> You start your plan with a card and are billed in euros; prices in pounds are an estimate.</li>
         <li id="ukVat" hidden><b>No Belgian VAT for UK businesses.</b> Prices for a UK company: <span id="ukVatText"></span>.</li>
       </ul>
     </section>
@@ -424,30 +423,35 @@
 </footer>
 <script>
 // Prices come ONLY from the backend (shou-backend api/_shared/hotel-pricing.js via GET /api/hotel-portal?pricing=1), in euros,
-// as hotels.html. Showing pounds is an owner question (gtm-uk); never converted here. No answer = the text stays.
+// as hotels.html, shown in POUNDS (owner, 28 Dec 2026: "convert") at the ECB rate the answer carries (?fx=GBP) — an estimate,
+// billing stays in euros; no rate = euros as before. No answer = the text stays.
 (function(){
   var eur=function(c){var v=c/100;return '€'+(v%1?v.toFixed(2):v.toLocaleString('en-GB'));};
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var fx=null;   // the ECB rate from the pricing answer (?fx=GBP): pounds shown "about", billing stays in euros; no rate = euros
+  var money=function(c){if(!fx)return eur(c);var v=c/100*fx.rate;return '£'+(v>=100?Math.round(v).toLocaleString('en-GB'):v.toFixed(2));};
+  var fxNote=function(){return 'Pounds are an estimate at the European Central Bank rate of '+fx.date+'; you are billed in euros';};
   function ukVat(v){
     if(!v||!v.uk)return;
     var t=document.getElementById('ukVatText'); if(t)t.textContent=v.uk;
     ['ukVat','ukCard'].forEach(function(id){var e=document.getElementById(id); if(e)e.hidden=false;});
   }
   try{
-    fetch('https://shou-backend.vercel.app/api/hotel-portal?pricing=1&site=theshou').then(function(r){return r.ok?r.json():null;}).then(function(d){
+    fetch('https://shou-backend.vercel.app/api/hotel-portal?pricing=1&site=theshou&fx=GBP').then(function(r){return r.ok?r.json():null;}).then(function(d){
       var p=d&&d.pricing; if(!p||!Array.isArray(p.bands)||!p.bands.length)return;
+      fx=(d.fx&&d.fx.currency==='GBP'&&d.fx.rate>0)?d.fx:null;
       var bands=p.bands.filter(function(b){return b&&b.price_cents>0&&b.year_cents>0;}); if(!bands.length)return;
       var low=bands.reduce(function(a,b){return b.price_cents<a.price_cents?b:a;});
       var vat=(p.vat_note||'excl. VAT'), days=p.trial_days||14;
-      document.getElementById('plansFrom').textContent='From '+eur(low.price_cents)+' / month, '+vat+', billed in euros';
+      document.getElementById('plansFrom').textContent='From '+(fx?'about '+money(low.price_cents)+' ('+eur(low.price_cents)+')':eur(low.price_cents))+' / month, '+vat+', billed in euros';
       document.getElementById('plansRows').innerHTML=bands.map(function(b){
-        return '<tr><td>'+esc(b.label)+'</td><td class="n">'+eur(b.price_cents)+'<small>per month</small></td><td class="n">'+eur(b.year_cents)+'<small>per year ('+p.year_months+' × monthly)</small></td></tr>';
+        return '<tr><td>'+esc(b.label)+'</td><td class="n">'+money(b.price_cents)+'<small>per month'+(fx?' · billed '+eur(b.price_cents):'')+'</small></td><td class="n">'+money(b.year_cents)+'<small>per year ('+p.year_months+' × monthly)'+(fx?' · billed '+eur(b.year_cents):'')+'</small></td></tr>';
       }).join('')+(p.quote?'<tr><td>'+esc(p.quote.label)+'</td><td class="n" colspan="2">On quote</td></tr>'
         +'<tr><td>5 hotels or more</td><td class="n" colspan="2">On quote</td></tr>':'');
       var v=d.vat||{};
-      document.getElementById('plansVat').textContent='Prices in euros, '+vat+', billed in euros.'+(v.uk?' UK businesses: '+v.uk+'.':'');
+      document.getElementById('plansVat').textContent=(fx?fxNote()+' ('+vat+').':'Prices in euros, '+vat+', billed in euros.')+(v.uk?' UK businesses: '+v.uk+'.':'');
       document.getElementById('plansSub').textContent='One plan with everything, priced by the number of rooms. '+days+' days free, then monthly or yearly ('+p.year_months+' × the monthly price); cancel anytime from your dashboard.';
-      document.getElementById('heroNote').textContent=days+'-day free trial. From '+eur(low.price_cents)+' / month '+vat+', billed in euros.';
+      document.getElementById('heroNote').textContent=days+'-day free trial. From '+(fx?'about '+money(low.price_cents):eur(low.price_cents))+' / month '+vat+', billed in euros.';
       document.getElementById('plansBox').hidden=false;
       ukVat(v);
     }).catch(function(){});

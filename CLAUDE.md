@@ -324,6 +324,13 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   `tips_status.allowed`): Connect Mollie / create an account, "Offer tips paid on my guest page" (content.thanks.online, saved with
   Save), the month's tips per person / team, "Download for payroll (CSV)", Shou's fee statement; TEST MODE badge. Render checks:
   "hotel guest page: tip paid online…", "hotel dashboard: tips paid online…".
+## UK pages (2026-12-27 gtm-uk; owner 2026-12-28: pounds + indexed)
+- `uk/hotels.html` (/uk/hotels) and `uk/apartments.html` (/uk/apartments), British English. Prices from the backend's pricing answers
+  with `&fx=GBP`: shown in POUNDS at the European Central Bank rate the answer carries ("about", the rate's date named; shou-backend
+  `api/_shared/fx-rate.js`), each with "billed €X" — billing stays in euros. No rate = the euro prices as before. Indexed (no noindex),
+  in the backend's theshou.com sitemap, linked from /hotels (Plans) and /apartments (pricing teaser, en / fr / nl). Render checks
+  "UK hotels / apartments page: …" + "/hotels.html links the UK hotels page" (and apartments).
+
 ## Rules
 - Static HTML, no build step. Vercel project serves the repo root (`vercel.json`: clean URLs,
   www → apex redirect, security headers).

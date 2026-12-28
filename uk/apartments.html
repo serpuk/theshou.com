@@ -6,7 +6,6 @@
 <title>Shou for apartments in the UK — a welcome book that answers</title>
 <meta name="description" content="A digital welcome book for UK short lets: check-in, Wi-Fi, your picks, what's on nearby and an AI concierge in your guests' language.">
 <!-- gtm-uk (27 Dec 2026): not indexed and in no sitemap until the owner says so. -->
-<meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://theshou.com/uk/apartments">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
@@ -364,7 +363,7 @@
         <li><b>Your apartment's own time and money.</b> “Today” and “tonight” follow UK time, and tours and tickets are shown in pounds.</li>
         <li><b>999 in “Report a problem”.</b> The guide shows the UK emergency number next to the form guests use to report a problem to you.</li>
         <li><b>What's on in London, every day.</b> Events near your apartment from the venues' own listings, the same as <a href="/london">theshou.com/london</a>. Manchester, Bristol and Edinburgh are listed too.</li>
-        <li id="ukCard" hidden><b>Pay by card.</b> You start your plan with a card; prices are in euros and billed in euros.</li>
+        <li id="ukCard" hidden><b>Pay by card.</b> You start your plan with a card and are billed in euros; prices in pounds are an estimate.</li>
         <li id="ukVat" hidden><b>No Belgian VAT for UK businesses.</b> Prices for a UK company: <span id="ukVatText"></span>.</li>
       </ul>
     </section>
@@ -415,10 +414,14 @@
 </footer>
 <script>
 // Prices come ONLY from the backend (shou-backend api/_shared/apt-pricing.js via GET /api/apt?pricing=1), in euros, as
-// apartments/pricing.html. The UK VAT line comes from the hotel pricing answer (same vat.js, only while the switch is on).
+// apartments/pricing.html, shown in POUNDS (owner, 28 Dec 2026) at the answer's ECB rate (?fx=GBP; billing stays EUR; no rate =
+// euros). The UK VAT line comes from the hotel pricing answer (same vat.js, only while the switch is on).
 (function(){
   var eur=function(c){var v=c/100;return '€'+(v%1?v.toFixed(2):v.toLocaleString('en-GB'));};
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var fx=null;   // the ECB rate from the pricing answer (?fx=GBP): pounds shown "about", billing stays in euros; no rate = euros
+  var money=function(c){if(!fx)return eur(c);var v=c/100*fx.rate;return '£'+(v>=100?Math.round(v).toLocaleString('en-GB'):v.toFixed(2));};
+  var fxNote=function(){return 'Pounds are an estimate at the European Central Bank rate of '+fx.date+'; you are billed in euros';};
   function ukVat(v){
     if(!v||!v.uk)return;
     var t=document.getElementById('ukVatText'); if(t)t.textContent=v.uk;
@@ -426,27 +429,29 @@
   }
   var ord=function(n){n=Number(n)||0;var t=n%100,u=n%10;return n+((t>10&&t<14)?'th':u===1?'st':u===2?'nd':u===3?'rd':'th');};
   var vatLine='';
+  var vatText=function(){return (fx?fxNote()+' (excl. VAT).':'Prices in euros, excl. VAT, billed in euros.')+vatLine;};
   try{
-    fetch('https://shou-backend.vercel.app/api/apt?pricing=1').then(function(r){return r.ok?r.json():null;}).then(function(d){
+    fetch('https://shou-backend.vercel.app/api/apt?pricing=1&fx=GBP').then(function(r){return r.ok?r.json():null;}).then(function(d){
       if(!d||!Array.isArray(d.plans)||!d.plans.length)return;
+      fx=(d.fx&&d.fx.currency==='GBP'&&d.fx.rate>0)?d.fx:null;
       var rows=[], low=null;
       d.plans.forEach(function(p){
         var b=(p.bands||[]).filter(function(x){return x&&x.net_cents>0;}); if(!b.length)return;
         var first=b[0], last=b[b.length-1];
         if(!low||first.net_cents<low)low=first.net_cents;
-        rows.push('<tr><td>'+esc(p.label)+'</td><td class="n">'+eur(first.net_cents)+(last.net_cents<first.net_cents?'<small>down to '+eur(last.net_cents)+' from your '+ord(last.from)+' apartment</small>':'')+'</td></tr>');
+        rows.push('<tr><td>'+esc(p.label)+'</td><td class="n">'+money(first.net_cents)+(fx?'<small>billed '+eur(first.net_cents)+'</small>':'')+(last.net_cents<first.net_cents?'<small>down to '+money(last.net_cents)+' from your '+ord(last.from)+' apartment</small>':'')+'</td></tr>');
       });
       if(!rows.length)return;
       document.getElementById('plansRows').innerHTML=rows.join('');
-      document.getElementById('plansFrom').textContent='From '+eur(low)+' per apartment / month, excl. VAT, billed in euros';
+      document.getElementById('plansFrom').textContent='From '+(fx?'about '+money(low)+' ('+eur(low)+')':eur(low))+' per apartment / month, excl. VAT, billed in euros';
       if(d.trial_days)document.getElementById('heroNote').textContent='Set up in minutes · '+d.trial_days+' days free · No app for your guests';
-      document.getElementById('plansVat').textContent='Prices in euros, excl. VAT, billed in euros.'+vatLine;
+      document.getElementById('plansVat').textContent=vatText();
       document.getElementById('plansBox').hidden=false;
     }).catch(function(){});
     fetch('https://shou-backend.vercel.app/api/hotel-portal?pricing=1&site=theshou').then(function(r){return r.ok?r.json():null;}).then(function(d){
       var v=d&&d.vat; if(!v||!v.uk)return;
       vatLine=' UK businesses: '+v.uk+'.';
-      var el=document.getElementById('plansVat'); if(el.textContent)el.textContent='Prices in euros, excl. VAT, billed in euros.'+vatLine;
+      var el=document.getElementById('plansVat'); if(el.textContent)el.textContent=vatText();
       ukVat(v);
     }).catch(function(){});
   }catch(e){}
