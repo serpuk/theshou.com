@@ -1825,39 +1825,49 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   });
   // gtm-uk (27 Dec 2026): theshou.com/uk/hotels + /uk/apartments — British English pages for UK managers. Prices come ONLY from
   // the pricing answers (stubbed here: invented amounts), in euros "billed in euros"; the card / "No Belgian VAT" lines appear
-  // only when the answer carries vat.uk (the backend's vat_policy switch); noindex until the owner says so.
+  // only when the answer carries vat.uk (the backend's vat_policy switch). Since 28 Dec 2026 (owner): prices in POUNDS at the
+  // answer's ECB rate (`fx`, stubbed 0.8 here), "billed in euros"; no rate = euros as before; indexed; linked from /hotels + /apartments.
   const UK_VAT = 'excl. VAT — no Belgian VAT (outside Belgium)';   // the live answer's wording, 27 Dec 2026
-  const hotelPricing = vat => ({ pricing: { trial_days: 14, year_months: 10, vat_note: 'excl. VAT', quote: { label: 'More than 300 rooms' },
+  const FX = { currency: 'GBP', rate: 0.8, date: '2026-12-28', source: 'European Central Bank reference rate' };
+  const hotelPricing = (vat, fx) => ({ fx, pricing: { trial_days: 14, year_months: 10, vat_note: 'excl. VAT', quote: { label: 'More than 300 rooms' },
     bands: [{ label: 'Up to 20 rooms', price_cents: 4900, year_cents: 49000 }, { label: '21 to 60 rooms', price_cents: 9900, year_cents: 99000 }] }, vat });
   const aptPricing = { currency: 'EUR', trial_days: 14, year_months: 10, plans: [
     { key: 'basic', label: 'Basic', bands: [{ from: 1, to: 2, net_cents: 990 }, { from: 3, to: 9, net_cents: 890 }, { from: 10, to: null, net_cents: 790 }] },
     { key: 'advanced', label: 'Advanced', bands: [{ from: 1, to: 2, net_cents: 1900 }, { from: 10, to: null, net_cents: 1500 }] }] };
-  const ukStub = vat => u => /hotel-portal\?pricing=1/.test(u) ? hotelPricing(vat) : /apt\?pricing=1/.test(u) ? aptPricing : null;
-  async function ukCommon(pg, sample) {
-    if (!await pg.$('meta[name="robots"][content^="noindex"]')) throw new Error('noindex missing');
+  const ukStub = (vat, fx) => u => /hotel-portal\?pricing=1/.test(u) ? hotelPricing(vat, fx) : /apt\?pricing=1/.test(u) ? { ...aptPricing, fx } : null;
+  async function ukCommon(pg, sample, pounds) {
+    if (await pg.$('meta[name="robots"][content*="noindex"]')) throw new Error('still noindex (indexed since 28 Dec 2026)');
     if (!(await pg.getAttribute('link[rel="canonical"]', 'href') || '').startsWith('https://theshou.com/uk/')) throw new Error('canonical not on theshou.com/uk/');
     if (!await pg.$(`a[href="${sample}"]`)) throw new Error(`no link to ${sample}`);
     if (!await pg.$('footer a[href="https://discover.theshou.com"]')) throw new Error('footer News link missing');
     if (await pg.$('#plansBox[hidden]')) throw new Error('prices not filled from the pricing answer');
     const vatl = await pg.textContent('#plansVat');
-    if (!/billed in euros/.test(vatl) || /£/.test(await pg.textContent('#plans'))) throw new Error(`price wording: ${vatl}`);
+    const plans = await pg.textContent('#plans');
+    if (pounds ? !(/£/.test(plans) && /billed in euros/.test(vatl) && /European Central Bank rate of 2026-12-28/.test(vatl))
+               : (!/billed in euros/.test(vatl) || /£/.test(plans))) throw new Error(`price wording (${pounds ? 'pounds' : 'euros'}): ${vatl}`);
     return vatl;
   }
-  for (const [name, url, sample, first] of [['hotels', '/uk/hotels.html', '/hotels/sample-london', '€49'], ['apartments', '/uk/apartments.html', '/apartments/sample', '€9.90']]) {
-    await page(browser, `UK ${name} page: prices from the answer, UK VAT + card lines, noindex`, url, async pg => {
-      const vatl = await ukCommon(pg, sample);
-      const rows = await pg.textContent('#plansRows');
-      if (!rows.includes(first)) throw new Error(`first price ${first} missing: ${rows.slice(0, 80)}`);
+  for (const [name, url, sample, first, gbp, from] of [['hotels', '/uk/hotels.html', '/hotels/sample-london', '€49', '£39.20', '/hotels.html'], ['apartments', '/uk/apartments.html', '/apartments/sample', '€9.90', '£7.92', '/apartments.html']]) {
+    await page(browser, `UK ${name} page: prices in pounds from the answer's rate, UK VAT + card lines, indexed`, url, async pg => {
+      const vatl = await ukCommon(pg, sample, true);
+      const rows0 = await pg.textContent('#plansRows');
+      if (!rows0.includes(gbp) || !rows0.includes('billed ' + first)) throw new Error(`pounds ${gbp} / billed ${first} missing: ${rows0.slice(0, 90)}`);
+      const rows = rows0;
       if (await pg.$('#ukVat[hidden]') || await pg.$('#ukCard[hidden]')) throw new Error('UK VAT / card line hidden though the answer has vat.uk');
       if (!(await pg.textContent('#ukVatText')).includes(UK_VAT) || !vatl.includes(UK_VAT)) throw new Error('UK VAT wording missing');
       if (!/999/.test(await pg.textContent('#uk'))) throw new Error('999 missing');
       return rows.replace(/\s+/g, ' ').slice(0, 60);
-    }, { getStub: ukStub({ be: '21% Belgian VAT', uk: UK_VAT }) });
-    await page(browser, `UK ${name} page: no vat.uk → no card / VAT claim`, url, async pg => {
-      await ukCommon(pg, sample);
+    }, { getStub: ukStub({ be: '21% Belgian VAT', uk: UK_VAT }, FX) });
+    await page(browser, `UK ${name} page: no vat.uk, no rate → euros, no card / VAT claim`, url, async pg => {
+      await ukCommon(pg, sample, false);
+      if (!(await pg.textContent('#plansRows')).includes(first)) throw new Error(`euro price ${first} missing without a rate`);
       if (!await pg.$('#ukVat[hidden]') || !await pg.$('#ukCard[hidden]')) throw new Error('a UK VAT / card claim shows without vat.uk');
       return 'hidden';
-    }, { getStub: ukStub({ be: '21% Belgian VAT' }) });
+    }, { getStub: ukStub({ be: '21% Belgian VAT' }, null) });
+    await page(browser, `${from} links the UK ${name} page`, from, async pg => {
+      if (!await pg.$(`a[href="/uk/${name}"]`)) throw new Error(`no link to /uk/${name}`);
+      return `/uk/${name}`;
+    });
   }
   await browser.close(); srv.close();
 
