@@ -376,6 +376,14 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?country=germany&window=week"
     },
     {
+      "source": "/france/hotels",
+      "destination": "/france/hotels"
+    },
+    {
+      "source": "/france/apartments",
+      "destination": "/france/apartments"
+    },
+    {
       "source": "/france",
       "destination": "https://shou-backend.vercel.app/api/global-city?country=france"
     },
