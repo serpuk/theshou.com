@@ -245,3 +245,9 @@ test('a full-pipeline card abroad (no country / tz) naming a Dutch city is not B
   assert.strictEqual(isBelgianEvent({ title: 'Z', city: 'Amsterdam', url: 'https://shou.be/e/z' }, 'NL'), true); // a shou.be link
   assert.strictEqual(isBelgianEvent({ title: 'Y' }), true);   // asked in Belgium / no question country: as before
 });
+
+test('"No <thing> found / scheduled" is an honest nothing (Amsterdam QA, 2026-12-29)', () => {
+  const re = S.NOTHING_RE;
+  for (const t of ['No curling tournaments scheduled near you', 'No sumo tournaments found in Amsterdam', 'No museum exhibitions found today']) assert.ok(re.test(t), t);
+  assert.ok(!re.test('Nordic jazz on Friday'));
+});
