@@ -145,6 +145,10 @@ async function main() {
     }
     if (ui !== 'en') { await pg.selectOption('#langSel', ui).catch(() => {}); await pg.waitForTimeout(1500); }
     await pg.click(P.ask).catch(() => {});
+    // Phone layout (2026-12-26 quick fixes): at this 390 px width the top tab row is hidden behind the bottom bar (#gnav), so
+    // the tab click above does nothing — open the concierge from the bottom bar's own button instead.
+    if (!await pg.isVisible(P.input).catch(() => false)) await pg.click('#gnav button[data-go="ask"]').catch(() => {});
+    await pg.waitForTimeout(300);
     for (const q of list) {
       lastSearch = null;
       const before = await pg.$$eval('#msgs > *', x => x.length);
