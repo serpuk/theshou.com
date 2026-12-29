@@ -1907,7 +1907,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const ap = { trial_days: 14, plans: [{ key: 'basic', label: 'Basic', bands: [{ from: 1, net_cents: 990 }, { from: 3, net_cents: 790 }, { from: 10, net_cents: 650 }] }] };
     const stub = vat => u => /hotel-portal\?pricing=1/.test(u) ? hp(vat) : /apt\?pricing=1/.test(u) ? ap : null;
     const EU = { be: '+ 21% VAT', eu: 'excl. VAT — reverse charge' };
-    for (const [kind, sample] of [['hotels', '/hotels/sample-london'], ['apartments', '/apartments/sample']]) {
+    for (const [kind, sample] of [['hotels', '/hotels/sample-amsterdam'], ['apartments', '/apartments/sample']]) {
       for (const [lang, h1, from, vatw] of [['en', /A local concierge|A digital welcome book/, 'From €', 'reverse charge'], ['nl', /Een lokale conciërge|Een digitaal welkomstboek/, 'Vanaf €', 'btw verlegd']]) {
         await page(browser, `NL ${kind} page (${lang}): prices from the answer, EU VAT line, 112, noindex`, `/netherlands/${kind}.html${lang === 'nl' ? '?lang=nl' : ''}`, async pg => {
           if (!await pg.$('meta[name="robots"][content^="noindex"]')) throw new Error('noindex missing');
