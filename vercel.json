@@ -352,6 +352,14 @@
       "destination": "https://shou-backend.vercel.app/api/global-city?country=uk&window=week"
     },
     {
+      "source": "/netherlands/hotels",
+      "destination": "/netherlands/hotels"
+    },
+    {
+      "source": "/netherlands/apartments",
+      "destination": "/netherlands/apartments"
+    },
+    {
       "source": "/netherlands",
       "destination": "https://shou-backend.vercel.app/api/global-city?country=netherlands"
     },

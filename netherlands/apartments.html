@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shou for apartments in the Netherlands — a welcome book that answers</title>
+<meta name="description" content="A digital welcome book for short lets in the Netherlands: check-in, Wi-Fi, your picks, what’s on nearby and an AI concierge in your guests’ language.">
+<!-- gtm-netherlands (28 Dec 2026): not indexed and in no sitemap until the owner says so. -->
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://theshou.com/netherlands/apartments">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shou">
+<meta property="og:title" content="Shou for apartments in the Netherlands — a welcome book that answers">
+<meta property="og:description" content="A digital welcome book for short lets in the Netherlands: check-in, Wi-Fi, your picks, what’s on nearby and an AI concierge in your guests’ language.">
+<meta property="og:url" content="https://theshou.com/netherlands/apartments">
+<meta property="og:image" content="https://theshou.com/og-hosts.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Light editorial palette, as the hotel offer page (owner, 15 Dec 2026): the guest page, dashboard and city pages are light too. */
+  :root {
+    --bg: #fcfaf7;
+    --ivory: #f5efe6;
+    --ink: #2a2230;
+    --panel: #ffffff;
+    --panel-soft: #faf8fc;
+    --line: rgba(20,16,30,.10);
+    --line-2: rgba(20,16,30,.16);
+    --text: #1a1622;
+    --soft: #5b5566;
+    --muted: #8a8494;
+    --pink: #ff3d8b;
+    --orange: #ff9b3d;
+    --violet: #9b5cff;
+    --grad: linear-gradient(105deg, var(--pink), var(--orange));
+    --shadow: 0 1px 3px rgba(20,16,30,.06);
+    --lift: 0 14px 34px -14px rgba(20,16,30,.22);
+    --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font: 400 17px/1.6 var(--sans); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    background-image:
+      radial-gradient(60rem 36rem at 90% -8%, rgba(255,61,139,.05), transparent 60%),
+      radial-gradient(46rem 30rem at -10% 12%, rgba(255,155,61,.045), transparent 60%);
+    background-repeat: no-repeat;
+  }
+  a { color: inherit; }
+  a:focus-visible, .btn:focus-visible, summary:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 10px; }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 22px 0; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.85); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 5; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 26px/1 var(--serif); letter-spacing: -.01em; }
+  .brand svg { width: 30px; height: 30px; }
+  .brand small { font: 600 12px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-left: 4px; }
+  .nav { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 15px; align-items: center; }
+  .nav a { color: var(--soft); text-decoration: none; padding: 8px 0; }
+  .nav a:hover { color: var(--text); }
+  .nav a.cta { color: #fff; background: var(--grad); border-radius: 999px; padding: 9px 16px; font-weight: 600; }
+  main { flex: 1; display: block; padding: 8px 0 40px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--pink); }
+  .eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--grad); }
+  h1 { font: 700 clamp(40px, 6.2vw, 72px)/1.02 var(--serif); letter-spacing: -.025em; margin: 18px 0 18px; text-wrap: balance; }
+  h1 em, .grad-text { font-style: italic; font-weight: 600; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+  .lead { max-width: 40rem; font-size: clamp(18px, 2.1vw, 20px); color: var(--soft); margin: 0 0 28px; }
+  .hero { padding: 44px 0 8px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; min-height: 46px; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; text-decoration: none; font-weight: 600; font-size: 15px; transition: border-color .2s, box-shadow .2s, transform .2s; }
+  .btn:hover { border-color: rgba(20,16,30,.3); box-shadow: var(--lift); }
+  .btn.primary { background: var(--grad); border: 0; color: #fff; box-shadow: 0 10px 24px -10px rgba(255,61,139,.55); }
+  .btn.primary:hover { transform: translateY(-1px); }
+  .note { margin: 16px 0 0; color: var(--muted); font-size: 14.5px; }
+  section.block { margin-top: 72px; }
+  .block > h2, .said-head h2 { font: 650 clamp(28px, 3.6vw, 38px)/1.15 var(--serif); margin: 0 0 8px; letter-spacing: -.015em; }
+  .block > .sub { color: var(--soft); margin: 0 0 24px; font-size: 16.5px; max-width: 44rem; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+  .card h3 { font: 600 21px/1.2 var(--serif); margin: 0; }
+  .card p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  .card .ico { width: 38px; height: 38px; border-radius: 12px; background: var(--ivory); border: 1px solid rgba(120,90,60,.14); display: grid; place-items: center; color: var(--ink); font: 600 16px/1 var(--sans); margin-bottom: 4px; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; counter-increment: s; box-shadow: var(--shadow); }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font: 600 19px/1 var(--serif); background: var(--ivory); border: 1px solid rgba(120,90,60,.18); color: var(--ink); margin-bottom: 12px; }
+  .steps h3 { font: 600 20px/1.2 var(--serif); margin: 0 0 6px; }
+  .steps p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  .asks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .asks li { background: var(--panel-soft); border: 1px solid var(--line); border-radius: 999px; padding: 8px 15px; color: var(--soft); font-size: 14.5px; font-style: italic; }
+  .wo { background: linear-gradient(135deg, rgba(255,61,139,.07), rgba(255,155,61,.07)); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
+  .wo h2 { font: 650 clamp(24px, 3vw, 30px)/1.2 var(--serif); margin: 0 0 8px; }
+  .wo p { color: var(--soft); margin: 0 0 16px; font-size: 15.5px; max-width: 46rem; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq details:first-of-type { border-top: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; padding: 16px 32px 16px 0; font: 600 18px/1.35 var(--serif); position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; position: absolute; right: 4px; top: 14px; font: 400 22px/1 var(--sans); color: var(--muted); }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { margin: 0 0 18px; color: var(--soft); font-size: 15.5px; max-width: 46rem; }
+  .cta { text-align: center; background: linear-gradient(135deg, rgba(255,61,139,.08), rgba(255,155,61,.08)); border: 1px solid var(--line); border-radius: 24px; padding: 40px 24px; }
+  .cta h2 { font: 650 clamp(28px, 3.8vw, 38px)/1.15 var(--serif); margin: 0 0 10px; }
+  .cta p { color: var(--soft); margin: 0 auto 22px; max-width: 34rem; }
+  .cta .links { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 22px 0 28px; color: var(--muted); font-size: 14px; margin-top: 24px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+  footer a { color: var(--soft); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  /* hero phones: three real screens of Sample Hotel London */
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 32px; align-items: center; }
+  .phones { display: flex; justify-content: center; align-items: center; padding: 20px 0 10px; overflow-x: clip; }
+  .phone { flex: 0 0 auto; width: 210px; border-radius: 34px; padding: 8px; background: #16121c; box-shadow: 0 30px 60px -24px rgba(20,16,30,.45), 0 0 0 1px rgba(20,16,30,.08); position: relative; }
+  .phone img { display: block; width: 100%; height: auto; border-radius: 27px; }
+  .phone.side { width: 180px; opacity: .97; }
+  .phone.l { transform: rotate(-6deg) translateX(38px); z-index: 1; }
+  .phone.r { transform: rotate(6deg) translateX(-38px); z-index: 1; }
+  .phone.c { z-index: 2; }
+  .phone-cap { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+  .film { max-width: 900px; margin: 0 auto; }
+  .film video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 22px; background: #16121c; box-shadow: var(--lift); }
+  .film-cap { text-align: center; color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+  .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .chips li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 15px; display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow); }
+  .chips li span { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--ivory); flex: none; }
+  svg.li { width: 17px; height: 17px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .fits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .fits .card.me { background: linear-gradient(135deg, rgba(255,61,139,.08), rgba(255,155,61,.08)); border-color: rgba(255,61,139,.35); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+  .split img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--lift); }
+  .ticks { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .ticks li { padding-left: 28px; position: relative; color: var(--soft); font-size: 15.5px; }
+  .ticks li::before { content: '✓'; position: absolute; left: 0; top: 0; font-weight: 700; color: var(--pink); }
+  .ticks b { color: var(--text); font-weight: 600; }
+  .voices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .voices blockquote { margin: 0; background: var(--panel-soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 15px; color: var(--soft); }
+  .voices b { display: block; color: var(--text); font: 600 14px/1.3 var(--sans); margin-bottom: 4px; }
+  .live { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .live a.card { text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+  .live a.live-c { padding: 0; overflow: hidden; gap: 0; }
+  .live a.live-c:hover { transform: translateY(-2px); box-shadow: var(--lift); }
+  .live-img { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--ivory); }
+  .live-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+  .live a.live-c:hover .live-img img { transform: scale(1.03); }
+  .live-pill { position: absolute; left: 14px; top: 14px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; }
+  .live-t { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; }
+  .live a.card:hover { border-color: rgba(255,61,139,.4); box-shadow: var(--lift); }
+  .live .go { color: var(--pink); font-weight: 600; font-size: 15px; margin-top: 4px; }
+  .dash { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--lift); }
+  .dash .tag { float: right; font-size: 12px; color: var(--muted); border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 10px; }
+  .dash h3 { font: 600 19px/1.2 var(--serif); margin: 0 0 4px; }
+  .dash .small { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+  .bars { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .bars li { display: grid; grid-template-columns: 110px 1fr 30px; gap: 10px; align-items: center; font-size: 14.5px; color: var(--soft); }
+  .bars i { display: block; height: 10px; border-radius: 6px; background: var(--grad); }
+  .bars em { font-style: normal; text-align: right; color: var(--text); font-weight: 600; }
+  /* Example view = the real hotel dashboard's panels, labels and numbers format (hotels/dashboard.html). */
+  .us-tiles { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin: 0 0 12px; }
+  .us-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .us-n { font: 600 22px/1.1 var(--serif); color: var(--text); }
+  .us-l { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .us-d { font-size: 11.5px; font-weight: 700; margin-top: 4px; color: #0e9a6d; }
+  .us-cap { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  .us-bars { display: flex; align-items: flex-end; gap: 6px; height: 54px; margin: 0 0 4px; }
+  .us-bars span { flex: 1; background: var(--grad); border-radius: 4px 4px 0 0; }
+  .ex-q { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start; }
+  .ex-q > div:first-child { flex: 1; min-width: 240px; }
+  .ex-cap { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 9px; }
+  .ex-pie { width: 104px; height: 104px; border-radius: 50%; }
+  .ex-leg { display: flex; align-items: center; gap: 7px; font-size: 12.5px; margin-top: 5px; color: var(--soft); }
+  .ex-leg i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  /* PMS flow (2026-12-24): three boxes in the cards' style, gradient arrows between; stacked with down arrows on a phone. */
+  .pms-flow { display: grid; grid-template-columns: minmax(0,1fr) 64px minmax(0,1fr) 64px minmax(0,1fr); align-items: stretch; margin: 0 0 14px; }
+  .pms-box { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 18px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; }
+  .card .ico svg.li, .pms-box .ico svg.li { width: 19px; height: 19px; }
+  .pms-box .ico { width: 38px; height: 38px; border-radius: 12px; background: var(--ivory); border: 1px solid rgba(120,90,60,.14); display: grid; place-items: center; color: var(--ink); font: 600 16px/1 var(--sans); margin-bottom: 2px; }
+  .pms-box h3 { font: 600 19px/1.2 var(--serif); margin: 0; }
+  .pms-box p { margin: 0; color: var(--soft); font-size: 14.5px; }
+  .pms-box .k { color: var(--muted); font-size: 12.5px; margin-top: auto; padding-top: 4px; }
+  .pms-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 11.5px; text-align: center; line-height: 1.25; padding: 0 4px; }
+  .pms-arrow i { display: block; width: 100%; height: 3px; border-radius: 3px; background: var(--grad); position: relative; }
+  .pms-arrow i::after { content: ""; position: absolute; right: -2px; top: 50%; width: 9px; height: 9px; border-top: 3px solid var(--orange); border-right: 3px solid var(--orange); transform: translateY(-50%) rotate(45deg); }
+  .pms-note { color: var(--muted); font-size: 13.5px; margin: 0 0 10px; }
+  @media (max-width: 760px) {
+    .pms-flow { grid-template-columns: 1fr; }
+    .pms-arrow { flex-direction: row; padding: 8px 0; }
+    .pms-arrow i { width: 3px; height: 26px; flex: none; }
+    .pms-arrow i::after { right: auto; left: 50%; top: auto; bottom: -2px; transform: translateX(-50%) rotate(135deg); }
+  }
+  .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .value { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px 22px; box-shadow: var(--shadow); position: relative; }
+  .value::before { content: ''; position: absolute; left: 22px; top: 0; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--grad); }
+  .value h3 { font: 600 20px/1.25 var(--serif); margin: 0 0 10px; }
+  .value p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  @media (max-width: 900px) { .values { grid-template-columns: 1fr; } }
+  .dash-more { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
+  .dash-more .dash { padding: 18px; }
+  .dash-more h3 { font-size: 17px; margin-bottom: 2px; }
+  .dash-more .small { margin-bottom: 10px; }
+  .ex-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-top: 1px solid var(--line); padding: 7px 0; font-size: 13.5px; color: var(--soft); }
+  .ex-row b { color: var(--text); font-weight: 600; }
+  .ex-row > span:last-child { white-space: nowrap; flex: none; }
+  .ex-q + .flag { margin-top: 14px; }
+  .rq-st { font-size: 11px; font-weight: 800; letter-spacing: .03em; padding: 3px 9px; border-radius: 999px; }
+  .rq-st.new { color: #a8560a; background: rgba(255,155,61,.16); } .rq-st.confirmed { color: #9b5cff; background: rgba(155,92,255,.12); }
+  .rq-st.done { color: #0e9a8d; background: rgba(14,154,141,.12); }
+  .th-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .th-pills span { font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--soft); }
+  .th-pills b { color: var(--text); }
+  .ex-msg { font-size: 13.5px; color: var(--soft); border-top: 1px solid var(--line); padding-top: 8px; }
+  .ex-msg em { font-style: normal; font-size: 12px; color: var(--muted); }
+  @media (max-width: 900px) { .dash-more { grid-template-columns: 1fr; } .us-tiles { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .flag { font-size: 14px; color: var(--soft); background: rgba(255,155,61,.10); border: 1px solid rgba(255,155,61,.35); border-radius: 12px; padding: 10px 12px; margin: 0; }
+  .ba { width: 100%; border-collapse: collapse; font-size: 15.5px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .ba th, .ba td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+  .ba tr:last-child td { border-bottom: 0; }
+  .ba th { font: 600 12.5px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
+  .ba td:first-child { color: var(--muted); }
+  .ba td:last-child { color: var(--text); font-weight: 500; }
+  .types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .types .who { color: var(--pink); font-size: 13px; font-weight: 600; margin: -2px 0 2px; }
+  .worth { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .worth li { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; font-size: 15.5px; box-shadow: var(--shadow); }
+  .worth li span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--ivory); margin-bottom: 10px; }
+  .worth li span svg.li { width: 19px; height: 19px; }
+  /* plans (hotels-page-pricing, 17 Dec 2026): filled from the backend's GET /api/hotel-portal?pricing=1, never typed here */
+  .plans { width: 100%; border-collapse: collapse; font-size: 15.5px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .plans th, .plans td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+  .plans tr:last-child td { border-bottom: 0; }
+  .plans th { font: 600 12.5px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
+  .plans td.n { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .plans td small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+  .from { font: 650 clamp(26px, 3.4vw, 34px)/1.15 var(--serif); margin: 0 0 6px; }
+  .vatl { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+  /* revenue / comparison / trust (hotels-page-revenue, 17 Dec 2026) */
+  .xt { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .xt li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); font-size: 15px; }
+  .xt li b { font-weight: 600; }
+  .xt li small { grid-column: 1; color: var(--muted); font-size: 13px; }
+  .xt li .pr { grid-row: 1 / span 2; grid-column: 2; font-weight: 600; color: var(--text); font-size: 14.5px; }
+  .xt-cap { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; }
+  .cmp { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .cmp th, .cmp td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+  .cmp th:first-child, .cmp td:first-child { text-align: left; width: 46%; color: var(--soft); }
+  .cmp thead th { font: 600 12.5px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
+  .cmp thead th.me, .cmp td.me { background: rgba(255,61,139,.06); color: var(--text); font-weight: 600; }
+  .cmp tr:last-child td { border-bottom: 0; }
+  .cmp .y { color: var(--pink); font-weight: 700; }
+  .cmp .n { color: var(--muted); }
+  .cmp .p { color: var(--soft); font-size: 13.5px; }
+  .trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+  .trust li { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14.5px; color: var(--soft); box-shadow: var(--shadow); }
+  .trust li span { display: inline-grid; place-items: center; }
+  .trust li span svg.li { width: 16px; height: 16px; stroke: var(--soft); }
+  .tipline { text-align: center; color: var(--soft); font-size: 15px; margin: 18px 0 0; }
+  .tipline a { color: var(--pink); font-weight: 600; }
+  @media (max-width: 900px) {
+    .chips, .types, .worth { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .cards, .steps, .fits, .split, .live { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 16px; }
+    .nav a:not(.cta) { display: none; }
+    .brand small { display: none; }
+    .phone { width: 42%; border-radius: 24px; padding: 5px; }
+    .phone img { border-radius: 20px; }
+    .phone.side { width: 33%; }
+    .phone.l { transform: rotate(-5deg) translateX(26%); }
+    .phone.r { transform: rotate(5deg) translateX(-26%); }
+    .chips, .types, .worth, .voices { grid-template-columns: 1fr; }
+    .bars li { grid-template-columns: 90px 1fr 26px; }
+    .cmp { font-size: 13.5px; }
+    .cmp th, .cmp td { padding: 10px 6px; }
+    .cmp thead th { font-size: 11px; letter-spacing: .04em; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  /* Four acts + the stay strip (redesign step 2, 24 Dec 2026) */
+  .act { display: flex; align-items: center; gap: 12px; margin: 88px 0 -28px; color: var(--muted); font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+  .act span { width: 30px; height: 30px; border-radius: 50%; background: var(--ivory); border: 1px solid rgba(120,90,60,.18); display: grid; place-items: center; color: var(--ink); font: 650 15px/1 var(--serif); letter-spacing: 0; }
+  .act::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(120,90,60,.22), transparent); }
+  .journey { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .journey li { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(42,34,48,.04); }
+  .journey img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+  .journey .j-t { padding: 18px 20px 22px; display: block; }
+  .journey .j-step { display: block; color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; }
+  .journey h3 { font: 650 20px/1.25 var(--serif); margin: 0 0 8px; }
+  .journey p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.6; }
+  .worth-h { font: 650 22px/1.2 var(--serif); margin: 36px 0 12px; }
+  #why-shou .chips { margin-bottom: 24px; }
+  @media (max-width: 900px) { .journey { grid-template-columns: 1fr; } .act { margin-top: 64px; } }
+  /* Testimonials (24 Dec 2026): sliding cards — a scroll-snap rail, ‹ › buttons + dots; no autoplay. */
+  .said-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .said-nav { display: flex; gap: 8px; margin-bottom: 14px; }
+  .said-b { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line-2); background: #fff; color: var(--ink); font: 400 24px/1 var(--serif); cursor: pointer; display: grid; place-items: center; padding-bottom: 3px; transition: border-color .2s, opacity .2s; }
+  .said-b:hover:not(:disabled) { border-color: rgba(120,90,60,.45); }
+  .said-b:disabled { opacity: .35; cursor: default; }
+  .said { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; }
+  .said::-webkit-scrollbar { display: none; }
+  .said:focus-visible { outline: 2px solid rgba(120,90,60,.35); outline-offset: 4px; border-radius: 18px; }
+  .said-c { flex: 0 0 calc((100% - 32px) / 3); scroll-snap-align: start; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px 24px 22px; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(42,34,48,.04); }
+  .said-k { color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .said-c blockquote { margin: 10px 0 16px; font: 500 18px/1.5 var(--serif); color: var(--ink); flex: 1; }
+  .said-c figcaption { color: var(--soft); font-size: 14px; line-height: 1.45; border-top: 1px solid var(--line); padding-top: 12px; }
+  .said-c figcaption b { display: block; color: var(--ink); font-weight: 600; }
+  .said-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+  .said-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(120,90,60,.22); transition: background .2s, width .2s; }
+  .said-dots i.on { width: 20px; border-radius: 4px; background: var(--ink); }
+  @media (max-width: 900px) { .said-c { flex-basis: calc((100% - 16px) / 2); } }
+  @media (max-width: 620px) { .said-c { flex-basis: 86%; } .said-nav { display: none; } }
+  /* UK page (gtm-uk, 27 Dec 2026): a short list of what is live for UK managers. */
+  .uk-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .uk-list li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); font-size: 15.5px; color: var(--soft); }
+  .uk-list li b { color: var(--text); font-weight: 600; }
+  .uk-list li[hidden] { display: none; }
+  .plans td.n small { white-space: normal; }
+  .langs { margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+  .langs a { color: var(--soft); padding: 6px 2px; }
+  .langs a[aria-current] { color: var(--text); font-weight: 600; text-decoration: none; }
+</style>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="/" aria-label="Shou home">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e7e"/><stop offset="1" stop-color="#ff9966"/></linearGradient></defs><rect x="3" y="22" width="3" height="10" rx="1" fill="url(#b)"/><rect x="8" y="18" width="3" height="14" rx="1" fill="url(#b)"/><rect x="13" y="15" width="3" height="17" rx="1" fill="url(#b)"/><rect x="18" y="17" width="3" height="15" rx="1" fill="url(#b)"/><rect x="23" y="20" width="3" height="12" rx="1" fill="url(#b)"/><rect x="28" y="24" width="3" height="8" rx="1" fill="url(#b)"/></svg>
+      shou<small>for apartments</small>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/amsterdam" data-i="nav1">This week</a>
+      <a href="#local" data-i="nav2">For the Netherlands</a>
+      <a href="#plans" data-i="prices">Prices</a>
+      <a href="/signin" data-i="signin">Sign in</a>
+      <a class="cta" href="/start?kind=apartment" data-i="start">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="langs"><a href="/netherlands/apartments" data-lang="en">English</a> · <a href="/netherlands/apartments?lang=nl" data-lang="nl">Nederlands</a></p>
+    <section class="hero">
+      <span class="eyebrow" data-i="aEyebrow">For short-let hosts in the Netherlands</span>
+      <h1 data-i="aH1">A digital welcome book that <em>answers your guests.</em></h1>
+      <p class="lead" data-i="aLead">Your guests open your apartment’s page from a link or a QR code, no app: check-in, Wi-Fi, house rules, your local picks, what’s on nearby and an AI concierge that replies in their language, so you get fewer messages at midnight.</p>
+      <div class="links">
+        <a class="btn primary" href="/apartments/sample" data-sample data-i="aSeeSample">See a sample guide</a>
+        <a class="btn" href="/hotels/sample-london" data-i="sampleName">Sample Hotel London</a>
+        <a class="btn" href="#plans" data-i="prices">Prices</a>
+      </div>
+      <p class="note" id="heroNote" data-i="aHeroNote">Set up in minutes · free trial · No app for your guests</p>
+    </section>
+
+    <section class="block" id="local" aria-labelledby="uk-h">
+      <h2 id="uk-h" data-i="aUkH">Ready for apartments in the Netherlands</h2>
+      <p class="sub" data-i="aUkSub">What works for an apartment in the Netherlands today.</p>
+      <ul class="uk-list">
+        <li><b data-i="aTimeB">Your apartment’s own time.</b> <span data-i="aTimeT">“Today” and “tonight” follow local time, and tours and tickets are shown in euros.</span></li>
+        <li><b data-i="emgB">112 in “Report a problem”.</b> <span data-i="aEmgT">The guide shows the European emergency number next to the form guests use to report a problem to you.</span></li>
+        <li><b data-i="evB">What’s on, every day.</b> <span data-i="evT">Concerts, theatre, exhibitions, tours and more near your hotel, from the venues’ own listings, the same as <a href="/amsterdam">theshou.com/amsterdam</a>. Amsterdam, Rotterdam, The Hague and Utrecht are listed.</span></li>
+        <li id="euVat" hidden><b data-i="vatB">No Belgian VAT for EU businesses.</b> <span data-i="vatT">Prices for a company with a valid VAT number: <span data-vat></span>.</span></li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="why-h">
+      <h2 id="why-h" data-i="whyH">What your guests get</h2>
+      <div class="cards">
+        <article class="card"><h3 data-i="ac1h">Welcome book</h3><p data-i="ac1p">Check-in steps, Wi-Fi, parking and house rules, in 7 languages.</p></article>
+        <article class="card"><h3 data-i="ac2h">AI concierge</h3><p data-i="ac2p">Questions about your apartment and the area, answered from what you fill in, day and night.</p></article>
+        <article class="card"><h3 data-i="ac3h">What’s on nearby</h3><p data-i="ac3p">Concerts, theatre, exhibitions and tours near your apartment this week.</p></article>
+        <article class="card"><h3 data-i="ac4h">Plan my stay</h3><p data-i="ac4p">A day-by-day plan with your picks, the weather and what’s on.</p></article>
+      </div>
+    </section>
+
+    <section class="block" id="plans" aria-labelledby="plans-h">
+      <h2 id="plans-h" data-i="prices">Prices</h2>
+      <p class="sub" id="plansSub" data-i="aPlansSub">Priced per apartment per month, lower from your 3rd and 10th apartment. Free trial, cancel anytime.</p>
+      <div id="plansBox" hidden>
+        <p class="from" id="plansFrom"></p>
+        <table class="plans" aria-describedby="plansSub">
+          <thead><tr><th scope="col" data-i="thPlan">Plan</th><th scope="col" data-i="thPerApt">Per apartment, per month</th></tr></thead>
+          <tbody id="plansRows"></tbody>
+        </table>
+        <p class="vatl" id="plansVat"></p>
+      </div>
+      <div class="links" style="margin-top:18px">
+        <a class="btn primary" href="/apartments/pricing" data-i="aPlansBtn">See plans</a>
+      </div>
+    </section>
+
+    <section class="block cta" aria-labelledby="cta-h">
+      <h2 id="cta-h" data-i="aCtaH">Try it with your own apartment</h2>
+      <p data-i="aCtaP">Paste your listing link and we draft your guide; you check it and share it with your guests.</p>
+      <div class="links">
+        <a class="btn primary" href="/start?kind=apartment" data-i="start">Get started</a>
+        <a class="btn" href="/apartments/sample" data-i="aSeeSample">See a sample guide</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Shou</span>
+    <span><a href="/amsterdam">Amsterdam</a> · <a href="/cities">All cities</a></span>
+    <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://discover.theshou.com">News</a></span>
+  </div>
+</footer>
+<script>
+// Apartments page for the Netherlands (gtm-netherlands, 28 Dec 2026): English, and Nederlands with ?lang=nl.
+// Prices come ONLY from the backend (apt?pricing=1), in euros; the EU VAT line only while the pricing
+// answer carries vat.eu (the backend's vat_policy switch). No answer = the plain text stays.
+(function(){
+  var D={"aEyebrow":"Voor verhuurders in Nederland","aH1":"Een digitaal welkomstboek dat <em>je gasten antwoordt.</em>","aLead":"Je gasten openen de pagina van je appartement via een link of een QR-code, zonder app: inchecken, wifi, huisregels, jouw tips, wat er te doen is en een AI-conciërge die in hun taal antwoordt. Minder berichten om middernacht.","aSeeSample":"Bekijk een voorbeeldgids","sampleName":"Sample Hotel London","prices":"Prijzen","aHeroNote":"Klaar in een paar minuten · gratis proefperiode · Geen app voor je gasten","aUkH":"Klaar voor Nederlandse appartementen","aUkSub":"Wat vandaag werkt voor een appartement in Nederland.","aTimeB":"De tijd van je appartement.","aTimeT":"“Vandaag” en “vanavond” volgen de Nederlandse tijd, en rondleidingen en tickets staan in euro.","emgB":"112 bij “Een probleem melden”.","aEmgT":"De gids toont het Europese alarmnummer naast het formulier waarmee gasten jou een probleem melden.","evB":"Elke dag wat er te doen is.","evT":"Concerten, theater, tentoonstellingen, rondleidingen en meer bij je hotel, uit de eigen agenda’s van de zalen, zoals op <a href=\"/amsterdam\">theshou.com/amsterdam</a>. Amsterdam, Rotterdam, Den Haag en Utrecht staan erin.","vatB":"Geen Belgische btw voor Europese bedrijven.","vatT":"Prijzen voor een bedrijf met een geldig btw-nummer: <span data-vat></span>.","whyH":"Wat je gasten krijgen","ac1h":"Welkomstboek","ac1p":"Inchecken, wifi, parkeren en huisregels, in 7 talen.","ac2h":"AI-conciërge","ac2p":"Vragen over je appartement en de buurt, beantwoord met wat jij invult, dag en nacht.","ac3h":"Wat er te doen is","ac3p":"Concerten, theater, tentoonstellingen en rondleidingen bij je appartement, deze week.","ac4h":"Plan mijn verblijf","ac4p":"Een plan per dag met jouw tips, het weer en wat er te doen is.","aPlansSub":"Per appartement per maand, goedkoper vanaf je 3e en 10e appartement. Gratis proefperiode, altijd op te zeggen.","thPlan":"Abonnement","thPerApt":"Per appartement, per maand","aPlansBtn":"Bekijk de abonnementen","aCtaH":"Probeer het met je eigen appartement","aCtaP":"Plak de link van je advertentie en wij maken een eerste versie van je gids; jij controleert en deelt hem met je gasten.","start":"Aan de slag","nav1":"Deze week","nav2":"Voor Nederland","signin":"Inloggen"};
+  var Wd={"en":{"xMonthly":"monthly","from":"From","perMonth":"per month","perYear":"per year","months":"months","onQuote":"On quote","groups":"5 hotels or more","exVat":"excl. VAT","billed":"billed in euros","pricesIn":"Prices in euros","perApt":"per apartment / month","upTo":"Up to {n} rooms","range":"{a}–{b} rooms","over":"More than {n} rooms","downTo":"down to {p} from your {n} apartment","daysFree":"{d} days free","ebiz":"EU businesses with a valid VAT number","vatWord":"excl. VAT — reverse charge"},"nl":{"xMonthly":"de maandprijs","from":"Vanaf","perMonth":"per maand","perYear":"per jaar","months":"maanden","onQuote":"Op offerte","groups":"5 hotels of meer","exVat":"excl. btw","billed":"gefactureerd in euro","pricesIn":"Prijzen in euro","perApt":"per appartement / maand","upTo":"Tot {n} kamers","range":"{a}–{b} kamers","over":"Meer dan {n} kamers","downTo":"tot {p} vanaf je {n}e appartement","daysFree":"{d} dagen gratis","ebiz":"Europese bedrijven met een geldig btw-nummer","vatWord":"excl. btw — btw verlegd"}};
+  var L=(/[?&]lang=(\w+)/.exec(location.search)||[])[1]==='nl'?'nl':'en', w=Wd[L];
+  var f=function(s,v){return s.replace(/\{(\w+)\}/g,function(m,k){return v[k]!=null?v[k]:m;});};
+  if(L!=='en'){document.documentElement.lang='nl';document.querySelectorAll('[data-i]').forEach(function(el){var k=el.getAttribute('data-i');if(D[k]!=null)el.innerHTML=D[k];});}
+  document.querySelectorAll('.langs a').forEach(function(a){if(a.getAttribute('data-lang')===L)a.setAttribute('aria-current','true');});
+  if(L!=='en')document.querySelectorAll('a[href^="/"][data-keep]').forEach(function(a){a.href=a.getAttribute('href')+'?lang='+L;});
+  var eur=function(c){var v=c/100;return '€'+(v%1?v.toFixed(2).replace('.',L==='en'?'.':','):v.toLocaleString(L==='en'?'en-GB':L));};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  function euVat(v){
+    if(!v||!v.eu)return;
+    document.querySelectorAll('[data-vat]').forEach(function(e){e.textContent=w.vatWord;});
+    var e=document.getElementById('euVat'); if(e)e.hidden=false;
+    var p=document.getElementById('plansVat'); if(p&&p.textContent)p.textContent+=' '+w.ebiz+': '+w.vatWord+'.';
+    window.__euVat=true;
+  }
+  var vatAns=null;
+  try{
+    var ord=function(n){n=Number(n)||0;if(L!=='en')return n;var t=n%100,u=n%10;return n+((t>10&&t<14)?'th':u===1?'st':u===2?'nd':u===3?'rd':'th');};
+    fetch('https://shou-backend.vercel.app/api/apt?pricing=1').then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(!d||!Array.isArray(d.plans)||!d.plans.length)return;
+      var rows=[], low=null;
+      d.plans.forEach(function(p){
+        var b=(p.bands||[]).filter(function(x){return x&&x.net_cents>0;}); if(!b.length)return;
+        var first=b[0], last=b[b.length-1];
+        if(low==null||first.net_cents<low)low=first.net_cents;
+        rows.push('<tr><td>'+esc(p.label)+'</td><td class="n">'+eur(first.net_cents)+(last.net_cents<first.net_cents?'<small>'+f(w.downTo,{p:eur(last.net_cents),n:ord(last.from)})+'</small>':'')+'</td></tr>');
+      });
+      if(!rows.length)return;
+      document.getElementById('plansRows').innerHTML=rows.join('');
+      document.getElementById('plansFrom').textContent=w.from+' '+eur(low)+' '+w.perApt+', '+w.exVat+', '+w.billed;
+      document.getElementById('plansVat').textContent=w.pricesIn+', '+w.exVat+', '+w.billed+'.'+(window.__euVat?' '+w.ebiz+': '+w.vatWord+'.':'');
+      document.getElementById('plansBox').hidden=false;
+    }).catch(function(){});
+    fetch('https://shou-backend.vercel.app/api/hotel-portal?pricing=1&site=theshou').then(function(r){return r.ok?r.json():null;}).then(function(d){euVat(d&&d.vat);}).catch(function(){});
+  }catch(e){}
+})();
+</script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,l:document.documentElement.lang,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+</body>
+</html>
