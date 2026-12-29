@@ -236,3 +236,12 @@ test('scoreAbroad: a Dutch answer in Amsterdam — its own day, no Belgian event
   const h = ABROAD_QUESTIONS.find(x => x.city === 'amsterdam' && x.lang === 'nl' && x.honest);
   assert.ok(S.scoreAbroad(h, res([], 'We hebben voor deze data nog geen evenementen in de buurt. De receptie helpt u graag verder.'), ctx).pass);
 });
+
+test('a full-pipeline card abroad (no country / tz) naming a Dutch city is not Belgian; a Belgian city still is', () => {
+  const { isBelgianEvent } = require('./score.js');
+  assert.strictEqual(isBelgianEvent({ title: 'Dune', city: 'Amsterdam', lat: 52.37, lng: 4.89 }, 'NL'), false);
+  assert.strictEqual(isBelgianEvent({ title: 'Jazz', city: 'Eindhoven', lat: 51.44, lng: 5.47 }, 'NL'), false);
+  assert.strictEqual(isBelgianEvent({ title: 'X', city: 'Gent', lat: 51.05, lng: 3.72 }, 'NL'), true);           // a Belgian city
+  assert.strictEqual(isBelgianEvent({ title: 'Z', city: 'Amsterdam', url: 'https://shou.be/e/z' }, 'NL'), true); // a shou.be link
+  assert.strictEqual(isBelgianEvent({ title: 'Y' }), true);   // asked in Belgium / no question country: as before
+});

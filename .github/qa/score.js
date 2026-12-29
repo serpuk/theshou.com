@@ -147,9 +147,12 @@ const BE_WORDS = /(?<![a-zà-ÿ])(belgium|belgique|belgië|belgie|belgien|belgio
 // Is a search card a Belgian event? Country BE, or a card with no country (= Belgium in the
 // events table) in a Belgian city or inside Belgium's box, or any card in a Belgian city or
 // linking to a shou.be page.
-function isBelgianEvent(e) {
+// `asked` (2026-12-29): the country the question was asked in. Since 2026-12-21 a search abroad runs the FULL pipeline, whose
+// cards carry no country / tz / global flag — read in an abroad question, such a card is that country's unless it names a
+// Belgian city or links shou.be (the QA had marked every Amsterdam event Belgian). Without `asked`: exactly as before.
+function isBelgianEvent(e, asked) {
   if (!e) return false;
-  const c = norm(e.country);
+  const c = norm(e.country) || (asked && norm(asked) !== 'be' ? norm(asked) : '');
   const city = norm(e.city).replace(/\s*\(.*\)$/, '');
   const links = [e.url, ...((e.sources || []).map(x => x && x.url))].filter(Boolean).join(' ');
   if (c === 'be' || BE_CITIES.has(city) || SHOU_BE_LINK.test(links)) return true;
@@ -172,7 +175,7 @@ function scoreAbroad(q, r, ctx) {
   const said = `${text}\n${(s && s.reasoning) || ''}`;
   if (q.kind === 'events' && s) {
     const all = [...(s.events || []), ...(s.suggestedEvents || [])].filter(Boolean);
-    const be = all.filter(isBelgianEvent);
+    const be = all.filter(e => isBelgianEvent(e, q.country));
     ck('no Belgian events', be.length === 0, be.length ? `${be.length} Belgian: ${be.slice(0, 2).map(e => `${e.name} (${e.city || e.country || '?'})`).join('; ')}` : '');
     const wrong = all.filter(e => e.country && norm(e.country) !== 'be' && norm(e.country) !== norm(q.country));
     ck('right country', wrong.length === 0, wrong.length ? `${wrong.length} from ${[...new Set(wrong.map(e => e.country))].join(', ')}, asked ${q.country}` : '');
