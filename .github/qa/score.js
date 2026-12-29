@@ -164,7 +164,7 @@ function isBelgianEvent(e, asked) {
   return false;
 }
 // Words of an honest "nothing listed" reply (global-search.js SAY.none / .other, the AI's own).
-const NOTHING_RE = /\b(nothing|no events|not listed|don't list|do not list|none|reception|rien|aucun|aucune|pas encore|pas de|réception|niets|geen|nog geen|receptie)\b|n'avons pas|n’avons pas/i;   // + Dutch (qa-netherlands)
+const NOTHING_RE = /\b(nothing|no events|not listed|don't list|do not list|none|reception|rien|aucun|aucune|pas encore|pas de|réception|niets|geen|nog geen|receptie)\b|n'avons pas|n’avons pas|\bno\s+(?:\S+\s+){0,3}(?:found|listed|scheduled|on)\b/i;   // "No curling tournaments scheduled" (2026-12-29)   // + Dutch (qa-netherlands)
 // q = an ABROAD_QUESTIONS row; r as in scoreAnswer; ctx = { today: the city's day, hotel: {lat, lng} }.
 function scoreAbroad(q, r, ctx) {
   const base = scoreAnswer(q, r, ctx);
@@ -212,4 +212,4 @@ function markdown(results, meta) {
   return md;
 }
 
-module.exports = { detectLang, langMismatch, windowRange, eventInRange, km, scoreAnswer, scoreAbroad, isBelgianEvent, summarize, markdown, bxDay, localDay, addDays };
+module.exports = { NOTHING_RE, detectLang, langMismatch, windowRange, eventInRange, km, scoreAnswer, scoreAbroad, isBelgianEvent, summarize, markdown, bxDay, localDay, addDays };
