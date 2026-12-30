@@ -1238,9 +1238,9 @@ function tabName(k){return t(({book:'tabBook',week:'tabWeek',plan:'tabPlan',shop
 // Every apartment is billed in the billing account for all the host's places (theshou.com/signin → Account; backend billing-flow.js).
 // The apartments' own subscriptions are gone (2026-12-30).
 var ACCT_T={
- en:{t:'One bill for all your places',s:'Your free trial, payment method, invoices and the plan of every apartment and hotel you run are in your account.',cta:'Manage billing for all your places →',live:'Billed in your account',pub:'Start your free trial in your account, then publish: theshou.com/signin → Account.'},
- fr:{t:'Une seule facture pour tous vos lieux',s:'Votre essai gratuit, votre moyen de paiement, vos factures et la formule de chaque logement et hôtel sont dans votre compte.',cta:'Gérer la facturation de tous vos lieux →',live:'Facturé dans votre compte',pub:'Démarrez votre essai gratuit dans votre compte, puis publiez : theshou.com/signin → Compte.'},
- nl:{t:'Eén factuur voor al je plekken',s:'Je gratis proefperiode, betaalmethode, facturen en het abonnement van elk appartement en hotel staan in je account.',cta:'Facturatie voor al je plekken beheren →',live:'Gefactureerd in je account',pub:'Start je gratis proefperiode in je account en publiceer daarna: theshou.com/signin → Account.'}
+ en:{keep:'This apartment has invoices, so it can’t be deleted. Unpublish it to take it offline and stop paying.',t:'One bill for all your places',s:'Your free trial, payment method, invoices and the plan of every apartment and hotel you run are in your account.',cta:'Manage billing for all your places →',live:'Billed in your account',pub:'Start your free trial in your account, then publish: theshou.com/signin → Account.'},
+ fr:{keep:'Cet appartement a des factures : il ne peut pas être supprimé. Dépubliez-le pour le mettre hors ligne et arrêter de payer.',t:'Une seule facture pour tous vos lieux',s:'Votre essai gratuit, votre moyen de paiement, vos factures et la formule de chaque logement et hôtel sont dans votre compte.',cta:'Gérer la facturation de tous vos lieux →',live:'Facturé dans votre compte',pub:'Démarrez votre essai gratuit dans votre compte, puis publiez : theshou.com/signin → Compte.'},
+ nl:{keep:'Dit appartement heeft facturen en kan niet worden verwijderd. Depubliceer het om het offline te halen en niet meer te betalen.',t:'Eén factuur voor al je plekken',s:'Je gratis proefperiode, betaalmethode, facturen en het abonnement van elk appartement en hotel staan in je account.',cta:'Facturatie voor al je plekken beheren →',live:'Gefactureerd in je account',pub:'Start je gratis proefperiode in je account en publiceer daarna: theshou.com/signin → Account.'}
 };
 function at(k){var d=ACCT_T[uiLang]||ACCT_T.en;return d[k]!=null?d[k]:ACCT_T.en[k];}
 function acctUrl(){return (lastBilling&&lastBilling.account_url)||'/signin#account';}
@@ -1315,7 +1315,7 @@ $('delInput').onkeydown=function(e){ if(e.key==='Enter'&&!$('delGo').disabled)$(
 $('delCancel').onclick=closeDelModal;
 $('delModal').onclick=function(e){ if(e.target===$('delModal'))closeDelModal(); };
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('delModal').classList.contains('on'))closeDelModal(); });
-$('delGo').onclick=function(){ if(!_delUnit)return; var id=_delUnit.id; $('delGo').disabled=true; api('POST',{action:'delete',id:id},true).then(function(r){ if(!r.ok){ $('delGo').disabled=false; return msg($('delMsg'),(r.j&&r.j.error)||t('couldNotDelete'),'err'); } if(editing&&editing.id===id){ show($('editor'),false); editing=null; } closeDelModal(); loadUnits(); }); };
+$('delGo').onclick=function(){ if(!_delUnit)return; var id=_delUnit.id; $('delGo').disabled=true; api('POST',{action:'delete',id:id},true).then(function(r){ if(!r.ok){ $('delGo').disabled=false; return msg($('delMsg'),r.j&&r.j.code==='has_invoices'?at('keep'):(r.j&&r.j.error)||t('couldNotDelete'),'err'); } if(editing&&editing.id===id){ show($('editor'),false); editing=null; } closeDelModal(); loadUnits(); }); };
 
 function loadUnits(){
   apiGet('?mine=1').then(function(r){

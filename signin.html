@@ -321,7 +321,9 @@
     if(a.close==='cancel'&&!a.closesOn) out.push('<button type="button" class="chip" data-act="close" '+d+'>Close</button>');
     if(a.close==='contact') out.push('<a class="chip" href="mailto:hello@theshou.com?subject='+encodeURIComponent('Close '+(p.name||'my place')+' on Shou')+'" data-contact-close>Contact us to close</a>');
     if(a.del) out.push('<button type="button" class="chip danger" data-act="delete" '+d+'>Delete</button>');
-    return out.length?'<div class="acts">'+out.join('')+'</div>':'';
+    // Paid for at least once: paused, never deleted (shou-backend paid-places.js).
+    var keep=a.keep&&!(p.billing&&p.billing.paused)?'<p class="note" data-keep style="margin:6px 0 0;font-size:12.5px">'+esc(a.why||'')+'</p>':'';
+    return out.length||keep?(out.length?'<div class="acts">'+out.join('')+'</div>':'')+keep:'';
   }
   var PLAN={basic:'Basic',advanced:'Advanced'};
   function planChip(plan,d){ var to=plan==='basic'?'advanced':'basic'; return '<button type="button" class="chip" data-plan-to="'+to+'" '+d+'>'+PLAN[plan]+' · Change to '+PLAN[to]+'</button>'; }
