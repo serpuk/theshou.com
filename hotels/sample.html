@@ -416,6 +416,9 @@
   .thx-link{display:block;width:100%;font:inherit;font-size:14px;font-weight:600;padding:10px;margin-top:10px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--ink);cursor:pointer}
   .thx-link[hidden]{display:none}
   .thx-tip{display:block;text-align:center;text-decoration:none;margin:2px 0 8px;box-sizing:border-box}
+  .hrt{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;margin-right:.45em}
+  .hrt.full,.svc-ic svg.full{fill:currentColor}
+  .thx-link .hrt,.tp-h .hrt{color:var(--pink)}
   .thx-tip[hidden],#thxPeople[hidden],#thxPeopleH[hidden],#thxVia[hidden]{display:none}
   .thx-cnt{font-size:12px;color:var(--dim);text-align:right;margin:-6px 2px 8px}
   /* tips PAID on the page (hotel-tips, 2026-12-20): amounts, the fee shown before paying, Mollie checkout */
@@ -2568,6 +2571,10 @@ de:{tip:'Trinkgeld geben',tt:'Danken oder Trinkgeld geben',via:'Trinkgeld über 
 es:{tip:'Dejar propina',tt:'Dar las gracias o una propina',via:'Propina a través de {host}, el servicio del hotel.',ppl:'O elige a una persona',pay:'Pagar {total}',pick:'Elige un importe',other:'Otro',sum:'Propina {tip} + tarifa de servicio {fee} = {total}',note:'Pago seguro con Mollie al hotel. Toda la propina va al equipo.',paying:'Abriendo el pago…',tpFail:'No se pudo iniciar el pago. Inténtalo de nuevo.',paid:'Gracias: tu propina de {tip} se ha pagado.',pend:'Gracias: tu propina se está confirmando.',min:'Mínimo {min}',minErr:'La propina mínima es {min}.',msgTip:'Elige un importe para dejar un mensaje'},
 it:{tip:'Lascia una mancia',tt:'Ringrazia o lascia una mancia',via:'Mancia tramite {host}, il servizio dell’hotel.',ppl:'Oppure scegli una persona',pay:'Paga {total}',pick:'Scegli un importo',other:'Altro',sum:'Mancia {tip} + commissione di servizio {fee} = {total}',note:'Pagato in sicurezza con Mollie all’hotel. Tutta la mancia va al team.',paying:'Apertura del pagamento…',tpFail:'Impossibile avviare il pagamento. Riprova.',paid:'Grazie: la tua mancia di {tip} è stata pagata.',pend:'Grazie: la tua mancia è in conferma.',min:'Minimo {min}',minErr:'La mancia minima è {min}.',msgTip:'Scegli un importo per lasciare un messaggio'},
 uk:{tip:'Залишити чайові',tt:'Подякувати або залишити чайові',via:'Чайові через {host} — сервіс чайових готелю.',ppl:'Або оберіть людину',pay:'Сплатити {total}',pick:'Оберіть суму',other:'Інша',sum:'Чайові {tip} + сервісний збір {fee} = {total}',note:'Безпечна оплата через Mollie готелю. Усі чайові отримує команда.',paying:'Відкриваємо оплату…',tpFail:'Не вдалося почати оплату. Спробуйте ще раз.',paid:'Дякуємо — ваші чайові {tip} сплачено.',pend:'Дякуємо — ваші чайові підтверджуються.',min:'Мінімум {min}',minErr:'Мінімальні чайові — {min}.',msgTip:'Оберіть суму, щоб залишити повідомлення'}};
+// Hearts (2026-12-30, owner): an outline heart = thanks, a filled one = a tip; always next to the words, never on the Pay button
+// (that says the amount) and no currency sign (guests pay in their hotel's own currency).
+const HEART_D='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z';
+const heart=(text,full)=>'<svg class="hrt'+(full?' full':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+HEART_D+'"/></svg>'+esc(text);
 const thl=k=>(THX_L[lang]||THX_L.en)[k]||(THX_TIP[lang]||THX_TIP.en)[k];
 const thxAnyTip=()=>!!(THX&&(THX.teams.some(t=>t.tipUrl)||(THX.people||[]).some(p=>p.tipUrl)));
 function thxTipUrl(){
@@ -2591,7 +2598,7 @@ function thxUpdate(){
   tpRender();
   const u=(THX&&THX.online)?null:thxTipUrl(), a=document.getElementById('thxTip'), v=document.getElementById('thxVia');
   a.hidden=v.hidden=!u;
-  if(u){a.href=u;a.textContent='💶 '+thl('tip');let host='';try{host=new URL(u).hostname.replace(/^www\./,'');}catch(e){}v.textContent=thl('via').replace('{host}',host);}
+  if(u){a.href=u;a.innerHTML=heart(thl('tip'),true);let host='';try{host=new URL(u).hostname.replace(/^www\./,'');}catch(e){}v.textContent=thl('via').replace('{host}',host);}
   else a.removeAttribute('href');
 }
 // A tap is counted for the hotel's dashboard (team + person, nothing else); the link itself opens the provider.
@@ -2610,7 +2617,7 @@ function tpQuote(tip){const o=THX.online,pct=Number(o.feePct)||0,fee=pct?Math.ma
 function tpRender(){
   const box=document.getElementById('tpBox'); if(!box)return;
   const on=!!(THX&&THX.online&&_thxTeam); box.hidden=!on; if(!on)return;
-  const o=THX.online; document.getElementById('tpH').textContent=thl('pick');
+  const o=THX.online; document.getElementById('tpH').innerHTML=heart(thl('pick'),true);
   const w=document.getElementById('tpAmts');
   const mn=tpMin();
   w.innerHTML=o.presets.map(c=>'<button type="button" data-c="'+c+'"'+(c===_tpAmt?' class="on"':'')+'>'+esc(tpFmt(c))+'</button>').join('')
@@ -2683,6 +2690,7 @@ function renderThxCard(){
   const c=document.getElementById('thxCard'); if(!c)return;
   if(!THX){c.hidden=true;return;}
   c.hidden=false; document.getElementById('thxT').textContent=thxAnyTip()?thl('tt'):thl('t'); document.getElementById('thxS').textContent=thl('s');
+  c.querySelector('.svc-ic svg').classList.toggle('full',!!(thxAnyTip()||THX.online));   // filled = tips possible here
 }
 function thxCount(){const n=document.getElementById('thxText').value.length;document.getElementById('thxCnt').textContent=n>200?(n+' / 280'):'';}
 function openThx(){
@@ -2696,7 +2704,7 @@ function openThx(){
   if(THX.teams.length===1){_thxTeam=THX.teams[0].key;tw.querySelector('button').classList.add('on');}
   thxUpdate();
   document.getElementById('thxName').placeholder=thl('name'); document.getElementById('thxText').placeholder=thl('msg');
-  const sb=document.getElementById('thxSend'); sb.textContent=thl('send'); sb.disabled=false; sb.style.display='';
+  const sb=document.getElementById('thxSend'); sb.innerHTML=heart(thl('send')); sb.disabled=false; sb.style.display='';
   if(THX.tipOnly&&THX.online){const box=document.getElementById('tpBox'),pay=document.getElementById('tpPay');   // the message goes above "Pay"
     ['thxName','thxText','thxCnt'].forEach(id=>box.insertBefore(document.getElementById(id),pay));}
   thxFields();
@@ -2980,7 +2988,7 @@ function openFb(){
   const sb=document.getElementById('fbSend'); sb.textContent=fbl('send'); sb.disabled=false; sb.style.display='';
   const mg=document.getElementById('fbMsg'); mg.textContent=''; mg.className='svmsg';
   _fbRating=0; fbStars(); showRate('fbRate');
-  {const tb=document.getElementById('fbThx'); tb.hidden=!THX; if(THX)tb.textContent='💐 '+thl('fb');}
+  {const tb=document.getElementById('fbThx'); tb.hidden=!THX; if(THX)tb.innerHTML=heart(thl('fb'));}
   const m=document.getElementById('fbModal'); m.classList.add('on'); m.setAttribute('aria-hidden','false');
 }
 function closeFb(){const m=document.getElementById('fbModal');m.classList.remove('on');m.setAttribute('aria-hidden','true');}

@@ -311,10 +311,12 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   one language flag at every width (plain option labels). Render check "hotel guest page: quick fixes …".
 
 ### Hotel "Thank the team" (2026-12-17, hotel-thank-team)
-- `hotels/sample.html`: a "Thank the team" card (`#thxCard`, 💐) + form (`#thxModal`: team chips, optional first name, ≤ 280
+- `hotels/sample.html`: a "Thank the team" card (`#thxCard`) + form (`#thxModal`: team chips, optional first name, ≤ 280
   characters) shown only when public_content has `thanks` (the hotel switched it on); also a link in the after-stay feedback form
   (`#fbThx`). Posts `guest_request` kind `thanks` (backend api/_shared/hotel-thanks.js). 7 languages (`THX_L`, `THX_TEAM`).
   No "tip" wording or amount on the guest page, except "Leave a tip" where the hotel set a tip link (below).
+  **Hearts (2026-12-30, owner):** `heart(text, full)` = a line heart in the page's colour before the words: outline = thanks, filled =
+  a tip (card, "Leave a tip", "Choose an amount"); never on the Pay button, no emoji, no currency sign.
 - `hotels/dashboard.html`: "Team thanks" card (`#thxCard` there): on/off, team names / hide, this month's counts per team / name,
   latest messages (escaped), and one line "Digital tips for your team — coming soon · Join the Tip & Shou list" (tipshou.com).
   Saved with the global Save (`saveThanks` in the chain). Render checks in `.github/nightly/render-smoke.js`.
