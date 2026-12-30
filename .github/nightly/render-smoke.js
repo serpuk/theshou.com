@@ -1588,6 +1588,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     invoices: [{ date: '2026-12-21', number: 'INV-2026-0001', kind: 'subscription', period: { start: '2026-12-21', end: '2027-01-21' }, gross_cents: 9438, vat_rate: 21, pdf: 'https://www.mollie.com/invoices/nightly.pdf', state: 'issued' },
       { date: '2026-11-21', number: 'INV-2026-0000', kind: 'subscription', period: { start: '2026-11-21', end: '2026-12-21' }, gross_cents: 9438, vat_rate: 21, pdf: 'https://evil.invalid/x.pdf', state: 'issued' },
       { date: '2026-10-21', number: null, kind: 'subscription', period: { start: '2026-10-21', end: '2026-11-21' }, gross_cents: 9438, vat_rate: 21, pdf: null, state: 'by_email' }] };
+  let PAY_STATUS = 'past_due';
   const billStub = b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_account' ? BILL_ACCT
     : b.action === 'billing_save' ? { ok: true } : b.action === 'billing_setup' ? { _status: 503, error: 'stub: billing is not switched on' } : null;
   await page(browser, 'sign-in: Account tab — ONE billing card for every place, form + Set up payment + invoice (stubbed)', '/signin.html', async pg => {
@@ -1638,6 +1639,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!posted.some(b => b.action === 'billing_switch_cancel')) throw new Error('keep monthly not sent');
   }, { apiStub: b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_switch_cancel' ? { ok: true }
     : b.action === 'billing_account' ? { ...BILL_ACCT, account: { ...BILL_ACCT.account, status: 'active', paymentMethod: true, subscription: true, interval: 'month', nextInterval: 'year', switchOn: '2027-01-15' } } : null });
+  // Where the payment emails lead (shou-backend account-payment-emails, 2026-12-30).
+  await page(browser, 'sign-in: Account tab — a failed payment: Pay now; a running account: Change payment method (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
+    if (!/online until 1 January 2099/.test(await pg.textContent('#overdue'))) throw new Error('offline day missing');
+    if (!/Pay €94\.38 now/.test(await pg.textContent('#payNow'))) throw new Error('open amount missing on the button');
+    if (await pg.$('#bfMethod')) throw new Error('two payment buttons on a past-due account');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 400) throw new Error('overflow at phone width ' + sw);
+    await pg.click('#payNow'); await pg.waitForTimeout(500);
+    if (posted.filter(b => b.action === 'billing_setup').some(b => b.update)) throw new Error('Pay now sent as a method change');
+    await pg.click('[data-tab="mine"]');
+    PAY_STATUS = 'active'; await pg.reload(); await pg.waitForTimeout(700); await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
+    if (await pg.$('#overdue')) throw new Error('overdue box on a running account');
+    await pg.click('#bfMethod'); await pg.waitForTimeout(500);
+    if (!posted.some(b => b.action === 'billing_setup' && b.update === true)) throw new Error('method change not sent');
+  }, { apiStub: b => b.action === 'billing_account' ? { ...BILL_ACCT, account: { ...BILL_ACCT.account, status: PAY_STATUS, paymentMethod: true, subscription: true, offlineOn: PAY_STATUS === 'past_due' ? '2099-01-01' : null } } : billStub(b) });
   // A plan per apartment (shou-backend apt-plan-per-place, 2026-12-30): the change is explained by the server's dry answer first.
   await page(browser, 'sign-in: Account tab — the plan of one apartment, dry → confirm → sent (stubbed)', '/signin.html', async pg => {
     await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);

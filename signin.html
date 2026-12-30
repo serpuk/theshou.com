@@ -449,6 +449,9 @@
     h.push('<div class="box" id="billBox"><h3>Billing — all your places</h3>'
       +'<p class="note">One account and one invoice for every hotel and apartment you run on Shou, one line per place.</p>'
       +dl([['Status',billStatus(a)]])
+      // A failed renewal (shou-backend account-payment-emails links here): the open amount is paid on Mollie's page.
+      +(a&&a.status==='past_due'?'<div class="msg err" id="overdue"><b>Your last payment didn\'t go through.</b> '+(a.offlineOn?(a.offlineOn>new Date().toISOString().slice(0,10)?'Your guest pages stay online until '+esc(longDay(a.offlineOn))+'.':'Your guest pages are offline since '+esc(longDay(a.offlineOn))+'.'):'')
+        +' <button class="btn go" type="button" id="payNow" style="margin-top:8px"'+(j.billingOn?'':' disabled')+'>Pay '+(j.invoice&&j.invoice.gross_cents?esc(money(j.invoice.gross_cents))+' ':'')+'now</button></div>':'')
       +'<form id="billForm" class="bf" novalidate>'
       +field('bfCompany','Company or name on the invoice',d.company_name,'type="text" autocomplete="organization" maxlength="200"',true)
       +field('bfAddress','Street and number',d.address,'type="text" autocomplete="street-address" maxlength="300"',true)
@@ -463,7 +466,7 @@
       +(hasApt?'<p class="note w" id="aptPlans">Each apartment has its own plan: choose it when the apartment goes live, change it any time under “Your invoice”. Basic = welcome book + AI concierge; Advanced = every tab.</p>':'')
       +'<div class="w row"><button class="btn go" type="submit" id="bfSave">Save billing details</button>'
       +(j.exists&&a&&a.complete&&!a.paymentMethod?'<button class="btn ghost" type="button" id="bfSetup"'+(j.billingOn?'':' disabled title="Billing is not switched on yet"')+'>Set up payment</button>':'')
-      +(a&&a.paymentMethod?'<span class="note">Payment method set up.</span>':'')+'</div></form>'
+      +(a&&a.paymentMethod?'<span class="note">Payment method set up.</span>'+(a.status==='past_due'?'':'<button class="btn ghost" type="button" id="bfMethod"'+(j.billingOn?'':' disabled')+' title="A €1.00 check, refunded at once">Change payment method</button>'):'')+'</div></form>'
       +'<div id="billMsg" class="msg" role="status" hidden></div>'
       +(j.exists&&a&&a.complete&&!a.paymentMethod?'<p class="note">Set up payment = a €1.00 check'+(cc==='BE'?' with Bancontact, KBC, Belfius or a card':cc==='NL'?' with iDEAL or a card':' by card')+', refunded at once. Your free trial starts then; the first invoice comes when it ends.</p>':'')
       +(!j.exists?'<p class="note">'+(d.company_name?'We filled this in from your earlier billing details: check it and save.':'Save your details, then set up payment.')+'</p>':'')
@@ -471,7 +474,9 @@
       +'<h3 style="margin-top:14px">Invoices</h3>'+invoicesHtml(j.invoices||[])+'</div>');
     $('account').innerHTML=h.join('');
     $('billForm').onsubmit=saveBilling;
-    if($('bfSetup')) $('bfSetup').onclick=setupPayment;
+    if($('bfSetup')) $('bfSetup').onclick=function(){ setupPayment(this); };
+    if($('payNow')) $('payNow').onclick=function(){ setupPayment(this); };
+    if($('bfMethod')) $('bfMethod').onclick=function(){ setupPayment(this,true); };
     if($('bfSwitchCancel')) $('bfSwitchCancel').onclick=function(){ var b=this; b.disabled=true;
       api({action:'billing_switch_cancel'}).then(function(r){ b.disabled=false;
         if(!r.ok){ billMsg((r.j&&r.j.error)||'That did not work. Please try again.',true); return; }
@@ -492,9 +497,10 @@
       loadAccount(r.j&&r.j.switchOn?'Billing details saved. Switches to '+(r.j.nextInterval==='year'?'yearly':'monthly')+' on '+longDay(r.j.switchOn)+'.':'Billing details saved.');
     });
   }
-  function setupPayment(){
-    var b=$('bfSetup'); b.disabled=true;
-    api({action:'billing_setup'}).then(function(r){
+  // First set-up, "Pay now" (past due: the open amount) or, with `update`, a new payment method for a running account.
+  function setupPayment(b,update){
+    b.disabled=true;
+    api(update?{action:'billing_setup',update:true}:{action:'billing_setup'}).then(function(r){
       b.disabled=false;
       if(r.ok&&r.j&&/^https:\/\/[^\s"'<>]+$/.test(r.j.checkoutUrl||'')){ location.href=r.j.checkoutUrl; return; }
       billMsg((r.j&&r.j.error)||('The payment setup could not start'+(r.status?' (error '+r.status+')':'')+'. Please try again.'),true);
