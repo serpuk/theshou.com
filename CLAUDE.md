@@ -148,7 +148,7 @@ Every page of Shou for hotels and Shou for apartments moved from shou-landing (s
   **cleanUrls trap (2026-12-20):** a rewrite destination must be the CLEAN name (`/hotels/sample`, `/apartments/u`), never `….html` —
   that answered 404 for every guest page; and no regex lookahead in a `:param(...)` pattern (also never matched).
 - Apartments: `apartments.html` (/apartments = the old shou.be/hosts; /hosts and /apartments/offer redirect to it), `apartments/*.html`
-  (dashboard, pricing, examples, start, preview, demo-generator, flyer, invoice, billing-test, sample, u = `/apartments/u/<slug>`), `apartments/img|video`.
+  (dashboard, pricing, examples, start, preview, demo-generator, flyer, invoice, sample, u = `/apartments/u/<slug>`), `apartments/img|video`.
 - Shared: `assets/stay-planner.js|css` (planner of BOTH guest pages), `assets/shou-analytics.js` (Vercel Web Analytics — needs Web Analytics
   switched on for this Vercel project, else it loads nothing), `assets/shou-consent.js` (Meta Pixel, ONLY after Accept, apartment pages),
   `img/` stock photos of the dashboards' theme pickers, `terms.html`, `privacy-guests.html` (the services' privacy notice, from shou.be's;
@@ -179,7 +179,8 @@ created place opens through `open`. Render checks "sign-in: add a place …" / "
 **A plan per apartment (2026-12-30, owner; shou-backend `place_plan`):** the Account tab has no "Apartment plan" select any more; each live
 apartment has its plan button ("Advanced · Change to Basic") on its Mine card and its invoice line (`planChip`, `[data-plan-to]`): dry answer →
 confirmation in words (`planText`) → sent. "Go live" of an apartment asks the plan (`#cfPlanSel`). The apartment dashboard marks the tabs
-guests don't see from `unit_plans`, and shows the account card also after an old subscription ended.
+guests don't see from `unit_plans`, and shows only the account card (`acctBillHtml`): its
+own trial / plan / billing-details UI and `apartments/billing-test` are gone (2026-12-30; paid invoices stay listed).
 One billing account for every place (2026-12-21, shou-backend docs/unified-billing-plan.md steps 2 + 3): the Account tab = the
 Sign-in card + ONE "Billing — all your places" card (backend `billing_account`: form pre-filled before the first save, Save →
 `billing_save`, Set up payment → `billing_setup` → Mollie (back to /signin#account, which opens the tab), invoice preview, one line
