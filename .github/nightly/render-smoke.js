@@ -1488,6 +1488,20 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!d || d.kind !== 'hotel' || String(d.id) !== '21' || d.confirm !== 'draft hotel') throw new Error('delete not sent right');
     if (!/Draft Hotel was deleted/.test(await pg.textContent('#appMsg'))) throw new Error('no "deleted" message');
   }, { apiStub: actStub });
+  await page(browser, 'sign-in + apartment dashboard: paid for once = pause, no delete (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (await pg.$(`${cardOf('apartment', 'p1')} [data-act="delete"]`)) throw new Error('Delete offered on a paid apartment');
+    if (!/pause it to take it offline/.test(await pg.textContent(`${cardOf('apartment', 'p1')} [data-keep]`))) throw new Error('not told to pause');
+    if (await pg.$(`${cardOf('apartment', 'p2')} [data-keep]`)) throw new Error('told to pause a paused one');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 400) throw new Error('overflow at phone width ' + sw);
+    await pg.goto(pg.url().replace('/signin.html', '/apartments/dashboard.html'), { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(800);
+    await pg.evaluate(() => { openDelModal({ id: 'p1', name: 'Paid Loft', slug: 'paid-loft' }); const i = document.getElementById('delInput'); i.value = 'Paid Loft'; i.oninput(); document.getElementById('delGo').click(); });
+    await pg.waitForTimeout(500);
+    if (!/has invoices.*Unpublish it/.test(await pg.textContent('#delMsg'))) throw new Error('dashboard refusal not shown: ' + await pg.textContent('#delMsg'));
+  }, { apiStub: b => b.action === 'delete' ? { _status: 409, code: 'has_invoices', error: 'x' } : b.action === 'places' ? { ok: true, email: 'owner@example.com', admin: false, attention: [], places: [false, true].map((paused, i) => (
+    { kind: 'apartment', id: 'p' + (i + 1), name: 'Paid Loft', city: 'Ghent', state: paused ? 'paused' : 'live', access: 'edit', billing: { pausable: true, state: paused ? 'paused' : 'live', paused, interval: 'month', status: 'active', plan: 'basic' },
+      actions: { del: false, keep: true, close: null, duplicate: 'product', why: 'It has invoices, so it can’t be deleted: pause it to take it offline and stop paying.' } })) } : null });
   await page(browser, 'sign-in: close a paying place, "Closes on", "Contact us to close" (stubbed)', '/signin.html', async pg => {
     await signedIn(pg);
     if (!/Closes on 15 January 2027/.test(await pg.textContent(cardOf('apartment', 'a1')))) throw new Error('"Closes on" missing');
