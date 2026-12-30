@@ -1414,17 +1414,33 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const res = await pg.textContent('#results');
     if (!/read-only/.test(res) || !/View dashboard/.test(res)) throw new Error('a real hotel is not read-only for the admin');
     if ((await pg.$$('#results [data-open="apartment"]')).length) throw new Error('a real host apartment offers its dashboard');
-    // Open (refused by the stub) → message + "Recently opened"
+    // Open (refused by the stub) → message, and the refused place leaves "Recently opened"
     await pg.click('[data-tab="mine"]');
     await pg.click('#mine [data-open="hotel"]'); await pg.waitForTimeout(600);
     const o = posted.filter(b => b.action === 'open').pop();
     if (!o || o.kind !== 'hotel' || String(o.id) !== '1') throw new Error('open not sent right');
     if (!/stub refused/.test(await pg.textContent('#appMsg'))) throw new Error('open refusal not shown');
-    if (!/Recently opened:\s*Nightly Hotel/.test(await pg.textContent('#recent'))) throw new Error('recently opened missing');
+    if (/Nightly Hotel/.test(await pg.textContent('#recent'))) throw new Error('a place that failed to open stays in recently opened');
   };
   const acctStub = b => b.action === 'places' ? ACCT_PLACES : b.action === 'open' ? { _status: 403, error: 'stub refused' }
     : b.action === 'sample_duplicate' ? { ok: true, id: 99, slug: 'sample-hotel-rome' } : null;
   await page(browser, 'sign-in: overview — attention, numbers, links, tabs, recent (stubbed)', '/signin.html', overviewCheck, { apiStub: acctStub });
+  // Recently opened belongs to the signed-in ACCOUNT (2026-12-30): another account's list and the old shared list never show,
+  // and a non-admin sees only places on its own account.
+  await page(browser, 'sign-in: recently opened is per account, own places only (stubbed)', '/signin.html', async pg => {
+    await pg.evaluate(() => {
+      localStorage.setItem('shou_acct_sess', 'nightly-fixture');
+      localStorage.setItem('shou_acct_recent', JSON.stringify([{ kind: 'hotel', id: 2, name: 'Shared Old Hotel' }]));
+      localStorage.setItem('shou_acct_recent:other@example.com', JSON.stringify([{ kind: 'hotel', id: 7, name: 'Other Account Hotel' }]));
+      localStorage.setItem('shou_acct_recent:nightly@example.com', JSON.stringify([{ kind: 'hotel', id: 1, name: 'Nightly Hotel' }, { kind: 'hotel', id: 2, name: 'Sample Hotel London' }]));
+    });
+    await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
+    const t = await pg.textContent('#recent');
+    if (!/Recently opened:\s*Nightly Hotel/.test(t)) throw new Error('own recent place missing: ' + t);
+    if (/Shared Old Hotel|Other Account Hotel|Sample Hotel London/.test(t)) throw new Error('another account\'s place in recently opened: ' + t);
+    if (await pg.evaluate(() => localStorage.getItem('shou_acct_recent'))) throw new Error('old shared list not cleared');
+    return 'own places only';
+  }, { apiStub: b => b.action === 'places' ? { ...ACCT_PLACES, admin: false, samples: [], demos: [], results: [] } : null });
   await page(browser, 'sign-in: overview at desktop width — one button row, no overflow (stubbed)', '/signin.html', async pg => {
     await signedIn(pg);
     const tops = await pg.$$eval('#mine .pl:first-child .lk a', as => as.map(a => Math.round(a.getBoundingClientRect().top)));

@@ -370,14 +370,21 @@
     Array.prototype.forEach.call(document.querySelectorAll('#mine .pl'),function(c){c.hidden=!!q&&c.getAttribute('data-q').indexOf(q)<0;});
     Array.prototype.forEach.call(document.querySelectorAll('#mine [data-grp]'),function(g){g.hidden=!g.querySelector('.pl:not([hidden])');});
   }
-  function recentList(){ try{return JSON.parse(localStorage.getItem(RECENT)||'[]')||[];}catch(e){return [];} }
+  // Recently opened: per ACCOUNT (the key carries the signed-in email; 2026-12-30 — one shared list showed another account's
+  // places in the same browser) and, for a non-admin, only places that are on this account now. A place that fails to open
+  // leaves the list.
+  function recentKey(){ return RECENT+':'+String((DATA&&DATA.email)||'').toLowerCase(); }
+  function recentList(){ try{localStorage.removeItem(RECENT);}catch(e){} try{return JSON.parse(localStorage.getItem(recentKey())||'[]')||[];}catch(e){return [];} }
+  function saveRecent(l){ try{localStorage.setItem(recentKey(),JSON.stringify(l));}catch(e){} }
   function remember(kind,id,name){
     var l=recentList().filter(function(x){return !(x.kind===kind&&String(x.id)===String(id));});
-    l.unshift({kind:kind,id:id,name:String(name||'').slice(0,80)}); l=l.slice(0,5);
-    try{localStorage.setItem(RECENT,JSON.stringify(l));}catch(e){}
+    l.unshift({kind:kind,id:id,name:String(name||'').slice(0,80)}); saveRecent(l.slice(0,5));
   }
+  function forget(kind,id){ saveRecent(recentList().filter(function(x){return !(x.kind===kind&&String(x.id)===String(id));})); }
   function renderRecent(){
-    var l=recentList(); $('recent').hidden=!l.length;
+    var own=((DATA&&DATA.places)||[]).map(function(p){return p.kind+':'+p.id;});
+    var l=recentList().filter(function(x){return (DATA&&DATA.admin)||own.indexOf(x.kind+':'+x.id)>=0;});
+    $('recent').hidden=!l.length;
     $('recent').innerHTML=l.length?'<span class="rl">Recently opened:</span> '+l.map(function(x){return '<button type="button" class="chip" data-open="'+esc(x.kind)+'" data-id="'+esc(x.id)+'" data-name="'+esc(x.name)+'">'+esc(x.name)+'</button>';}).join(''):'';
   }
   function renderAttention(items){
@@ -788,6 +795,7 @@
     api(o?{action:'open',kind:o.getAttribute('data-open'),id:o.getAttribute('data-id')}:{action:'open',kind:'apartments-new'}).then(function(r){
       el.disabled=false;
       if(r.ok&&r.j&&r.j.url&&/^https:\/\/theshou\.com\//.test(r.j.url)){ location.href=r.j.url; return; }
+      if(o) forget(o.getAttribute('data-open'),o.getAttribute('data-id'));
       renderRecent();
       msg($('appMsg'),(r.j&&r.j.error)||'Could not open that dashboard.',true);
     });
