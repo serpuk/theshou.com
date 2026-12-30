@@ -176,6 +176,10 @@ as the backend's `actions` per place says (shou-backend place-actions.js, re-che
 sends the draft back with `kind: 'hotel'`), a rental becomes a draft apartment, anything else (bar, club, salon, restaurant…) shows
 the server's "Shou isn't available for … yet" (`message`); "No website yet?" Hotel / Apartment = the same call without a link. A
 created place opens through `open`. Render checks "sign-in: add a place …" / "a bar link …" / "no website yet …".
+**A plan per apartment (2026-12-30, owner; shou-backend `place_plan`):** the Account tab has no "Apartment plan" select any more; each live
+apartment has its plan button ("Advanced · Change to Basic") on its Mine card and its invoice line (`planChip`, `[data-plan-to]`): dry answer →
+confirmation in words (`planText`) → sent. "Go live" of an apartment asks the plan (`#cfPlanSel`). The apartment dashboard marks the tabs
+guests don't see from `unit_plans`, and shows the account card also after an old subscription ended.
 One billing account for every place (2026-12-21, shou-backend docs/unified-billing-plan.md steps 2 + 3): the Account tab = the
 Sign-in card + ONE "Billing — all your places" card (backend `billing_account`: form pre-filled before the first save, Save →
 `billing_save`, Set up payment → `billing_setup` → Mollie (back to /signin#account, which opens the tab), invoice preview, one line
