@@ -1775,6 +1775,16 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!/we’ll reply to nightly@example\.com/.test(await pg.textContent('#quoteMsg'))) throw new Error('no thank-you: ' + await pg.textContent('#quoteMsg'));
     if (await pg.$eval('#quoteForm .qhp', e => e.getBoundingClientRect().right > 0)) throw new Error('honeypot on screen');
   }, { apiStub: b => b.action === 'quote_request' ? { ok: true } : null });
+  // Terms of service + data processing agreement (30 Dec 2026): both pages render with their sections and link each other;
+  // sign-up and sign-in name the DPA.
+  await page(browser, 'terms + data processing agreement', '/terms.html', async pg => {
+    if ((await pg.$$('main section')).length < 20) throw new Error('terms: sections missing');
+    if (!/Free Trial/.test(await pg.textContent('main')) || !(await pg.$('main a[href="/dpa"]'))) throw new Error('terms: no trial section or no DPA link');
+    await pg.goto(pg.url().replace('/terms.html', '/dpa.html'), { waitUntil: 'domcontentloaded' });
+    if ((await pg.$$('main section')).length < 15 || !/Sub-processors/.test(await pg.textContent('main'))) throw new Error('dpa: sections missing');
+    await pg.goto(pg.url().replace('/dpa.html', '/signin.html'), { waitUntil: 'domcontentloaded' });
+    if (!(await pg.$('a[href="/dpa"]'))) throw new Error('sign-in does not link the DPA');
+  });
   await page(browser, 'hotels landing: every link stays on theshou.com', '/hotels.html', async pg => {
     const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));

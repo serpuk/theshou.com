@@ -54,7 +54,7 @@ if (keyFiles.length !== 1) errors.push(`IndexNow: expected one <key>.txt at the 
 else if (fs.readFileSync(keyFiles[0], 'utf8').trim() !== keyFiles[0].slice(0, 32)) errors.push(`IndexNow: ${keyFiles[0]} does not hold its key`);
 
 // 6b. No shou.be email address on a hotel / apartment page either (owner, 2026-12-20: hotels@, apartments@, privacy@theshou.com exist).
-for (const f of files.filter(x => x.endsWith('.html') && /^(hotels|apartments)(\.html$|\/)|^(terms|privacy-guests|privacy)\.html$/.test(x))) {
+for (const f of files.filter(x => x.endsWith('.html') && /^(hotels|apartments)(\.html$|\/)|^(terms|dpa|privacy-guests|privacy)\.html$/.test(x))) {
   const m = fs.readFileSync(f, 'utf8').match(/[a-z0-9._-]+@shou\.be\b/i);
   if (m) errors.push(`${f}: shows the shou.be address ${m[0]} (use the theshou.com one)`);
 }
@@ -64,7 +64,7 @@ for (const f of files.filter(x => x.endsWith('.html') && /^(hotels|apartments)(\
 //    Instagram handle, schema.org sameAs and code comments don't count. A Belgian EVENT page link (shou.be/e/…)
 //    would also be a shou.be page, so it fails too.
 // Only the hotel / apartment pages: the home and city pages link Belgium's own pages on shou.be on purpose.
-const BIZ = /^(hotels|apartments)(\.html$|\/)|^(terms|privacy-guests)\.html$/;
+const BIZ = /^(hotels|apartments)(\.html$|\/)|^(terms|dpa|privacy-guests)\.html$/;
 for (const f of files.filter(x => x.endsWith('.html') && BIZ.test(x))) {
   const lines = fs.readFileSync(f, 'utf8').split('\n');
   lines.forEach((l, i) => {
