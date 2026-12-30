@@ -137,6 +137,8 @@
 .hid{flex:1 1 auto;min-width:0}
 .hname{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:440px){.bar{gap:10px;padding:10px 14px}.hname{font-size:16px}.langflag{display:none}.lang select{padding:6px 9px;max-width:108px}}
+/* Too narrow for the name beside the menu (the preview frame on theshou.com/start, 30 Dec 2026): the menu takes its own line. */
+.bar.hwrap{flex-wrap:wrap;row-gap:6px}.bar.hwrap .hid{flex:1 1 calc(100% - 64px)}.bar.hwrap .lang{margin-left:auto}
   /* Language flag beside the menu (during-stay parity #22, 2026-12-25): the apartment guide's .langflag CSS, verbatim. */
   .langflag{line-height:0;flex:none}
   .langflag svg{width:24px;height:16px;border-radius:3px;box-shadow:0 1px 3px rgba(20,16,30,.25);display:block}
@@ -2885,6 +2887,7 @@ async function loadPortal(){
     if(h.name){
       HOTEL.name=h.name;
       const hn=document.querySelector('.hname'); if(hn)hn.textContent=h.name;
+      fitHeader();
       const hc=document.querySelector('.hc-name'); if(hc)hc.textContent=h.name;
       const lg=document.querySelector('.hlogo'); if(lg)lg.textContent=(h.name.trim()[0]||'H').toUpperCase();
       document.title=h.name+' — Local Concierge · powered by shou';
@@ -3223,5 +3226,11 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
 ['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
 
+<script>
+// The hotel name gets at least ~150 px: below that the language menu moves to its own line (hotels/sample.html header).
+function fitHeader(){ try{ var bar=document.querySelector('header .bar'), id=document.querySelector('.hid'); if(!bar||!id)return;
+  bar.classList.remove('hwrap'); if(id.getBoundingClientRect().width<150) bar.classList.add('hwrap'); }catch(e){} }
+addEventListener('resize',fitHeader); addEventListener('DOMContentLoaded',fitHeader); fitHeader();
+</script>
 </body>
 </html>

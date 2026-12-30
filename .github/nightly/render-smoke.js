@@ -1788,7 +1788,8 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   // A long hotel name in the guest page header (30 Dec 2026: "Hotel Amigo, a Rocco Forte hotel" wrapped one word a line):
   // at most two lines beside the language menu, no page overflow.
   await page(browser, 'hotel guest page: a long hotel name fits the header (2 lines max)', '/hotels/sample.html', async pg => {
-    await pg.evaluate(() => { document.querySelector('.hname').textContent = 'Hotel Amigo, a Rocco Forte hotel'; });
+    await pg.setViewportSize({ width: 330, height: 700 });   // the preview frame on theshou.com/start is narrower than a phone
+    await pg.evaluate(() => { document.querySelector('.hname').textContent = 'Hotel Amigo, a Rocco Forte hotel'; fitHeader(); });
     const r = await pg.evaluate(() => { const n = document.querySelector('.hname'); const lh = parseFloat(getComputedStyle(n).lineHeight) || 18;
       return { lines: Math.round(n.getBoundingClientRect().height / lh), w: n.getBoundingClientRect().width, sw: document.documentElement.scrollWidth, vw: innerWidth }; });
     if (r.lines > 2) throw new Error(`name on ${r.lines} lines`);
