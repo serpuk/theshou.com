@@ -132,6 +132,7 @@
   .hname{font-family:'Fraunces';font-weight:700;font-size:18px;color:var(--ink);line-height:1.05}
   .hpow{font-size:11px;color:var(--dim)}
   .lang{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hc-credit{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10.5px;line-height:1.3;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* A long hotel name (2026-12-30: "Hotel Amigo, a Rocco Forte hotel" wrapped one word a line beside the language menu):
    the name takes the free width and wraps in at most two lines; on a phone the flag goes and the menu narrows. */
 .hid{flex:1 1 auto;min-width:0}
@@ -2903,7 +2904,9 @@ async function loadPortal(){
     // half-painted image, never the demo photo first).
     if(b.photo){const hcard=document.querySelector('.hotelcard');
       if(hcard){const _im=new Image();
-        _im.onload=function(){hcard.style.backgroundImage="url('"+b.photo+"')";};
+        _im.onload=function(){hcard.style.backgroundImage="url('"+b.photo+"')";
+          // Google's photo (a preview from a Maps link): its author's credit on the photo, as Google requires.
+          if(b.photoCredit&&!hcard.querySelector('.hc-credit')){const c=document.createElement('span');c.className='hc-credit';c.textContent='Photo: '+String(b.photoCredit).slice(0,90);hcard.appendChild(c);}};
         _im.src=b.photo;}}
     // Logo badge: swap the initial tile for the hotel's own mark when supplied.
     // b.logo is server-whitelisted to a bare https URL, so setting img.src is safe.
