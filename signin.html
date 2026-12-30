@@ -111,6 +111,12 @@
   .bf .iv input{width:auto}
   .acct .btn.go{background:var(--night);color:#f6f2ea} .acct .btn.go:hover{background:#2a2633} .acct .btn.go[disabled]{opacity:.5;cursor:default}
   .acct td.r,.acct th.r{text-align:right} .acct tr.tot td{border-bottom:0;font-weight:700;color:var(--ink)}
+.ni{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:6px 0 10px;background:var(--bg,#fff)}
+.ni-when{margin:0;font-size:13px;color:var(--soft,#6b6475)}.ni-tot{margin:2px 0 0;font-size:26px;font-weight:700;color:var(--ink)}.ni-tot span{font-size:13px;font-weight:500;color:var(--soft,#6b6475)}
+.ih-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.ih-years{display:flex;gap:6px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ihl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.ih{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ih-main{display:flex;flex-direction:column;gap:2px;min-width:0}.ih-main b{font-size:14px;color:var(--ink)}.ih-side{display:flex;align-items:center;gap:10px}.ih-amt{font-weight:700;font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+.ih-side a.chip{text-decoration:none}.ih-cn{padding-left:18px}.ih-cn .ih-amt{color:#a3324f}.ip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:#f1edf3;color:#5b5363}.ip-ok{background:#e4f4ea;color:#1d6b3b}.ip-cn{background:#fbe8ee;color:#a3324f}
   .acct .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .pl .billed{font-size:13px;color:#b5651d}
   .pl .acts .chip.live{color:var(--cyan)} .pl .acts .chip.off{color:#b5651d}
@@ -418,6 +424,15 @@
     if(a.status==='canceled') return 'Cancelled';
     return a.paymentMethod?'Payment method set up':'Payment method not set up yet';
   }
+  // "Next invoice" (owner, 30 Dec 2026: the bare table "does not look pretty"): when, the total incl. VAT large, then one line
+  // per place; net / VAT stay in the table below.
+  function nextInvoiceHead(a,inv){
+    var per=PER[inv.interval]||'per month', when='';
+    if(a&&a.status==='trialing'&&a.trialEnds) when='First invoice on '+longDay(a.trialEnds)+' (after your free trial)';
+    else if(a&&a.nextInvoice) when='Next invoice on '+longDay(a.nextInvoice);
+    else when='Estimate: billed once a payment method is set up and a place is live';
+    return '<div class="ni" data-next-invoice><div><p class="ni-when">'+esc(when)+'</p><p class="ni-tot">'+esc(money(inv.gross_cents||0))+' <span>incl. VAT, '+esc(per)+'</span></p></div></div>';
+  }
   function invoiceHtml(inv,places){
     if(!places.length) return '<p class="note">No place yet. Add one in the Mine tab: it starts as a draft and is billed once it goes live.</p>';
     var per=PER[inv.interval]||'per month', paused=places.filter(function(p){return p.paused;}), drafts=places.filter(function(p){return p.state==='draft';});
@@ -435,13 +450,41 @@
   // The invoices of the paid charges (shou-backend account-invoices.js, step 4): issued by Mollie (number + PDF), else sent by
   // email. A PDF link is only ever one on Mollie's own https host.
   function pdfOk(u){ return typeof u==='string'&&/^https:\/\/([a-z0-9-]+\.)*mollie\.com\//i.test(u); }
+  // The invoice history (owner, 30 Dec 2026): newest first, a status pill, Mollie's PDF, credit notes under their invoice, a
+  // year filter from two years on, and "Download <year> for my accountant" (shou-backend account.js invoices_export: a ZIP of
+  // the PDFs + a CSV).
+  var INV_YEAR=null;
   function invoicesHtml(list){
-    if(!list.length) return '<p class="note" data-invoices>No invoices yet.</p>';
-    return '<table data-invoices><thead><tr><th>Date</th><th>Invoice</th><th>Period</th><th class="r">Total</th></tr></thead><tbody>'+list.map(function(v){
-      var no=v.number?(pdfOk(v.pdf)?'<a href="'+esc(v.pdf)+'" target="_blank" rel="noopener">'+esc(v.number)+'</a>':esc(v.number)):(v.state==='by_email'?'Sent by email':'Being prepared');
-      var per=v.period?longDay(v.period.start)+' – '+longDay(v.period.end):'';
-      return '<tr><td>'+esc(v.date?longDay(v.date):'')+'</td><td>'+no+'</td><td>'+esc(per)+'</td><td class="r">'+esc(money(v.gross_cents))+'</td></tr>';
-    }).join('')+'</tbody></table>';
+    if(!list.length) return '<p class="note" data-invoices>No invoices yet. Each one is emailed to your invoice address and listed here, with its PDF.</p>';
+    var years=[]; list.forEach(function(v){ var y=String(v.date||'').slice(0,4); if(y&&years.indexOf(y)<0) years.push(y); });
+    years.sort().reverse(); var yr=INV_YEAR&&years.indexOf(INV_YEAR)>=0?INV_YEAR:years[0];
+    var bar='<div class="ih-bar">'+(years.length>1?'<div class="ih-years" role="group" aria-label="Year">'+years.map(function(y){return '<button type="button" class="chip'+(y===yr?' on':'')+'" data-inv-year="'+esc(y)+'" aria-pressed="'+(y===yr)+'">'+esc(y)+'</button>';}).join('')+'</div>':'<span></span>')
+      +'<button type="button" class="btn ghost" id="invZip" data-year="'+esc(yr)+'">Download '+esc(yr)+' for my accountant</button></div>';
+    var rows=list.filter(function(v){ return String(v.date||'').slice(0,4)===yr; }).map(function(v){
+      var credit=v.kind==='credit_note';
+      var pill=credit?'<span class="ip ip-cn">Credit note</span>':v.state==='issued'?'<span class="ip ip-ok">Paid</span>':v.state==='by_email'?'<span class="ip">Sent by email</span>':'<span class="ip">Being prepared</span>';
+      var title=credit?('Credit note'+(v.of&&v.of.number?' for '+v.of.number:'')):(v.kind==='prorata'?'Rest of the year (pro rata)':(v.period?longDay(v.period.start)+' – '+longDay(v.period.end):'Subscription'));
+      var pdf=pdfOk(v.pdf)?'<a class="chip" href="'+esc(v.pdf)+'" target="_blank" rel="noopener">PDF</a>':'';
+      return '<li class="ih'+(credit?' ih-cn':'')+'"><div class="ih-main"><b>'+esc(title)+'</b><span class="note">'+esc(v.date?longDay(v.date):'')+(v.number?' · '+esc(v.number):'')+'</span></div>'
+        +'<div class="ih-side">'+pill+'<span class="ih-amt">'+esc(money(v.gross_cents))+'</span>'+pdf+'</div></li>';
+    });
+    return bar+'<ul class="ihl" data-invoices>'+rows.join('')+'</ul><div id="invMsg" class="msg" role="status" hidden></div>';
+  }
+  function bindInvoices(j){
+    document.querySelectorAll('[data-inv-year]').forEach(function(b){ b.onclick=function(){ INV_YEAR=b.getAttribute('data-inv-year'); renderAccount(j); }; });
+    var z=$('invZip'); if(!z) return;
+    z.onclick=function(){
+      var y=z.getAttribute('data-year'); z.disabled=true; z.textContent='Preparing…';
+      api({action:'invoices_export',year:y}).then(function(r){
+        z.disabled=false; z.textContent='Download '+y+' for my accountant';
+        if(!r.ok||!r.j||!r.j.zip){ msg($('invMsg'),(r.j&&r.j.error)||'That did not work. Please try again.',true); return; }
+        var bin=atob(r.j.zip), u8=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+        var url=URL.createObjectURL(new Blob([u8],{type:'application/zip'})), a=document.createElement('a');
+        a.href=url; a.download=r.j.filename||('shou-invoices-'+y+'.zip'); document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+        msg($('invMsg'),r.j.count+' invoice'+(r.j.count===1?'':'s')+', '+r.j.pdfs+' PDF'+(r.j.pdfs===1?'':'s')+' + a CSV summary.');
+      });
+    };
   }
   function renderAccount(j){
     var h=[], d=j.details||{}, a=j.account, places=j.places||[], hasApt=places.some(function(p){return p.kind==='apartment';});
@@ -465,17 +508,18 @@
       +'<div class="w"><span style="font-weight:600;font-size:14px">Billed</span><div class="iv"><label><input type="radio" name="bfIv" value="month"'+(ivSel!=='year'?' checked':'')+'> Monthly</label><label><input type="radio" name="bfIv" value="year"'+(ivSel==='year'?' checked':'')+'> Yearly (10 months for 12)</label></div>'
       +(a&&a.nextInterval&&a.switchOn?'<p class="note" id="bfSwitch">Switches to '+(a.nextInterval==='year'?'yearly':'monthly')+' on '+esc(longDay(a.switchOn))+'. <button type="button" class="chip" id="bfSwitchCancel">Keep '+(a.interval==='year'?'yearly':'monthly')+'</button></p>'
         :(a&&a.subscription?'<p class="note">A change takes effect at the end of the current billing cycle: no refund, nothing extra.</p>':''))+'</div>'
-      +(hasApt?'<p class="note w" id="aptPlans">Each apartment has its own plan: choose it when the apartment goes live, change it any time under “Your invoice”. Basic = welcome book + AI concierge; Advanced = every tab.</p>':'')
+      +(hasApt?'<p class="note w" id="aptPlans">Each apartment has its own plan: choose it when the apartment goes live, change it any time under “Next invoice”. Basic = welcome book + AI concierge; Advanced = every tab.</p>':'')
       +'<div class="w row"><button class="btn go" type="submit" id="bfSave">Save billing details</button>'
       +(j.exists&&a&&a.complete&&!a.paymentMethod?'<button class="btn ghost" type="button" id="bfSetup"'+(j.billingOn?'':' disabled title="Billing is not switched on yet"')+'>Set up payment</button>':'')
       +(a&&a.paymentMethod?'<span class="note">Payment method set up.</span>'+(a.status==='past_due'?'':'<button class="btn ghost" type="button" id="bfMethod"'+(j.billingOn?'':' disabled')+' title="A €1.00 check, refunded at once">Change payment method</button>'):'')+'</div></form>'
       +'<div id="billMsg" class="msg" role="status" hidden></div>'
       +(j.exists&&a&&a.complete&&!a.paymentMethod?'<p class="note">Set up payment = a €1.00 check'+(cc==='BE'?' with Bancontact, KBC, Belfius or a card':cc==='NL'?' with iDEAL or a card':' by card')+', refunded at once. Your free trial starts then; the first invoice comes when it ends.</p>':'')
       +(!j.exists?'<p class="note">'+(d.company_name?'We filled this in from your earlier billing details: check it and save.':'Save your details, then set up payment.')+'</p>':'')
-      +'<h3 style="margin-top:14px">Your invoice</h3>'+invoiceHtml(j.invoice||{lines:[]},places)
+      +'<h3 style="margin-top:14px">Next invoice</h3>'+(places.length?nextInvoiceHead(a,j.invoice||{}):'')+invoiceHtml(j.invoice||{lines:[]},places)
       +'<h3 style="margin-top:14px">Invoices</h3>'+invoicesHtml(j.invoices||[])+'</div>');
     $('account').innerHTML=h.join('');
     $('billForm').onsubmit=saveBilling;
+    bindInvoices(j);
     if($('bfSetup')) $('bfSetup').onclick=function(){ setupPayment(this); };
     if($('payNow')) $('payNow').onclick=function(){ setupPayment(this); };
     if($('bfMethod')) $('bfMethod').onclick=function(){ setupPayment(this,true); };

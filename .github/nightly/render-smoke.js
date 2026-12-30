@@ -1608,10 +1608,13 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       { kind: 'hotel', id: '31', name: 'New Draft Hotel', onAccount: false, state: 'draft', paused: false }],
     invoices: [{ date: '2026-12-21', number: 'INV-2026-0001', kind: 'subscription', period: { start: '2026-12-21', end: '2027-01-21' }, gross_cents: 9438, vat_rate: 21, pdf: 'https://www.mollie.com/invoices/nightly.pdf', state: 'issued' },
       { date: '2026-11-21', number: 'INV-2026-0000', kind: 'subscription', period: { start: '2026-11-21', end: '2026-12-21' }, gross_cents: 9438, vat_rate: 21, pdf: 'https://evil.invalid/x.pdf', state: 'issued' },
-      { date: '2026-10-21', number: null, kind: 'subscription', period: { start: '2026-10-21', end: '2026-11-21' }, gross_cents: 9438, vat_rate: 21, pdf: null, state: 'by_email' }] };
+      { date: '2026-12-22', number: 'INV-2026-0002', kind: 'credit_note', of: { number: 'INV-2026-0001', date: '2026-12-21' }, gross_cents: -9438, vat_rate: 21, pdf: null, state: 'issued' },
+      { date: '2026-10-21', number: null, kind: 'subscription', period: { start: '2026-10-21', end: '2026-11-21' }, gross_cents: 9438, vat_rate: 21, pdf: null, state: 'by_email' },
+      { date: '2025-12-21', number: 'INV-2025-0009', kind: 'subscription', period: { start: '2025-12-21', end: '2026-01-21' }, gross_cents: 9438, vat_rate: 21, pdf: null, state: 'issued' }] };
   let PAY_STATUS = 'past_due';
   const billStub = b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_account' ? BILL_ACCT
-    : b.action === 'billing_save' ? { ok: true } : b.action === 'billing_setup' ? { _status: 503, error: 'stub: billing is not switched on' } : null;
+    : b.action === 'billing_save' ? { ok: true } : b.action === 'billing_setup' ? { _status: 503, error: 'stub: billing is not switched on' }
+    : b.action === 'invoices_export' ? { ok: true, filename: 'shou-invoices-' + b.year + '.zip', count: 2, pdfs: 1, zip: 'UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==' } : null;
   await page(browser, 'sign-in: Account tab — ONE billing card for every place, form + Set up payment + invoice (stubbed)', '/signin.html', async pg => {
     await signedIn(pg);
     if (posted.some(b => b.action === 'billing_account')) throw new Error('billing read before its tab was opened');
@@ -1621,12 +1624,21 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const t = await pg.textContent('#account');
     if (!/owner@example\.com/.test(t)) throw new Error('sign-in email missing');
     const boxes = await pg.$$eval('#account .box h3', hs => hs.map(h => h.textContent.trim()));
-    if (boxes.join('|') !== 'Sign-in|Billing — all your places|Your invoice|Invoices') throw new Error('cards: ' + boxes.join('|'));
-    // Step 4 (shou-backend account-invoices.js): the paid charges' invoices — a number links Mollie's PDF, never another host.
-    const invs = await pg.textContent('#account table[data-invoices]');
-    if (!/INV-2026-0001/.test(invs) || !/€94\.38/.test(invs) || !/Sent by email/.test(invs)) throw new Error('invoices list: ' + invs.replace(/\s+/g, ' ').slice(0, 160));
-    if ((await pg.getAttribute('#account table[data-invoices] a', 'href')) !== 'https://www.mollie.com/invoices/nightly.pdf') throw new Error('invoice PDF link');
-    if (await pg.$('#account table[data-invoices] a[href*="evil"]')) throw new Error('a non-Mollie PDF link is shown');
+    if (boxes.join('|') !== 'Sign-in|Billing — all your places|Next invoice|Invoices') throw new Error('cards: ' + boxes.join('|'));
+    // Next invoice card (30 Dec 2026): when + the total incl. VAT.
+    if (!/Estimate/.test(await pg.textContent('[data-next-invoice]')) || !/€94\.38/.test(await pg.textContent('[data-next-invoice]'))) throw new Error('next-invoice card');
+    // History: newest year first, a status pill, Mollie's PDF only, credit note under its invoice, year chips, the accountant ZIP.
+    const invs = await pg.textContent('#account ul[data-invoices]');
+    if (!/INV-2026-0001/.test(invs) || !/€94\.38/.test(invs) || !/Sent by email/.test(invs) || !/Paid/.test(invs)) throw new Error('invoices list: ' + invs.replace(/\s+/g, ' ').slice(0, 160));
+    if (!/Credit note for INV-2026-0001/.test(invs) || /INV-2025-0009/.test(invs)) throw new Error('credit note / year filter: ' + invs.replace(/\s+/g, ' ').slice(0, 200));
+    if ((await pg.getAttribute('#account ul[data-invoices] a', 'href')) !== 'https://www.mollie.com/invoices/nightly.pdf') throw new Error('invoice PDF link');
+    if (await pg.$('#account ul[data-invoices] a[href*="evil"]')) throw new Error('a non-Mollie PDF link is shown');
+    await pg.click('[data-inv-year="2025"]'); await pg.waitForTimeout(300);
+    if (!/INV-2025-0009/.test(await pg.textContent('#account ul[data-invoices]'))) throw new Error('year chip does not filter');
+    await pg.click('#invZip'); await pg.waitForTimeout(500);
+    const ex = posted.filter(b => b.action === 'invoices_export').pop();
+    if (!ex || String(ex.year) !== '2025' || !/2 invoices, 1 PDF/.test(await pg.textContent('#invMsg'))) throw new Error('accountant download not sent right');
+    await pg.click('[data-inv-year="2026"]'); await pg.waitForTimeout(300);
     if (/read-only|Edit billing in|one subscription for all your apartments/i.test(t) || await pg.$('#account [data-bill]')) throw new Error('old per-product billing shown');
     if ((await pg.inputValue('#bfCompany')) !== 'Paying BV' || (await pg.inputValue('#bfVat')) !== 'BE0123456789' || (await pg.inputValue('#bfCountry')) !== 'BE') throw new Error('form not filled');
     const inv = await pg.textContent('#account table[data-invoice]');
