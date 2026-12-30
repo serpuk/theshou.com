@@ -62,7 +62,10 @@
   .pv{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
   .pv[hidden]{display:none}
   .phone{width:300px;height:560px;border:10px solid #15101b;border-radius:34px;overflow:hidden;background:#fff;box-shadow:var(--shadow-lift)}
-  .phone iframe{width:100%;height:100%;border:0;display:block}
+  /* The guest page is laid out at a REAL phone width (390 px) and shrunk to fit the frame (owner, 30 Dec 2026: at the frame's
+     280 px the page broke — one word a line, a sideways scrollbar). --s = frame width / 390, set by fitPhone(). */
+  .phone{--s:.718}
+  .phone iframe{width:390px;height:calc(100% / var(--s));border:0;display:block;transform:scale(var(--s));transform-origin:0 0}
   .pv h2{font-size:24px;margin-bottom:8px}
   .pv p{color:var(--text-soft);font-size:14.5px;margin-bottom:12px}
   .pv .row{display:flex;gap:10px;flex-wrap:wrap}
@@ -198,5 +201,10 @@ function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
 addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
 ['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+<script>
+(function(){ function fitPhone(){ document.querySelectorAll('.phone').forEach(function(p){ var w=p.clientWidth; if(w>0) p.style.setProperty('--s', String(Math.min(1, w/390))); }); }
+  addEventListener('resize',fitPhone); addEventListener('DOMContentLoaded',fitPhone); fitPhone();
+  if(window.ResizeObserver) document.querySelectorAll('.phone').forEach(function(p){ new ResizeObserver(fitPhone).observe(p); }); })();
+</script>
 </body>
 </html>
