@@ -1749,7 +1749,8 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click(`${cardOf('hotel', 44)} [data-bill-act="live"]`); await pg.waitForTimeout(600);
     const g = await pg.textContent('#cfText');
     if (!/Fresh Hotel goes live now/.test(g) || !/joins your invoice/.test(g) || !/€60\.50 incl\. VAT once/.test(g)) throw new Error('go live wording: ' + g);
-    if (posted.some(b => b.action === 'place_live' && !b.dry)) throw new Error('live before confirming');
+    // Only this hotel's own request counts: a late one from the check before (Next Loft) once failed the nightly (30 Dec 2026).
+    if (posted.some(b => b.action === 'place_live' && !b.dry && String(b.id) === '44')) throw new Error('live before confirming');
     await pg.click('#cfGo'); await pg.waitForTimeout(600);
     const l = posted.filter(b => b.action === 'place_live' && !b.dry).pop();
     if (!l || l.kind !== 'hotel' || String(l.id) !== '44') throw new Error('go live not sent right');
