@@ -1574,7 +1574,9 @@ function renderBilling(d){
   var cp=normPlan(b.plan); pickPlan=normPlan(b.pending_plan)||cp||(PRICING.trial_plan||'advanced');
   var pn=cp?planDef(cp).label:'';
   var q=cp?quoteLocal(cp,Math.max(1,liveCount()),curInterval):null;
-  if(st==='trialing'){
+  if(d.door==='account'){   // also after an old subscription ended: only the billing account starts a new one (2026-12-30)
+    el.innerHTML=acctBillHtml(d);
+  } else if(st==='trialing'){
     var s1=t('pvTrialS').replace('{d}','<b>'+esc(fmtD(b.trial_ends_at))+'</b>').replace('{p}',esc(pn)).replace('{price}',esc(q?priceLine(q):''));
     el.innerHTML=manageCard('bTrialT',s1,cp);
   } else if(st==='active'){
@@ -1592,8 +1594,6 @@ function renderBilling(d){
     var offS = _pt ? t('bOffUntil').replace('{d}','<b>'+esc(fmtD(b.current_period_end))+'</b>') : esc(t('bOffS'));
     el.innerHTML='<div class="bill warn"><div class="bill-t">'+esc(t('bOffT'))+'</div><div class="bill-s">'+offS+'</div><div class="bill-plans"><button class="btn btn-primary btn-sm" data-plan="'+(cp||'advanced')+'">'+esc(t('restart'))+'</button></div><div class="msg" id="billMsg"></div></div>';
     wirePlans();
-  } else if(d.door==='account'){
-    el.innerHTML=acctBillHtml(d);
   } else {
     if(!d.configured){ el.innerHTML='<div class="bill"><div class="bill-t">'+esc(t('billNotT'))+'</div><div class="bill-s">'+esc(t('billNotS'))+'</div></div>'; return; }
     el.innerHTML=billSetupHtml();
@@ -2883,8 +2883,9 @@ function tabsNote(){var n=$('tabsNote');if(n)n.hidden=tabBoxes().some(function(b
 // for an upgrade — but carry an "Advanced" badge and a one-tap switch.
 function paintTabGate(){
   var box=$('tabPick'); if(!box)return;
-  var b=(lastBilling&&lastBilling.billing)||{}, basic=normPlan(b.plan)==='basic', trial=b.billing_status==='trialing';
-  var goingBasic=!basic&&normPlan(b.pending_plan)==='basic';
+  var b=(lastBilling&&lastBilling.billing)||{}, onAcct=!!lastBilling&&lastBilling.door==='account',
+    basic=(onAcct?((lastBilling.unit_plans||{})[editing&&editing.id]||''):normPlan(b.plan))==='basic', trial=b.billing_status==='trialing';
+  var goingBasic=!onAcct&&!basic&&normPlan(b.pending_plan)==='basic';
   ['week','plan','shop'].forEach(function(k){var inp=box.querySelector('input[data-tab="'+k+'"]');if(!inp)return;var lab=inp.closest('label');if(!lab)return;
     var bd=lab.querySelector('.tab-adv');if(!bd&&basic){bd=document.createElement('span');bd.className='tab-adv';bd.textContent='Advanced';lab.appendChild(bd);}if(bd)bd.hidden=!basic;});
   var n=$('tabGate'); if(!n){n=document.createElement('div');n.id='tabGate';n.className='tab-gate';box.parentNode.insertBefore(n,box.nextSibling);}
@@ -2893,6 +2894,10 @@ function paintTabGate(){
     $('tabGateUp').onclick=function(){ this.disabled=true; changePlan('advanced',this); };
     return;}
   if(!basic){n.hidden=true;n.innerHTML='';return;}
+  if(onAcct){   // its plan is changed in the billing account
+    n.hidden=false;
+    n.innerHTML='<span>'+esc(t('pvGateBasic'))+'</span><a class="btn btn-ghost btn-sm" id="tabGateUp" style="text-decoration:none" href="'+esc(acctUrl())+'">'+esc(t('pvSwitchTo').replace('{p}','Advanced'))+'</a>';
+    return;}
   n.hidden=false;
   n.innerHTML='<span>'+esc(trial?t('pvGateTrial').replace('{d}',fmtD(b.trial_ends_at)):t('pvGateBasic'))+'</span><button type="button" class="btn btn-ghost btn-sm" id="tabGateUp">'+esc(t('pvSwitchTo').replace('{p}','Advanced'))+'</button>';
   $('tabGateUp').onclick=function(){ this.disabled=true; changePlan('advanced',this); };

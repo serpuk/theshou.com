@@ -1122,6 +1122,15 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const live = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, door: 'account', account_ok: true, billing: { billing_status: 'none' }, vat: { rate: 21, code: 'be' } });
       return [DARK, document.getElementById('billing').textContent]; });
     if (live[0] !== false || !/Billed in your account/.test(live[1])) throw new Error('running account not shown as live');
+    // An old subscription that ended: the account card, never "restart" (2026-12-30).
+    const ended = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, door: 'account', account_ok: false, billing: { billing_status: 'canceled', plan: 'advanced' }, vat: { rate: 21, code: 'be' } });
+      return [!!document.querySelector('#billing [data-plan]'), !!document.getElementById('acctLink')]; });
+    if (ended[0] || !ended[1]) throw new Error('a canceled host is offered the old billing');
+    // An apartment on Basic in the account: the tabs guests don't see are marked, the upgrade links the account.
+    const gate = await pg.evaluate(() => { editing = { id: 'x1' }; lastBilling = { door: 'account', account_url: '/signin#account', unit_plans: { x1: 'basic' }, billing: {} }; paintTabGate();
+      const a = document.getElementById('tabGateUp'), r = [a && a.getAttribute('href'), document.querySelectorAll('#tabPick .tab-adv:not([hidden])').length];
+      lastBilling.unit_plans.x1 = 'advanced'; paintTabGate(); r.push(document.getElementById('tabGate').hidden); editing = null; return r; });
+    if (gate[0] !== '/signin#account' || gate[1] !== 3 || gate[2] !== true) throw new Error('tab gate by the account plan: ' + JSON.stringify(gate));
     const own = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, door: 'own', billing: { billing_status: 'trialing', plan: 'advanced', trial_ends_at: '2027-01-10T00:00:00Z' }, vat: { rate: 21, code: 'be' } });
       return [!!document.getElementById('moveLine'), !!document.getElementById('acctLink')]; });
     if (!own[0] || own[1]) throw new Error('own trial: move line ' + own[0] + ', account card ' + own[1]);
@@ -1582,7 +1591,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     account: { status: 'none', paymentMethod: false, subscription: false, complete: true, trialEnds: null, nextInvoice: null },
     invoice: { interval: 'month', months: 1, net_cents: 7800, vat: { rate: 21, code: 'be', mention: null }, vat_cents: 1638, gross_cents: 9438, quote: [], billable: true,
       lines: [{ kind: 'hotel', place_id: '22', name: 'Paying Hotel', detail: 'Up to 20 rooms', monthly_cents: 4900, cents: 4900 },
-        { kind: 'apartment', place_id: 'a1', name: 'Canal Loft', detail: 'Advanced · apartment 1', monthly_cents: 2900, cents: 2900 }] },
+        { kind: 'apartment', place_id: 'a1', name: 'Canal Loft', detail: 'Advanced · apartment 1', plan: 'advanced', monthly_cents: 2900, cents: 2900 }] },
     places: [{ kind: 'hotel', id: '22', name: 'Paying Hotel', onAccount: true, paused: false }, { kind: 'apartment', id: 'a1', name: 'Canal Loft', onAccount: true, paused: false },
       { kind: 'hotel', id: '21', name: 'Quiet Hotel', onAccount: true, state: 'paused', paused: true, billedUntil: '2027-01-15' },
       { kind: 'hotel', id: '31', name: 'New Draft Hotel', onAccount: false, state: 'draft', paused: false }],
@@ -1615,7 +1624,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!/refunded at once/.test(t)) throw new Error('the €1 check is not explained');
     await pg.fill('#bfCity', 'Bruges'); await pg.click('#account input[name="bfIv"][value="year"]'); await pg.click('#bfSave'); await pg.waitForTimeout(700);
     const sv = posted.filter(b => b.action === 'billing_save').pop();
-    if (!sv || sv.city !== 'Bruges' || sv.interval !== 'year' || sv.company_name !== 'Paying BV' || sv.apt_plan !== 'advanced') throw new Error('save not sent right: ' + JSON.stringify(sv));
+    if (!sv || sv.city !== 'Bruges' || sv.interval !== 'year' || sv.company_name !== 'Paying BV' || 'apt_plan' in sv) throw new Error('save not sent right: ' + JSON.stringify(sv));
     if (!/Billing details saved/.test(await pg.textContent('#billMsg'))) throw new Error('no "saved" message');
     await pg.click('#bfSetup'); await pg.waitForTimeout(600);
     if (!posted.some(b => b.action === 'billing_setup')) throw new Error('set up payment not sent');
@@ -1639,6 +1648,38 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!posted.some(b => b.action === 'billing_switch_cancel')) throw new Error('keep monthly not sent');
   }, { apiStub: b => b.action === 'places' ? ACT_PLACES : b.action === 'billing_switch_cancel' ? { ok: true }
     : b.action === 'billing_account' ? { ...BILL_ACCT, account: { ...BILL_ACCT.account, status: 'active', paymentMethod: true, subscription: true, interval: 'month', nextInterval: 'year', switchOn: '2027-01-15' } } : null });
+  // A plan per apartment (shou-backend apt-plan-per-place, 2026-12-30): the change is explained by the server's dry answer first.
+  await page(browser, 'sign-in: Account tab — the plan of one apartment, dry → confirm → sent (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
+    if (await pg.$('#bfPlan')) throw new Error('one plan for all apartments still offered');
+    const sel = '#account table[data-invoice] [data-plan-to]';
+    if ((await pg.$$(sel)).length !== 1) throw new Error('exactly the apartment line should have a plan button');
+    if (!/Advanced · Change to Basic/.test(await pg.textContent(sel))) throw new Error('plan button wording');
+    await pg.click(sel); await pg.waitForTimeout(500);
+    const t = await pg.textContent('#cfText');
+    if (!/€9\.90 a month \+ VAT/.test(t) || !/keep every tab until then/.test(t) || !/15 January 2027/.test(t)) throw new Error('downgrade wording: ' + t);
+    if (await pg.isVisible('#cfPlan')) throw new Error('plan choice shown outside Go live');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 400) throw new Error('overflow at phone width ' + sw);
+    await pg.click('#cfGo'); await pg.waitForTimeout(600);
+    const sent = posted.filter(b => b.action === 'place_plan');
+    if (!sent.some(b => b.dry) || !sent.some(b => !b.dry && b.plan === 'basic' && b.id === 'a1')) throw new Error('plan change not sent: ' + JSON.stringify(sent));
+  }, { apiStub: b => b.action === 'place_plan' ? { ok: true, dry: !!b.dry, plan: b.plan, from: 'advanced', status: 'active', interval: 'month', price_cents: 990, nextInvoice: '2027-01-15', keepsUntil: '2027-01-15', charge: null } : billStub(b) });
+  await page(browser, 'sign-in: an apartment goes live with the plan chosen there; its card shows the plan (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    if (!/Basic · Change to Advanced/.test(await pg.textContent(`${cardOf('apartment', 'b1')} [data-plan-to]`))) throw new Error('no plan on the live card');
+    if (!/Basic from 1 June 2027 · Advanced until then/.test(await pg.textContent(cardOf('apartment', 'b1')))) throw new Error('"Advanced until then" missing');
+    await pg.click(`${cardOf('apartment', 'd2')} [data-bill-act="live"]`); await pg.waitForTimeout(500);
+    if (!(await pg.isVisible('#cfPlanSel')) || !/€120\.00/.test(await pg.textContent('#cfText'))) throw new Error('plan choice at go live missing');
+    await pg.selectOption('#cfPlanSel', 'basic'); await pg.waitForTimeout(500);
+    if (!/€60\.00/.test(await pg.textContent('#cfText'))) throw new Error('the charge did not follow the plan');
+    await pg.click('#cfGo'); await pg.waitForTimeout(500);
+    const l = posted.filter(b => b.action === 'place_live' && !b.dry).pop();
+    if (!l || l.id !== 'd2' || l.plan !== 'basic') throw new Error('go live sent without the plan: ' + JSON.stringify(l));
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'owner@example.com', admin: false, attention: [], places: [
+      { kind: 'apartment', id: 'b1', name: 'Basic Loft', city: 'Ghent', state: 'live', access: 'edit', billing: { pausable: true, state: 'live', paused: false, interval: 'year', status: 'active', plan: 'basic', planUntil: '2027-06-01' } },
+      { kind: 'apartment', id: 'd2', name: 'Next Loft', city: 'Ghent', state: 'draft', access: 'edit', billing: { pausable: true, state: 'draft', paused: false } }] }
+    : b.action === 'place_live' ? { ok: true, live: true, interval: 'year', status: 'active', dry: !!b.dry, charge: { gross_cents: b.plan === 'basic' ? 6000 : 12000, net_cents: 1, vat_rate: 21, days: 100, until: '2027-06-01' } } : null });
   // Draft · Live · Paused per place (step 3): the server says what pausing / resuming means (dry), the box says it, then it is sent.
   const LP_PLACES = { ok: true, email: 'owner@example.com', admin: false, attention: [],
     places: [
