@@ -1785,6 +1785,16 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.goto(pg.url().replace('/dpa.html', '/signin.html'), { waitUntil: 'domcontentloaded' });
     if (!(await pg.$('a[href="/dpa"]'))) throw new Error('sign-in does not link the DPA');
   });
+  // A long hotel name in the guest page header (30 Dec 2026: "Hotel Amigo, a Rocco Forte hotel" wrapped one word a line):
+  // at most two lines beside the language menu, no page overflow.
+  await page(browser, 'hotel guest page: a long hotel name fits the header (2 lines max)', '/hotels/sample.html', async pg => {
+    await pg.evaluate(() => { document.querySelector('.hname').textContent = 'Hotel Amigo, a Rocco Forte hotel'; });
+    const r = await pg.evaluate(() => { const n = document.querySelector('.hname'); const lh = parseFloat(getComputedStyle(n).lineHeight) || 18;
+      return { lines: Math.round(n.getBoundingClientRect().height / lh), w: n.getBoundingClientRect().width, sw: document.documentElement.scrollWidth, vw: innerWidth }; });
+    if (r.lines > 2) throw new Error(`name on ${r.lines} lines`);
+    if (r.w < 120) throw new Error(`name squeezed to ${Math.round(r.w)} px`);
+    if (r.sw > r.vw) throw new Error('page overflows sideways');
+  });
   await page(browser, 'hotels landing: every link stays on theshou.com', '/hotels.html', async pg => {
     const bad = await pg.$$eval('a[href]', as => as.map(a => a.getAttribute('href')).filter(h => /^https?:\/\/(www\.)?shou\.be(\/|$)/.test(h)));
     if (bad.length) throw new Error('shou.be links: ' + bad.slice(0, 3).join(', '));
