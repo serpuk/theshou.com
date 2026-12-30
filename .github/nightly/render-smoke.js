@@ -1790,6 +1790,13 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   });
   // A long hotel name in the guest page header (30 Dec 2026: "Hotel Amigo, a Rocco Forte hotel" wrapped one word a line):
   // at most two lines beside the language menu, no page overflow.
+  // A preview from a Maps link whose hotel site blocks us (30 Dec 2026): Google's photo through our proxy, with its credit.
+  await page(browser, 'hotel guest page: Google photo carries its credit (stubbed)', '/hotels/sample.html?slug=try-nightly-credit', async pg => {
+    await pg.waitForSelector('.hc-credit', { timeout: 6000 }).catch(() => {});
+    const t = await pg.$eval('.hc-credit', e => e.textContent).catch(() => '');
+    if (!/^Photo: Ann Lee · Google$/.test(t)) throw new Error('no photo credit: ' + t);
+  }, { apiStub: b => b.action === 'public_content' ? { ok: true, hotel: { name: 'Nightly Credit Hotel', city: 'Brussels', lat: 50.85, lng: 4.35,
+      branding: { photo: 'http://localhost:' + PORT + '/img/brussels-tonight.jpg', photoCredit: 'Ann Lee · Google', photoGoogle: true }, picks: {} } } : null });
   await page(browser, 'hotel guest page: a long hotel name fits the header (2 lines max)', '/hotels/sample.html', async pg => {
     await pg.setViewportSize({ width: 330, height: 700 });   // the preview frame on theshou.com/start is narrower than a phone
     await pg.evaluate(() => { document.querySelector('.hname').textContent = 'Hotel Amigo, a Rocco Forte hotel'; fitHeader(); });
