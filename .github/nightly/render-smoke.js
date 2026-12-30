@@ -1097,18 +1097,6 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const be = await pg.textContent('#plans');
     if (!/\(Bancontact\)/.test(be) || /by card/.test(be)) throw new Error('Belgian checkout text changed');
   }, { mobile: false });
-  await page(browser, 'apartment dashboard: card checkout in EUR outside Belgium', '/apartments/dashboard.html', async pg => {
-    const fr = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, billing: { billing_status: 'none' }, vat: { rate: 0, reverse_charge: true, code: 'reverse_charge' }, checkout_method: 'creditcard' });
-      return document.getElementById('billing').textContent; });
-    if (!/Payment by card, in euros \(EUR\)/.test(fr)) throw new Error('card note missing (EU host)');
-    if (!/reverse charge/.test(fr)) throw new Error('EU 0% words missing');
-    const uk = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, billing: { billing_status: 'none' }, vat: { rate: 0, reverse_charge: false, code: 'outside_eu_b2b' }, checkout_method: 'creditcard' });
-      return document.getElementById('billing').textContent; });
-    if (!/no Belgian VAT/.test(uk) || /reverse charge/i.test(uk)) throw new Error('UK host VAT words wrong');
-    const be = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, billing: { billing_status: 'none' }, vat: { rate: 21, reverse_charge: false, code: 'be' }, checkout_method: 'bancontact' });
-      return document.getElementById('billing').textContent; });
-    if (/by card/.test(be) || !/\+ VAT/.test(be)) throw new Error('Belgian billing step changed');
-  });
   // One place to subscribe (2026-12-27, unified billing step 5): a new host (door 'account') is sent to the billing account — no
   // plan buttons here; a running account shows the host's apartments as live; a host on their own trial keeps it + the move line.
   await page(browser, 'apartment dashboard: a new host subscribes in the account (one place to subscribe)', '/apartments/dashboard.html', async pg => {
@@ -1131,9 +1119,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       const a = document.getElementById('tabGateUp'), r = [a && a.getAttribute('href'), document.querySelectorAll('#tabPick .tab-adv:not([hidden])').length];
       lastBilling.unit_plans.x1 = 'advanced'; paintTabGate(); r.push(document.getElementById('tabGate').hidden); editing = null; return r; });
     if (gate[0] !== '/signin#account' || gate[1] !== 3 || gate[2] !== true) throw new Error('tab gate by the account plan: ' + JSON.stringify(gate));
-    const own = await pg.evaluate(() => { renderBilling({ ok: true, configured: true, door: 'own', billing: { billing_status: 'trialing', plan: 'advanced', trial_ends_at: '2027-01-10T00:00:00Z' }, vat: { rate: 21, code: 'be' } });
-      return [!!document.getElementById('moveLine'), !!document.getElementById('acctLink')]; });
-    if (!own[0] || own[1]) throw new Error('own trial: move line ' + own[0] + ', account card ' + own[1]);
+    const gone = await pg.evaluate(() => ['legalCard', 'pubModal', 'planChooser'].filter(id => document.getElementById(id)));
+    if (gone.length) throw new Error('old billing UI still there: ' + gone);
+    // An old open publish link (?publish=) and a refused publish only point at the account.
+    const st = await pg.evaluate(() => [(DARK = false, pubStatusLine({ slug: 'x', published: true })), (DARK = true, pubStatusLine({ slug: 'x', published: true }))]);
+    if (st[0] === st[1]) throw new Error('a page that is dark reads as live: ' + st);
   });
   // URL importer drafts (backend url-importer-draft, 2026-12-15): a hotel link → the hotel sign-up, pre-filled (no
   // apartment draft); an apartment link → the editor, filled, with the detected type noted. Answers stubbed.
@@ -1676,6 +1666,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click('#cfGo'); await pg.waitForTimeout(500);
     const l = posted.filter(b => b.action === 'place_live' && !b.dry).pop();
     if (!l || l.id !== 'd2' || l.plan !== 'basic') throw new Error('go live sent without the plan: ' + JSON.stringify(l));
+    posted.length = 0;   // the next check asserts that nothing goes live before confirming
   }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'owner@example.com', admin: false, attention: [], places: [
       { kind: 'apartment', id: 'b1', name: 'Basic Loft', city: 'Ghent', state: 'live', access: 'edit', billing: { pausable: true, state: 'live', paused: false, interval: 'year', status: 'active', plan: 'basic', planUntil: '2027-06-01' } },
       { kind: 'apartment', id: 'd2', name: 'Next Loft', city: 'Ghent', state: 'draft', access: 'edit', billing: { pausable: true, state: 'draft', paused: false } }] }

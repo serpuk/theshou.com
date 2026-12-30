@@ -131,29 +131,6 @@
   .cp-tgt .cp-live{font-size:10.5px;font-weight:700;color:var(--pink);background:rgba(255,61,139,.1);border-radius:999px;padding:2px 8px}
   .delbox #delGo:disabled{opacity:.45;cursor:default}
   .delbox .delmsg{margin-top:10px;font-size:13px}
-  /* Publish screen (card-at-publish celebratory modal) */
-  .pubmodal{position:fixed;inset:0;z-index:130;background:rgba(20,16,30,.55);display:none;align-items:center;justify-content:center;padding:20px}
-  .pubmodal.on{display:flex}
-  .pubbox{background:var(--panel);border-radius:20px;padding:26px 24px;max-width:440px;width:100%;box-shadow:0 24px 60px -20px rgba(20,16,30,.5);text-align:center;max-height:92vh;overflow:auto}
-  .pubbox .pb-emoji{font-size:32px;line-height:1}
-  .pubbox h3{margin:6px 0 2px;font-family:'Fraunces';font-size:23px;color:var(--ink)}
-  .pubbox .pb-unit{font-size:14px;color:var(--dim);margin-bottom:16px}
-  .pubbox .pb-list{list-style:none;margin:0 auto 16px;padding:0;text-align:left;display:table}
-  .pubbox .pb-list li{font-size:14px;color:var(--ink);padding:5px 0 5px 26px;position:relative}
-  .pubbox .pb-list li::before{content:'\2713';position:absolute;left:0;color:var(--cyan);font-weight:800}
-  .pubbox .pb-free{font-family:'Fraunces';font-size:20px;font-weight:600;color:var(--ink)}
-  .pubbox .pb-sub{font-size:13px;color:var(--soft);margin-bottom:16px}
-  .pubbox .pb-planlbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin-bottom:8px}
-  .pubbox .pb-plans{display:flex;gap:8px;margin-bottom:18px}
-  .pubbox .pb-planbtn{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit}
-  .pubbox .pb-planbtn.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 8%,var(--panel))}
-  .pubbox .pb-planbtn .pp-n{font-size:13px;font-weight:700;color:var(--ink)}
-  .pubbox .pb-planbtn .pp-p{font-size:13px;color:var(--ink)}
-  .pubbox .pb-planbtn .pp-u{font-size:11px;color:var(--dim)}
-  .pubbox .pb-cta{width:100%;justify-content:center;font-size:15px;padding:13px}
-  .pubbox .pb-note{font-size:12.5px;color:var(--soft);margin-top:10px}
-  .pubbox .pb-date{font-size:13px;color:var(--ink);margin-top:8px;font-weight:600}
-  .pubbox .pb-cancel{margin-top:12px}
   .empty{text-align:center;color:var(--dim);padding:40px 0;background:var(--panel);border:1px dashed var(--line);border-radius:16px}
 
   /* guest reports inbox */
@@ -164,14 +141,14 @@
   .gr-count.zero{color:var(--cyan);background:rgba(14,154,141,.12)}
   .gr-count.urgent{color:#e11d48;background:rgba(225,29,72,.12)}
   /* Round chevron button, as the editor sections: DOWN when open, RIGHT when collapsed. */
-  .gr-chev,#lgHead .chev{margin-left:auto;align-self:center;position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg,#f7f5fa);border:1px solid rgba(20,16,30,.22);
+  .gr-chev{margin-left:auto;align-self:center;position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg,#f7f5fa);border:1px solid rgba(20,16,30,.22);
     font-size:0;color:transparent;transition:background .15s,border-color .15s}
-  .gr-chev,#lgHead .chev::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;
+  .gr-chev::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;
     border-right:2.5px solid #4a4458;border-bottom:2.5px solid #4a4458;
     transform:translate(-50%,-65%) rotate(45deg);transition:transform .2s,border-color .15s}
-  .gr-head[aria-expanded="false"] .gr-chev::after,#lgHead[aria-expanded="false"] .chev::after{transform:translate(-50%,-50%) rotate(-45deg)}
-  .gr-head:hover .gr-chev,#lgHead:hover .chev{background:#fff;border-color:rgba(255,61,139,.5)}
-  .gr-head:hover .gr-chev::after,#lgHead:hover .chev::after{border-color:var(--pink)}
+  .gr-head[aria-expanded="false"] .gr-chev::after{transform:translate(-50%,-50%) rotate(-45deg)}
+  .gr-head:hover .gr-chev{background:#fff;border-color:rgba(255,61,139,.5)}
+  .gr-head:hover .gr-chev::after{border-color:var(--pink)}
   #grBody{margin-top:4px}
   /* guest usage panel (build#theshou/91) */
   .us-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:4px 0 14px}
@@ -407,8 +384,6 @@
   .pk-list .w{color:var(--soft);font-size:11.5px}
   #lgHead{display:flex;align-items:baseline;gap:10px;width:100%;background:none;border:none;
     padding:0 0 4px;font:inherit;text-align:left;cursor:pointer}
-  #legalCard.shut > *:not(#lgHead){display:none}
-  #legalCard.shut{padding-bottom:14px}
   .pk-dist{font-size:12.5px;font-weight:700;color:var(--muted,#5b5566);white-space:nowrap;
     min-width:54px;text-align:right}
   .pk-thumb{width:38px;height:38px;flex:none;border-radius:9px;border:1px solid var(--line);
@@ -503,12 +478,6 @@
   .tone-demo .a{color:var(--ink);margin:4px 0 10px}
   .tone-demo .a:last-child{margin-bottom:0}
   .lgl{display:block;font-size:13px;font-weight:600;color:var(--muted,#5b5566);margin-bottom:6px}
-  #legalCard select{font:inherit;font-size:14.5px;width:100%;padding:10px 13px;border:1px solid var(--line);
-    border-radius:11px;background:#fff;cursor:pointer}
-  #legalCard input,#legalCard textarea{font:inherit;font-size:14.5px;width:100%;padding:10px 13px;
-    border:1px solid var(--line);border-radius:11px;background:#fff;resize:vertical}
-  #legalCard input:focus,#legalCard textarea:focus{outline:none;border-color:var(--cyan)}
-  @media(max-width:600px){#legalCard .fields{grid-template-columns:1fr}}
   .f{display:flex;flex-direction:column}
   .f.full{grid-column:1/-1}
   .f label{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
@@ -576,29 +545,6 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
   <div class="gr-panel" id="reportsPanel" style="display:none"></div>
   <div class="gr-panel" id="paPanel" style="display:none"></div>
 
-  <div id="legalCard" class="bill" style="display:none">
-    <button type="button" id="lgHead" aria-expanded="true">
-      <span class="bill-t" id="lgT" data-i="lgT">Billing details</span>
-      <span class="muted" style="font-size:12.5px" id="lgState"></span>
-      <span class="chev" id="lgChev" aria-hidden="true"></span>
-    </button>
-    <div class="bill-s" id="lgS" data-i="lgS" style="margin-bottom:14px"></div>
-    <div class="fields">
-      <label style="grid-column:1/-1"><span class="lgl" id="lgNameL" data-i="lgName"></span>
-        <input id="lg-name" maxlength="200" autocomplete="organization"></label>
-      <label style="grid-column:1/-1"><span class="lgl" id="lgAddrL" data-i="lgAddr"></span>
-        <span class="addr" style="display:block"><textarea id="lg-addr" rows="3" maxlength="300"></textarea>
-        <div class="addr-list" id="lgAddrList"></div></span></label>
-      <label><span class="lgl" id="lgCountryL" data-i="lgCountry"></span>
-        <select id="lg-country"></select></label>
-      <label><span class="lgl" id="lgVatL" data-i="lgVat"></span>
-        <input id="lg-vat" maxlength="20" placeholder="BE0123456789" spellcheck="false"></label>
-      <label><span class="lgl" id="lgEmailL" data-i="lgEmail"></span>
-        <input id="lg-email" type="email" maxlength="160" placeholder="accounting@..." data-i-ph="phInvEmail"></label>
-    </div>
-    <div style="margin-top:13px"><button class="btn btn-primary btn-sm" id="lgSave" data-i="lgSave"></button></div>
-    <div class="msg" id="lgMsg"></div>
-  </div>
   <div id="invCard" class="bill" style="display:none">
     <div class="bill-t" id="invT" data-i="invT">Invoices</div>
     <div id="invBody" style="margin-top:10px"></div>
@@ -852,22 +798,6 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
   <div class="delact"><button class="btn btn-ghost btn-sm" id="delCancel" data-i="delCancel">Cancel</button>
   <button class="btn btn-danger btn-sm" id="delGo" data-i="delGo" disabled>Delete permanently</button></div>
   <div class="delmsg" id="delMsg"></div>
-</div></div>
-
-<div class="pubmodal" id="pubModal" aria-hidden="true"><div class="pubbox" role="dialog" aria-modal="true" aria-labelledby="pubH" tabindex="-1">
-  <div class="pb-emoji">🎉</div>
-  <h3 id="pubH">Your guest companion is ready</h3>
-  <div class="pb-unit" id="pubUnit"></div>
-  <ul class="pb-list" id="pubList"></ul>
-  <div class="pb-free" id="pubFree">14 days free</div>
-  <div class="pb-sub" id="pubSub">No setup fee · Cancel anytime</div>
-  <div class="pb-planlbl" id="pubPlanLbl">Your plan</div>
-  <div class="pb-plans" id="pubPlanRow" role="radiogroup" aria-labelledby="pubPlanLbl"></div>
-  <button class="btn btn-primary pb-cta" id="pubGo">Publish your guest companion</button>
-  <div class="pb-note" id="pubNote">14 days free · No charge today</div>
-  <div class="pb-date" id="pubDate"></div>
-  <button class="btn btn-ghost btn-sm pb-cancel" id="pubCancel">Not yet</button>
-  <div class="delmsg" id="pubMsg"></div>
 </div></div>
 
 <div class="delmodal" id="impModal" aria-hidden="true"><div class="delbox" role="dialog" aria-modal="true" aria-labelledby="impTitleH">
@@ -1213,10 +1143,9 @@ function handleImportDeepLink(){
 }
 
 // ---------- BILLING ----------
-var PLAN_NAME={basic:'Basic',advanced:'Advanced',solo:'Advanced',host:'Advanced',pro:'Advanced',portfolio:'Advanced'};   // legacy keys bill as Advanced (build#166)
 function fmtD(x){ if(!x)return ''; try{return new Date(x).toLocaleDateString(uiLang==='en'?'en-GB':uiLang,{day:'numeric',month:'short',year:'numeric'});}catch(e){return x;} }
 function loadBilling(keep){ api('POST',{action:'billing_status'},true).then(function(r){
-  if(r.ok){ renderLegal(r.j.legal,keep); renderBilling(r.j); loadInvoices(); }
+  if(r.ok){ renderBilling(r.j); loadInvoices(); }
 }); }
 
 /* ---------- guest intelligence ---------- */
@@ -1301,259 +1230,17 @@ function loadInvoices(){
   });
 }
 
-/* ---------- billing address lookup ---------- */
-// Same endpoint as the apartment address, but unscoped: an owner's billing
-// address may sit outside Belgium even though the apartment never does.
-var lgAddrTimer=null;
-function lgHideAddr(){ var l=$('lgAddrList'); if(l)l.style.display='none'; }
-$('lg-addr').addEventListener('input',function(){
-  clearTimeout(lgAddrTimer);
-  var q=$('lg-addr').value.trim().replace(/\s+/g,' ');
-  if(q.length<5){ lgHideAddr(); return; }
-  lgAddrTimer=setTimeout(function(){
-    api('POST',{action:'address_search',q:q,any:true},true).then(function(r){
-      var rows=(r.ok&&r.j&&r.j.results)||[];
-      if(!rows.length){ lgHideAddr(); return; }
-      $('lgAddrList').innerHTML=rows.map(function(x,i){
-        return '<button type="button" data-i="'+i+'">'+esc(x.label)
-             +(x.cc?' <span style="color:var(--dim)">· '+esc(x.cc)+'</span>':'')+'</button>';
-      }).join('');
-      $('lgAddrList').style.display='block';
-      $('lgAddrList').querySelectorAll('button').forEach(function(b){
-        b.addEventListener('mousedown',function(e){          // mousedown: blur would close the list first
-          e.preventDefault();
-          var x=rows[+b.getAttribute('data-i')];
-          $('lg-addr').value=x.label;
-          // the country select follows the pick, so the two cannot disagree
-          if(x.cc&&$('lg-country')) $('lg-country').value=x.cc;
-          lgHideAddr();
-        });
-      });
-    });
-  },400);
-});
-$('lg-addr').addEventListener('blur',function(){ setTimeout(lgHideAddr,150); });
-
-/* ---------- billing identity (VAT optional: owners may be private persons) --- */
-var LEGAL={complete:false};
 var DARK=false;                          // billing not live -> published pages are dark
-// Plan usage + change-plan state. Caps come from the API (unit_caps) so the
-// dashboard never hard-codes what each plan allows; the live count is derived
-// from the units list, and repainted whenever either the units or billing change.
-var curPlan='', lastBilling=null;
-var billInterval='month', curInterval='month';   // billInterval = the signup toggle; curInterval = the active sub's interval
-// ---- pricing v2 (build#171): Basic / Advanced, priced per LIVE apartment -----
-// The table comes from the API (billing_status.pricing ← api/_shared/apt-pricing.js)
-// so the dashboard shows exactly what billing charges. PRICING_FALLBACK mirrors it
-// only so the screen is never empty before billing_status has loaded.
-var PRICING_FALLBACK={vat_rate:21,year_months:10,quote_from:25,trial_days:14,trial_plan:'advanced',plans:[
-  {key:'basic',label:'Basic',tabs:['book','ask'],bands:[{from:1,to:2,net_cents:990},{from:3,to:9,net_cents:790},{from:10,to:null,net_cents:650}]},
-  {key:'advanced',label:'Advanced',tabs:['book','week','plan','shop','ask'],bands:[{from:1,to:2,net_cents:1900},{from:3,to:9,net_cents:1500},{from:10,to:null,net_cents:1200}]}]};
-var PRICING=PRICING_FALLBACK;
+// Billing itself (trial, payment, plans, invoices) is in the host's billing account: theshou.com/signin → Account.
+var lastBilling=null;
 function normPlan(k){k=String(k||'').toLowerCase();if(k==='basic'||k==='advanced')return k;return ({solo:1,host:1,pro:1,portfolio:1})[k]?'advanced':'';}
-function planDef(k){var p=null;(PRICING.plans||[]).forEach(function(x){if(x.key===k)p=x;});return p||PRICING_FALLBACK.plans[1];}
-// Graduated like tax brackets: each apartment is priced in its own band, so one
-// more apartment never lowers the bill. Mirrors quote() in apt-pricing.js.
-function quoteLocal(k,n,iv){var p=planDef(normPlan(k)||'advanced');n=Math.max(1,Math.floor(n||1));var m=0;
-  (p.bands||[]).forEach(function(b){if(n<b.from)return;var to=b.to==null?n:Math.min(n,b.to),c=to-b.from+1;if(c>0)m+=c*b.net_cents;});
-  var y=iv==='year';return {plan:p.key,label:p.label,n:n,monthly:m,net:y?m*(PRICING.year_months||10):m,per:Math.round(m/n),iv:y?'year':'month'};}
-function eurS(c){return '€'+(c%100?(c/100).toFixed(2):(c/100));}
-function priceLine(q){return eurS(q.net)+(q.iv==='year'?t('perYear'):t('perMonth'));}
-// Trial end = first charge: trial_days from today; a 29th–31st moves to the 1st (as the backend does).
-function trialEnd(){var d=new Date();d.setDate(d.getDate()+(PRICING.trial_days||14));if(d.getDate()>28){d.setDate(1);d.setMonth(d.getMonth()+1);}return d;}
 function tabName(k){return t(({book:'tabBook',week:'tabWeek',plan:'tabPlan',shop:'tabShop'})[k]||k);}
-// Switching plans (mirrors planChange() in apt-pricing.js): a downgrade with paid
-// time left waits for the period end; a yearly upgrade pays the prorated
-// difference now. Used to label the chooser before the host confirms.
-var PV_TIER={basic:1,advanced:2};
-function billState(){return (lastBilling&&lastBilling.billing)||{};}
-// The words next to a net price: "+ VAT" in Belgium; at 0% the EU reverse charge or, for a
-// UK business (vat.code 'outside_eu_b2b'), "no Belgian VAT" — never "reverse charge" there.
-function vatTag(){var v=lastBilling&&lastBilling.vat;if(v&&v.rate===0)return t(v.code==='outside_eu_b2b'?'pvVatUk':'pvVatRc');return t('pvVat');}
-// Outside Belgium the €1 setup is paid by card in EUR (backend checkout-payment.js).
-function payNoteHtml(){return (lastBilling&&lastBilling.checkout_method==='creditcard')?'<div class="bill-s" id="payNote">'+esc(t('pvPayCard'))+'</div>':'';}
-function paidAhead(b){return b.billing_status!=='trialing'&&b.current_period_end&&Date.parse(b.current_period_end)>Date.now();}
-function switchPreview(to,iv){var b=billState(),cur=normPlan(b.plan)||'advanced',out={later:false,pro:null};
-  if(PV_TIER[to]<PV_TIER[cur]&&paidAhead(b))out.later=true;
-  if(PV_TIER[to]>PV_TIER[cur]&&paidAhead(b)&&curInterval==='year'){var n=Math.max(1,liveCount());
-    var diff=quoteLocal(to,n,'year').net-quoteLocal(cur,n,'year').net,share=Math.min(1,Math.max(0,(Date.parse(b.current_period_end)-Date.now())/(365*864e5))),net=Math.round(diff*share);
-    if(net>=100)out.pro=Math.round(net*(1+(PRICING.vat_rate||21)/100));}
-  return out;}
-function planPriceStr(p,interval){ var c=interval==='year'?p.year_cents:p.price_cents; if(c==null)return ''; var v=(c%100?(c/100).toFixed(2):c/100); return ' · €'+v+(interval==='year'?t('perYear'):t('perMonth')); }
-var CC=['BE','NL','FR','DE','LU','GB','IE','ES','IT','PT','AT','CH','DK','SE','FI','PL',
-         'CZ','GR','HU','RO','BG','HR','SK','SI','EE','LV','LT','CY','MT','NO','US','CA','AU'];
-function countryOpts(sel,lang){
-  var name;
-  try{ var dn=new Intl.DisplayNames([lang||'en'],{type:'region'}); name=function(c){return dn.of(c)||c;}; }
-  catch(e){ name=function(c){return c;}; }
-  var rest=CC.slice(1).map(function(c){return {c:c,n:name(c)};})
-              .sort(function(a,b){return a.n.localeCompare(b.n);});
-  // Belgium pinned first: it is the default and will be almost every owner.
-  var list=[{c:'BE',n:name('BE')}].concat(rest);
-  return list.map(function(o){
-    return '<option value="'+o.c+'"'+(o.c===(sel||'BE')?' selected':'')+'>'+esc(o.n)+'</option>';
-  }).join('');
-}
-// Complete = collapsed; incomplete = open, because that is the one state where
-// the owner still has something to do here.
-function setLegalOpen(open){
-  var c=$('legalCard'); if(!c)return;
-  c.classList.toggle('shut',!open);
-  $('lgHead').setAttribute('aria-expanded',open?'true':'false');
-}
-function renderLegal(L,keep){        // keep = leave what the owner typed alone (language switch)
-  L=L||{}; LEGAL=L;
-  var card=$('legalCard'); if(!card)return;
-  card.style.display='';
-  $('lgT').textContent=t('lgT');
-  $('lgS').textContent=t('lgS');
-  $('lgNameL').textContent=t('lgName');
-  $('lgAddrL').textContent=t('lgAddr');
-  $('lgCountryL').textContent=t('lgCountry');
-  // options must be rebuilt (countryOpts localises the names); keep the owner's pick
-  $('lg-country').innerHTML=countryOpts(keep?($('lg-country').value||L.country||'BE'):(L.country||'BE'),uiLang);
-  $('lgVatL').textContent=t('lgVat')+' \u00b7 '+t('lgOpt');
-  $('lgEmailL').textContent=t('lgEmail')+' \u00b7 '+t('lgOpt');
-  $('lgSave').textContent=t('lgSave');
-  $('lgSave').onclick=saveLegal;
-  $('lg-name').placeholder=t('lgNameH');
-  if(!keep){ $('lg-name').value=L.name||''; $('lg-addr').value=L.address||'';
-             $('lg-vat').value=L.vat||'';   $('lg-email').value=L.email||''; }
-  $('lgState').textContent=L.complete?t('lgOn'):t('lgOff');
-  if(!keep) setLegalOpen(!L.complete);
-  $('lgHead').onclick=function(){ setLegalOpen($('legalCard').classList.contains('shut')); };
-}
-// VAT rules (backend vat.js): outside Belgium businesses only (EU, and the UK — VAT number
-// optional there), EU VAT numbers checked in VIES. Other countries: 'vat_non_eu'.
-var VAT_ERR={
-  vat_required_abroad:{fr:'Hors de Belgique, shou est réservé aux entreprises : ajoutez le numéro de TVA de votre société.',nl:'Buiten België is shou voor bedrijven: voeg het btw-nummer van je bedrijf toe.'},
-  vat_non_eu:{fr:'shou est disponible pour les entreprises de l’UE et du Royaume-Uni pour l’instant.',nl:'shou is voorlopig beschikbaar voor bedrijven in de EU en het Verenigd Koninkrijk.'},
-  vat_uk_shape:{fr:'Un numéro de TVA britannique commence par GB suivi de 9 chiffres (ex. GB123456789). Laissez vide si votre société n’est pas assujettie.',nl:'Een Brits btw-nummer is GB gevolgd door 9 cijfers (bv. GB123456789). Laat leeg als je bedrijf niet btw-plichtig is.'},
-  vies_invalid:{fr:'Le registre TVA de l’UE (VIES) ne confirme pas ce numéro de TVA. Merci de le vérifier.',nl:'Het btw-register van de EU (VIES) bevestigt dit btw-nummer niet. Controleer het.'},
-  vies_unavailable:{fr:'La vérification TVA de l’UE (VIES) ne répond pas pour le moment — réessayez dans quelques minutes.',nl:'De btw-controle van de EU (VIES) reageert nu niet — probeer het over een paar minuten opnieuw.'}
-};
-function saveLegal(){
-  var btn=$('lgSave'), box=$('lgMsg'); clearMsg(box);
-  // same rules the API enforces, checked here so the message arrives translated
-  var nm=$('lg-name').value.trim(), ad=$('lg-addr').value.trim(), em=$('lg-email').value.trim();
-  if(!nm)return msg(box,t('lgErrName'),'err');
-  if(ad.length<8)return msg(box,t('lgErrAddr'),'err');
-  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return msg(box,t('lgErrEmail'),'err');
-  btn.disabled=true;
-  api('POST',{action:'save_legal',name:$('lg-name').value,address:$('lg-addr').value,
-              vat:$('lg-vat').value,email:$('lg-email').value,
-              country:$('lg-country').value},true).then(function(r){
-    btn.disabled=false;
-    if(!r.ok||!r.j||!r.j.ok){ var ve=r.j&&r.j.code&&VAT_ERR[r.j.code]; msg(box,(ve&&ve[uiLang])||(r.j&&r.j.error)||t('couldNotSave'),'err'); return; }
-    renderLegal(r.j.legal); msg(box,t('lgSaved'),'ok');
-    loadBilling();                       // may unlock the plan buttons
-  });
-}
-// The subscription is metered on PUBLISHED units (min. 1), not on a plan cap.
-function liveCount(){ return (lastUnits||[]).filter(function(u){return u.published;}).length; }
-var pickPlan='advanced', calcN=0;   // plan picked in the cards; calcN 0 = follow the live/total count
-function calcCount(){ return Math.max(1, calcN || liveCount() || (lastUnits||[]).length || 1); }
-function paintUsage(){
-  var el=$('planUseLine'); if(!el)return;
-  var k=normPlan(billState().pending_plan)||normPlan(curPlan); if(!k){ el.textContent=''; return; }
-  var q=quoteLocal(k,Math.max(1,liveCount()),curInterval);
-  el.className='bill-use';
-  el.textContent=t('pvUseLine').replace('{n}',liveCount()).replace('{p}',q.label).replace('{price}',priceLine(q));
-}
-// The two plan cards, priced for n apartments at interval iv; `cur` marks the live plan.
-function planCardsHtml(sel,n,iv,cur){
-  return '<div class="pv-cards" role="radiogroup" aria-label="'+esc(t('pvPlanAria'))+'">'+['basic','advanced'].map(function(k){
-    var q=quoteLocal(k,n,iv), on=(k===sel);
-    return '<button type="button" role="radio" aria-checked="'+(on?'true':'false')+'" class="pv-card'+(on?' on':'')+'" data-pv="'+k+'">'
-      +'<span class="pv-n">'+esc(q.label)+(k===cur?' <span class="pv-cur">· '+esc(t('planCurrent'))+'</span>':'')+'</span>'
-      +'<span class="pv-f">'+esc(t(k==='basic'?'pvFeatBasic':'pvFeatAdv'))+'</span>'
-      +'<span class="pv-p">'+esc(priceLine(q))+' <span class="pv-vat">'+esc(vatTag())+'</span></span>'
-      +'<span class="pv-u">'+esc(q.n===1?t('pvForApt'):t('pvForApts').replace('{n}',q.n))+(q.n>1?' · '+esc(t('pvPerApt').replace('{p}',eurS(q.per))):'')+'</span></button>';
-  }).join('')+'</div>';
-}
-// Apartments stepper: how many apartments the price is shown for.
-function calcRowHtml(){
-  var n=calcCount();
-  return '<div class="pv-calc"><span>'+esc(t('pvAptsLbl'))+'</span>'
-    +'<button type="button" class="pv-step" data-step="-1" aria-label="−"'+(n<=1?' disabled':'')+'>−</button>'
-    +'<span class="pv-calc-n" aria-live="polite">'+n+'</span>'
-    +'<button type="button" class="pv-step" data-step="1" aria-label="+">+</button>'
-    +(n>=(PRICING.quote_from||25)?'<span class="pv-quote">'+esc(t('pvQuote'))+'</span>':'')+'</div>';
-}
-// Monthly / yearly toggle (yearly = two months free).
-function intervalToggleHtml(){
-  return '<div class="ivtoggle">'
-    +'<button type="button" class="ivt'+(billInterval==='month'?' on':'')+'" data-iv="month">'+esc(t('ivMonthly'))+'</button>'
-    +'<button type="button" class="ivt'+(billInterval==='year'?' on':'')+'" data-iv="year">'+esc(t('ivYearly'))+' <span class="ivsave">'+esc(t('ivSave'))+'</span></button>'
-    +'</div>';
-}
-// Billing setup (status 'none'): trial explainer, interval, calculator, plan cards, start.
-function billSetupHtml(){
-  return '<div class="bill trial"><div class="bill-t">'+esc(t('bStartT'))+'</div><div class="bill-s">'+esc(t('pvStartS'))+'</div>'
-    +intervalToggleHtml()+calcRowHtml()+planCardsHtml(pickPlan,calcCount(),billInterval,'')
-    +payNoteHtml()
-    +'<div class="bill-plans"><button class="btn btn-primary btn-sm" data-plan="'+esc(pickPlan)+'">'+esc(t('pvStartCta'))+'</button></div>'
-    +'<div class="msg" id="billMsg"></div></div>';
-}
-function wireBillSetup(){
-  var re=function(){ $('billing').innerHTML=billSetupHtml(); wireBillSetup(); };
-  document.querySelectorAll('#billing .ivt').forEach(function(x){ x.onclick=function(){ billInterval=x.getAttribute('data-iv'); re(); }; });
-  document.querySelectorAll('#billing [data-pv]').forEach(function(x){ x.onclick=function(){ pickPlan=x.getAttribute('data-pv'); re(); }; });
-  document.querySelectorAll('#billing .pv-step').forEach(function(x){ x.onclick=function(){ calcN=Math.max(1,calcCount()+(+x.getAttribute('data-step'))); re(); }; });
-  wirePlans();
-}
-// Change-plan chooser (trialing/active): interval + the two cards priced for the
-// apartments live now + a confirm button. Plan changes apply from the next charge.
-function planChooserHtml(cur){
-  var n=Math.max(1,liveCount()), b=billState(), pend=normPlan(b.pending_plan);
-  var same=(pickPlan===cur&&billInterval===curInterval&&!pend), sched=(pend&&pickPlan===pend&&billInterval===curInterval);
-  var lbl=planDef(pickPlan).label, sv=switchPreview(pickPlan,billInterval);
-  var txt=same?t('planCurrent'):sched?t('pvScheduled')
-    :sv.later?t('pvSwitchLater').replace('{p}',lbl).replace('{d}',fmtD(b.current_period_end))
-    :sv.pro?t('pvSwitchPro').replace('{p}',lbl).replace('{a}',eurS(sv.pro))
-    :(pend&&pickPlan===cur)?t('pvKeep').replace('{p}',lbl)
-    :t('pvSwitchTo').replace('{p}',lbl);
-  return '<div id="planChooser" style="display:none">'
-    +intervalToggleHtml()+planCardsHtml(pickPlan,n,billInterval,billInterval===curInterval?cur:'')
-    +'<div class="bill-plans"><button class="btn btn-primary btn-sm" id="cpGo"'+((same||sched)?' disabled':'')+'>'+esc(txt)+'</button></div></div>';
-}
-// Trialing/active card: title + sub, a live usage line, and Change-plan / Cancel.
-function manageCard(titleKey,subHtml,plan){
-  return '<div class="bill trial">'
-    +'<div class="bill-row"><div class="bill-tx">'
-    +'<div class="bill-t">'+esc(t(titleKey))+'</div><div class="bill-s">'+subHtml+'</div>'
-    +'<div class="bill-use" id="planUseLine"></div></div>'
-    +'<div class="bill-act"><button class="btn btn-ghost btn-sm" id="billChange">'+esc(t('changePlan'))+'</button>'
-    +'<button class="btn btn-ghost btn-sm" id="billCancel">'+esc(t('cancel'))+'</button></div></div>'
-    +planChooserHtml(plan)
-    +'<div class="msg" id="billMsg"></div></div>';
-}
-function changePlan(plan,btn){
-  var m=$('billMsg'); if(m)clearMsg(m);
-  if(btn)btn.disabled=true;
-  api('POST',{action:'billing_change_plan',plan:plan,interval:billInterval},true).then(function(r){
-    if(r.ok&&r.j&&r.j.ok){
-      var j=r.j, cl=planDef(normPlan(curPlan)||'advanced').label, note=t('planChanged');
-      if(j.pending_plan) note=t('pvDownScheduled').replace('{c}',cl).replace('{d}',fmtD(j.effective_at)).replace('{p}',planDef(j.pending_plan).label);
-      else if(j.proration) note=t('pvUpCharged').replace('{a}','€'+j.proration.gross);
-      if(m)msg(m,note,'ok'); loadBilling(); loadUnits(); return; }
-    if(btn)btn.disabled=false;
-    if(m)msg(m,(r.j&&r.j.error)||t('couldNotSave'),'err');
-  });
-}
-function wireChooser(){
-  var pc=$('planChooser'); if(!pc)return;
-  var re=function(){ var open=pc.style.display!=='none'; pc.outerHTML=planChooserHtml(normPlan(curPlan)); var np=$('planChooser'); if(np)np.style.display=open?'block':'none'; wireChooser(); };
-  pc.querySelectorAll('.ivt').forEach(function(x){ x.onclick=function(){ billInterval=x.getAttribute('data-iv'); re(); }; });
-  pc.querySelectorAll('[data-pv]').forEach(function(x){ x.onclick=function(){ pickPlan=x.getAttribute('data-pv'); re(); }; });
-  var go=$('cpGo'); if(go)go.onclick=function(){ changePlan(pickPlan,go); };
-}
-// One place to subscribe (2026-12-27, unified billing step 5; backend billing-door.js): a host without its own apartment
-// subscription starts the trial and pays in the billing account for all their places (theshou.com/signin → Account).
+// Every apartment is billed in the billing account for all the host's places (theshou.com/signin → Account; backend billing-flow.js).
+// The apartments' own subscriptions are gone (2026-12-30).
 var ACCT_T={
- en:{t:'One bill for all your places',s:'Your free trial, payment method, invoices and the plan of every apartment and hotel you run are in your account.',cta:'Manage billing for all your places →',live:'Billed in your account',pub:'Start your free trial in your account, then publish: theshou.com/signin → Account.',move:'Run more than one place? You can move to one bill for all of them at '},
- fr:{t:'Une seule facture pour tous vos lieux',s:'Votre essai gratuit, votre moyen de paiement, vos factures et la formule de chaque logement et hôtel sont dans votre compte.',cta:'Gérer la facturation de tous vos lieux →',live:'Facturé dans votre compte',pub:'Démarrez votre essai gratuit dans votre compte, puis publiez : theshou.com/signin → Compte.',move:'Plusieurs lieux ? Passez à une seule facture pour tous sur '},
- nl:{t:'Eén factuur voor al je plekken',s:'Je gratis proefperiode, betaalmethode, facturen en het abonnement van elk appartement en hotel staan in je account.',cta:'Facturatie voor al je plekken beheren →',live:'Gefactureerd in je account',pub:'Start je gratis proefperiode in je account en publiceer daarna: theshou.com/signin → Account.',move:'Meer dan één plek? Stap over op één factuur voor allemaal via '}
+ en:{t:'One bill for all your places',s:'Your free trial, payment method, invoices and the plan of every apartment and hotel you run are in your account.',cta:'Manage billing for all your places →',live:'Billed in your account',pub:'Start your free trial in your account, then publish: theshou.com/signin → Account.'},
+ fr:{t:'Une seule facture pour tous vos lieux',s:'Votre essai gratuit, votre moyen de paiement, vos factures et la formule de chaque logement et hôtel sont dans votre compte.',cta:'Gérer la facturation de tous vos lieux →',live:'Facturé dans votre compte',pub:'Démarrez votre essai gratuit dans votre compte, puis publiez : theshou.com/signin → Compte.'},
+ nl:{t:'Eén factuur voor al je plekken',s:'Je gratis proefperiode, betaalmethode, facturen en het abonnement van elk appartement en hotel staan in je account.',cta:'Facturatie voor al je plekken beheren →',live:'Gefactureerd in je account',pub:'Start je gratis proefperiode in je account en publiceer daarna: theshou.com/signin → Account.'}
 };
 function at(k){var d=ACCT_T[uiLang]||ACCT_T.en;return d[k]!=null?d[k]:ACCT_T.en[k];}
 function acctUrl(){return (lastBilling&&lastBilling.account_url)||'/signin#account';}
@@ -1564,129 +1251,13 @@ function acctBillHtml(d){
     +'<div class="msg" id="billMsg"></div></div>';
 }
 function renderBilling(d){
-  var b=d.billing||{}, st=b.billing_status||'none', el=$('billing');
-  // Paid-through: a canceled sub keeps its pages live until current_period_end
-  // (cancel-at-period-end) — mirrors pageLive() in the backend.
-  var _pt = st==='canceled' && b.current_period_end && Date.now() < Date.parse(b.current_period_end);
-  DARK = !!d.configured && !(st==='trialing'||st==='active'||st==='past_due'||_pt||(d.door==='account'&&d.account_ok));
-  lastBilling=d; curPlan=b.plan||''; curInterval=(b.billing_interval==='year'?'year':'month'); billInterval=curInterval;
-  if(d.pricing&&d.pricing.plans)PRICING=d.pricing;
-  var cp=normPlan(b.plan); pickPlan=normPlan(b.pending_plan)||cp||(PRICING.trial_plan||'advanced');
-  var pn=cp?planDef(cp).label:'';
-  var q=cp?quoteLocal(cp,Math.max(1,liveCount()),curInterval):null;
-  if(d.door==='account'){   // also after an old subscription ended: only the billing account starts a new one (2026-12-30)
-    el.innerHTML=acctBillHtml(d);
-  } else if(st==='trialing'){
-    var s1=t('pvTrialS').replace('{d}','<b>'+esc(fmtD(b.trial_ends_at))+'</b>').replace('{p}',esc(pn)).replace('{price}',esc(q?priceLine(q):''));
-    el.innerHTML=manageCard('bTrialT',s1,cp);
-  } else if(st==='active'){
-    var s2=t('bActiveS').replace('{d}','<b>'+esc(fmtD(b.current_period_end))+'</b>').replace('{p}',esc(pn));
-    var pd=normPlan(b.pending_plan);
-    if(pd&&pd!==cp) s2+='<br>'+esc(t('pvPendingDown').replace('{p}',planDef(pd).label).replace('{d}',fmtD(b.current_period_end)).replace('{c}',pn))
-      +' <button class="btn btn-ghost btn-sm" id="keepPlan" style="margin-left:6px">'+esc(t('pvKeep').replace('{p}',pn))+'</button>';
-    el.innerHTML=manageCard('bActiveT',s2,cp);
-    var kp=$('keepPlan'); if(kp)kp.onclick=function(){ changePlan(cp,kp); };
-  } else if(st==='past_due'){
-    el.innerHTML='<div class="bill warn"><div class="bill-t">'+esc(t('bWarnT'))+'</div><div class="bill-s">'+esc(t('bWarnS'))+'</div><div class="bill-plans"><button class="btn btn-primary btn-sm" data-plan="'+(cp||'advanced')+'">'+esc(t('restart'))+'</button></div><div class="msg" id="billMsg"></div></div>';
-    wirePlans();
-  } else if(st==='canceled'){
-    // Cancel-at-period-end: while paid-through, say pages stay live until {d}; after that, offline.
-    var offS = _pt ? t('bOffUntil').replace('{d}','<b>'+esc(fmtD(b.current_period_end))+'</b>') : esc(t('bOffS'));
-    el.innerHTML='<div class="bill warn"><div class="bill-t">'+esc(t('bOffT'))+'</div><div class="bill-s">'+offS+'</div><div class="bill-plans"><button class="btn btn-primary btn-sm" data-plan="'+(cp||'advanced')+'">'+esc(t('restart'))+'</button></div><div class="msg" id="billMsg"></div></div>';
-    wirePlans();
-  } else {
-    if(!d.configured){ el.innerHTML='<div class="bill"><div class="bill-t">'+esc(t('billNotT'))+'</div><div class="bill-s">'+esc(t('billNotS'))+'</div></div>'; return; }
-    el.innerHTML=billSetupHtml();
-    wireBillSetup();
-  }
-  if(st==='trialing'||st==='active')el.insertAdjacentHTML('beforeend','<div class="muted" id="moveLine" style="font-size:12.5px;margin-top:10px">'+esc(at('move'))+'<a href="'+esc(d.account_url||'/signin#account')+'" style="color:var(--pink);font-weight:600;text-decoration:none">theshou.com/signin</a>.</div>');
-  var cx=$('billCancel'); if(cx)cx.onclick=cancelBilling;
-  var chg=$('billChange'); if(chg)chg.onclick=function(){ var pc=$('planChooser'); if(pc)pc.style.display=(pc.style.display==='none'?'block':'none'); };
-  wireChooser();
+  DARK=!!d.configured&&!d.account_ok;
+  lastBilling=d;
+  $('billing').innerHTML=acctBillHtml(d);
   // billing decides whether published pages are actually reachable -> repaint what says so
   if(lastUnits)renderUnits(lastUnits); if(editing)renderPubBox(editing);
-  paintUsage(); paintTabGate();
+  paintTabGate();
 }
-function wirePlans(){ document.querySelectorAll('#billing [data-plan]').forEach(function(x){
-  x.onclick=function(){
-    if(!LEGAL.complete){ var m=$('billMsg'); if(m)msg(m,t('lgNeed'),'err');
-      setLegalOpen(true);                       // scrolling to a shut card explains nothing
-      var c=$('legalCard'); if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'center'});
-      var n=$('lg-name'); if(n)n.focus(); return; }
-    startBilling(x.getAttribute('data-plan'),x);
-  };
-}); }
-function startBilling(plan,btn,publishUnitId){
-  var m=$('billMsg'); if(m)clearMsg(m);
-  var ot=btn?btn.textContent:''; if(btn){btn.disabled=true;btn.textContent='…';}
-  api('POST',{action:'billing_start',plan:plan,interval:billInterval,publishUnitId:publishUnitId||undefined},true).then(function(r){
-    if(r.ok&&r.j.checkoutUrl){ location.href=r.j.checkoutUrl; return; }
-    if(btn){btn.disabled=false;btn.textContent=ot;}
-    if(r.j&&r.j.use==='account'){ closePubModal(); msg($('edMsg'),at('pub'),'err'); if(m)msg(m,at('pub'),'err'); return; }
-    if(m)msg(m,(r.j&&r.j.error)||t('couldNotStart'),'err');
-    var pm=$('pubMsg'); if(pm&&$('pubModal')&&$('pubModal').classList.contains('on'))msg(pm,(r.j&&r.j.error)||t('couldNotStart'),'err');
-  });
-}
-// ---------- Publish screen (card-at-publish) ----------
-var PUB_T={
- en:{h:'Your guest companion is ready',apt:'Your apartment',f:['Digital welcome book','AI concierge','Local recommendations',"What's happening this week",'Plan my stay','7 languages'],free:'14 days free',sub:'No setup fee · Cancel anytime',plan:'Plan after the trial',cta:'Publish your guest companion',note:'14 days free · No charge today',date:'Free for 14 days with every tab. Then {price}, first payment on {date}.',cancel:'Not yet',need:'Just add your billing details for the invoice, then publish.',live:"🎉 You're live — put your QR code in the apartment."},
- fr:{h:'Votre companion voyageurs est prêt',apt:'Votre logement',f:['Livret d’accueil numérique','Concierge IA','Recommandations locales','Ce qui se passe cette semaine','Planifier le séjour','7 langues'],free:'14 jours gratuits',sub:'Sans frais d’installation · Annulable à tout moment',plan:'Formule après l’essai',cta:'Publier votre companion',note:'14 jours gratuits · Aucun débit aujourd’hui',date:'Gratuit 14 jours avec tous les onglets. Ensuite {price}, premier paiement le {date}.',cancel:'Pas encore',need:'Ajoutez d’abord vos informations de facturation, puis publiez.',live:'🎉 En ligne — placez votre QR code dans le logement.'},
- nl:{h:'Je gastcompanion is klaar',apt:'Je appartement',f:['Digitaal welkomstboek','AI-concierge','Lokale aanbevelingen','Wat er deze week te doen is','Plan je verblijf','7 talen'],free:'14 dagen gratis',sub:'Geen installatiekosten · Altijd opzegbaar',plan:'Abonnement na de proefperiode',cta:'Publiceer je gastcompanion',note:'14 dagen gratis · Vandaag geen kosten',date:'14 dagen gratis met alle tabbladen. Daarna {price}, eerste betaling op {date}.',cancel:'Nog niet',need:'Voeg eerst je factuurgegevens toe en publiceer dan.',live:'🎉 Live — hang je QR-code op in het appartement.'}
-};
-function pt(k){var d=PUB_T[uiLang]||PUB_T.en;return d[k]!=null?d[k]:PUB_T.en[k];}
-var _pubPlan='advanced';var _pubReturnFocus=null;
-// Apartments the subscription will bill once this one goes live (min. 1).
-function pubCount(){return Math.max(1,liveCount()+((editing&&!editing.published)?1:0));}
-function renderPubPlans(){var row=$('pubPlanRow');if(!row)return;var n=pubCount(),ks=['basic','advanced'];
-  row.innerHTML=ks.map(function(k){var q=quoteLocal(k,n,billInterval),on=(k===_pubPlan);return '<button type="button" role="radio" aria-checked="'+(on?'true':'false')+'" tabindex="'+(on?'0':'-1')+'" class="pb-planbtn'+(on?' on':'')+'" data-pubplan="'+k+'"><span class="pp-n">'+esc(q.label)+'</span><span class="pp-p">'+esc(priceLine(q))+' '+esc(vatTag())+'</span><span class="pp-u">'+esc(t(k==='basic'?'pvFeatBasic':'pvFeatAdv'))+'</span></button>';}).join('');
-  row.querySelectorAll('[data-pubplan]').forEach(function(b){
-    b.onclick=function(){_pubPlan=b.getAttribute('data-pubplan');renderPubPlans();refreshPubDate();};
-    b.onkeydown=function(e){var i=ks.indexOf(b.getAttribute('data-pubplan')),ni=-1;
-      if(e.key==='ArrowRight'||e.key==='ArrowDown')ni=(i+1)%ks.length;
-      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')ni=(i-1+ks.length)%ks.length;
-      if(ni<0)return;e.preventDefault();_pubPlan=ks[ni];renderPubPlans();refreshPubDate();
-      var nb=row.querySelector('[data-pubplan="'+ks[ni]+'"]');if(nb&&nb.focus)nb.focus();};
-  });}
-function refreshPubDate(){var ds=trialEnd().toLocaleDateString(uiLang==='en'?'en-GB':uiLang,{day:'numeric',month:'long',year:'numeric'});var el=$('pubDate');if(el)el.textContent=pt('date').replace('{price}',priceLine(quoteLocal(_pubPlan,pubCount(),billInterval))+' '+vatTag()).replace('{date}',ds);}
-function openPubModal(){if(!editing)return;var d=PUB_T[uiLang]||PUB_T.en;
-  $('pubH').textContent=pt('h');$('pubUnit').textContent=editing.name||pt('apt');
-  var ul=$('pubList');if(ul)ul.innerHTML=(d.f||PUB_T.en.f).map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
-  $('pubFree').textContent=pt('free');$('pubSub').textContent=pt('sub');$('pubPlanLbl').textContent=pt('plan');$('pubGo').textContent=pt('cta');$('pubNote').textContent=pt('note');$('pubCancel').textContent=pt('cancel');
-  _pubPlan=PRICING.trial_plan||'advanced';renderPubPlans();refreshPubDate();
-  try{clearMsg($('pubMsg'));}catch(e){}
-  try{_pubReturnFocus=document.activeElement;}catch(e){_pubReturnFocus=null;}
-  $('pubModal').classList.add('on');$('pubModal').setAttribute('aria-hidden','false');
-  var _box=$('pubModal').querySelector('.pubbox');if(_box&&_box.focus){try{_box.focus();}catch(e){}}}
-function closePubModal(){var m=$('pubModal');if(!m)return;m.classList.remove('on');m.setAttribute('aria-hidden','true');try{if(_pubReturnFocus&&_pubReturnFocus.focus&&document.contains(_pubReturnFocus))_pubReturnFocus.focus();}catch(e){}_pubReturnFocus=null;}
-$('pubCancel').onclick=closePubModal;
-$('pubModal').onclick=function(e){if(e.target===$('pubModal'))closePubModal();};
-$('pubModal').addEventListener('keydown',function(e){
-  if(e.key==='Escape'){e.preventDefault();closePubModal();return;}
-  if(e.key!=='Tab')return;
-  var box=$('pubModal').querySelector('.pubbox');if(!box)return;
-  var f=[].slice.call(box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(function(el){return el.getClientRects().length>0&&el.getAttribute('tabindex')!=='-1';});
-  if(!f.length)return;
-  var first=f[0],last=f[f.length-1],a=document.activeElement;
-  if(e.shiftKey&&(a===first||a===box)){e.preventDefault();last.focus();}
-  else if(!e.shiftKey&&a===last){e.preventDefault();first.focus();}
-});
-$('pubGo').onclick=function(){if(!editing)return;
-  if(!LEGAL.complete){closePubModal();msg($('edMsg'),pt('need'),'err');if(typeof setLegalOpen==='function')setLegalOpen(true);var c=$('legalCard')||$('billing');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'center'});return;}
-  startBilling(_pubPlan,$('pubGo'),editing.id);};
-// Return from Mollie with ?publish=<id>: wait for the mandate, then publish + go live.
-function handlePublishReturn(){var pid=new URLSearchParams(location.search).get('publish');if(!pid)return;
-  history.replaceState({},'',location.pathname);var tries=0;
-  (function poll(){api('POST',{action:'billing_status'},true).then(function(r){
-    var st=r.ok&&r.j&&r.j.billing&&r.j.billing.billing_status;
-    if(st==='trialing'||st==='active'){api('POST',{action:'publish',id:pid,published:true},true).then(function(pr){
-      if(pr.ok&&pr.j&&pr.j.unit){if(window.shouEvent)shouEvent('Went live',{via:'card'});openEditor(pr.j.unit);try{renderPubBox(pr.j.unit);}catch(e){}loadUnits();try{$('pubBox').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}msg($('edMsg'),pt('live'),'ok');}});return;}
-    if(++tries<12){setTimeout(poll,2500);}
-  });})();}
-function cancelBilling(){
-  if(!confirm(t('cancelConfirm')))return;
-  api('POST',{action:'billing_cancel'},true).then(function(){ loadBilling(); });
-}
-
 // Deep-link from a "finish publishing" email (?unit=<id>): once the owner's units
 // have loaded, open that apartment and scroll to its Publish box. Resolves once.
 function pendingUnitId(){
@@ -1730,7 +1301,7 @@ function handleUnitDeepLink(){
     });
     return;
   }
-  try{ var s=JSON.parse(localStorage.getItem('apt_sess')||'null'); if(s&&s.token){ token=s.token; owner=s.owner; enterApp(); handlePublishReturn(); } }catch(e){}
+  try{ var s=JSON.parse(localStorage.getItem('apt_sess')||'null'); if(s&&s.token){ token=s.token; owner=s.owner; enterApp(); } }catch(e){}
 })();
 
 // ---------- UNITS ----------
@@ -2013,7 +1584,7 @@ function setIssueStatus(id,st){
 function renderUnits(units){
   lastUnits=units;
   var el=$('units');
-  if(!units.length){ el.innerHTML='<div class="empty">'+esc(t('empty'))+'</div>'; paintUsage(); return; }
+  if(!units.length){ el.innerHTML='<div class="empty">'+esc(t('empty'))+'</div>'; return; }
   el.innerHTML=units.map(function(u){
     var live=u.published&&!DARK, paused=u.published&&DARK;   // published but billing not live = dark page
     // The photo the owner chose, so a list of six apartments is scannable.
@@ -2065,8 +1636,7 @@ function renderUnits(units){
   el.querySelectorAll('[data-prearr]').forEach(function(b){b.onclick=function(){var u=units.filter(function(x){return x.id===b.getAttribute('data-prearr');})[0];if(u)openPaModal(u);};});
   el.querySelectorAll('[data-more]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var menu=b.parentElement.querySelector('.u-menu');var wasOpen=!menu.hidden;closeUMenus();if(!wasOpen){menu.hidden=false;b.setAttribute('aria-expanded','true');}};});
   el.querySelectorAll('[data-billing]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var bl=document.getElementById('billing');if(bl&&bl.scrollIntoView)bl.scrollIntoView({behavior:'smooth',block:'center'});};});
-  paintUsage();
-  renderSwitch();
+    renderSwitch();
   handleUnitDeepLink();
 }
 function closeUMenus(){document.querySelectorAll('.u-menu').forEach(function(m){m.hidden=true;});document.querySelectorAll('[data-more]').forEach(function(b){b.setAttribute('aria-expanded','false');});}
@@ -2883,24 +2453,13 @@ function tabsNote(){var n=$('tabsNote');if(n)n.hidden=tabBoxes().some(function(b
 // for an upgrade — but carry an "Advanced" badge and a one-tap switch.
 function paintTabGate(){
   var box=$('tabPick'); if(!box)return;
-  var b=(lastBilling&&lastBilling.billing)||{}, onAcct=!!lastBilling&&lastBilling.door==='account',
-    basic=(onAcct?((lastBilling.unit_plans||{})[editing&&editing.id]||''):normPlan(b.plan))==='basic', trial=b.billing_status==='trialing';
-  var goingBasic=!onAcct&&!basic&&normPlan(b.pending_plan)==='basic';
+  var basic=normPlan((lastBilling&&lastBilling.unit_plans||{})[editing&&editing.id])==='basic';   // this apartment's plan in the billing account
   ['week','plan','shop'].forEach(function(k){var inp=box.querySelector('input[data-tab="'+k+'"]');if(!inp)return;var lab=inp.closest('label');if(!lab)return;
     var bd=lab.querySelector('.tab-adv');if(!bd&&basic){bd=document.createElement('span');bd.className='tab-adv';bd.textContent='Advanced';lab.appendChild(bd);}if(bd)bd.hidden=!basic;});
   var n=$('tabGate'); if(!n){n=document.createElement('div');n.id='tabGate';n.className='tab-gate';box.parentNode.insertBefore(n,box.nextSibling);}
-  if(goingBasic){n.hidden=false;
-    n.innerHTML='<span>'+esc(t('pvGatePending').replace('{d}',fmtD(b.current_period_end)))+'</span><button type="button" class="btn btn-ghost btn-sm" id="tabGateUp">'+esc(t('pvKeep').replace('{p}','Advanced'))+'</button>';
-    $('tabGateUp').onclick=function(){ this.disabled=true; changePlan('advanced',this); };
-    return;}
   if(!basic){n.hidden=true;n.innerHTML='';return;}
-  if(onAcct){   // its plan is changed in the billing account
-    n.hidden=false;
-    n.innerHTML='<span>'+esc(t('pvGateBasic'))+'</span><a class="btn btn-ghost btn-sm" id="tabGateUp" style="text-decoration:none" href="'+esc(acctUrl())+'">'+esc(t('pvSwitchTo').replace('{p}','Advanced'))+'</a>';
-    return;}
   n.hidden=false;
-  n.innerHTML='<span>'+esc(trial?t('pvGateTrial').replace('{d}',fmtD(b.trial_ends_at)):t('pvGateBasic'))+'</span><button type="button" class="btn btn-ghost btn-sm" id="tabGateUp">'+esc(t('pvSwitchTo').replace('{p}','Advanced'))+'</button>';
-  $('tabGateUp').onclick=function(){ this.disabled=true; changePlan('advanced',this); };
+  n.innerHTML='<span>'+esc(t('pvGateBasic'))+'</span><a class="btn btn-ghost btn-sm" id="tabGateUp" style="text-decoration:none" href="'+esc(acctUrl())+'">'+esc(t('pvSwitchTo').replace('{p}','Advanced'))+'</a>';
 }
 document.addEventListener('change',function(e){if(e.target&&e.target.matches&&e.target.matches('#tabPick input[data-tab]'))tabsNote();});
 function renderSecOrder(){var el=$('secOrderList');if(!el)return;el.innerHTML=secOrder.map(function(k,i){return '<div class="secord-row" draggable="true" data-k="'+k+'"><span class="secord-h" aria-hidden="true">≡</span><span class="secord-n" data-i="so_'+k+'">'+esc(SEC_EN[k])+'</span><button type="button" class="secord-up" data-i-title="soMoveUp" title="Move up"'+(i===0?' disabled':'')+'>↑</button><button type="button" class="secord-dn" data-i-title="soMoveDown" title="Move down"'+(i===secOrder.length-1?' disabled':'')+'>↓</button></div>';}).join('');wireSecOrder();try{applyI18n();}catch(e){}}
@@ -3058,7 +2617,7 @@ $('pubBtn').onclick=function(){
     return api('POST',{action:'publish',id:editing.id,published:true},true).then(function(r){
       if(!r.ok){
         updatePubBtn();
-        if(r.j&&r.j.code==='billing_required'){ if(r.j.door==='account'){ msg($('edMsg'),at('pub'),'err'); return; } openPubModal(); return; }
+        if(r.j&&r.j.code==='billing_required'){ msg($('edMsg'),at('pub'),'err'); return; }
         return msg($('edMsg'),(r.j&&r.j.error)||t('couldNotSave'),'err');
       }
       if(!wasLive&&window.shouEvent)shouEvent('Went live',{via:'button'});
@@ -3093,14 +2652,14 @@ $('discardBtn').onclick=function(){
 // buttons don't fire input) — the snapshot compare in autosave() drops no-ops.
 ['input','change','click'].forEach(function(ev){ $('editor').addEventListener(ev,scheduleAutosave); });
 $('delBtn').onclick=function(){ if(editing)openDelModal(editing); };
-function pubStatusLine(unit){if(!unit)return '';if(unit.slug==='shou-sample')return t('stSample');if(!unit.published)return t('stNotLive');var b=(lastBilling&&lastBilling.billing)||{},st=b.billing_status||'none';if(st==='trialing')return t('stTrial').replace('{d}',fmtD(b.trial_ends_at));if(st==='active')return t('stActive');if(st==='past_due'){var _ge=b.current_period_end?new Date(Date.parse(b.current_period_end)+7*86400000):null;return t('stPastDue').replace('{d}',_ge?fmtD(_ge.toISOString()):'soon');}if(st==='canceled'){if(b.current_period_end&&Date.now()<Date.parse(b.current_period_end))return t('stCanceled').replace('{d}',fmtD(b.current_period_end));return t('stOff');}return t('stLive');}
+function pubStatusLine(unit){if(!unit)return '';if(unit.slug==='shou-sample')return t('stSample');if(!unit.published)return t('stNotLive');return t(DARK?'stOff':'stLive');}
 function renderPubBox(unit){
   var box=$('pubBox');
   if(!unit||!unit.slug){ show(box,false); return; }   // show for any saved unit (like the hotels dashboard); the QR points to the live page, active once published
   var url=LIVE_BASE+encodeURIComponent(unit.slug);
   var qr='https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data='+encodeURIComponent(url);
   $('pubQr').src=qr; $('pubUrl').textContent=url;
-  var _st=$('pubStatus');if(_st){_st.textContent=pubStatusLine(unit);var _b=(lastBilling&&lastBilling.billing)||{};_st.classList.toggle('warn',unit.slug!=='shou-sample'&&!!unit.published&&(_b.billing_status==='past_due'||_b.billing_status==='canceled'));}
+  var _st=$('pubStatus');if(_st){_st.textContent=pubStatusLine(unit);_st.classList.toggle('warn',unit.slug!=='shou-sample'&&!!unit.published&&DARK);}
   $('viewLive').href=url; $('qrDownload').href=qr;
   var flyerBase='/apartments/flyer?slug='+encodeURIComponent(unit.slug)+'&name='+encodeURIComponent(unit.name||'');
   $('flyerBtn').href=flyerBase;   // fallback: published branding if the token fetch fails

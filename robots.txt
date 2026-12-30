@@ -7,7 +7,6 @@ Disallow: /apartments/dashboard
 Disallow: /apartments/invoice
 Disallow: /apartments/flyer
 Disallow: /apartments/demo-generator
-Disallow: /apartments/billing-test
 
 Sitemap: https://theshou.com/sitemap.xml
 Sitemap: https://theshou.com/sitemap-events.xml
