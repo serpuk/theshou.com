@@ -367,8 +367,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const b = posted.filter(x => x.action === 'guest_request' && x.kind === 'thanks').pop();
     if (!b || b.team !== 'housekeeping' || b.staffName !== 'Anna' || !/Spotless/.test(b.message || '')) throw new Error('thanks not sent as expected');
     if (/tip|€|\$|£/i.test(await pg.textContent('#thxModal'))) throw new Error('money / tip wording on the thanks form');
+    // hearts: outline = thanks (no tip possible here)
+    if (!(await pg.$('#thxSend .hrt:not(.full)')) || (await pg.$('#thxCard svg.full'))) throw new Error('thanks heart missing / filled without tips');
     await pg.evaluate(() => openFb());
     if (!(await pg.isVisible('#fbThx'))) throw new Error('after-stay link to thank the team missing');
+    if (!(await pg.$('#fbThx .hrt'))) throw new Error('heart missing on the after-stay link');
     return 'sent (stubbed): housekeeping · Anna';
   });
   // Tips through the hotel's own provider (2026-12-18, step 1): "Leave a tip" opens the provider's page; the tap is counted (stubbed).
@@ -386,6 +389,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (await pg.getAttribute('#thxTip', 'href') !== 'https://tips.example.com/anna') throw new Error('person link not used');
     if (await pg.getAttribute('#thxTip', 'target') !== '_blank' || !/noopener/.test(await pg.getAttribute('#thxTip', 'rel'))) throw new Error('not a new tab / noopener');
     if (!/tips\.example\.com/.test(await pg.textContent('#thxVia'))) throw new Error('provider host not named');
+    if (!(await pg.$('#thxTip .hrt.full')) || !(await pg.$('#thxCard svg.full')) || (await pg.textContent('#thxTip')) !== 'Leave a tip') throw new Error('filled heart on "Leave a tip" missing');
     await pg.click('#thxPeople button >> nth=1');
     if (await pg.getAttribute('#thxTip', 'href') !== 'https://tips.example.com/team') throw new Error('person without a link should use the team link');
     await pg.click('#thxPeople button >> nth=0');
