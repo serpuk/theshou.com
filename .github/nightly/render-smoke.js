@@ -1229,6 +1229,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (mine !== ST_APPLY.replace('https://theshou.com', '')) throw new Error('Make it mine → ' + mine);
     const src = await pg.$eval('#stFrame', f => f.getAttribute('src'));
     if (src !== '/hotels/sample?slug=try-nightly-start-abc123') throw new Error('preview frame ' + src);
+    // The frame lays the page out at a real phone width (390 px) and scales it down (30 Dec 2026).
+    const fw = await pg.$eval('#stFrame', f => f.getBoundingClientRect().width / (parseFloat(getComputedStyle(f.parentElement).getPropertyValue('--s')) || 1));
+    if (Math.abs(fw - 390) > 2) throw new Error(`preview laid out at ${Math.round(fw)} px, not 390`);
     const sent = posted.filter(b => b.action === 'try_preview').pop();
     if (!sent || sent.url !== 'https://hotel-nightly-start.example') throw new Error('try_preview not sent right');
     return 'preview + Make it mine';
