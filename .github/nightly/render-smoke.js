@@ -248,7 +248,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   });
   // Quick fixes from the page review (2026-12-26): weak Google picks hidden, quick tiles, one tab row on phones, pick rails,
   // calm ALL-CAPS titles / no "No description available", one language flag. Production public_content of the Paris sample.
-  await page(browser, 'hotel guest page: quick fixes (picks filter, quick tiles, rails, one tab row, one flag)', '/hotels/sample.html?slug=sample-paris', async pg => {
+  await page(browser, 'hotel guest page: quick fixes (picks filter, quick tiles, rails, one tab row)', '/hotels/sample.html?slug=sample-paris', async pg => {
     const r = await pg.evaluate(() => [weakPick({ gpid: 'x', gratings: 1, gphoto: 'p' }), weakPick({ gpid: 'x', gratings: 7 }), weakPick({ gpid: 'x', gratings: 7, gphoto: 'p' }),
       weakPick({ n: 'Our own pick' }), JSON.stringify(cleanPicks({ bar: [{ gpid: 'a', gratings: 0 }], food: [{ n: 'Own' }] })),
       calmCaps('ROCK NIGHT AT THE ROXY'), calmCaps('Rock night at the ROXY'), noDesc('No description available'), noDesc('A real line.')]);
@@ -266,10 +266,10 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       document.querySelector('#langSel option').textContent, (document.querySelector('.picks') ? getComputedStyle(document.querySelector('.picks')).display : 'flex'),
       getComputedStyle(document.querySelector('.hc-name')).display]);
     if (v[0] !== 'none') throw new Error('second tab row shown with the bottom bar');
-    if (v[1] === 'none' || /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(v[2])) throw new Error('language flag: ' + v[1] + ' / ' + v[2]);
+    if (v[1] !== 'none' || /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(v[2])) throw new Error('language flag on a phone: ' + v[1] + ' / ' + v[2]);
     if (v[3] !== 'flex') throw new Error('picks not a rail on a phone: ' + v[3]);
     if (v[4] !== 'none') throw new Error('hotel name repeated in the hero');
-    return 'weak picks hidden, tiles, rails, one tab row, one flag';
+    return 'weak picks hidden, tiles, rails, one tab row, no emoji flag';
   });
   // "Can I book direct next time?" in the concierge (during-stay-parity, 2026-12-22): ported from the apartment guide's ask().
   // Answered on the page (lead + code + the hotel's own link), never sent to the search; no link set = no such answer.
@@ -900,9 +900,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.waitForTimeout(300);
     if (!/#0057B7/.test(await fill())) throw new Error('flag did not follow Ukrainian');
   }, { mobile: false });
-  // One flag at every width (2026-12-26): the menu's options carry no emoji flag, so the SVG beside it shows on phones too.
-  await page(browser, 'hotel guest page: language flag shown on a phone (one flag)', '/hotels/sample.html', async pg => {
-    if (!(await pg.$eval('#langFlag', e => e.getClientRects().length > 0))) throw new Error('flag hidden at 375 px');
+  // Up to 440 px the flag goes so a long hotel name keeps its room (2026-12-30, .hname); the language menu itself stays.
+  await page(browser, 'hotel guest page: no language flag on a phone, the menu stays', '/hotels/sample.html', async pg => {
+    if (await pg.isVisible('#langFlag') || !(await pg.isVisible('#langSel'))) throw new Error('flag shown, or language menu missing, at 375 px');
   });
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
