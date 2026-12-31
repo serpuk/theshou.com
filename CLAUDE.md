@@ -378,7 +378,13 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   (only with a review link), What's on nearby (≤ 6 events, today + 3 days, ≤ 1.6 km, /api/events like the hotel page; never a shou.be link).
 - Data: shou-backend `api/tip-venue.js` (venue / tip_pay / tip_status). `splitInt` and `quote` MIRROR the backend's tip-allocation.js / tip-core.js;
   the backend recomputes both. Back from Mollie = `?tip=<id>` (then removed from the URL). `?team=` / `?p=` preselect (QR cards).
-- Render checks "tip page: …" (everything stubbed, no payment). Look and event cards ported from hotels/sample.html.
+- **Dashboard + QR cards + sign-up (2026-12-31, tips-venue-dashboard):** `tips/dashboard.html` (English; opened from /signin with `?s=` = a 12 h
+  session, kept in localStorage `shou_venue_sess`; every save is checked again by the backend): go live / pause, tips by week + payroll CSVs,
+  team + photos (agreement tick), how tips are shared (must be exactly 100 %), Mollie, place + Google review link, delete. `tips/cards.html`
+  (`?slug=`) = A4 sheets of 4 cards: place / team / person, or one card ×4 when tips are shared; codes drawn by `assets/qr.js` (our own maker;
+  after ANY change read codes back with a QR reader, then update the pinned hash in the render check). A draft page opens only in its manager's browser ("Only you
+  can see this page"). `/start` "A restaurant or bar" → `/signin?add=<link>|venue` (kept a day in localStorage until signed in) → "Add a new place".
+- Render checks "tips dashboard: …", "tip cards: …", "tip page: …" (everything stubbed, no payment). Look and event cards ported from hotels/sample.html.
 
 ## Home page (2026-12-07, owner: events first)
 - `index.html`: events-first hero (London / Paris tonight), city cards with photos (`img/cards/<city>.jpg`, Tonight · This

@@ -184,8 +184,15 @@
           <div><label for="aaName">Apartment name</label><input id="aaName" type="text" maxlength="120" placeholder="e.g. Loft by the canal"></div>
           <button class="btn go" type="submit" id="aaGo">Create the apartment</button>
         </form>
-        <p class="addno">No website yet? <button type="button" class="chip" data-add-kind="hotel">Hotel</button><button type="button" class="chip" data-add-kind="apartment">Apartment</button></p>
-        <div class="addend"><p class="note">A new place starts as a draft: it is billed only once you make it live.</p><button type="button" class="btn ghost" id="addCancel">Cancel</button></div>
+        <form id="addVenue" class="addf" hidden novalidate>
+          <p class="note">A tip page for your team, a Google review button and what’s on nearby. No subscription.</p>
+          <div><label for="avName">Name</label><input id="avName" type="text" autocomplete="organization" maxlength="80"></div>
+          <div class="two"><div><label for="avKind">Kind</label><select id="avKind"><option value="restaurant">Restaurant</option><option value="bar">Bar</option></select></div>
+            <div><label for="avCity">City</label><input id="avCity" type="text" maxlength="80"></div></div>
+          <button class="btn go" type="submit" id="avGo">Create the tip page</button>
+        </form>
+        <p class="addno">No website yet? <button type="button" class="chip" data-add-kind="hotel">Hotel</button><button type="button" class="chip" data-add-kind="apartment">Apartment</button><button type="button" class="chip" data-add-kind="venue">Restaurant or bar</button></p>
+        <div class="addend"><p class="note">A new place starts as a draft: a hotel or apartment is billed only once you make it live; a restaurant or bar has no subscription.</p><button type="button" class="btn ghost" id="addCancel">Cancel</button></div>
       </section>
       <section id="attn" class="attn" hidden>
         <h2>Needs attention</h2>
@@ -252,7 +259,7 @@
       .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
       .catch(function(){return {ok:false,status:0,j:{error:'Network error. Please try again.'}};});
   }
-  var KIND={hotel:'Hotel',apartment:'Apartment'}, GROUP={hotel:'Hotels',apartment:'Apartments'};
+  var KIND={hotel:'Hotel',apartment:'Apartment',venue:'Restaurant'}, GROUP={hotel:'Hotels',apartment:'Apartments',venue:'Restaurants and bars'};
   // Billing states in plain words; none / unknown = nothing shown.
   var STATUS={trialing:'Free trial',active:'Active',past_due:'Payment overdue',canceled:'Cancelled',cancelled:'Cancelled',paused:'Paused',mandate_pending:'Payment setup pending',pending:'Payment setup pending',expired:'Trial ended'};
   var STATE={live:'Live',draft:'Draft',paused:'Not live',sample:'Sample'};
@@ -287,6 +294,7 @@
   }
   function flyerUrl(p){
     if(!p.slug)return null;
+    if(p.kind==='venue') return '/tips/cards?slug='+encodeURIComponent(p.slug);
     return p.kind==='hotel'?'/hotels/flyer?slug='+encodeURIComponent(p.slug)+'&name='+encodeURIComponent(p.name||'')
       :'/apartments/flyer?slug='+encodeURIComponent(p.slug);
   }
@@ -301,9 +309,9 @@
     if(p.guestUrl){ links.push('<a href="'+esc(p.guestUrl)+'" target="_blank" rel="noopener">Guest page ↗</a>');
       // The link IS the guest page address (hover shows what gets copied, right-click → Copy link works); a click copies it.
       links.push('<a href="'+esc(p.guestUrl)+'" data-copy="'+esc(p.guestUrl)+'" title="Copy the guest page link">Copy link</a>'); }
-    var fl=flyerUrl(p); if(fl&&p.access!=='guest'&&p.access!=='none') links.push('<a href="'+esc(fl)+'" target="_blank" rel="noopener">QR &amp; flyer</a>');
+    var fl=flyerUrl(p); if(fl&&p.access!=='guest'&&p.access!=='none') links.push('<a href="'+esc(fl)+'" target="_blank" rel="noopener">'+(p.kind==='venue'?'QR cards':'QR &amp; flyer')+'</a>');
     var a=p.actions||null;
-    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'" data-place="'+esc(p.kind+':'+p.id)+'"><div class="k">'+esc(KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">'+(p.sampleKind==='sales'?'sales demo':'sample')+'</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
+    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'" data-place="'+esc(p.kind+':'+p.id)+'"><div class="k">'+esc(p.venueKind==='bar'?'Bar':KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">'+(p.sampleKind==='sales'?'sales demo':'sample')+'</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
       +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div>'+state+'</div>'
       +(meta?'<div class="m">'+esc(meta)+'</div>':'')+(p.billing&&p.billing.paused?'<div class="billed">Paused'+(p.billing.billedUntil?' · billed until '+esc(longDay(p.billing.billedUntil)):'')+'</div>':'')+(a&&a.closesOn?'<div class="closes">Closes on '+esc(longDay(a.closesOn))+'</div>':'')+(p.billing&&p.billing.planUntil?'<div class="billed">Basic from '+esc(longDay(p.billing.planUntil))+' · Advanced until then</div>':'')+statsLine(p.stats)+aiLine(p)
       +'<div class="row">'+open+'</div>'+(links.length?'<div class="lk">'+links.join('<span class="sep" aria-hidden="true">·</span>')+'</div>':'')
@@ -335,6 +343,7 @@
   function planChip(plan,d){ var to=plan==='basic'?'advanced':'basic'; return '<button type="button" class="chip" data-plan-to="'+to+'" '+d+'>'+PLAN[plan]+' · Change to '+PLAN[to]+'</button>'; }
   // Samples / sales demos (admin): Save as reference · Reset · Duplicate · move between the two lists.
   function sampleTools(p){
+    if(p.kind==='venue') return '';   // no reference copy / duplicate for a tip page
     var a='data-kind="'+esc(p.kind)+'" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'"';
     var other=p.sampleKind==='sales'?['public','Move to samples']:['sales','Move to sales demos'];
     return '<div class="st-tools"><button type="button" class="chip" data-sample="save" '+a+'>Save as reference</button>'
@@ -679,7 +688,8 @@
   // ---- "Add a new place" (shou-backend api/account.js place_add): a link read once by the server, or "No website yet?" ----
   var DRAFT=null;
   function addMsg(text,kind){ var el=$('addMsg'); el.textContent=text||''; el.className='msg'+(kind==='err'?' err':kind==='info'?' info':''); el.hidden=!text; }
-  function addReset(){ DRAFT=null; $('addHotel').hidden=true; $('addApt').hidden=true; addMsg(''); }
+  function addReset(){ DRAFT=null; $('addHotel').hidden=true; $('addApt').hidden=true; $('addVenue').hidden=true; addMsg(''); }
+  function venueForm(d){ $('addVenue').hidden=false; $('avName').value=(d&&d.name)||''; $('avCity').value=(d&&d.city)||''; $('avKind').value=d&&d.venueKind==='bar'?'bar':'restaurant'; $('avName').focus(); }
   function addOpen(){ addReset(); $('addUrl').value=''; tab('mine'); $('addPanel').hidden=false; $('addOpen').hidden=true;
     try{ $('addPanel').scrollIntoView({block:'start'}); }catch(e){} $('addUrl').focus(); }
   function addClose(){ $('addPanel').hidden=true; $('addOpen').hidden=false; addReset(); }
@@ -690,7 +700,7 @@
   }
   // Created → its dashboard through the usual `open` door; if that fails, the list shows it.
   function created(j){
-    var nm=j.name||(j.kind==='hotel'?'Your hotel':'Your apartment');
+    var nm=j.name||(j.kind==='hotel'?'Your hotel':j.kind==='venue'?'Your tip page':'Your apartment');
     addMsg(nm+' was created (not live yet). Opening its dashboard…');
     api({action:'open',kind:j.kind,id:j.id}).then(function(o){
       if(o.ok&&o.j&&/^https:\/\/theshou\.com\//.test(o.j.url||'')){ location.href=o.j.url; return; }
@@ -702,14 +712,15 @@
     if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }
     var j=r.j||{};
     if(!r.ok){ addMsg(j.error||'That did not work. Please try again.','err'); return; }
-    if(j.created){ $('addHotel').hidden=true; $('addApt').hidden=true; created(j); return; }
+    if(j.created){ $('addHotel').hidden=true; $('addApt').hidden=true; $('addVenue').hidden=true; created(j); return; }
     if(j.supported===false){ addMsg(j.message||'Shou isn\'t available for this kind of place yet.','info'); return; }
+    if(j.kind==='venue'&&j.needs){ addMsg('This looks like a restaurant or bar. Add its name, then create it.','info'); venueForm(j.draft); return; }
     if(j.kind==='hotel'&&j.needs){ addMsg(''); hotelForm(j.draft||{},(j.draft&&j.draft.name?'We found '+j.draft.name+'. ':'This looks like a hotel. ')+'Add what the link didn\'t say, then create it.'); return; }
     addMsg('That did not work. Please try again.','err');
   }
   $('addForm').onsubmit=function(e){
     e.preventDefault(); var v=$('addUrl').value.trim();
-    if(!v){ addMsg('Paste a link to your place, or choose Hotel or Apartment below.','err'); return; }
+    if(!v){ addMsg('Paste a link to your place, or choose what it is below.','err'); return; }
     addReset(); var b=$('addGo'); b.disabled=true; addMsg('Reading the link…');
     api({action:'place_add',url:v}).then(function(r){ addAnswer(r,b); });
   };
@@ -724,12 +735,19 @@
     e.preventDefault(); var b=$('aaGo'); b.disabled=true; addMsg('');
     api({action:'place_add',kind:'apartment',name:$('aaName').value.trim()}).then(function(r){ addAnswer(r,b); });
   };
+  $('addVenue').onsubmit=function(e){
+    e.preventDefault(); var name=$('avName').value.trim();
+    if(!name){ addMsg('Please add the name of your restaurant or bar.','err'); return; }
+    var b=$('avGo'); b.disabled=true; addMsg('');
+    api({action:'place_add',kind:'venue',name:name,city:$('avCity').value.trim(),venueKind:$('avKind').value}).then(function(r){ addAnswer(r,b); });
+  };
   $('addCancel').onclick=addClose;
   document.addEventListener('click',function(e){
     var o=e.target.closest&&e.target.closest('[data-add-open]'); if(o){ e.preventDefault(); addOpen(); return; }
     var k=e.target.closest&&e.target.closest('[data-add-kind]'); if(!k) return; e.preventDefault();
     addReset();
     if(k.getAttribute('data-add-kind')==='hotel') hotelForm({},'Your hotel\'s name, city and number of rooms: you fill in the rest in its dashboard.');
+    else if(k.getAttribute('data-add-kind')==='venue') venueForm({});
     else { $('addApt').hidden=false; $('aaName').value=''; $('aaName').focus(); }
   });
 
@@ -737,7 +755,7 @@
     return api({action:'places',q:q||undefined}).then(function(r){
       if(r.status===401){ signOut(); msg($('authMsg'),'Please sign in again.',true); return; }
       if(!r.ok){ $('auth').hidden=true;$('app').hidden=false; msg($('appMsg'),(r.j&&r.j.error)||'Could not load your places.',true); return; }
-      render(r.j);
+      render(r.j); addFromLink();
     });
   }
   function signOut(){ token=''; try{localStorage.removeItem(KEY);}catch(e){} $('app').hidden=true; $('auth').hidden=false; }
@@ -792,6 +810,13 @@
       msg($('appMsg'),(r.j&&r.j.error)||'Could not open that dashboard.',true);
     });
   });
+  // ?add=<link> or ?add=venue (from /start): remembered in this browser until the person is signed in (a day at most), then the
+  // "Add a new place" panel opens with it. Nothing is created until they press the button.
+  var ADD='shou_acct_add';
+  (function(){ var u=new URL(location.href), a=u.searchParams.get('add'); if(a==null)return; u.searchParams.delete('add'); history.replaceState({},'',u.pathname+u.search+u.hash);
+    if(a==='venue'||/^https?:\/\/\S+$/i.test(a)){ try{localStorage.setItem(ADD,JSON.stringify({v:a.slice(0,500),at:Date.now()}));}catch(e){} if(!token) msg($('authMsg'),'Sign in with your email first: we send you a link, then we set up your page.',false); } })();
+  function addFromLink(){ var a=null; try{a=JSON.parse(localStorage.getItem(ADD)||'null');localStorage.removeItem(ADD);}catch(e){}
+    if(!a||typeof a.v!=='string'||Date.now()-a.at>864e5)return; addOpen(); if(a.v==='venue')venueForm({}); else $('addUrl').value=a.v; }
   // ?t= = the emailed link: exchange it once, strip it from the address bar first.
   var u=new URL(location.href), tk=u.searchParams.get('t');
   if(tk){ u.searchParams.delete('t'); history.replaceState({},'',u.pathname+(u.search||''));
