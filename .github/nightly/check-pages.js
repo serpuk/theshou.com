@@ -13,7 +13,7 @@ const errors = [];
 // 5. Every public page feeds the admin's Traffic panel (shou-backend api/hit.js, 2026-12-26): the cookieless counter
 //    script (a copy of shou-backend api/_shared/hit-script.js hitScript('theshou.com')). Signed-in tools, invoices,
 //    flyers (print) and the 404 page are left out on purpose.
-const NO_COUNTER = /^(404\.html|(hotels|apartments)\/(dashboard|invoice|flyer[\w-]*|demo-generator)\.html)/;
+const NO_COUNTER = /^(404\.html|(hotels|apartments)\/(dashboard|invoice|flyer[\w-]*|demo-generator)\.html|tips\/(dashboard|cards)\.html)/;
 for (const f of files.filter(x => x.endsWith('.html') && !NO_COUNTER.test(x) && !x.startsWith('.github/'))) {
   const s = fs.readFileSync(f, 'utf8');
   if (!s.includes('shou-backend.vercel.app/api/hit') || !s.includes('S="theshou.com"')) errors.push(`${f}: the visitor counter script is missing (admin Traffic)`);

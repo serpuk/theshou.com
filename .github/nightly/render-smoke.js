@@ -569,9 +569,85 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   await page(browser, 'tip page: a QR card\'s person is picked (stubbed)', '/tips/venue.html?p=p:bar:Sofia', async pg => {
     if (!/Sofia/.test(await pg.textContent('#people [aria-pressed="true"]'))) throw new Error('?p= not picked');
   }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null })), getStub: tipEvents });
+  await page(browser, 'tip page: a draft opens for its manager only, and says so (stubbed)', '/tips/venue.html', async pg => {
+    if (!/isn’t live yet/.test(await pg.textContent('#sample')) || !(await pg.isVisible('#sample'))) throw new Error('no preview line');
+  }, { apiStub: tipStub({ ...TIPV({ mode: 'guest', shares: null }, { online: null, sample: undefined }), preview: 'draft' }), getStub: tipEvents });
   await page(browser, 'tip page: an unknown place (stubbed)', '/tips/venue.html?slug=nightly-unknown', async pg => {
     if (!/isn’t available/.test(await pg.textContent('#goneT')) || await pg.isVisible('#tip')) throw new Error('no "not available"');
   }, { apiStub: b => b.action === 'venue' ? { _status: 404, error: 'not found' } : null });
+  // The restaurant dashboard + its QR cards (tips-venue-dashboard, 2026-12-31): every answer stubbed, nothing saved or connected.
+  const VD_CONTENT = { teams: { kitchen: { on: true }, floor: { on: true, label: 'Dining room' }, bar: { on: true } }, people: [{ name: 'Noah', team: 'floor' }, { name: 'Sofia <b>', team: 'bar' }],
+    split: { mode: 'suggest', shares: { kitchen: 40, floor: 40, bar: 20 } } };
+  const VD_KEYS = ['kitchen', 'floor', 'bar', 'p:floor:Noah', 'p:bar:Sofia <b>'];
+  const vdMe = (o = {}, tips = {}) => ({ ok: true, venue: { id: 1, slug: 'nightly-bistro', name: 'Nightly Bistro', kind: 'restaurant', area: 'Ghent', address: '', country: 'BE', tz: 'Europe/Brussels', lat: null, lng: null,
+      review_url: null, status: 'draft', sample: false, content: VD_CONTENT, guestUrl: 'https://theshou.com/tips/nightly-bistro', ...o },
+    teams: [['kitchen', 'Kitchen'], ['floor', 'Floor'], ['bar', 'Bar'], ['team', 'The whole team']].map(([key, name]) => ({ key, name })), keys: VD_KEYS,
+    tips: { allowed: true, enabled: true, testmode: true, feePct: 2, currency: 'EUR', online: false, connection: null, ...tips } });
+  const VD_REP = { ok: true, week: '2026-12-28', until: '2027-01-03', thisWeek: '2026-12-28', weeks: ['2026-12-28', '2026-12-21'], count: 2, tips: 1501, fees: 30, currency: 'EUR', testmode: true,
+    lines: [{ key: 'p:bar:Ana', team: 'bar', label: 'Bar', person: 'Ana', count: 2, cents: 900 }, { key: 'kitchen', team: 'kitchen', label: 'Kitchen', person: null, count: 1, cents: 601 }],
+    messages: [{ day: '2026-12-28', from: 'Mia', message: 'Merci <img src=x onerror=alert(1)>' }], csv: 'a,b\n', tipsCsv: 'c,d\n' };
+  const vdStub = (me, extra) => b => (extra && extra(b)) || (b.action === 'me' ? me : b.action === 'tips_list' ? VD_REP : null);
+  await page(browser, 'tips dashboard: signed out → Your places', '/tips/dashboard.html', async pg => {
+    if (!(await pg.isVisible('#out')) || await pg.isVisible('#app') || !(await pg.$('#out a[href="/signin"]'))) throw new Error('no way back to Your places');
+  });
+  await page(browser, 'tips dashboard: weekly report, team, shares, go live (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    if (/[?&]s=/.test(pg.url())) throw new Error('session left in the address bar');
+    const rep = await pg.textContent('#repCard');
+    if (!/€15\.01/.test(rep) || !/Ana/.test(rep) || !/€6\.01/.test(rep) || !(await pg.isVisible('#repTest'))) throw new Error('report wrong');
+    if (await pg.$('#says img') || !/Merci </.test(await pg.textContent('#says'))) throw new Error('a guest message is not shown as plain text');
+    const n0 = posted.length, sent = a => posted.slice(n0).filter(b => b.action === a).pop();
+    // shares: never saved unless they make 100 %
+    await pg.fill('#shares input >> nth=0', '50');
+    if (!(await pg.isDisabled('#saveS')) || !/Total 110 %/.test(await pg.textContent('#tot'))) throw new Error('110 % can be saved');
+    await pg.fill('#shares input >> nth=1', '30'); await pg.click('#saveS'); await pg.waitForTimeout(300);
+    const s = sent('save_split');
+    if (!s || s.mode !== 'suggest' || s.shares.kitchen !== 50 || Object.values(s.shares).reduce((a, c) => a + c, 0) !== 100) throw new Error('shares sent wrong: ' + JSON.stringify(s));
+    await pg.click('#modes input[value="guest"]');
+    if (await pg.$('#shares input')) throw new Error('shares shown though the guest chooses');
+    // the team
+    await pg.click('#addP'); await pg.fill('#people .person:last-child [data-n]', 'Léa'); await pg.selectOption('#people .person:last-child select', 'kitchen');
+    await pg.click('#saveP'); await pg.waitForTimeout(300);
+    const p = sent('save_people');
+    if (!p || p.people.length !== 3 || p.people[2].name !== 'Léa' || p.people[2].team !== 'kitchen' || p.teams.floor.label !== 'Dining room' || p.teams.team) throw new Error('team sent wrong: ' + JSON.stringify(p));
+    if (!/please check them/i.test(await pg.textContent('#splM'))) throw new Error('changed shares not said');
+    await pg.click('#liveGo'); await pg.waitForTimeout(300);
+    if ((sent('set_status') || {}).status !== 'live' || !/live/i.test(await pg.textContent('#state'))) throw new Error('go live');
+    const links = await pg.$$eval('#liveCard a', a => a.map(x => x.getAttribute('href')).join());
+    if (links !== '/tips/nightly-bistro,/tips/cards?slug=nightly-bistro') throw new Error('links: ' + links);
+    return '€15.01 · 100 % · live';
+  }, { apiStub: vdStub(vdMe(), b => b.action === 'save_split' ? vdMe() : b.action === 'save_people' ? { ...vdMe(), splitChanged: true } : b.action === 'set_status' ? vdMe({ status: b.status }) : null) });
+  await page(browser, 'tips dashboard: Mollie back, tips on, the place saved (stubbed)', '/tips/dashboard.html?s=nightly-fixture&tips=ok', async pg => {
+    if (!/Mollie is connected/.test(await pg.textContent('#tipM')) || !(await pg.isVisible('#tipTest'))) throw new Error('back from Mollie not said / no test badge');
+    const n0 = posted.length, sent = a => posted.slice(n0).filter(b => b.action === a).pop();
+    await pg.check('#online'); await pg.waitForTimeout(300);
+    if ((sent('set_online') || {}).on !== true || !(await pg.isChecked('#online'))) throw new Error('tips not switched on');
+    await pg.fill('#fRev', 'https://evil.example/'); await pg.click('#saveV'); await pg.waitForTimeout(300);
+    if (!/must be a Google link/.test(await pg.textContent('#venM'))) throw new Error('the refusal is not shown');
+    if ((sent('save_venue') || {}).name !== 'Nightly Bistro') throw new Error('details not sent');
+    await pg.fill('#delN', 'wrong'); await pg.click('#del'); await pg.waitForTimeout(300);
+    if (!/exactly/.test(await pg.textContent('#delM'))) throw new Error('delete without the name');
+  }, { apiStub: vdStub(vdMe({ status: 'live' }, { connection: { org: 'Nightly BV', ready: true } }), b => b.action === 'set_online' ? vdMe({ status: 'live' }, { online: b.on, connection: { org: 'Nightly BV', ready: true } })
+    : b.action === 'save_venue' ? { _status: 400, error: 'The review link must be a Google link.' } : b.action === 'delete_venue' ? { _status: 400, error: 'Type the place’s name exactly to confirm.' } : null) });
+  await page(browser, 'tips dashboard: a new place before online tips open (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    if (!/open for new places soon/.test(await pg.textContent('#tips')) || await pg.$('#tips button') || await pg.isVisible('#tipTest')) throw new Error('online tips offered');
+  }, { apiStub: vdStub(vdMe({}, { allowed: false })) });
+  const CARDV = split => b => b.action === 'venue' ? { ok: true, venue: { slug: 'nightly-bistro', name: 'Nightly Bistro', teams: [{ key: 'kitchen' }, { key: 'floor', label: 'Dining room' }],
+    people: [{ key: 'p:floor:Noé', name: 'Noé', team: 'floor' }], split, online: null } } : null;
+  await page(browser, 'tip cards: a QR per place, team and person, drawn in the page (stubbed)', '/tips/cards.html?slug=nightly-bistro', async pg => {
+    const c = await pg.$$eval('.qc', a => a.map(x => [x.getAttribute('data-url'), !!x.querySelector('svg path[fill="#000"]')]));
+    const want = ['', '?team=kitchen', '?team=floor', '?p=p%3Afloor%3ANo%C3%A9'].map(q => 'https://theshou.com/tips/nightly-bistro' + q);
+    if (c.map(x => x[0]).join() !== want.join() || !c.every(x => x[1])) throw new Error('cards wrong: ' + JSON.stringify(c));
+    // One code's exact modules (read back correctly with a QR reader on 31 Dec 2026): a change in qr.js must be checked with a reader again.
+    const h = await pg.evaluate(async () => { const s = ShouQR.matrix('https://theshou.com/tips/nightly-bistro').map(r => r.map(x => x ? 1 : 0).join('')).join('\n');
+      return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''); });
+    if (h !== '759edea1d604faa9') throw new Error('QR modules changed: ' + h);
+    await pg.selectOption('#lang', 'fr'); if (!/Scannez/.test(await pg.textContent('.qc'))) throw new Error('language');
+    return '4 cards';
+  }, { apiStub: CARDV({ mode: 'guest', shares: null }) });
+  await page(browser, 'tip cards: shared tips → the same card for every table (stubbed)', '/tips/cards.html?slug=nightly-bistro', async pg => {
+    const c = await pg.$$eval('.qc', a => a.map(x => x.getAttribute('data-url')));
+    if (c.length !== 4 || new Set(c).size !== 1) throw new Error('cards: ' + c);
+  }, { apiStub: CARDV({ mode: 'fixed', shares: { kitchen: 50, floor: 50 } }) });
   // "Other" never below the smallest preset (2026-12-22): the hint names the minimum in the hotel's currency, a lower amount is
   // explained and never sent (min 100 from an older server still shows 2.00 = the smallest preset).
   await page(browser, 'hotel guest page: tip "Other" below the minimum (stubbed)', '/hotels/sample.html', async pg => {
@@ -1313,7 +1389,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     return 'preview + Make it mine';
   }, { apiStub: b => b.action === 'try_preview' ? { ok: true, slug: 'try-nightly-start-abc123', name: 'Nightly Start',
       guestUrl: 'https://theshou.com/hotels/try-nightly-start-abc123', expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(), apply: ST_APPLY } : null });
-  await page(browser, 'start: a rental link → apartments, a bar link → not yet (stubbed)', '/start.html', async pg => {
+  await page(browser, 'start: a rental link → apartments, a bar link → a tip page, a club → not yet (stubbed)', '/start.html', async pg => {
     await pg.fill('#stUrl', 'https://www.airbnb.com/rooms/123');
     await pg.click('#stGo'); await pg.waitForTimeout(600);
     const apt = await pg.$eval('#stApt', a => a.getAttribute('href'));
@@ -1321,14 +1397,18 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.fill('#stUrl', 'https://bar-nightly.example');
     await pg.click('#stGo'); await pg.waitForTimeout(600);
     const t = await pg.textContent('#stOut');
-    if (!/isn't available for bars and pubs yet/.test(t)) throw new Error('bar: ' + t.slice(0, 80));
+    if (!/tip page for your team/i.test(t) || (await pg.$eval('#stVenue', a => a.getAttribute('href'))) !== '/signin?add=' + encodeURIComponent('https://bar-nightly.example')) throw new Error('bar: ' + t.slice(0, 80));
     if (await pg.isVisible('#stPv')) throw new Error('a preview shown for a bar');
-    await pg.click('[data-kind="other"]');
-    if (await pg.isVisible('#stNoSite')) throw new Error('"No website yet?" offered for another kind of place');
+    await pg.fill('#stUrl', 'https://club-nightly.example'); await pg.click('#stGo'); await pg.waitForTimeout(600);
+    if (!/isn't available for clubs and nightclubs yet/.test(await pg.textContent('#stOut'))) throw new Error('club');
+    await pg.click('[data-kind="restaurant"]');
+    if ((await pg.$eval('#stNoSiteGo', a => a.getAttribute('href'))) !== '/signin?add=venue') throw new Error('restaurant without a link');
+    await pg.fill('#stUrl', 'https://bistro-nightly.example'); await pg.click('#stGo'); await pg.waitForTimeout(300);
+    if (!(await pg.isVisible('#stVenue'))) throw new Error('restaurant link');
     await pg.click('[data-kind="apartment"]');
     if ((await pg.$eval('#stNoSiteGo', a => a.getAttribute('href'))) !== '/apartments/dashboard') throw new Error('apartment without a link');
   }, { apiStub: b => b.action === 'try_preview' ? { _status: 422, error: 'This doesn’t look like a hotel.', code: 'not_hotel',
-      type: /airbnb/.test(b.url) ? 'vacation_rental' : 'bar' } : null });
+      type: /airbnb/.test(b.url) ? 'vacation_rental' : /club/.test(b.url) ? 'nightclub' : 'bar' } : null });
   await page(browser, 'hotel sign-up: from an instant preview sends its slug (stubbed)', '/hotels/apply.html?name=Nightly%20Start&city=Ghent&rooms=20&preview=try-nightly-start-abc123', async pg => {
     if (!(await pg.isVisible('#pvNote'))) throw new Error('"your preview comes with you" note hidden');
     await pg.fill('#contactName', 'Nightly Tester'); await pg.fill('#email', 'nightly@example.com');
@@ -1616,7 +1696,8 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     : /hotel-nightly/.test(b.url || '') ? { ok: true, supported: true, kind: 'hotel', type: 'hotel', needs: ['rooms'],
         draft: { name: 'Nightly Link Hotel', city: 'Ghent', rooms: null, website: 'https://hotel-nightly.example', photo: '', info: { checkin: 'From 15:00' } } }
     : /airbnb/.test(b.url || '') ? { ok: true, created: true, kind: 'apartment', id: 'n31', name: 'Nightly Canal Loft', imported: true }
-    : /bar-nightly/.test(b.url || '') ? { ok: true, supported: false, kind: 'bar', message: "Shou isn't available for bars and pubs yet. Today it works for hotels and holiday apartments." }
+    : /club-nightly/.test(b.url || '') ? { ok: true, supported: false, kind: 'nightclub', message: "Shou isn't available for clubs and nightclubs yet." }
+    : /bar-nightly/.test(b.url || '') || b.kind === 'venue' ? { ok: true, created: true, kind: 'venue', id: 41, name: b.name || 'Nightly Bar' }
     : b.kind === 'hotel' && b.name && b.city && b.rooms ? { ok: true, created: true, kind: 'hotel', id: 31, name: b.name }
     : b.kind === 'apartment' ? { ok: true, created: true, kind: 'apartment', id: 'n32', name: b.name || 'Apartment' }
     : { _status: 400, error: 'stub: unexpected place_add' };
@@ -1643,12 +1724,26 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!o || o.kind !== 'apartment' || o.id !== 'n31') throw new Error('new apartment not opened');
     if (await pg.isVisible('#addHotel')) throw new Error('hotel form shown for an apartment');
   }, { apiStub: addStub });
-  await page(browser, 'sign-in: a bar link → "not available yet", nothing created (stubbed)', '/signin.html', async pg => {
+  await page(browser, 'sign-in: a club link → "not available yet", nothing created (stubbed)', '/signin.html', async pg => {
     const n0 = await openAdd(pg);
-    await pg.fill('#addUrl', 'https://bar-nightly.example/'); await pg.click('#addGo'); await pg.waitForTimeout(600);
-    if (!/isn't available for bars and pubs yet/.test(await pg.textContent('#addMsg'))) throw new Error('no "not available yet"');
+    await pg.fill('#addUrl', 'https://club-nightly.example/'); await pg.click('#addGo'); await pg.waitForTimeout(600);
+    if (!/isn't available for clubs and nightclubs yet/.test(await pg.textContent('#addMsg'))) throw new Error('no "not available yet"');
     if (since(n0).some(b => b.action === 'open') || await pg.isVisible('#addHotel')) throw new Error('something was opened / asked');
     if (!(await pg.isVisible('[data-add-kind="hotel"]'))) throw new Error('no "No website yet?" choice');
+  }, { apiStub: addStub });
+  await page(browser, 'sign-in: from /start with a bar\'s link → the panel opens with it; no website → name, then created (stubbed)', '/signin.html?add=' + encodeURIComponent('https://bar-nightly.example/'), async pg => {
+    if (/add=/.test(pg.url()) || !/Sign in with your email first/.test(await pg.textContent('#authMsg'))) throw new Error('not told to sign in first');
+    const n0 = posted.length; await signedIn(pg);
+    if (!(await pg.isVisible('#addPanel')) || (await pg.inputValue('#addUrl')) !== 'https://bar-nightly.example/') throw new Error('panel not pre-filled');
+    if (since(n0).some(b => b.action === 'place_add')) throw new Error('created without a tap');
+    await pg.click('#addGo'); await pg.waitForTimeout(700);
+    const o = since(n0).filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'venue' || String(o.id) !== '41') throw new Error('tip page not opened');
+    await pg.click('[data-add-kind="venue"]'); await pg.click('#avGo'); await pg.waitForTimeout(200);
+    if (since(n0).filter(b => b.action === 'place_add').length !== 1) throw new Error('sent without a name');
+    await pg.fill('#avName', 'Chez Nightly'); await pg.fill('#avCity', 'Ghent'); await pg.selectOption('#avKind', 'bar'); await pg.click('#avGo'); await pg.waitForTimeout(500);
+    const c = since(n0).filter(b => b.action === 'place_add').pop();
+    if (c.kind !== 'venue' || c.name !== 'Chez Nightly' || c.city !== 'Ghent' || c.venueKind !== 'bar') throw new Error('sent wrong: ' + JSON.stringify(c));
   }, { apiStub: addStub });
   await page(browser, 'sign-in: no website yet → hotel form, then created (stubbed)', '/signin.html', async pg => {
     const n0 = await openAdd(pg);
