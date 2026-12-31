@@ -152,10 +152,12 @@ $('modes').onchange=()=>{drawShares((C().split||{}).shares);total();say('splM','
 $('saveS').onclick=()=>save('saveS','splM','save_split',mode()==='guest'?{mode:'guest'}:{mode:mode(),shares:readShares()},'Saved.',()=>drawSplit());
 
 // ---- online tips
-function drawTips(){const t=D.tips,c=t.connection;$('tipTest').hidden=!(t.testmode&&t.allowed);let h='';
+function drawTips(){const t=D.tips,c=t.connection,det=t.details;$('tipTest').hidden=!(t.testmode&&t.allowed);let h='';
   if(!t.allowed)h='<p class="note">Online tips open for new places soon. You can set up everything else now; we write to you when it’s your turn.</p>';
   else if(!t.enabled||!t.currency)h='<p class="note">Online tips aren’t available here yet.</p>';
   else{if(t.testmode)h+='<p class="note" style="margin:0 0 10px">Test mode: guests can try the whole flow, but no real money moves.</p>';
+    // Shou's fee is invoiced to the billing account: real tips wait for its company + VAT details.
+    if(det&&!det.ready)h+='<p class="note" id="needDet" style="margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-left:4px solid #c2410c;border-radius:10px">'+(det.mine?(det.reason==='vat'?'<b>Your VAT number still has to be confirmed.</b>':'<b>Add your company and VAT details.</b>')+' Guests can only pay real tips once they are complete. <a href="/signin#account">Open your account</a>':'<b>Company and VAT details are missing.</b> Guests can only pay real tips once the person who added this place to Shou has filled them in.')+'</p>';
     if(!c)h+='<div class="row"><button type="button" class="btn go" data-c="0">Connect Mollie</button><button type="button" class="btn" data-c="1">No Mollie account? Create one</button></div>';
     else h+='<p style="margin:0 0 8px">✓ Connected to Mollie'+(c.org?': <b>'+esc(c.org)+'</b>':'')+(c.ready?'':'<br><span class="note">Mollie still has to finish checking your account, or it has no website profile yet. Tips start once that’s done.</span>')+'</p><label class="chk"><input type="checkbox" id="online"'+(t.online?' checked':'')+'> Guests can leave a tip on my page</label><p class="note" style="margin:4px 0 12px">Guests pay a '+t.feePct+' % service fee on top, so your team gets the whole tip. Mollie’s own payment fee is charged to your Mollie account.</p><button type="button" class="btn" id="disc">Disconnect Mollie</button>';}
   $('tips').innerHTML=h;}

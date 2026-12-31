@@ -378,6 +378,10 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   (only with a review link), What's on nearby (≤ 6 events, today + 3 days, ≤ 1.6 km, /api/events like the hotel page; never a shou.be link).
 - Data: shou-backend `api/tip-venue.js` (venue / tip_pay / tip_status). `splitInt` and `quote` MIRROR the backend's tip-allocation.js / tip-core.js;
   the backend recomputes both. Back from Mollie = `?tip=<id>` (then removed from the URL). `?team=` / `?p=` preselect (QR cards).
+- **Shou's 2 % through the account (2026-12-31, tips-fees-account step 1):** /signin's Account tab has a "Service fees on tips and extras" card
+  (backend account.js `service_fees`, every place per month, test payments apart); an account with ONLY tip pages shows no plan / payment method /
+  next invoice (`tipsOnly`). Hotel, restaurant and apartment dashboards ask for the company + VAT details (`details` from the backend, link
+  /signin#account): no real payment before. Tipping-service links: fields only for a hotel that already saved one, no new ones.
 - **Dashboard + QR cards + sign-up (2026-12-31, tips-venue-dashboard):** `tips/dashboard.html` (English; opened from /signin with `?s=` = a 12 h
   session, kept in localStorage `shou_venue_sess`; every save is checked again by the backend): go live / pause, tips by week + payroll CSVs,
   team + photos (agreement tick), how tips are shared (must be exactly 100 %), Mollie, place + Google review link, delete. `tips/cards.html`
