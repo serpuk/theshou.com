@@ -372,6 +372,14 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   app, no guest accounts, cancel anytime) and one Tip & Shou line ("coming soon" → tipshou.com; tipping is NOT built — never say it
   works). Every claim there must stay true of shou-landing hotels/sample.html + the backend's hotel-portal.js.
 
+## Tip & Shou venue pages (2026-12-30, tips-venue-page)
+- `tips/venue.html` = the guest page of a restaurant or bar, `/tips/<slug>` → `/tips/venue` (vercel.json, CLEAN name), noindex, 7 languages (`L`).
+  Three areas: Tip (split mode guest = pick a team / person · fixed = shares shown · suggest = − / + steppers, always 100 %), Review on Google
+  (only with a review link), What's on nearby (≤ 6 events, today + 3 days, ≤ 1.6 km, /api/events like the hotel page; never a shou.be link).
+- Data: shou-backend `api/tip-venue.js` (venue / tip_pay / tip_status). `splitInt` and `quote` MIRROR the backend's tip-allocation.js / tip-core.js;
+  the backend recomputes both. Back from Mollie = `?tip=<id>` (then removed from the URL). `?team=` / `?p=` preselect (QR cards).
+- Render checks "tip page: …" (everything stubbed, no payment). Look and event cards ported from hotels/sample.html.
+
 ## Home page (2026-12-07, owner: events first)
 - `index.html`: events-first hero (London / Paris tonight), city cards with photos (`img/cards/<city>.jpg`, Tonight · This
   weekend · This week + interest links), Belgium cards linking shou.be, "Coming next" (countries whose feeds are read), the

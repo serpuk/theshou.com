@@ -124,6 +124,10 @@
       "destination": "/hotels/sample?slug=:slug"
     },
     {
+      "source": "/tips/:slug",
+      "destination": "/tips/venue?slug=:slug"
+    },
+    {
       "source": "/llms.txt",
       "destination": "https://shou-backend.vercel.app/api/this-week?format=llms&site=theshou"
     },

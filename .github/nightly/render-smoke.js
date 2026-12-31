@@ -496,6 +496,82 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (Object.keys(sent).some(k => /email|name|card/i.test(k))) throw new Error('guest data sent');
     return 'reception · Ana · 5.00 + 0.10 = 5.10';
   }, { mobile: false, apiStub: b => b.action === 'tip_pay' ? { ok: true, id: '00000000-0000-0000-0000-000000000000', checkoutUrl: 'https://nightly.invalid/checkout' } : null });
+  // Tip & Shou, a restaurant's guest page (tips-venue-page, 2026-12-30): /tips/<slug>. Venue, payment, status and events are all stubbed.
+  const TIPV = (split, o = {}) => ({ ok: true, venue: { slug: 'sample-restaurant', name: 'Sample Restaurant Brussels', kind: 'restaurant', area: 'near the Sablon, Brussels', country: 'BE',
+    tz: 'Europe/Brussels', lat: 50.8412, lng: 4.3549, teams: [{ key: 'kitchen' }, { key: 'floor', label: 'Dining room' }, { key: 'bar' }],
+    people: [{ key: 'p:floor:Noah', name: 'Noah', team: 'floor' }, { key: 'p:bar:Sofia', name: 'Sofia', team: 'bar' }], split, sample: true,
+    online: { currency: 'EUR', presets: [200, 500, 1000], min: 200, max: 20000, feePct: 2, feePayer: 'guest' }, ...o } });
+  const TIP_SHARES = { kitchen: 40, floor: 40, bar: 20 }, TIP_REVIEW = { review: 'https://g.page/r/nightly/review' }, TIP_ID = '11111111-1111-4111-8111-111111111111';
+  const tipStub = (venue, status) => b => b.action === 'venue' ? venue : b.action === 'tip_status' ? { ok: true, amount: 500, currency: 'EUR', status }
+    : b.action === 'tip_pay' ? { ok: true, id: TIP_ID, checkoutUrl: 'https://nightly.invalid/checkout' } : null;
+  // 8 good events today (6 shown) + three that must never show: a shou.be link, a venue known only to the city, one 5 km away.
+  const tipEvents = u => { if (!u.includes('/events?')) return null; if (!u.includes('category=music')) return { events: [] };
+    const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
+    const ev = (i, o) => ({ id: 'n' + i, name: 'AN INVENTED CONCERT WITH A VERY LONG TITLE ' + i, venue: 'Invented <b>Hall</b> ' + i, url: 'https://nightly.invalid/e' + i, seg: 'Live music',
+      categorySlug: 'music', date: d, time: '20:00', geoPrecision: 'exact', lat: 50.8442, lng: 4.3549, ...o });
+    return { events: [ev(90, { url: 'https://shou.be/e/x', name: 'HIDDEN' }), ev(91, { geoPrecision: 'city', name: 'HIDDEN' }), ev(92, { lat: 50.89, name: 'HIDDEN' }), ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ev(i))] }; };
+  const tipPay = async pg => { const from = posted.length; await pg.click('#pay'); await pg.waitForTimeout(600); return posted.slice(from).find(b => b.action === 'tip_pay') || {}; };
+  await page(browser, 'tip page: the guest picks a person, the fee shows before paying (stubbed)', '/tips/venue.html', async pg => {
+    if ((await pg.textContent('#vname')) !== 'Sample Restaurant Brussels') throw new Error('name missing');
+    if (await pg.isVisible('#shareBox') || await pg.isVisible('#review') || !(await pg.isVisible('#sample'))) throw new Error('shares / review card shown, or no sample line');
+    if (!(await pg.isDisabled('#pay'))) throw new Error('pay enabled before a choice');
+    await pg.click('#teams button >> nth=1');
+    if (!/Dining room/.test(await pg.textContent('#teams')) || (await pg.$$('#people button')).length !== 1) throw new Error('team label / its people wrong');
+    await pg.click('#people button >> nth=0');
+    await pg.fill('#other', '1');
+    if (!/at least €2/.test(await pg.textContent('#min')) || !(await pg.isDisabled('#pay'))) throw new Error('1.00 accepted');
+    await pg.click('#amts button >> nth=1');
+    const sum = await pg.textContent('#sum');
+    if (!/5\.00.*0\.10.*5\.10/.test(sum) || !/5\.10/.test(await pg.textContent('#pay'))) throw new Error('breakdown wrong: ' + sum);
+    await pg.fill('#msg', 'Lovely evening');
+    const b = await tipPay(pg);
+    if (b.pick !== 'p:floor:Noah' || b.amount !== 500 || b.message !== 'Lovely evening' || b.shares || b.from) throw new Error('request wrong: ' + JSON.stringify(b));
+    return 'Noah · 5.00 + 0.10 = 5.10';
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null })), getStub: tipEvents });
+  await page(browser, 'tip page: fixed shares are shown and can\'t be changed (stubbed)', '/tips/venue.html?lang=fr', async pg => {
+    if (await pg.isVisible('#pickBox') || (await pg.$$('.step')).length) throw new Error('the guest can change fixed shares');
+    await pg.click('#amts button >> nth=1');
+    const x = (await pg.textContent('#shares')).replace(/\s/g, ' ');
+    if (!/Cuisine.*2,00.*40 %.*Dining room.*40 %.*Bar.*1,00.*20 %/.test(x)) throw new Error('shares wrong: ' + x);
+    const b = await tipPay(pg);
+    if (b.amount !== 500 || b.shares || b.pick || b.lang !== 'fr') throw new Error('request wrong: ' + JSON.stringify(b));
+    return 'fr · 40 / 40 / 20';
+  }, { apiStub: tipStub(TIPV({ mode: 'fixed', shares: TIP_SHARES })), getStub: tipEvents });
+  await page(browser, 'tip page: suggested shares change and always make 100 % (stubbed)', '/tips/venue.html', async pg => {
+    await pg.click('#amts button >> nth=1');
+    const pcs = () => pg.$$eval('.pc', e => e.map(x => parseInt(x.textContent, 10)));
+    const step = async d => { const b = await pg.$(`.share:first-child .step[data-d="${d}"]:not([disabled])`); if (!b) return false; await b.click();
+      const p = await pcs(); if (p.reduce((a, c) => a + c, 0) !== 100) throw new Error('shares sum to ' + p); return true; };
+    for (let i = 0; i < 25 && await step(5); i++) { /* to the top */ }
+    if ((await pcs()).join() !== '100,0,0') throw new Error('kitchen does not reach 100: ' + await pcs());
+    await step(-5); await step(-5);
+    const p = await pcs(), b = await tipPay(pg);
+    if (!b.shares || [b.shares.kitchen, b.shares.floor, b.shares.bar].join() !== p.join() || b.pick) throw new Error('request wrong: ' + JSON.stringify(b));
+    return p.join(' / ');
+  }, { apiStub: tipStub(TIPV({ mode: 'suggest', shares: TIP_SHARES }, TIP_REVIEW)), getStub: tipEvents });
+  await page(browser, 'tip page: back from the payment — thank-you, review, nearby (stubbed)', '/tips/venue.html?tip=' + TIP_ID, async pg => {
+    if (!/€5\.00 was paid/.test(await pg.textContent('#thanksT')) || await pg.isVisible('#tip')) throw new Error('no thank-you');
+    if (!(await pg.isVisible('#thanksRev')) || (await pg.getAttribute('#thanksRev', 'href')) !== TIP_REVIEW.review) throw new Error('review missing in the thank-you');
+    if (/tip=/.test(pg.url())) throw new Error('URL not cleaned');
+    const evs = await pg.textContent('#evs');
+    if ((await pg.$$('#evs a.ev')).length !== 6 || !/min walk/.test(evs) || /HIDDEN/i.test(evs) || await pg.$('#evs b')) throw new Error('event cards wrong');
+    await pg.click('#again');
+    if (!(await pg.isVisible('#tip'))) throw new Error('no way to tip again');
+    return 'paid · 6 events';
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, TIP_REVIEW), 'paid'), getStub: tipEvents });
+  await page(browser, 'tip page: a payment that failed says nothing was charged (stubbed)', '/tips/venue.html?lang=uk&tip=' + TIP_ID, async pg => {
+    if (!/Кошти не списано/.test(await pg.textContent('#thanksT')) || await pg.isVisible('#thanksRev')) throw new Error('wrong message after a failed payment');
+    return 'uk · not charged';
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, TIP_REVIEW), 'canceled'), getStub: tipEvents });
+  await page(browser, 'tip page: tips switched off → review and nearby stay (stubbed)', '/tips/venue.html', async pg => {
+    if (!(await pg.isVisible('#off')) || await pg.isVisible('#tip') || !(await pg.isVisible('#review')) || !(await pg.isVisible('#near'))) throw new Error('wrong areas');
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, { online: null, ...TIP_REVIEW })), getStub: tipEvents });
+  await page(browser, 'tip page: a QR card\'s person is picked (stubbed)', '/tips/venue.html?p=p:bar:Sofia', async pg => {
+    if (!/Sofia/.test(await pg.textContent('#people [aria-pressed="true"]'))) throw new Error('?p= not picked');
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null })), getStub: tipEvents });
+  await page(browser, 'tip page: an unknown place (stubbed)', '/tips/venue.html?slug=nightly-unknown', async pg => {
+    if (!/isn’t available/.test(await pg.textContent('#goneT')) || await pg.isVisible('#tip')) throw new Error('no "not available"');
+  }, { apiStub: b => b.action === 'venue' ? { _status: 404, error: 'not found' } : null });
   // "Other" never below the smallest preset (2026-12-22): the hint names the minimum in the hotel's currency, a lower amount is
   // explained and never sent (min 100 from an older server still shows 2.00 = the smallest preset).
   await page(browser, 'hotel guest page: tip "Other" below the minimum (stubbed)', '/hotels/sample.html', async pg => {
