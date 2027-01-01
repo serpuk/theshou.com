@@ -814,7 +814,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         statement: { fees: 30, net: 25, vat: 5, rate: 21, testmode: true }, csv: 'month,team,person,tips,amount_eur\n' };
       renderTips(); });
     const txt = await pg.textContent('#tpDash');
-    for (const w of ['Test mode', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s service fee: €0.30 (net €0.25 + VAT 21% €0.05)', 'December 2026', '2026 so far · 7 tips', '€42.00'])
+    for (const w of ['Test mode', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s service fee, already collected by Mollie: €0.30 (€0.25 + VAT 21% €0.05)', 'December 2026', '2026 so far · 7 tips', '€42.00'])
       if (!txt.includes(w)) throw new Error('missing: ' + w);
     if (!(await pg.$eval('#tsOnline', e => e.checked))) throw new Error('online switch not ticked');
     if (!(await pg.evaluate(() => collectThanks().online === true))) throw new Error('save loses the online switch');
@@ -864,7 +864,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!sent || sent.on !== true || posted.slice(n0).some(b => b.action === 'save_thanks') || !(await pg.evaluate(() => document.getElementById('thOn').checked && collectThanks().online === true && DATA.hotel.content.info === 1))) throw new Error('switch not saved on its own');
     const det = d => pg.evaluate(x => { _tp.details = x; renderTips(); const e = document.getElementById('tsDetails'); return e ? e.textContent + '|' + ((e.querySelector('a') || { getAttribute() {} }).getAttribute('href') || '') : ''; }, d);
     if (!/Add your company and VAT details.*\|\/signin#account$/.test(await det({ ready: false, reason: 'none', mine: true }))) throw new Error('company details not asked');
-    if (!/the person who added this hotel.*\|$/.test(await det({ ready: false, reason: 'none', mine: false }))) throw new Error('a colleague is sent to an account that is not theirs');
+    if (!/the person who added this place.*\|$/.test(await det({ ready: false, reason: 'none', mine: false }))) throw new Error('a colleague is sent to an account that is not theirs');
     if (await det({ ready: true, reason: null, mine: true }) || await det(null)) throw new Error('asked although complete');
     return 'online tips first · only a saved link shows · company details asked';
   }, { mobile: false, apiStub: b => b.action === 'tips_online' ? { ok: true, thanks: { on: true, online: true } } : null });
@@ -1648,7 +1648,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!logoAsked) throw new Error('logo not requested');
     // AI use this month: the hotel's bar (86 % = amber, "Close to…"), the apartment's count only (under 50 %).
     if (!/AI answers in December: 690 of 800/.test(mineTxt) || !(await pg.$('#mine .pl:first-child .ai.warn .barf'))) throw new Error('hotel AI usage bar missing');
-    if (!/Close to this month's allowance/.test(mineTxt)) throw new Error('hotel "close to" note missing');
+    if (!/Close to this month’s allowance/.test(mineTxt)) throw new Error('hotel "close to" note missing');
     if (!/AI searches in December: 12/.test(mineTxt) || (await pg.$('#mine .pl:nth-child(2) .barf'))) throw new Error('apartment AI count wrong (no bar under 50 %)');
     if (!/for places/i.test(await pg.textContent('header .brand'))) throw new Error('header "shou for places" missing');
     if ((await pg.textContent('#mine .pl:nth-child(2) .lg')).trim() !== 'N') throw new Error('no letter badge without a logo');
@@ -2077,7 +2077,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click(`${cardOf('hotel', 42)} [data-bill-act="resume"]`); await pg.waitForTimeout(600);
     const r = await pg.textContent('#cfText');
     if (!/rest of your paid year \(162 days, until 1 June 2027\)/.test(r) || !/€121\.00 incl\. VAT once/.test(r)) throw new Error('resume wording: ' + r);
-    if (!/Pay and make live/.test(await pg.textContent('#cfGo'))) throw new Error('resume button wording');
+    if (!/Pay and go live/.test(await pg.textContent('#cfGo'))) throw new Error('resume button wording');
     await pg.click('#cfCancel');
     // Draft → Go live (a hotel on the account; pro rata on a yearly account mid-year)
     if (!/Draft/.test(await pg.textContent(`${cardOf('hotel', 44)} .state`))) throw new Error('no Draft pill');
@@ -2359,6 +2359,54 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         return 'hidden';
       }, { getStub: stub({ be: '+ 21% VAT' }) });
     }
+  }
+  // 16 languages for the service pages (owner, 1 Jan 2027; assets/i18n.js + .github/nightly/i18n/check.js). Every answer stubbed.
+  {
+    const TR = require('./i18n/check'), base = `http://localhost:${PORT}`, list = {};
+    const LANG_PAGES = [['/signin.html', async pg => { await signedIn(pg); await pg.click('[data-tab="account"]'); }], ['/tips/dashboard.html?s=nightly-fixture', async pg => { await pg.waitForSelector('#tipsCard .ts-kpis'); }], ['/start.html', async () => {}]];
+    const langStub = b => vdStub(vdMe({}, { online: true }))(b) || (b.action === 'service_fees' ? FEES : billStub(b));
+    await page(browser, 'languages: every text of the service pages in all 15 translations', '/start.html', async () => {
+      for (const d of Object.keys(TR.DICTS)) list[d] = await TR.keys(d, TR.pageTexts(browser, base));
+      const bad = Object.keys(list).flatMap(d => TR.LANGS.flatMap(l => TR.problems(d, l, list[d])));
+      if (bad.length) throw new Error(`${bad.length} problems: ${bad.slice(0, 5).join(' · ')}`);
+      return Object.keys(list).map(d => `${d}: ${list[d].length} texts`).join(', ');
+    });
+    for (const part of [0, 1, 2]) {
+      const langs = TR.LANGS.slice(part * 5, part * 5 + 5);
+      await page(browser, `languages: ${langs.join(' ')} — sign-in, tips dashboard, start on a phone: translated, nothing too wide (stubbed)`, '/start.html', async pg => {
+        const wrong = [];
+        for (const l of langs) for (const [url, ready] of LANG_PAGES) {
+          await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=' + l, { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(250);
+          const r = await pg.evaluate(() => ({ w: document.documentElement.scrollWidth, lang: document.documentElement.lang, dir: document.documentElement.dir, menu: (document.getElementById('langMenu') || {}).value, wait: getComputedStyle(document.body).visibility }));
+          if (r.w > 380) wrong.push(`${l} ${url.slice(0, 12)} ${r.w}px wide`);
+          if (r.lang !== l || r.menu !== l || r.wait !== 'visible' || (r.dir === 'rtl') !== (l === 'ar')) wrong.push(`${l} ${url.slice(0, 12)} ${JSON.stringify(r)}`);
+        }
+        if (wrong.length) throw new Error(wrong.join(' · '));
+      }, { apiStub: langStub, session: true });
+    }
+    await page(browser, 'languages: no English left outside the translations (made-up language, stubbed)', '/start.html', async pg => {
+      await pg.route(/\/i18n\/places\.fr\.js/, r => r.fulfill({ contentType: 'text/javascript', body: TR.pseudo(list.places || []) }));
+      const data = /Nightly|Tip & Shou|Ghent|Bruges|Brussels|Ana|Mia|Noah|Sofia|Dining room|Draft Hotel|Paying Hotel|Managed Hotel|Closing Loft|Canal Loft|Quiet Hotel|Bistro|Merci|@example\.com|INV-|^PDF$|^\W*\d+ \S+ \d{4}/, left = [];
+      for (const [url, ready] of LANG_PAGES) {
+        await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=fr', { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(300);
+        left.push(...(await pg.evaluate(TR.leaks)).filter(x => !data.test(x)));
+      }
+      if (left.length) throw new Error('English: ' + left.slice(0, 6).join(' · '));
+    }, { apiStub: langStub, session: true });
+    let kept = 'en';
+    await page(browser, 'languages: a choice in the menu is kept and goes to the account (stubbed)', '/signin.html', async pg => {
+      await signedIn(pg); const n0 = posted.length;
+      await Promise.all([pg.waitForNavigation({ waitUntil: 'domcontentloaded' }), pg.selectOption('#langMenu', 'ja')]); await pg.waitForTimeout(500);
+      if (await pg.evaluate(() => document.documentElement.lang + localStorage.getItem('shou_lang')) !== 'jaja') throw new Error('not in Japanese after the choice');
+      if (!posted.slice(n0).some(b => b.action === 'set_lang' && b.lang === 'ja')) throw new Error('choice not sent to the account');
+      await pg.goto(base + '/tips/dashboard.html', { waitUntil: 'domcontentloaded' });
+      if (await pg.evaluate(() => document.documentElement.lang) !== 'ja') throw new Error('the tips page forgot the choice');
+    }, { apiStub: b => b.action === 'places' ? { ...ACT_PLACES, lang: kept } : b.action === 'set_lang' ? (kept = b.lang, { ok: true }) : null });
+    await page(browser, 'languages: a new device opens in the account\'s language (stubbed)', '/signin.html', async pg => {
+      await signedIn(pg); await pg.waitForTimeout(1200);
+      if (await pg.evaluate(() => document.documentElement.lang) !== 'pl') throw new Error('not in Polish');
+      if (posted.filter(b => b.action === 'set_lang' && b.lang !== 'ja').length) throw new Error('the account\'s own language sent back');
+    }, { apiStub: b => b.action === 'places' ? { ...ACT_PLACES, lang: 'pl' } : null });
   }
   await browser.close(); srv.close();
 

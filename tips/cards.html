@@ -25,18 +25,21 @@
   .qc .t{font-size:11pt;color:#5d625c;margin-top:1mm} .qc .q svg{width:56mm;height:56mm;display:block} .qc .s{font-weight:700;font-size:13pt} .qc .l{font-size:9.5pt;color:#5d625c;margin-top:1mm} .qc .b{font-size:8.5pt;color:#6f736b}
   @media screen and (max-width:700px){.sheet{grid-template-columns:1fr;padding:12px;gap:12px}.qc{height:auto;min-height:420px;padding:20px 14px;gap:14px}}
   @media print{@page{size:A4;margin:0}body{background:#fff}.bar{display:none}.sheet{width:210mm;height:296mm;margin:0;break-after:page;align-content:start}.sheet:last-child{break-after:auto}}
+  [dir=rtl] body{letter-spacing:0} [dir=rtl] input[type=email],[dir=rtl] input[type=url]{direction:ltr;text-align:right}
 </style>
+<script src="/assets/i18n.js" data-dict="places"></script>
 </head>
 <body>
-<div class="bar"><h1 id="h">QR cards</h1><select id="lang" aria-label="Language of the cards"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select><button type="button" id="print">Print / save as PDF</button><p id="note" role="status">Loading…</p></div>
+<div class="bar"><h1 id="h">QR cards</h1><select id="lang" data-no-i18n aria-label="Language of the cards"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select><button type="button" id="print">Print / save as PDF</button><p id="note" role="status">Loading…</p></div>
 <div id="sheets"></div>
 <script src="/assets/qr.js"></script>
+<script>I18N.page();</script>
 <script>
 const API='https://shou-backend.vercel.app/api/tip-venue',$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L={en:{h:'Thank our team',scan:'Scan to leave a tip',l:'No app needed',kitchen:'Kitchen',floor:'Floor',bar:'Bar',door:'Door',cloakroom:'Cloakroom',dj:'DJ',stylists:'Stylists',colour:'Colour',therapists:'Therapists',reception:'Reception',team:'The whole team'},fr:{h:'Remerciez notre équipe',scan:'Scannez pour laisser un pourboire',l:'Sans application',kitchen:'Cuisine',floor:'Salle',bar:'Bar',door:'Entrée',cloakroom:'Vestiaire',dj:'DJ',stylists:'Stylistes',colour:'Coloration',therapists:'Thérapeutes',reception:'Accueil',team:'Toute l’équipe'},nl:{h:'Bedank ons team',scan:'Scan om een fooi te geven',l:'Geen app nodig',kitchen:'Keuken',floor:'Zaal',bar:'Bar',door:'Deur',cloakroom:'Garderobe',dj:'DJ',stylists:'Stylisten',colour:'Kleuring',therapists:'Therapeuten',reception:'Receptie',team:'Het hele team'},de:{h:'Danke an unser Team',scan:'Scannen und Trinkgeld geben',l:'Keine App nötig',kitchen:'Küche',floor:'Service',bar:'Bar',door:'Einlass',cloakroom:'Garderobe',dj:'DJ',stylists:'Stylisten',colour:'Farbe',therapists:'Therapeuten',reception:'Empfang',team:'Das ganze Team'},es:{h:'Agradece a nuestro equipo',scan:'Escanea para dejar propina',l:'Sin aplicación',kitchen:'Cocina',floor:'Sala',bar:'Barra',door:'Puerta',cloakroom:'Guardarropa',dj:'DJ',stylists:'Estilistas',colour:'Color',therapists:'Terapeutas',reception:'Recepción',team:'Todo el equipo'},it:{h:'Ringrazia il nostro team',scan:'Scansiona per lasciare una mancia',l:'Senza app',kitchen:'Cucina',floor:'Sala',bar:'Bar',door:'Ingresso',cloakroom:'Guardaroba',dj:'DJ',stylists:'Stylist',colour:'Colore',therapists:'Terapisti',reception:'Reception',team:'Tutto il team'},uk:{h:'Подякуйте нашій команді',scan:'Скануйте, щоб залишити чайові',l:'Без застосунку',kitchen:'Кухня',floor:'Зала',bar:'Бар',door:'Вхід',cloakroom:'Гардероб',dj:'DJ',stylists:'Стилісти',colour:'Фарбування',therapists:'Масажисти',reception:'Рецепція',team:'Уся команда'}};
 const slug=(new URLSearchParams(location.search).get('slug')||'sample-restaurant').toLowerCase().replace(/[^a-z0-9-]/g,'');
-let V=null,lang='en';
+let V=null,lang=L[T.lang]?T.lang:'en';$('lang').value=lang;   // the cards start in the page's language when they have it
 function cards(){
   const base='https://theshou.com/tips/'+V.slug,t=k=>(V.teams.find(x=>x.key===k)||{}).label||L[lang][k]||k;
   const all={who:L[lang].h,url:base};
@@ -47,17 +50,16 @@ function cards(){
 function draw(){
   const c=cards(),out=[];for(let i=0;i<c.length;i+=4)out.push(c.slice(i,i+4));
   $('sheets').innerHTML=out.map(s=>'<div class="sheet">'+s.map(x=>'<div class="qc" data-url="'+esc(x.url)+'"><div><div class="v">'+esc(V.name)+'</div><div class="who">'+esc(x.who)+'</div>'+(x.sub?'<div class="t">'+esc(x.sub)+'</div>':'')+'</div><div class="q">'+ShouQR.svg(x.url,'QR code: '+x.who)+'</div><div><div class="s">'+esc(L[lang].scan)+'</div><div class="l">'+esc(L[lang].l)+'</div></div><div class="b">Tip &amp; Shou · theshou.com/tips/'+esc(V.slug)+'</div></div>').join('')+'</div>').join('');
-  document.documentElement.lang=lang;
 }
 $('lang').onchange=()=>{lang=$('lang').value;if(V)draw();};$('print').onclick=()=>window.print();
 (async()=>{
   let tok='';try{tok=localStorage.getItem('shou_venue_sess')||'';}catch(e){}
   try{const r=await fetch(API,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify({action:'venue',slug})}),j=await r.json();
-    if(!r.ok||!j.venue){$('note').textContent=r.status===404?'This place isn’t available. Open the cards from your dashboard.':'Could not load the cards. Please try again.';return;}
-    V=j.venue;$('h').textContent='QR cards · '+V.name;
-    $('note').textContent=(j.preview?'Your page isn’t live yet: go live before you put these out. ':'')+(V.split&&V.split.shares?'Tips are shared at your place, so every card is the same.':'One card for your place, one per team and one per person.')+' Print on A4 and cut along the dotted lines.';
+    if(!r.ok||!j.venue){$('note').textContent=r.status===404?T('This place isn’t available. Open the cards from your dashboard.'):T('Could not load the cards. Please try again.');return;}
+    V=j.venue;$('h').textContent=T('QR cards')+' · '+V.name;
+    $('note').textContent=(j.preview?T('Your page isn’t live yet: go live before you put these out.')+' ':'')+(V.split&&V.split.shares?T('Tips are shared at your place, so every card is the same.'):T('One card for your place, one per team and one per person.'))+' '+T('Print on A4 and cut along the dotted lines.');
     draw();
-  }catch(e){$('note').textContent='Could not load the cards. Please try again.';}
+  }catch(e){$('note').textContent=T('Could not load the cards. Please try again.');}
 })();
 </script>
 </body>

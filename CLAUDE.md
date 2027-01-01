@@ -398,13 +398,25 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   /signin#account): no real payment before. Tipping-service links: fields only for a hotel that already saved one, no new ones.
   Since 2027-01-01 the monthly fee invoice is in the same Invoices list (kind `service_fee`, "Service fees on tips and extras, <month>", own
   currency when not euros); such invoices alone never bring the subscription parts back for a tips-only account.
-- **Dashboard + QR cards + sign-up (2026-12-31, tips-venue-dashboard):** `tips/dashboard.html` (English; opened from /signin with `?s=` = a 12 h
+- **Dashboard + QR cards + sign-up (2026-12-31, tips-venue-dashboard):** `tips/dashboard.html` (opened from /signin with `?s=` = a 12 h
   session, kept in localStorage `shou_venue_sess`; every save is checked again by the backend): go live / pause, tips by week + payroll CSVs,
   team + photos (agreement tick), how tips are shared (must be exactly 100 %), Mollie, place + Google review link, delete. `tips/cards.html`
   (`?slug=`) = A4 sheets of 4 cards: place / team / person, or one card ×4 when tips are shared; codes drawn by `assets/qr.js` (our own maker;
   after ANY change read codes back with a QR reader, then update the pinned hash in the render check). A draft page opens only in its manager's browser ("Only you
   can see this page"). `/start` "A restaurant or bar" / "Any other place" → `/signin?add=<link>|venue|other` (kept a day in localStorage until signed in) → "Add a new place".
 - Render checks "tips dashboard: …", "tip cards: …", "tip page: …" (everything stubbed, no payment). Look and event cards ported from hotels/sample.html.
+
+## 16 languages for the service pages (2027-01-01, owner; `assets/i18n.js`)
+- en, fr, nl, de, es, it, pt, pl, ro, el, tr, uk, ar (right to left), zh, ja, th. Step 1 = signin, start, tips/dashboard, tips/cards + tips-section.js.
+  Next: hotel dashboard (its tips section stays English until then), apartments dashboard / prices / invoices, emails, guest pages. Terms, privacy, DPA,
+  the admin tabs of /signin and the sales pages stay English.
+- **The English text IS the key**: `T('Hello {name}',{name:esc(x)})`, `T.n('{n} tip|{n} tips',n)`, `T.s(server sentence)`, `T.date`, `T.money`, `T.country`;
+  static HTML is translated by `I18N.page()` (called before the page's script; `data-no-i18n` = leave alone). Dictionaries: `assets/i18n/places.<lang>.js`.
+  **Any new or changed English text = the key + its 15 translations in the SAME PR**; the backend's sentences are listed in `.github/nightly/i18n/server-messages.js`.
+  Whole sentences only, never glued pieces; `text-align:start`, `margin-inline-*` (Arabic).
+- `node .github/nightly/i18n/check.js` (missing / unused texts, lost {names} or tags, plural forms; `--keys` = the list). Nightly render checks "languages: …": complete,
+  every language fits a phone, no English left (a made-up language), the choice is kept on the account (`set_lang`; the latest choice wins on every device).
+- Language: `?lang=` → this browser's choice → the browser's language → English. No native speaker has read the translations yet: ask one before promoting a language.
 
 ## Home page (2026-12-07, owner: events first)
 - `index.html`: events-first hero (London / Paris tonight), city cards with photos (`img/cards/<city>.jpg`, Tonight · This
