@@ -378,6 +378,11 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   (only with a review link), What's on nearby (≤ 6 events, today + 3 days, ≤ 1.6 km, /api/events like the hotel page; never a shou.be link).
 - Data: shou-backend `api/tip-venue.js` (venue / tip_pay / tip_status). `splitInt` and `quote` MIRROR the backend's tip-allocation.js / tip-core.js;
   the backend recomputes both. Back from Mollie = `?tip=<id>` (then removed from the URL). `?team=` / `?p=` preselect (QR cards).
+- **"Tips and payments" = ONE section for every kind of place (2027-01-01, owner, tips-fees step 3):** `/assets/tips-section.js` (`ShouTips.render(el,
+  st, rep, on)`) draws company details → Mollie → guests can tip → tips for the team; hotels/dashboard.html (`renderTips` / `tipsRep`) and
+  tips/dashboard.html (`drawTips` / `repView`) only translate their API answer. Change words / steps THERE, never in a page. The switch is saved at
+  once (hotel: `tips_online`, which also switches Thank the team on; restaurant: `set_online`), not with the page's Save. render-smoke "tips and
+  payments" fails when the two differ. Apartments join next.
 - **Shou's 2 % through the account (2026-12-31, tips-fees-account step 1):** /signin's Account tab has a "Service fees on tips and extras" card
   (backend account.js `service_fees`, every place per month, test payments apart); an account with ONLY tip pages shows no plan / payment method /
   next invoice (`tipsOnly`). Hotel, restaurant and apartment dashboards ask for the company + VAT details (`details` from the backend, link

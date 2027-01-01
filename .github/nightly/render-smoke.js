@@ -431,7 +431,6 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (await pg.$('#thBody script')) throw new Error('message not escaped');
     if (!(await pg.$eval('#thOn', e => e.checked))) throw new Error('switch not on');
     if (!(await pg.$eval('[data-thh="restaurant"]', e => e.checked))) throw new Error('hidden team not ticked');
-    if (!(await pg.$('#thxCard a[href="https://tipshou.com"]'))) throw new Error('Tip & Shou line missing');
     const saved = await pg.evaluate(() => collectThanks());
     await pg.evaluate(() => { DATA.hotel.content.thanks.teams.reception.tipUrl = 'https://tips.example.com/team';
       DATA.hotel.content.thanks.people = [{ name: 'Anna', team: 'reception', tipUrl: 'https://tips.example.com/anna' }]; renderThanksCard();
@@ -592,9 +591,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   });
   await page(browser, 'tips dashboard: weekly report, team, shares, go live (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
     if (/[?&]s=/.test(pg.url())) throw new Error('session left in the address bar');
-    const rep = await pg.textContent('#repCard');
-    if (!/€15\.01/.test(rep) || !/Ana/.test(rep) || !/€6\.01/.test(rep) || !(await pg.isVisible('#repTest'))) throw new Error('report wrong');
-    if (await pg.$('#says img') || !/Merci </.test(await pg.textContent('#says'))) throw new Error('a guest message is not shown as plain text');
+    const rep = await pg.textContent('#tipsCard');
+    if (!/€15\.01/.test(rep) || !/Ana/.test(rep) || !/€6\.01/.test(rep) || !/Test payments/.test(rep)) throw new Error('report wrong');
+    if (await pg.$('#tipsCard img') || !/Merci </.test(rep)) throw new Error('a guest message is not shown as plain text');
     const n0 = posted.length, sent = a => posted.slice(n0).filter(b => b.action === a).pop();
     // shares: never saved unless they make 100 %
     await pg.fill('#shares input >> nth=0', '50');
@@ -617,10 +616,10 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     return '€15.01 · 100 % · live';
   }, { apiStub: vdStub(vdMe(), b => b.action === 'save_split' ? vdMe() : b.action === 'save_people' ? { ...vdMe(), splitChanged: true } : b.action === 'set_status' ? vdMe({ status: b.status }) : null) });
   await page(browser, 'tips dashboard: Mollie back, tips on, the place saved (stubbed)', '/tips/dashboard.html?s=nightly-fixture&tips=ok', async pg => {
-    if (!/Mollie is connected/.test(await pg.textContent('#tipM')) || !(await pg.isVisible('#tipTest'))) throw new Error('back from Mollie not said / no test badge');
+    if (!/Mollie is connected/.test(await pg.textContent('#tsMsg')) || !/Test mode/.test(await pg.textContent('#tips'))) throw new Error('back from Mollie not said / no test badge');
     const n0 = posted.length, sent = a => posted.slice(n0).filter(b => b.action === a).pop();
-    await pg.check('#online'); await pg.waitForTimeout(300);
-    if ((sent('set_online') || {}).on !== true || !(await pg.isChecked('#online'))) throw new Error('tips not switched on');
+    await pg.check('#tsOnline'); await pg.waitForTimeout(300);
+    if ((sent('set_online') || {}).on !== true || !(await pg.isChecked('#tsOnline')) || !/can leave a tip/.test(await pg.textContent('#tsMsg'))) throw new Error('tips not switched on');
     await pg.fill('#fRev', 'https://evil.example/'); await pg.click('#saveV'); await pg.waitForTimeout(300);
     if (!/must be a Google link/.test(await pg.textContent('#venM'))) throw new Error('the refusal is not shown');
     if ((sent('save_venue') || {}).name !== 'Nightly Bistro') throw new Error('details not sent');
@@ -629,14 +628,34 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   }, { apiStub: vdStub(vdMe({ status: 'live' }, { connection: { org: 'Nightly BV', ready: true } }), b => b.action === 'set_online' ? vdMe({ status: 'live' }, { online: b.on, connection: { org: 'Nightly BV', ready: true } })
     : b.action === 'save_venue' ? { _status: 400, error: 'The review link must be a Google link.' } : b.action === 'delete_venue' ? { _status: 400, error: 'Type the place’s name exactly to confirm.' } : null) });
   await page(browser, 'tips dashboard: a new place before online tips open (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
-    if (!/open for new places soon/.test(await pg.textContent('#tips')) || await pg.$('#tips button') || await pg.isVisible('#tipTest')) throw new Error('online tips offered');
+    if (!/open for new places soon/.test(await pg.textContent('#tips')) || await pg.$('#tips button') || await pg.$('#tips input')) throw new Error('online tips offered');
   }, { apiStub: vdStub(vdMe({}, { allowed: false })) });
   await page(browser, 'tips dashboard: company details asked before real tips (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
-    if (!/Add your company and VAT details/.test(await pg.textContent('#needDet')) || (await pg.getAttribute('#needDet a', 'href')) !== '/signin#account') throw new Error('not asked');
-    await pg.check('#online'); await pg.waitForTimeout(300);
-    if (await pg.isChecked('#online') || !/details first/.test(await pg.textContent('#tipM'))) throw new Error('the refusal is not shown');
+    if (!/Add your company and VAT details/.test(await pg.textContent('#tsDetails')) || (await pg.getAttribute('#tsDetails a', 'href')) !== '/signin#account') throw new Error('not asked');
+    if (!(await pg.isDisabled('#tsOnline'))) throw new Error('real tips can be switched on without the details');
+    await pg.evaluate(() => { D.tips.testmode = true; drawTips(); });
+    await pg.check('#tsOnline'); await pg.waitForTimeout(300);
+    if (await pg.isChecked('#tsOnline') || !/details first/.test(await pg.textContent('#tsMsg'))) throw new Error('the refusal is not shown');
   }, { apiStub: vdStub(vdMe({ status: 'live' }, { testmode: false, details: { ready: false, reason: 'none', mine: true }, connection: { org: 'Nightly BV', ready: true } }),
     b => b.action === 'set_online' ? { _status: 409, error: 'Add your company and VAT details first: theshou.com/signin, tab Account.', code: 'details_needed' } : null) });
+  // ONE section for every kind of place (1 Jan 2027): hotels and restaurants show the same steps, in the same order, with the same words.
+  let SECT = null;
+  const steps = pg => pg.$$eval('[data-step] .ts-h', a => a.map(x => x.textContent).join('|'));
+  await page(browser, 'tips and payments: the restaurant section on a phone (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    await pg.waitForSelector('#tsPeriod'); SECT = await steps(pg);
+    if (SECT !== 'Your company details (done)|Your Mollie account (done)|Let guests tip (done)|Tips for your team') throw new Error('steps: ' + SECT);
+    if (!(await pg.evaluate(() => { const c = document.getElementById('tips').getBoundingClientRect(); return [...document.querySelectorAll('#tips *')].every(e => e.getBoundingClientRect().right <= c.right + 1); }))) throw new Error('something is wider than its card');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > 400) throw new Error('overflow at phone width ' + sw);
+  }, { apiStub: vdStub(vdMe({ status: 'live' }, { online: true, details: { ready: true, reason: null, mine: true }, connection: { org: 'Nightly BV', ready: true } })) });
+  await page(browser, 'tips and payments: the hotel section = the restaurant section, on a phone (stubbed)', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, online: true } } } }; for (let e = document.getElementById('tipsCard').parentElement; e && e !== document.body; e = e.parentElement) { e.hidden = false; e.style.display = 'block'; e.classList.remove('hidden', 'hide'); }
+      _tp = { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2 }, currency: 'EUR', online: true, details: { ready: true, mine: true }, connection: { org: 'Nightly BV', ready: true } };
+      _tpList = { ok: true, month: '2026-12', months: ['2026-12'], summary: { count: 1, tips: 500, fees: 10, currency: 'EUR', testmode: true, byPerson: [{ team: 'team', name: 'Ana <i>', count: 1, tips: 500 }], byTeam: {} }, csv: 'x' }; renderTips(); });
+    const now = await steps(pg); if (!SECT || now !== SECT) throw new Error('not the same section: ' + now);
+    const fits = await pg.evaluate(() => { const c = document.getElementById('tipsCard').getBoundingClientRect(); return c.width > 250 && [...document.querySelectorAll('#tpDash *')].every(e => e.getBoundingClientRect().right <= c.right + 1); });
+    if (!fits) throw new Error('hidden, or wider than its card');
+    if (await pg.$('#tpDash i')) throw new Error('a name is not shown as plain text');
+  });
   const CARDV = split => b => b.action === 'venue' ? { ok: true, venue: { slug: 'nightly-bistro', name: 'Nightly Bistro', teams: [{ key: 'kitchen' }, { key: 'floor', label: 'Dining room' }],
     people: [{ key: 'p:floor:Noé', name: 'Noé', team: 'floor' }], split, online: null } } : null;
   await page(browser, 'tip cards: a QR per place, team and person, drawn in the page (stubbed)', '/tips/cards.html?slug=nightly-bistro', async pg => {
@@ -738,12 +757,12 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         statement: { fees: 30, net: 25, vat: 5, rate: 21, testmode: true }, csv: 'month,team,person,tips,amount_eur\n' };
       renderTips(); });
     const txt = await pg.textContent('#tpDash');
-    for (const w of ['TEST MODE', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s service fees this month', '2026 so far · 7 tips', '€42.00'])
+    for (const w of ['Test mode', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s service fee: €0.30 (net €0.25 + VAT 21% €0.05)', 'December 2026', '2026 so far · 7 tips', '€42.00'])
       if (!txt.includes(w)) throw new Error('missing: ' + w);
-    if (!(await pg.$eval('#tpOnline', e => e.checked))) throw new Error('online switch not ticked');
+    if (!(await pg.$eval('#tsOnline', e => e.checked))) throw new Error('online switch not ticked');
     if (!(await pg.evaluate(() => collectThanks().online === true))) throw new Error('save loses the online switch');
     await pg.evaluate(() => { _tp.connection = null; renderTips(); });
-    if (!(await pg.$('#tpConnect'))) throw new Error('no Connect Mollie button');
+    if (!(await pg.$('#tsConnect')) || !(await pg.isDisabled('#tsOnline'))) throw new Error('no Connect Mollie button / tips on without Mollie');
     return 'connected · month · CSV · statement · connect';
   }, { mobile: false });
   // Every tip on its own line + the UK Tips Act note (owner, 24 Dec 2026): a second CSV button when the list carries tipsCsv;
@@ -758,36 +777,40 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         tipsCsv: 'date,time,team,person,tip,shou_fee_paid_by_guest,guest_paid,currency,payment_reference,mode\n2026-12-03,22:41,"Reception","Ana",5.00,0.10,5.10,GBP,"tr_abc",test\n' };
       renderTips(); }, cc);
     await set('GB');
-    if (!(await pg.$('#tpAll'))) throw new Error('no "Download every tip" button');
-    const uk = await pg.$('#tpUkNote');
+    if (!(await pg.$('#tsAll'))) throw new Error('no "Download every tip" button');
+    const uk = await pg.$('#tsUk');
     if (!uk || !/Mollie’s payment fee is your cost/.test(await uk.textContent()) || !/3 years/.test(await uk.textContent())) throw new Error('UK note missing');
     const name = await pg.evaluate(() => { let got = null; const orig = HTMLAnchorElement.prototype.click;
-      HTMLAnchorElement.prototype.click = function () { got = this.download; }; document.getElementById('tpAll').click();
+      HTMLAnchorElement.prototype.click = function () { got = this.download; }; document.getElementById('tsAll').click();
       HTMLAnchorElement.prototype.click = orig; return got; });
     if (!/^tips-2026-12-every-tip\.csv$/.test(name || '')) throw new Error('file name: ' + name);
     await set('BE');
-    if (await pg.$('#tpUkNote')) throw new Error('UK note shown to a Belgian hotel');
+    if (await pg.$('#tsUk')) throw new Error('UK note shown to a Belgian hotel');
     return 'every-tip CSV downloads · UK note for GB only';
   }, { mobile: false });
   // Online tips first (owner, 24 Dec 2026): "Tips paid on your page" sits right under the Thank the team switch, marked
   // Recommended; a tipping service's links only where the hotel already saved one (31 Dec 2026, owner: no new ones).
   await page(browser, 'hotel dashboard: online tips first, tipping-service links only where one is saved, company details asked', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });
-    const order = await pg.evaluate(() => { const c = document.getElementById('thxCard'); const kids = [...c.querySelectorAll('#thOn, #tpDash, #thTeams')];
+    const order = await pg.evaluate(() => { const c = document.getElementById('thxCard'); const kids = [...c.querySelectorAll('#thOn, #thTeams')];
       return kids.map(e => e.id).join(','); });
-    if (order !== 'thOn,tpDash,thTeams') throw new Error('order: ' + order);
+    if (order !== 'thOn,thTeams' || !(await pg.evaluate(() => !!(document.getElementById('tipsCard').compareDocumentPosition(document.getElementById('thxCard')) & 4)))) throw new Error('order: ' + order);
     const shown = () => pg.$eval('[data-thu="reception"]', e => getComputedStyle(e).display !== 'none');
     if (await shown() || await pg.$('#thLinksOn')) throw new Error('a new hotel can add a tipping link');
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, teams: { reception: { tipUrl: 'https://tips.example.com/r' } } } } } }; renderThanksCard(); });
     if (!(await shown())) throw new Error('saved link hidden');
     await pg.evaluate(() => { _tp = { ok: true, allowed: true, enabled: true, testmode: false, fee: { pct: 2, payer: 'guest' }, currency: 'EUR', online: false, connection: null }; renderTips(); });
-    if (!/Recommended/.test(await pg.textContent('#tpDash'))) throw new Error('no Recommended badge');
-    const det = d => pg.evaluate(x => { _tp.details = x; renderTips(); const e = document.getElementById('tpDetails'); return e ? e.textContent + '|' + ((e.querySelector('a') || { getAttribute() {} }).getAttribute('href') || '') : ''; }, d);
+    // The switch is saved on its own, at once, and "Thank the team" comes on with it.
+    await pg.evaluate(() => { _tp.connection = { org: 'Nightly BV', ready: true }; DATA.hotel.content = { info: 1, thanks: { on: false } }; renderThanksCard(); renderTips(); });
+    const n0 = posted.length; await pg.$eval('#tsOnline', e => e.click()); await pg.waitForTimeout(400);
+    const sent = posted.slice(n0).find(b => b.action === 'tips_online');
+    if (!sent || sent.on !== true || posted.slice(n0).some(b => b.action === 'save_thanks') || !(await pg.evaluate(() => document.getElementById('thOn').checked && collectThanks().online === true && DATA.hotel.content.info === 1))) throw new Error('switch not saved on its own');
+    const det = d => pg.evaluate(x => { _tp.details = x; renderTips(); const e = document.getElementById('tsDetails'); return e ? e.textContent + '|' + ((e.querySelector('a') || { getAttribute() {} }).getAttribute('href') || '') : ''; }, d);
     if (!/Add your company and VAT details.*\|\/signin#account$/.test(await det({ ready: false, reason: 'none', mine: true }))) throw new Error('company details not asked');
     if (!/the person who added this hotel.*\|$/.test(await det({ ready: false, reason: 'none', mine: false }))) throw new Error('a colleague is sent to an account that is not theirs');
     if (await det({ ready: true, reason: null, mine: true }) || await det(null)) throw new Error('asked although complete');
     return 'online tips first · only a saved link shows · company details asked';
-  }, { mobile: false });
+  }, { mobile: false, apiStub: b => b.action === 'tips_online' ? { ok: true, thanks: { on: true, online: true } } : null });
   // "Messages only with a tip" (2026-12-22): the switch is usable only with a tip link / online tips, and is saved (stubbed).
   await page(browser, 'hotel dashboard: "Messages only with a tip" switch saves (stubbed)', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });
