@@ -14,8 +14,8 @@
 <!-- Sign-up first screen (build#theshou/83, 2026-12-24): what do you manage? → a link → shou-backend hotel-portal try_preview
      (place-type.js reads it once: public addresses, robots.txt, no bot wall; no AI) → the preview right here → "Make it mine"
      (/hotels/apply?preview=<slug>: the sign-up claims the preview's photo, picks and facts) → sign-in link → the dashboard's
-     "Go live" checklist (theme · billing details · free trial · QR). A rental → the apartments' own import; a restaurant / bar
-     → a draft tip page after signing in (/signin?add=, 31 Dec 2026); anything else → "not available yet". Render checks "start: …" in .github/nightly/render-smoke.js. -->
+     "Go live" checklist (theme · billing details · free trial · QR). A rental → the apartments' own import; a restaurant,
+     club, salon or any other place → a draft tip page after signing in (/signin?add=, 31 Dec 2026; every kind since 1 Jan 2027). Render checks "start: …" in .github/nightly/render-smoke.js. -->
 <style>
   :root{
     --ink:#15101b; --text:#1a1622; --text-soft:#5b5566; --text-dim:#8a8494;
@@ -37,7 +37,9 @@
   .head{text-align:center;margin-bottom:26px}
   .head h1{font-size:clamp(32px,6vw,46px);margin-bottom:10px}
   .head p{color:var(--text-soft);font-size:16.5px;max-width:540px;margin:0 auto}
-  .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .steps[hidden]{display:none}
+  .kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  @media(max-width:860px){.kinds{grid-template-columns:1fr 1fr}}
   .kind{font:inherit;text-align:left;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 14px 12px;transition:border-color .15s,box-shadow .15s;color:var(--text)}
   .kind b{display:block;font-size:15.5px;color:var(--ink)}
   .kind span{display:block;font-size:12.5px;color:var(--text-dim);margin-top:2px}
@@ -92,6 +94,7 @@
     <button type="button" class="kind" data-kind="hotel" aria-pressed="true"><b>A hotel</b><span>Hotel, B&amp;B, aparthotel, resort</span></button>
     <button type="button" class="kind" data-kind="apartment" aria-pressed="false"><b>Holiday apartments</b><span>Airbnb, Booking.com, serviced flats</span></button>
     <button type="button" class="kind" data-kind="restaurant" aria-pressed="false"><b>A restaurant or bar</b><span>A tip page for your team</span></button>
+    <button type="button" class="kind" data-kind="other" aria-pressed="false"><b>Any other place</b><span>Club, salon, massage, shop, guide…</span></button>
   </div>
   <div class="card">
     <form id="stForm" novalidate>
@@ -123,22 +126,20 @@
     <li><span><b>Go live</b>: start the 14-day free trial (nothing to pay today).</span></li>
     <li><span><b>Print your QR code</b> and put it at reception and in the rooms.</span></li>
   </ol>
-  <p class="small">A club, a salon or another place? <a href="mailto:hello@theshou.com?subject=Shou%20for%20my%20place">Write to us</a>. Already with us? <a href="/signin">Sign in once for all your places</a>. Questions? <a href="mailto:hotels@theshou.com">hotels@theshou.com</a></p>
+  <p class="small">Already with us? <a href="/signin">Sign in once for all your places</a>. Questions? <a href="mailto:hotels@theshou.com">hotels@theshou.com</a></p>
 </div></main>
 <script>
 (function(){
   var API='https://shou-backend.vercel.app/api/hotel-portal';
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
-  // place-type.js types without a product yet (mirrors shou-backend place-add.js KIND_WORDS).
-  var WORDS={nightclub:'clubs and nightclubs',salon:'massage, beauty and hair salons',shop:'shops',coworking:'coworking spaces',student_residence:'student residences'};
-  var RENTAL={vacation_rental:1,serviced_apartments:1}, VENUE={restaurant:1,bar:1};
-  var LABEL={hotel:"Your hotel's website, or its Booking.com, Tripadvisor or Google Maps link",apartment:'Your Airbnb or Booking.com listing, or your own website',restaurant:'Its website or Google Maps link'};
-  var PH={hotel:'https://www.your-hotel.com',apartment:'https://www.airbnb.com/rooms/…',restaurant:'https://www.your-restaurant.com'};
+  // place-type.js types (shou-backend): a rental → apartments; these → a tip page.
+  var RENTAL={vacation_rental:1,serviced_apartments:1}, VENUE={restaurant:1,bar:1,nightclub:1,salon:1,shop:1,coworking:1,student_residence:1};
+  var LABEL={hotel:"Your hotel's website, or its Booking.com, Tripadvisor or Google Maps link",apartment:'Your Airbnb or Booking.com listing, or your own website',restaurant:'Its website or Google Maps link',other:'Its website or Google Maps link'};
+  var PH={hotel:'https://www.your-hotel.com',apartment:'https://www.airbnb.com/rooms/…',restaurant:'https://www.your-restaurant.com',other:'https://www.your-place.com'};
   var kind='hotel';
-  try{var k0=new URLSearchParams(location.search).get('kind');if(k0==='bar'||k0==='other')k0='restaurant';if(k0&&Object.prototype.hasOwnProperty.call(LABEL,k0))kind=k0;}catch(e){}
+  try{var k0=new URLSearchParams(location.search).get('kind');if(k0==='bar'||k0==='cafe')k0='restaurant';if(k0==='club'||k0==='salon'||k0==='spa')k0='other';if(k0&&Object.prototype.hasOwnProperty.call(LABEL,k0))kind=k0;}catch(e){}
   var aptUrl=function(v){return '/apartments/dashboard'+(v?'?import='+encodeURIComponent(v.slice(0,500)):'');};
-  var NOT_YET=function(w){return "Shou isn't available for "+w+' yet. Today it works for hotels, holiday apartments, restaurants and bars. Write to us and we tell you when it is.';};
   function setKind(k){
     kind=k;
     document.querySelectorAll('.kind').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-kind')===k?'true':'false');});
@@ -146,17 +147,14 @@
     var go=$('stNoSiteGo');
     if(k==='hotel'){$('stNoSite').hidden=false;go.href='/hotels/apply';}
     else if(k==='apartment'){$('stNoSite').hidden=false;go.href=aptUrl('');}
-    else {$('stNoSite').hidden=false;go.href='/signin?add=venue';}
-    $('stGo').textContent=k==='restaurant'?'Set up my tip page →':'Show me my page →';
+    else {$('stNoSite').hidden=false;go.href='/signin?add='+(k==='other'?'other':'venue');}
+    $('stGo').textContent=k==='restaurant'||k==='other'?'Set up my tip page →':'Show me my page →';
     $('stOut').hidden=true; $('stPv').hidden=true;
+    document.querySelector('.steps').hidden=k==='restaurant'||k==='other';   // previews, themes and the free trial: hotels and apartments only
   }
   document.querySelectorAll('.kind').forEach(function(b){b.onclick=function(){setKind(b.getAttribute('data-kind'));};});
   setKind(kind);
   function show(html,err){var o=$('stOut');o.innerHTML=html;o.className='out'+(err?' err':'');o.hidden=false;}
-  function notYet(type){
-    var w=WORDS[type]||'this kind of place';
-    show('<p>'+esc(NOT_YET(w))+'</p><div class="row"><a class="btn" id="stWait" href="mailto:hello@theshou.com?subject=Shou%20for%20my%20place">Write to us</a></div>',true);
-  }
   function rental(v){
     show('<p>This looks like a holiday rental. Shou for apartments reads your listing and drafts your guide after you sign in.</p><div class="row"><a class="btn primary" id="stApt" href="'+esc(aptUrl(v))+'">Set up my apartment →</a></div>');
   }
@@ -170,7 +168,7 @@
     $('stPv').hidden=true;
     if(!/^https?:\/\/[^\s\/]+\.[^\s]+/i.test(v)){show('<p>Paste the full link, for example '+esc(PH[kind])+'</p>',true);$('stUrl').focus();return;}
     if(kind==='apartment'){rental(v);return;}
-    if(kind==='restaurant'){venue(v);return;}
+    if(kind==='restaurant'||kind==='other'){venue(v);return;}
     var btn=$('stGo'),label=btn.textContent;btn.disabled=true;btn.textContent='Building your page…';
     show('<p>Reading your page and finding places nearby… this takes up to 30 seconds.</p>');
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'try_preview',url:v.slice(0,500)})})
@@ -189,9 +187,8 @@
         if(j&&j.code==='not_hotel'){
           if(RENTAL[j.type])return rental(v);
           if(VENUE[j.type])return venue(v);
-          if(WORDS[j.type])return notYet(j.type);
         }
-        show('<p>'+esc((j&&j.error)||'Something went wrong building the preview. Please try again.')+'</p><div class="row"><a class="btn" id="stSignup" href="/hotels/apply?website='+encodeURIComponent(v)+'">Sign up without a preview →</a></div>',true);
+        show('<p>'+esc((j&&j.error)||'Something went wrong building the preview. Please try again.')+'</p><div class="row"><a class="btn" id="stSignup" href="/hotels/apply?website='+encodeURIComponent(v)+'">Sign up without a preview →</a>'+(j&&j.code==='not_hotel'?'<a class="btn" id="stTip" href="'+esc('/signin?add='+encodeURIComponent(v.slice(0,500)))+'">It isn’t a hotel: set up a tip page →</a>':'')+'</div>',true);
       })
       .catch(function(){show('<p>Network error. Please try again, or <a href="/hotels/apply">sign up without a preview</a>.</p>',true);})
       .then(function(){btn.disabled=false;btn.textContent=label;});
