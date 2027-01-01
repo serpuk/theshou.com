@@ -317,6 +317,7 @@
   .totop:hover{color:var(--pink);border-color:rgba(255,61,139,.5)}
   /* Tip links of a tipping service: shown only with "I already use a tipping service" (2026-12-24, online tips first). */
   #thxCard:not(.links-on) [data-thu], #thxCard:not(.links-on) [data-pu], #thxCard:not(.links-on) .th-links-note{display:none}
+  .need-det{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 12px;font-size:13px;margin:0 0 10px}
   .tp-badge.rec{background:#e7f6ec;color:#1d6b3a}
 </style>
 </head>
@@ -498,18 +499,17 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <p class="muted" style="font-size:13px;margin:-4px 0 10px">A “Thank the team” card on your guest page (and after the stay): guests pick a team, may add a first name and a short message. Only you see it here — nothing is emailed to staff, and there is no money involved. Share the kind words with your team.</p>
       <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="thOn"> Show “Thank the team” on my guest page</label>
       <!-- Tips PAID on the guest page (hotel-tips, 2026-12-20; FIRST since 2026-12-24, owner: online tips are the default, a tipping
-           service's links are the alternative): the hotel's own Mollie account; shown only where it's offered. -->
+           service's links only where a hotel already had one, 31 Dec 2026): the hotel's own Mollie account; shown only where it's offered. -->
       <div class="tp-dash" id="tpDash" hidden></div>
       <div class="grp">This month</div>
       <div id="thBody"><p class="muted" style="font-size:13px">No thanks yet.</p></div>
       <div class="grp">Teams guests can thank</div>
       <p class="muted" style="font-size:13px;margin:0 0 6px">Rename a team (e.g. “Front desk”) or hide one you don’t have.</p>
-      <label class="row" style="font-size:13px;gap:8px;cursor:pointer;margin:0 0 6px"><input type="checkbox" id="thLinksOn"> I already use a tipping service (e.g. GlobalTips) — add its links instead</label>
-      <p class="muted th-links-note" style="font-size:12.5px;margin:0 0 6px">Paste each team’s (or person’s) link from your tipping service: guests then see “Leave a tip”, which opens that page. The money and any fees stay with that service.</p>
+      <p class="muted th-links-note" style="font-size:12.5px;margin:0 0 6px">Your own tipping service’s links still work here: guests see “Leave a tip”, which opens that page. Clear them all and save to switch to tips paid on your page.</p>
       <div class="th-teams" id="thTeams"></div>
       <div class="grp">People (optional)</div>
-      <p class="muted" style="font-size:13px;margin:0 0 6px">Guests can pick a first name in a team. A person’s own tip link is used instead of the team’s. A photo is optional and shows only once you tick that the person agreed. Up to 30.</p>
-      <p class="th-note" id="thStaffNote">These first names (and a photo, if you add one) are shown to your guests. Add only staff who agreed, tell your team their name appears on your guest page, and remove anyone who asks. Tips, pay and tax stay between your team, your hotel and your tipping service.</p>
+      <p class="muted" style="font-size:13px;margin:0 0 6px">Guests can pick a first name in a team. A photo is optional and shows only once you tick that the person agreed. Up to 30.</p>
+      <p class="th-note" id="thStaffNote">These first names (and a photo, if you add one) are shown to your guests. Add only staff who agreed, tell your team their name appears on your guest page, and remove anyone who asks. Tips, pay and tax stay between your team, your hotel and, if you use one, your tipping service.</p>
       <div id="thPeople"></div>
       <button type="button" class="btn btn-ghost btn-sm" id="thAddP">+ Add a person</button>
       <!-- "Messages only with a tip" (2026-12-22): content.thanks.tipOnly; usable only when guests can tip. -->
@@ -954,12 +954,9 @@ function renderThanksCard(){
       +'<label><input type="checkbox" data-thh="'+k[0]+'"'+(it.hidden?' checked':'')+d+'> Hide</label>'
       +'<input type="url" data-thu="'+k[0]+'" maxlength="300" placeholder="Tip link (optional), https://…" value="'+esc(it.tipUrl||'')+'"'+d+' ></div>';}).join('');
   thPeopleRender(Array.isArray(t.people)?t.people:[]);
-  // A tipping service's links: shown when the hotel already has one (any link saved) or ticks the box.
+  // A tipping service's links: only a hotel that already saved one keeps the fields (31 Dec 2026; the server refuses a new one).
   var hasLinks=TH_TEAMS.some(function(k){return !!((teams[k[0]]||{}).tipUrl);})||(Array.isArray(t.people)&&t.people.some(function(p){return p&&p.tipUrl;}));
-  $('thLinksOn').checked=hasLinks; $('thLinksOn').disabled=!!DATA.ro; $('thxCard').classList.toggle('links-on',hasLinks);
-  $('thLinksOn').onchange=function(){ var any=Array.prototype.some.call(document.querySelectorAll('#thxCard [data-thu],#thxCard [data-pu]'),function(e){return e.value.trim();});
-    if(!this.checked&&any){ this.checked=true; alert('Clear the tip links first to hide them — they are still used on your guest page.'); return; }
-    $('thxCard').classList.toggle('links-on',this.checked); };
+  $('thxCard').classList.toggle('links-on',hasLinks);
   $('thTipOnly').checked=t.tipOnly===true; thTipOnlyState();
   if(!$('thxCard').getAttribute('data-to')){$('thxCard').setAttribute('data-to','1');   // follows the tip links / online switch as they change
     $('thxCard').addEventListener('input',function(e){if(e.target&&e.target.id!=='thTipOnly')thTipOnlyState();});
@@ -972,7 +969,7 @@ function thTipOnlyState(){
   var links=Array.prototype.some.call(document.querySelectorAll('#thxCard [data-thu],#thxCard [data-pu]'),function(i){return /^https:\/\/\S+\.\S+/.test((i.value||'').trim());});
   var o=$('tpOnline'), online=o?o.checked:!!((((DATA.hotel||{}).content||{}).thanks||{}).online&&_tp&&_tp.connection);
   cb.disabled=!!DATA.ro||!(links||online);
-  note.textContent=!(links||online)?'Needs a tip link above or tips paid on your page. Until then guests can always send a free thank-you.'
+  note.textContent=!(links||online)?'Needs tips paid on your page. Until then guests can always send a free thank-you.'
     :online?'Guests write their message (and a first name) when they tip; the free “Send my thanks” without a tip is switched off. The message reaches you once the tip is paid.'
     :'Your tipping service takes the payment, so a message can’t travel with it: free messages are switched off and guests only see “Leave a tip”.';
 }
@@ -1107,6 +1104,12 @@ function loadTips(){
     _tp=r.j; renderTips(); if(_tp.connection)loadTipList(_tpMonth);
   });
 }
+// Shou's fee is invoiced to the billing account (theshou.com/signin, Account): real tips wait for its company + VAT details.
+function tpDetails(d){
+  if(!d||d.ready)return '';
+  return '<p class="need-det" id="tpDetails">'+(d.mine?(d.reason==='vat'?'<b>Your VAT number still has to be confirmed.</b>':'<b>Add your company and VAT details.</b>')+' Guests can only pay real tips once they are complete. <a href="/signin#account">Open your account</a>'
+    :'<b>Company and VAT details are missing.</b> Guests can only pay real tips once the person who added this hotel to Shou has filled them in.')+'</p>';
+}
 function loadTipList(month){ api('tips_list',month?{month:month}:{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){_tpList=r.j;_tpMonth=r.j.month;renderTips();} }); }
 function renderTips(){
   var b=$('tpDash'), t=_tp; if(!b||!t)return; b.hidden=false;
@@ -1118,6 +1121,7 @@ function renderTips(){
     +'Mollie’s own payment fee is charged to your Mollie account. Pass the tips to your staff through payroll.</p>'
     +(t.country==='GB'?'<p class="muted" id="tpUkNote" style="font-size:13px;margin:0 0 8px">🇬🇧 UK Tips Act: every tip must reach your workers in full by the end of the following month. Mollie’s payment fee is your cost — don’t take it from staff tips. Keep a written tipping policy and these tip records for 3 years (download below).</p>':'');
   if(t.missing||!t.enabled){ h+='<p class="muted" style="font-size:13px;margin:0">Online tips aren’t switched on yet.</p>'; b.innerHTML=h; return; }
+  h+=tpDetails(t.details);
   var c=t.connection, d=DATA.ro?' disabled':'';
   if(!c){
     h+='<div class="row" style="gap:8px;flex-wrap:wrap">'+(DATA.ro?'<span class="muted" style="font-size:13px">Admin view is read-only.</span>'
@@ -1153,8 +1157,8 @@ function renderTips(){
         +'<p class="muted" style="font-size:12px;margin:6px 0 0">Every tip: date, time, team / person, tip, Shou’s fee (paid by the guest on top) and Mollie’s reference — for your cash register and payroll records.</p>';
     } else h+='<p class="muted" style="font-size:13px">No tips paid in this month yet.</p>';
     var st=L.statement;
-    if(st&&st.fees)h+='<p class="muted" style="font-size:12.5px;margin:10px 0 0">Shou’s invoice for this month: '+tpMoney(st.fees,cur)
-      +(st.rate?' (net '+tpMoney(st.net,cur)+' + VAT '+st.rate+'% '+tpMoney(st.vat,cur)+')':' (0% VAT'+(st.mention?' — '+esc(st.mention):'')+')')
+    if(st&&st.fees)h+='<p class="muted" style="font-size:12.5px;margin:10px 0 0">Shou’s service fees this month: '+tpMoney(st.fees,cur)
+      +(st.net==null?'':st.rate?' (net '+tpMoney(st.net,cur)+' + VAT '+st.rate+'% '+tpMoney(st.vat,cur)+')':' (0% VAT'+(st.mention?' — '+esc(st.mention):'')+')')
       +', already collected by Mollie.'+(st.testmode?' Test payments: no money moved.':'')+'</p>';
   }
   if(!DATA.ro)h+='<div style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="tpDisc">Disconnect Mollie</button></div>';
