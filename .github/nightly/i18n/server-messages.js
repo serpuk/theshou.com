@@ -41,6 +41,8 @@ module.exports = {
     'Please choose a JPEG, PNG or WebP image.', 'That image is too large. Please try a smaller one.', 'Could not store that image.', 'Online tips aren’t open for your place yet.', 'Online tips aren’t switched on yet.',
     'Add your company and VAT details first: theshou.com/signin, tab Account.', 'Could not disconnect. Please try again.', 'Could not read your tips. Please try again.', 'Type the place’s name exactly to confirm.',
     'Could not check its tips. Please try again.', 'This place has tip records, so it can’t be deleted. Pause it instead.', 'Could not delete it. Please try again.',
+    // hotel-portal.js + hotel-billing.js cleanSignup: the hotel sign-up form (hotels/apply.html)
+    'Too many attempts — please try again in a minute.', 'Hotel name, your name and the city are required.', 'Please enter the number of rooms.', 'Could not create your account — please try again, or email hotels@theshou.com.',
     // hotel-pricing.js: the room bands on the next invoice
     'Up to 20 rooms', '21–60 rooms', '61–150 rooms', '151–300 rooms', 'More than 300 rooms',
     // tip-venues.js: kinds and teams

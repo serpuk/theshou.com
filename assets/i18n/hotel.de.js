@@ -1,12 +1,10 @@
 /* de: the hotel dashboard (loaded after places.de.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Zu viele Versuche. Bitte versuchen Sie es in einer Minute erneut.",
  "This sign-in link is no longer valid. Please request a new one.": "Dieser Anmeldelink ist nicht mehr gültig. Bitte fordern Sie einen neuen an.",
  "Legal company name is required.": "Der offizielle Firmenname ist erforderlich.",
  "Please give the full registered address.": "Bitte geben Sie die vollständige eingetragene Adresse an.",
  "Please complete your billing details first — we need them for the invoice.": "Bitte vervollständigen Sie zuerst Ihre Rechnungsdaten – wir brauchen sie für die Rechnung.",
  "Your subscription is already running.": "Ihr Abonnement läuft bereits.",
- "Please enter the number of rooms.": "Bitte geben Sie die Zimmerzahl ein.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Für mehr als 300 Zimmer machen wir Ihnen ein Angebot: Schreiben Sie an hotels@theshou.com, und wir richten alles ein.",
  "That image is still too large — please try a smaller one.": "Dieses Bild ist immer noch zu groß. Bitte versuchen Sie es mit einem kleineren.",
  "Too many tries in a minute — please wait a moment.": "Zu viele Versuche in einer Minute. Bitte warten Sie einen Moment.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Die Anreisen der Gäste sieht nur das Hotel.",
  "The Mews connection isn’t switched on.": "Die Verbindung mit Mews ist nicht freigeschaltet.",
  "Reconnect Mews: the saved token can’t be read.": "Verbinden Sie Mews erneut: Das gespeicherte Token ist nicht lesbar.",
- "Hotel name, your name and the city are required.": "Hotelname, Ihr Name und der Ort sind erforderlich.",
  "Add your booking link (https://…) for the code to show.": "Fügen Sie Ihren Buchungslink (https://…) hinzu, damit der Code angezeigt wird.",
  "The booking link must be a full https:// address.": "Der Buchungslink muss eine vollständige https://-Adresse sein.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Links zu einem anderen Trinkgeld-Dienst können nicht mehr hinzugefügt werden. Gäste können stattdessen auf Ihrer Seite Trinkgeld geben: Verbinden Sie oben Mollie.",

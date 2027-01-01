@@ -1,12 +1,10 @@
 /* nl: the hotel dashboard (loaded after places.nl.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Te veel pogingen. Probeer het over een minuut opnieuw.",
  "This sign-in link is no longer valid. Please request a new one.": "Deze inloglink is niet meer geldig. Vraag een nieuwe aan.",
  "Legal company name is required.": "De officiële bedrijfsnaam is verplicht.",
  "Please give the full registered address.": "Vul het volledige adres van de maatschappelijke zetel in.",
  "Please complete your billing details first — we need them for the invoice.": "Vul eerst je factuurgegevens aan: die hebben we nodig voor de factuur.",
  "Your subscription is already running.": "Je abonnement loopt al.",
- "Please enter the number of rooms.": "Vul het aantal kamers in.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Voor meer dan 300 kamers maken we een offerte: mail naar hotels@theshou.com en wij regelen het.",
  "That image is still too large — please try a smaller one.": "Die afbeelding is nog steeds te groot. Probeer een kleinere.",
  "Too many tries in a minute — please wait a moment.": "Te veel pogingen in één minuut. Wacht even.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Aankomsten van gasten zijn alleen zichtbaar voor het hotel.",
  "The Mews connection isn’t switched on.": "De koppeling met Mews staat niet aan.",
  "Reconnect Mews: the saved token can’t be read.": "Koppel Mews opnieuw: het opgeslagen token kan niet worden gelezen.",
- "Hotel name, your name and the city are required.": "De naam van het hotel, je eigen naam en de stad zijn verplicht.",
  "Add your booking link (https://…) for the code to show.": "Voeg je boekingslink toe (https://…) om de code te tonen.",
  "The booking link must be a full https:// address.": "De boekingslink moet een volledig https://-adres zijn.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Links naar een andere fooiendienst kun je niet meer toevoegen. Gasten kunnen wel fooi geven op je pagina: koppel hierboven Mollie.",

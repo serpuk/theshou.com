@@ -1,12 +1,10 @@
 /* ja: the hotel dashboard (loaded after places.ja.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "試行回数が多すぎます。1分後にもう一度お試しください。",
  "This sign-in link is no longer valid. Please request a new one.": "このログインリンクは無効になりました。新しいリンクを請求してください。",
  "Legal company name is required.": "会社の正式名称を入力してください。",
  "Please give the full registered address.": "登記上の住所をすべて入力してください。",
  "Please complete your billing details first — we need them for the invoice.": "先に請求先情報の入力を完了してください。請求書の発行に必要です。",
  "Your subscription is already running.": "サブスクリプションはすでに有効です。",
- "Please enter the number of rooms.": "客室数を入力してください。",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "客室数が300室を超える場合は個別にお見積もりします。hotels@theshou.com までご連絡いただければ、当社で設定します。",
  "That image is still too large — please try a smaller one.": "画像がまだ大きすぎます。小さい画像でお試しください。",
  "Too many tries in a minute — please wait a moment.": "1分間の試行回数が多すぎます。少しお待ちください。",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "ゲストの到着情報はホテルだけが見られます。",
  "The Mews connection isn’t switched on.": "Mewsとの接続は利用できません。",
  "Reconnect Mews: the saved token can’t be read.": "Mewsを接続し直してください。保存されたトークンを読み取れません。",
- "Hotel name, your name and the city are required.": "ホテル名、お名前、都市を入力してください。",
  "Add your booking link (https://…) for the code to show.": "コードを表示するには、予約リンク（https://…）を追加してください。",
  "The booking link must be a full https:// address.": "予約リンクには https:// で始まる完全なアドレスを入力してください。",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "ほかのチップサービスへのリンクは追加できなくなりました。代わりに、ゲストはあなたのページでチップを渡せます。上でMollieを接続してください。",

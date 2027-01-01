@@ -406,6 +406,17 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   can see this page"). `/start` "A restaurant or bar" / "Any other place" → `/signin?add=<link>|venue|other` (kept a day in localStorage until signed in) → "Add a new place".
 - Render checks "tips dashboard: …", "tip cards: …", "tip page: …" (everything stubbed, no payment). Look and event cards ported from hotels/sample.html.
 
+## Sales pages in French, Dutch, German (2027-01-02, owner; `.github/marketing/build.js`)
+- **One page per LANGUAGE, not per country** (owner): /hotels, /hotels/pricing, /apartments, /apartments/pricing = the global English pages and the ONLY source; /fr/…, /nl/…, /de/… are
+  WRITTEN by `node .github/marketing/build.js` from them + `.github/marketing/<lang>.json` (English text = the key, HTML of a sentence included). **Never edit fr/ nl/ de/ by hand.** A changed
+  English sentence = its three translations + a build in the SAME PR (the nightly "marketing languages: …" fails otherwise; `--check`, `--keys`). In a page's script: `/*t*/'text'` is translated at
+  build time, `/*tmap*/[…]` = the backend's sentences; `data-no-i18n`, `data-translated-only`, `data-en-only`. Prices: `Intl` with `document.documentElement.lang`.
+- A country page (/uk/…, /france/…, /netherlands/…) only where we really sell with something local (currency, VAT, references).
+- New languages are public but `noindex` until a native speaker has read them: then add the language to `INDEXED` and build (noindex goes, hreflang comes on every version).
+- An old link with a language (/apartments?lang=fr: the pages switched in the browser until 2 Jan 2027) → that language's page (vercel.json).
+- No redirect by country or browser: a language menu, and one closable line on the English page for a French / Dutch / German browser. Links from a translated page carry `?lang=` to
+  the service pages (sign-up form `hotels/apply.html` = 16 languages, dictionary `places`).
+
 ## 16 languages for the service pages (2027-01-01, owner; `assets/i18n.js`)
 - en, fr, nl, de, es, it, pt, pl, ro, el, tr, uk, ar (right to left), zh, ja, th. Step 1 = signin, start, tips/dashboard, tips/cards + tips-section.js.
   Step 2 (2 Jan 2027) = hotels/dashboard.html (`data-dict="places hotel"`: a dictionary's `base` in check.js = texts it shares, never translated twice).

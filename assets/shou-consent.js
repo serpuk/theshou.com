@@ -50,7 +50,7 @@
   };
 
   // ---- Consent banner ---------------------------------------------------
-  function lang() { if (window.I18N && window.I18N.lang) return window.I18N.lang; try { return localStorage.getItem('shou_lang') || 'en'; } catch (e) { return 'en'; } }
+  function lang() { if (window.I18N && window.I18N.lang) return window.I18N.lang; if (document.querySelector('[data-langs]')) return document.documentElement.lang; try { return localStorage.getItem('shou_lang') || 'en'; } catch (e) { return 'en'; } }
   var T = {
     en: { msg: 'We use cookies to measure our advertising. You choose.', ok: 'Accept', no: 'Decline', priv: 'Privacy' },
     fr: { msg: 'Nous utilisons des cookies pour mesurer notre publicité. À vous de choisir.', ok: 'Accepter', no: 'Refuser', priv: 'Confidentialité' },

@@ -1,12 +1,10 @@
 /* ro: the hotel dashboard (loaded after places.ro.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Prea multe încercări – încercați din nou peste un minut.",
  "This sign-in link is no longer valid. Please request a new one.": "Acest link de conectare nu mai este valabil. Cereți unul nou.",
  "Legal company name is required.": "Denumirea legală a firmei este obligatorie.",
  "Please give the full registered address.": "Introduceți adresa completă a sediului social.",
  "Please complete your billing details first — we need them for the invoice.": "Completați mai întâi datele de facturare – avem nevoie de ele pentru factură.",
  "Your subscription is already running.": "Abonamentul dvs. este deja activ.",
- "Please enter the number of rooms.": "Introduceți numărul de camere.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Pentru mai mult de 300 de camere vă facem o ofertă – scrieți la hotels@theshou.com și configurăm totul.",
  "That image is still too large — please try a smaller one.": "Imaginea este în continuare prea mare – încercați una mai mică.",
  "Too many tries in a minute — please wait a moment.": "Prea multe încercări într-un minut – așteptați puțin.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Sosirile oaspeților sunt vizibile doar pentru hotel.",
  "The Mews connection isn’t switched on.": "Conexiunea cu Mews nu este activată.",
  "Reconnect Mews: the saved token can’t be read.": "Reconectați Mews: tokenul salvat nu poate fi citit.",
- "Hotel name, your name and the city are required.": "Numele hotelului, numele dvs. și orașul sunt obligatorii.",
  "Add your booking link (https://…) for the code to show.": "Adăugați linkul de rezervare (https://…) pentru ca acest cod să fie afișat.",
  "The booking link must be a full https:// address.": "Linkul de rezervare trebuie să fie o adresă https:// completă.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Nu se mai pot adăuga linkuri către alte servicii de bacșiș. Oaspeții pot lăsa în schimb bacșiș pe pagina dvs.: conectați Mollie mai sus.",

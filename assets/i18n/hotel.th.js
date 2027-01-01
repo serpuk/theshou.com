@@ -1,12 +1,10 @@
 /* th: the hotel dashboard (loaded after places.th.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "ลองหลายครั้งเกินไป โปรดลองใหม่ในอีกหนึ่งนาที",
  "This sign-in link is no longer valid. Please request a new one.": "ลิงก์เข้าสู่ระบบนี้ใช้ไม่ได้แล้ว โปรดขอลิงก์ใหม่",
  "Legal company name is required.": "โปรดระบุชื่อบริษัทตามกฎหมาย",
  "Please give the full registered address.": "โปรดระบุที่อยู่จดทะเบียนให้ครบถ้วน",
  "Please complete your billing details first — we need them for the invoice.": "โปรดกรอกข้อมูลการเรียกเก็บเงินให้ครบก่อน เราต้องใช้ในการออกใบแจ้งหนี้",
  "Your subscription is already running.": "การสมัครใช้งานของคุณเริ่มแล้ว",
- "Please enter the number of rooms.": "โปรดระบุจำนวนห้อง",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "หากมีมากกว่า 300 ห้อง เราจะเสนอราคาให้ เขียนถึง hotels@theshou.com แล้วเราจะตั้งค่าให้",
  "That image is still too large — please try a smaller one.": "รูปภาพยังใหญ่เกินไป โปรดลองใช้รูปที่เล็กลง",
  "Too many tries in a minute — please wait a moment.": "ลองหลายครั้งเกินไปในหนึ่งนาที โปรดรอสักครู่",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "เฉพาะโรงแรมเท่านั้นที่ดูข้อมูลการมาถึงของลูกค้าได้",
  "The Mews connection isn’t switched on.": "ไม่ได้เปิดใช้การเชื่อมต่อกับ Mews",
  "Reconnect Mews: the saved token can’t be read.": "โปรดเชื่อมต่อ Mews อีกครั้ง อ่านโทเค็นที่บันทึกไว้ไม่ได้",
- "Hotel name, your name and the city are required.": "ต้องระบุชื่อโรงแรม ชื่อของคุณ และเมือง",
  "Add your booking link (https://…) for the code to show.": "เพิ่มลิงก์จองของคุณ (https://…) เพื่อให้แสดงโค้ด",
  "The booking link must be a full https:// address.": "ลิงก์จองต้องเป็นที่อยู่ https:// แบบเต็ม",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "ไม่สามารถเพิ่มลิงก์ไปยังบริการทิปอื่นได้แล้ว ลูกค้าให้ทิปบนหน้าของคุณได้แทน: เชื่อมต่อ Mollie ด้านบน",
