@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tips dashboard · Tip &amp; Shou</title>
+<!-- The manager's side of a restaurant's or bar's tip page (tips-venue-dashboard, 31 Dec 2026). Opened from /signin "Your places"
+     (?s=<12 h session>, kept in this browser). Data: shou-backend api/tip-venue.js session actions (api/_shared/venue-dashboard.js),
+     which checks everything again. The team editor is the hotel dashboard's "Thank the team" people editor. -->
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#15101b;--text:#1a1622;--soft:#5b5566;--bg:#f7f5fa;--panel:#fff;--psoft:#faf8fc;--line:rgba(20,16,30,.12);--pink:#ff3d8b;--orange:#ff9b3d;--cyan:#0b7268;--err:#b91c3c;
+        --grad:linear-gradient(105deg,var(--pink),var(--orange))}
+  *{box-sizing:border-box;margin:0;padding:0} [hidden]{display:none!important}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+  h1,h2{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-.015em;color:var(--ink);line-height:1.15}
+  button,input,select{font:inherit;color:inherit} a{color:inherit} :focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+  header{background:var(--panel);border-bottom:1px solid var(--line)}
+  .bar{max-width:820px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .brand{font-family:'Fraunces';font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;white-space:nowrap}
+  @media(max-width:600px){ header .bar{gap:10px} header .btn{padding:8px 10px;font-size:13px;line-height:1.25} header [data-lang-menu] select{max-width:104px!important} }
+  main{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:28px;overflow-wrap:anywhere} .sub{color:var(--soft);font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin:0 0 16px}
+  .card h2{font-size:20px;margin:0 0 4px} .card>.sub{margin:0 0 14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14.5px;padding:10px 16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none}
+  .btn.go{background:var(--ink);color:#fff;border-color:var(--ink)} .btn.bad{color:var(--err)} .btn:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#eee9f2;color:var(--soft);vertical-align:middle;font-family:'Inter';letter-spacing:0;display:inline-block}
+  .pill.live{background:#def3ea;color:#0a5c42} .pill.test{background:#fff0dc;color:#8a4a06}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px} .full{grid-column:1/-1} @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  label.f{display:block;font-weight:600;font-size:13.5px} label.f small{display:block;font-weight:400;color:var(--soft);font-size:12.5px}
+  input[type=text],input[type=url],select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;min-height:44px;margin-top:5px;min-width:0;font-weight:400}
+  .chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px;cursor:pointer} .chk input{width:18px;height:18px;flex:none}
+  .team{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)} .team:first-child{border-top:0} .team input[type=text]{margin:0}
+  .team .chk{min-width:148px}
+  .person{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--psoft)}
+  .person .top{display:grid;grid-template-columns:1fr 1fr auto;gap:8px} .person .top input,.person .top select{margin:0}
+  .ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#eee9f2;display:grid;place-items:center;font-weight:700;color:var(--soft);flex:none}
+  .modes{display:grid;gap:8px;margin:0 0 14px} .mode{display:flex;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer} .mode input{width:18px;height:18px;margin-top:3px;flex:none} .mode b{display:block;font-size:15px} .mode span span{font-size:13.5px;color:var(--soft)}
+  .mode:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+  .share{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:15px} .share span small{color:var(--soft)} .share label{display:flex;align-items:center;gap:6px} .share input{width:78px;text-align:end;margin:0}
+  .tot{font-weight:700;margin:10px 0 12px} .tot.err{color:var(--err)}
+  .msg{font-size:14px;margin-top:10px;color:var(--cyan)} .msg.err{color:var(--err)} .msg:empty{display:none}
+  .note{font-size:13px;color:var(--soft)} iframe.map{width:100%;height:190px;border:1px solid var(--line);border-radius:12px;margin-top:10px;display:block}
+  [dir=rtl] body{letter-spacing:0} [dir=rtl] input[type=email],[dir=rtl] input[type=url]{direction:ltr;text-align:right}
+</style>
+<script src="/assets/i18n.js" data-dict="places"></script>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="/signin">Tip &amp; Shou</a><span style="display:flex;gap:10px;align-items:center"><span data-lang-menu></span><a class="btn" id="back" href="/signin">‹ Your places</a></span></div></header>
+<main>
+  <section class="card" id="out" hidden><h2>Open your place again</h2><p class="sub" id="outT">For your safety this page closes after 12 hours. Sign in once and open it from Your places.</p><a class="btn go" href="/signin">Go to Your places</a></section>
+  <div id="app" hidden>
+    <div style="margin:0 0 16px"><h1><span id="vname"></span> <span class="pill" id="state"></span></h1><p class="sub" id="varea"></p></div>
+    <section class="card" id="liveCard"><h2 id="liveH"></h2><p class="sub" id="liveS"></p>
+      <div class="row"><button type="button" class="btn go" id="liveGo"></button><a class="btn" id="guest" target="_blank" rel="noopener">See your page ↗</a><a class="btn" id="cards" href="/tips/cards" target="_blank" rel="noopener">Print QR cards</a></div><p class="msg" id="liveM" role="status"></p></section>
+
+    <!-- The SAME section as every other place, drawn by /assets/tips-section.js (1 Jan 2027). -->
+    <section class="card" id="tipsCard"><h2>Tips and payments</h2><p class="sub" id="tipsSub">Guests tip your team from your page.</p><div id="tips"></div></section>
+
+    <section class="card"><h2 id="teamH">Your team</h2><p class="sub">Guests see these teams and first names. Add only people who agreed, tell them their name appears here, and remove anyone who asks.</p>
+      <div id="teams"></div><div class="row" style="margin-top:10px"><button type="button" class="btn" id="addT">+ Add a team</button></div><p style="font-weight:600;font-size:14.5px;margin:16px 0 8px">People</p><div id="people"></div>
+      <div class="row"><button type="button" class="btn" id="addP">+ Add a person</button><button type="button" class="btn go" id="saveP">Save your team</button></div><p class="msg" id="pplM" role="status"></p></section>
+
+    <section class="card"><h2>How tips are shared</h2><p class="sub">You choose. It applies to every new tip; the weekly report adds it up for payroll.</p>
+      <div class="modes" id="modes"></div><div id="shares"></div><button type="button" class="btn go" id="saveS">Save how tips are shared</button><p class="msg" id="splM" role="status"></p></section>
+
+    <section class="card" id="placeCard"><h2>Your place</h2><p class="sub">The area is shown to guests. The address is only used to find what’s on nearby.</p>
+      <div class="grid">
+        <label class="f">Name<input type="text" id="fName" maxlength="80"></label>
+        <label class="f">Kind<select id="fKind"></select></label>
+        <label class="f full">Area<input type="text" id="fArea" maxlength="80" placeholder="e.g. near the Sablon, Brussels"></label>
+        <label class="f full">Address<input type="text" id="fAddr" maxlength="200" placeholder="Street and number, postcode, city" autocomplete="street-address"></label>
+        <div class="full"><button type="button" class="btn" id="find">Find it on the map</button><iframe class="map" id="map" title="Your place on the map" loading="lazy" hidden></iframe></div>
+        <label class="f full">Google review link<small>In your Google Business Profile: “Ask for reviews” → copy the link. Empty = no review button.</small><input type="url" id="fRev" maxlength="400" placeholder="https://g.page/r/…/review"></label>
+      </div><button type="button" class="btn go" id="saveV" style="margin-top:14px">Save your place</button><p class="msg" id="venM" role="status"></p></section>
+
+    <section class="card" id="delCard"><h2>Delete this place</h2><p class="sub">Only possible while it has no tips. Type its name to confirm.</p><div class="row"><input type="text" id="delN" aria-label="Name of the place" style="flex:1 1 200px;margin:0"><button type="button" class="btn bad" id="del">Delete</button></div><p class="msg" id="delM" role="status"></p></section>
+  </div>
+</main>
+<script>I18N.page();</script>
+<script src="/assets/tips-section.js"></script>
+<script>
+const API='https://shou-backend.vercel.app/api/tip-venue',KEY='shou_venue_sess';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tok='';
+(function(){const u=new URL(location.href),s=u.searchParams.get('s');if(s){try{localStorage.setItem(KEY,s);}catch(e){}tok=s;u.searchParams.delete('s');history.replaceState({},'',u.pathname+u.search+u.hash);}else{try{tok=localStorage.getItem(KEY)||'';}catch(e){}}})();
+let D=null,REP=null,pin=null,ppl=[];
+async function api(action,body){
+  let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(Object.assign({action},body||{}))});}catch(e){return {ok:false,error:T('No connection. Please try again.')};}
+  const j=await r.json().catch(()=>({}));if(r.status===401){signedOut();return {ok:false,error:'',out:true};}
+  return Object.assign(j,{ok:r.ok&&j.ok===true,error:j.error?T.s(j.error):(r.ok?'':T('That did not work. Please try again.'))});
+}
+function signedOut(){$('app').hidden=true;$('out').hidden=false;}
+const say=(id,t,err)=>{$(id).textContent=t||'';$(id).className='msg'+(err?' err':'');};
+const day=d=>T.date(d,{day:'numeric',month:'short',year:'numeric'});
+const C=()=>D.venue.content,TEAM=k=>T.s((D.teams.find(t=>t.key===k)||{}).name||k),label=k=>((C().teams||{})[k]||{}).label||TEAM(k);
+const keyName=k=>{const m=/^p:([^:]+):(.+)$/.exec(k);return m?{n:m[2],t:label(m[1])}:{n:label(k),t:''};};
+// One save: the button waits, the answer redraws what it changed.
+async function save(btn,msg,action,body,done,after){const b=$(btn);b.disabled=true;say(msg,T('Saving…'));const r=await api(action,body);b.disabled=false;if(!r.ok){say(msg,r.error,true);return null;}D=r;head();if(after)after(r);say(msg,done);return r;}
+
+// A host's apartments (kind 'apartment', shou-backend apt-tips.js): one setup for all of them, opened from the apartments dashboard; the
+// apartments themselves (live, name, address) stay there.
+const isApt=()=>D.venue.kind==='apartment';
+function head(){
+  if(isApt()){ $('vname').textContent=T('Your apartments');$('varea').textContent=T('One setup for every apartment you manage.');$('state').hidden=true;
+    ['liveCard','placeCard','delCard'].forEach(i=>{$(i).hidden=true;});$('back').href='/apartments/dashboard';$('back').textContent='‹ '+T('Your apartments');
+    $('tipsSub').textContent=T('Guests tip you or your cleaner from the apartment’s guide and from the email after their stay.');$('teamH').textContent=T('Who can receive tips');return; }
+  const v=D.venue,s=v.status,live=s==='live';
+  $('vname').textContent=v.name;$('varea').textContent=v.area||'';$('state').textContent=v.sample?T('Sample'):live?T('Live'):s==='paused'?T('Paused'):T('Draft');$('state').className='pill'+(live?' live':'');
+  $('liveH').textContent=live?T('Your page is live'):s==='paused'?T('Your page is paused'):T('Your page is a draft');
+  $('liveS').textContent=live?T('Guests who scan your QR code see it. There is no subscription: Shou only earns the guest’s 2 % service fee.'):s==='paused'?T('Guests who scan your QR code see “This page isn’t available”.'):T('Only you can see it. Add your team, choose how tips are shared, then go live. There is no subscription.');
+  $('liveGo').textContent=live?T('Pause the page'):T('Go live');$('liveGo').className='btn'+(live?'':' go');$('liveGo').hidden=!!v.sample;
+  $('guest').href='/tips/'+encodeURIComponent(v.slug);$('cards').href='/tips/cards?slug='+encodeURIComponent(v.slug);$('delCard').hidden=!!v.sample;
+}
+$('liveGo').onclick=()=>{const live=D.venue.status==='live';if(live&&!confirm(T('Pause your page? Guests who scan your QR code will see that it isn’t available.')))return;save('liveGo','liveM','set_status',{status:live?'paused':'live'},live?T('Your page is paused'):T('Your page is live'));};
+
+// ---- the team
+// The backend sends the teams that fit this kind of place, the ones in use and the place's own (`own`: a name is a must).
+const teamRow=x=>{const l=((C().teams||{})[x.key]||{}).label||'';return '<div class="team" data-k="'+esc(x.key)+'"><label class="chk"><input type="checkbox" data-on'+(x.on?' checked':'')+'> '+(x.own?T('Your own team'):esc(T.s(x.name)))+'</label><input type="text" maxlength="40" data-l aria-label="'+(x.own?T('Name of your own team'):T('Your own name for {team}',{team:esc(T.s(x.name))}))+'" placeholder="'+(x.own?T('Team name'):T('Rename (optional)'))+'" value="'+esc(l)+'"></div>';};
+function drawTeams(){$('teams').innerHTML=D.teams.map(teamRow).join('');addable();}
+const teamRows=()=>[...$('teams').querySelectorAll('.team')],freeTeam=()=>(D.ownTeams||[]).find(k=>!teamRows().some(r=>r.dataset.k===k));
+function addable(){$('addT').hidden=!freeTeam();}
+$('addT').onclick=()=>{const k=freeTeam();if(!k)return;$('teams').insertAdjacentHTML('beforeend',teamRow({key:k,own:true,on:true}));addable();readPeople();drawPeople();teamRows().pop().querySelector('[data-l]').focus();};
+$('teams').onchange=()=>{readPeople();drawPeople();};   // the people's team list follows the names typed above
+const teamChoices=()=>teamRows().map(r=>{const x=D.teams.find(t=>t.key===r.dataset.k)||{};return {key:r.dataset.k,name:r.querySelector('[data-l]').value.trim()||(x.own||!x.name?T('New team'):T.s(x.name)),on:r.querySelector('[data-on]').checked};});
+function readTeams(){const o={};$('teams').querySelectorAll('.team').forEach(r=>{const on=r.querySelector('[data-on]').checked,l=r.querySelector('[data-l]').value.trim();if(on||l)o[r.dataset.k]=Object.assign(on?{on:true}:{hidden:true},l?{label:l}:{});});return o;}
+function drawPeople(){
+  $('people').innerHTML=ppl.length?ppl.map((p,i)=>'<div class="person" data-i="'+i+'"><div class="top"><input type="text" data-n maxlength="40" aria-label="'+T('First name')+'" placeholder="'+T('First name')+'" value="'+esc(p.name)+'"><select data-t aria-label="'+T('Team')+'">'+teamChoices().map(t=>'<option value="'+esc(t.key)+'"'+(t.key===p.team?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select><button type="button" class="btn" data-x aria-label="'+T('Remove {name}',{name:esc(p.name||'')})+'">✕</button></div>'
+    +'<div class="ph">'+(p.photo?'<img class="av" alt="" src="'+esc(p.photo)+'">':'<span class="av" aria-hidden="true">'+esc((p.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>')+'<button type="button" class="btn" data-up>'+(p.photo?T('Change photo'):T('+ Photo (optional)'))+'</button>'+(p.photo?'<button type="button" class="btn" data-rm>'+T('Remove photo')+'</button>':'')
+    +'<label class="chk"><input type="checkbox" data-h'+(p.hidden?' checked':'')+'> '+T('Hide')+'</label>'+(p.photo?'<label class="chk" style="flex-basis:100%"><input type="checkbox" data-ok'+(p.photoOk?' checked':'')+'> '+T('This person agreed to show their photo to guests')+'</label>':'')+'</div></div>').join(''):'<p class="note" style="margin:0 0 10px">'+T('No names yet: guests tip a team.')+'</p>';}
+function readPeople(){ppl=[...$('people').querySelectorAll('.person')].map(r=>{const old=ppl[+r.dataset.i],o={name:r.querySelector('[data-n]').value.trim(),team:r.querySelector('[data-t]').value};if(old.photo){o.photo=old.photo;o.photoOk=!!(r.querySelector('[data-ok]')||{}).checked;}if(r.querySelector('[data-h]').checked)o.hidden=true;return o;});return ppl;}
+$('people').onclick=e=>{const b=e.target.closest('button');if(!b)return;readPeople();const i=+b.closest('.person').dataset.i;
+  if(b.hasAttribute('data-x')){ppl.splice(i,1);drawPeople();}else if(b.hasAttribute('data-rm')){delete ppl[i].photo;delete ppl[i].photoOk;drawPeople();}else if(b.hasAttribute('data-up'))photo(i);};
+function photo(i){const f=document.createElement('input');f.type='file';f.accept='image/jpeg,image/png,image/webp';f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;say('pplM',T('Uploading…'));
+  try{const r=await api('upload_photo',{data:await square(file,400)});if(!r.ok)throw new Error(r.error);readPeople();ppl[i].photo=r.url;ppl[i].photoOk=false;drawPeople();say('pplM',T('Tick that this person agreed, then save your team.'));}catch(e){say('pplM',e.message||T('Could not upload that image.'),true);}};f.click();}
+// A staff photo: centre-cropped to a square in the browser (as on the hotel dashboard).
+function square(file,size){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();img.onerror=()=>rej(new Error(T('Could not read that image.')));img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.88));};img.src=u;});}
+$('addP').onclick=()=>{readPeople();if(ppl.length>=40)return;const c=teamChoices();ppl.push({name:'',team:(c.find(t=>t.on)||c[0]).key});drawPeople();const n=$('people').querySelectorAll('[data-n]');n[n.length-1].focus();};
+$('saveP').onclick=()=>{const people=readPeople().filter(p=>p.name);const no=people.find(p=>p.photo&&!p.photoOk);if(no)return say('pplM',T('Tick that {name} agreed to show their photo, or remove it.',{name:no.name}),true);
+  save('saveP','pplM','save_people',{teams:readTeams(),people},T('Saved.'),r=>{ppl=(C().people||[]).map(p=>Object.assign({},p));drawTeams();drawPeople();drawSplit();total();if(r.splitChanged)setTimeout(()=>say('splM',T('Your team changed, so the shares changed too. Please check them.'),true),0);});};
+
+// ---- how tips are shared
+const MODES=[['guest',T('The guest chooses'),T('The guest tips one team or one person, who gets the whole tip.')],['fixed',T('You set the shares'),T('Every tip is shared the same way. Guests see it and can’t change it.')],['suggest',T('You suggest, the guest can change it'),T('Guests start from your shares and may move them.')]];
+const mode=()=>(document.querySelector('[name=mode]:checked')||{}).value||'guest';
+function drawSplit(){const s=C().split||{};$('modes').innerHTML=MODES.map(m=>'<label class="mode"><input type="radio" name="mode" value="'+m[0]+'"'+(m[0]===(s.mode||'guest')?' checked':'')+'><span><b>'+m[1]+'</b><span>'+m[2]+'</span></span></label>').join('');drawShares(s.shares);}
+function drawShares(sh){if(mode()==='guest'){$('shares').innerHTML='';return;}
+  if(!sh){const t=D.keys.filter(k=>k.indexOf('p:')!==0),b=Math.floor(100/t.length);sh={};t.forEach((k,i)=>{sh[k]=b+(i<100-b*t.length?1:0);});}   // a first proposal: equal parts for the teams
+  $('shares').innerHTML=D.keys.map(k=>{const n=keyName(k);return '<div class="share"><span>'+esc(n.n)+(n.t?' <small>· '+esc(n.t)+'</small>':'')+'</span><label><input type="text" inputmode="numeric" maxlength="3" data-k="'+esc(k)+'" aria-label="'+T('Share of {name} in percent',{name:esc(n.n)})+'" value="'+(sh[k]||0)+'"> %</label></div>';}).join('')+'<p class="tot" id="tot"></p>';total();}
+function readShares(){const o={};$('shares').querySelectorAll('input').forEach(i=>{const v=i.value.trim();o[i.dataset.k]=/^\d+$/.test(v)?+v:v===''?0:NaN;});return o;}
+function total(){if(mode()==='guest'){$('saveS').disabled=false;return;}const v=Object.values(readShares()),t=v.reduce((a,c)=>a+c,0),ok=t===100;$('tot').textContent=Number.isNaN(t)?T('Use whole numbers'):ok?T('Total {pct} %',{pct:t}):T('Total {pct} % · it must be exactly 100 %',{pct:t});$('tot').className='tot'+(ok?'':' err');$('saveS').disabled=!ok;}
+$('modes').onchange=()=>{drawShares((C().split||{}).shares);total();say('splM','');};$('shares').oninput=total;
+$('saveS').onclick=()=>save('saveS','splM','save_split',mode()==='guest'?{mode:'guest'}:{mode:mode(),shares:readShares()},T('Saved.'),()=>drawSplit());
+
+// ---- tips and payments: this place's answers in the shared section's words (/assets/tips-section.js)
+function weekName(w){const e=new Date(w+'T12:00:00'),f=(d,o)=>T.date(d,o);e.setDate(e.getDate()+6);return (w===REP.thisWeek?T('This week')+' · ':'')+f(new Date(w+'T12:00:00'),{day:'numeric',month:'short'})+' – '+f(e,{day:'numeric',month:'short',year:'numeric'});}
+function repView(){const r=REP;if(!r||!r.lines)return null;
+  return {periodWord:T('Week'),period:r.week,periods:(r.weeks.includes(r.week)?r.weeks:[r.week].concat(r.weeks)).map(w=>({v:w,label:weekName(w)})),currency:r.currency||D.tips.currency,tips:r.tips,count:r.count,fees:r.fees,testmode:r.testmode,
+    places:r.places,extras:r.extras,lines:r.lines.map(l=>Object.assign({},l,{label:T.s(l.label)})),messages:r.messages.map(m=>({message:m.message,from:[m.from,day(m.day)].filter(Boolean).join(' · ')})),csv:r.csv,tipsCsv:r.tipsCsv,file:'tips-'+D.venue.slug+'-'+r.week,
+    note:r.more?T('Only your latest 1,000 tips are counted here. Write to hello@theshou.com for older weeks.'):''};}
+function drawTips(){const t=D.tips;
+  ShouTips.render($('tips'),{soon:!t.allowed,extras:D.extras||null,allowed:t.allowed||!!(D.extras&&D.extras.open),enabled:t.enabled&&!!t.currency,testmode:t.testmode,feePct:t.feePct,online:t.online,uk:D.venue.country==='GB',details:t.details||null,connection:t.connection},repView(),{
+    connect:async signup=>{const r=await api('tips_connect',{signup});if(r.ok&&ShouTips.mollieUrl(r.url)){location.href=r.url;return '';}return r.error||T('Could not open Mollie.');},
+    disconnect:()=>tipSave('tips_disconnect',{}),online:on=>tipSave('set_online',{on}),period:loadRep});}
+async function tipSave(action,body){const r=await api(action,body);if(!r.ok)return r.error||T('That did not work. Please try again.');D=r;head();drawTips();return '';}
+async function loadRep(week){const r=await api('tips_list',week?{week}:{});if(!r.ok){ShouTips.say(r.error,true);return;}REP=r;drawTips();}
+
+// ---- the place
+function drawMap(){const m=$('map');m.hidden=!pin;if(!pin)return;const x=pin.lng,y=pin.lat;m.src='https://www.openstreetmap.org/export/embed.html?bbox='+[x-.004,y-.0022,x+.004,y+.0022].map(n=>n.toFixed(5)).join('%2C')+'&layer=mapnik&marker='+y.toFixed(5)+'%2C'+x.toFixed(5);}
+$('find').onclick=async()=>{const b=$('find');b.disabled=true;say('venM',T('Looking…'));const r=await api('find_place',{address:$('fAddr').value});b.disabled=false;if(!r.ok)return say('venM',r.error,true);pin={lat:r.lat,lng:r.lng};drawMap();say('venM',T('Is the marker right? Then save your place.'));};
+$('saveV').onclick=()=>{const was=D.venue.kind;save('saveV','venM','save_venue',{name:$('fName').value,kind:$('fKind').value,area:$('fArea').value,address:$('fAddr').value,review_url:$('fRev').value,lat:pin&&pin.lat,lng:pin&&pin.lng},T('Saved.'),()=>{if(D.venue.kind===was)return;readPeople();drawTeams();drawPeople();drawSplit();total();});};   // another kind proposes other teams
+$('del').onclick=async()=>{const b=$('del');b.disabled=true;const r=await api('delete_venue',{confirm:$('delN').value});b.disabled=false;if(r.ok&&r.deleted){try{localStorage.removeItem(KEY);}catch(e){}location.href='/signin';}else say('delM',r.error,true);};
+
+function fill(){const v=D.venue;ppl=(C().people||[]).map(p=>Object.assign({},p));drawTeams();drawPeople();drawSplit();total();drawTips();
+  $('fName').value=v.name||'';$('fKind').innerHTML=(D.kinds||[]).map(k=>'<option value="'+esc(k.key)+'">'+esc(T.s(k.name))+'</option>').join('');$('fKind').value=v.kind;$('fArea').value=v.area||'';$('fAddr').value=v.address||'';$('fRev').value=v.review_url||'';pin=v.lat!=null&&v.lng!=null?{lat:v.lat,lng:v.lng}:null;drawMap();}
+function mollieBack(){const b=ShouTips.back();if(b){ShouTips.say(b.text,!b.ok);$('tipsCard').scrollIntoView({block:'start'});}return b;}
+(async()=>{if(!tok)return signedOut();const r=await api('me');if(!r.ok){if(!r.out){$('outT').textContent=r.error;signedOut();}return;}D=r;$('app').hidden=false;head();fill();const b=mollieBack();await loadRep();if(b)ShouTips.say(b.text,!b.ok);})();
+</script>
+</body>
+</html>

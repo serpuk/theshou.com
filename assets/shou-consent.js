@@ -50,11 +50,25 @@
   };
 
   // ---- Consent banner ---------------------------------------------------
-  function lang() { try { return localStorage.getItem('shou_lang') || 'en'; } catch (e) { return 'en'; } }
+  function lang() { if (window.I18N && window.I18N.lang) return window.I18N.lang; if (document.querySelector('[data-langs]')) return document.documentElement.lang; try { return localStorage.getItem('shou_lang') || 'en'; } catch (e) { return 'en'; } }
   var T = {
     en: { msg: 'We use cookies to measure our advertising. You choose.', ok: 'Accept', no: 'Decline', priv: 'Privacy' },
     fr: { msg: 'Nous utilisons des cookies pour mesurer notre publicité. À vous de choisir.', ok: 'Accepter', no: 'Refuser', priv: 'Confidentialité' },
-    nl: { msg: 'We gebruiken cookies om onze advertenties te meten. Jij kiest.', ok: 'Accepteren', no: 'Weigeren', priv: 'Privacy' }
+    nl: { msg: 'We gebruiken cookies om onze advertenties te meten. Jij kiest.', ok: 'Accepteren', no: 'Weigeren', priv: 'Privacy' },
+    // The languages of the service pages (assets/i18n.js, 1 Jan 2027).
+    de: { msg: 'Wir verwenden Cookies, um unsere Werbung zu messen. Sie entscheiden.', ok: 'Akzeptieren', no: 'Ablehnen', priv: 'Datenschutz' },
+    es: { msg: 'Usamos cookies para medir nuestra publicidad. Tú decides.', ok: 'Aceptar', no: 'Rechazar', priv: 'Privacidad' },
+    it: { msg: 'Usiamo i cookie per misurare la nostra pubblicità. Scegli tu.', ok: 'Accetta', no: 'Rifiuta', priv: 'Privacy' },
+    pt: { msg: 'Utilizamos cookies para medir a nossa publicidade. A escolha é sua.', ok: 'Aceitar', no: 'Recusar', priv: 'Privacidade' },
+    pl: { msg: 'Używamy plików cookie, aby mierzyć skuteczność naszych reklam. Wybór należy do Ciebie.', ok: 'Akceptuj', no: 'Odrzuć', priv: 'Prywatność' },
+    ro: { msg: 'Folosim cookie-uri pentru a ne măsura publicitatea. Dumneavoastră alegeți.', ok: 'Accept', no: 'Refuz', priv: 'Confidențialitate' },
+    el: { msg: 'Χρησιμοποιούμε cookies για να μετράμε τις διαφημίσεις μας. Εσείς επιλέγετε.', ok: 'Αποδοχή', no: 'Απόρριψη', priv: 'Απόρρητο' },
+    tr: { msg: 'Reklamlarımızı ölçmek için çerez kullanıyoruz. Seçim sizin.', ok: 'Kabul et', no: 'Reddet', priv: 'Gizlilik' },
+    uk: { msg: 'Ми використовуємо файли cookie, щоб вимірювати нашу рекламу. Вибір за вами.', ok: 'Прийняти', no: 'Відхилити', priv: 'Конфіденційність' },
+    ar: { msg: 'نستخدم ملفات تعريف الارتباط لقياس إعلاناتنا. الخيار لك.', ok: 'قبول', no: 'رفض', priv: 'الخصوصية' },
+    zh: { msg: '我们使用 Cookie 来衡量广告效果。由您选择。', ok: '接受', no: '拒绝', priv: '隐私' },
+    ja: { msg: '広告の効果測定のためにCookieを使用します。ご利用はお選びいただけます。', ok: '同意する', no: '拒否する', priv: 'プライバシー' },
+    th: { msg: 'เราใช้คุกกี้เพื่อวัดผลโฆษณาของเรา คุณเลือกได้เอง', ok: 'ยอมรับ', no: 'ปฏิเสธ', priv: 'ความเป็นส่วนตัว' }
   };
 
   function banner() {

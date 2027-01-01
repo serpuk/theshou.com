@@ -27,17 +27,12 @@
   .allp{font-size:13px;font-weight:600;color:var(--soft);text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;flex:none}
   .allp:hover{color:var(--pink);border-color:rgba(255,61,139,.45)}
   .allp[hidden]{display:none}
-  @media(max-width:520px){.allp{padding:6px 9px;font-size:12px}.allp-w{display:none}}
+  @media(max-width:520px){.allp{padding:6px 9px;font-size:12px;white-space:normal;line-height:1.2}}
   .brand{font-family:'Fraunces';font-weight:700;font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
-  .brand small{font-family:'Inter';font-weight:600;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);-webkit-text-fill-color:var(--dim);margin-left:8px}
-  .who{margin-left:14px;font-size:13px;color:var(--soft);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .uilang{margin-left:auto}
-  .uilang select{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;outline:none}
-  .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
-  .langbtn{font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--soft);background:transparent;border:none;padding:7px 11px;cursor:pointer;line-height:1}
-  .langbtn.on{background:var(--ink);color:#fff}
-  .langbtn:not(.on):hover{color:var(--ink)}
-  .signout{font-size:13px;font-weight:600;color:var(--soft);background:none;border:none;cursor:pointer;font-family:inherit;margin-left:14px}
+  .brand small{font-family:'Inter';font-weight:600;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);-webkit-text-fill-color:var(--dim);margin-inline-start:8px}
+  .who{margin-inline-start:14px;font-size:13px;color:var(--soft);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header [data-lang-menu]{margin-inline-start:auto}
+  .signout{font-size:13px;font-weight:600;color:var(--soft);background:none;border:none;cursor:pointer;font-family:inherit;margin-inline-start:14px}
   .signout:hover{color:var(--pink)}
   /* D1: no horizontal overflow on mobile — let the header wrap, hide the (long)
      email, and stop form fields from forcing width past the viewport. */
@@ -75,7 +70,7 @@
   #app{display:none}
   .page-head{display:flex;align-items:center;gap:14px;margin:30px 0 18px}
   .page-head h1{font-size:26px}
-  .page-head .btn{margin-left:auto}
+  .page-head .btn{margin-inline-start:auto}
   .units{display:flex;flex-direction:column;gap:12px;margin-bottom:40px}
   .unit{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);cursor:pointer}
   .unit:hover{border-color:rgba(255,61,139,.4)}
@@ -84,7 +79,6 @@
   .unit .u-ph{background-size:cover;background-position:center;background-repeat:no-repeat}
   /* four actions wrap rather than squeezing the name on a phone */
   .u-actions{flex-wrap:wrap;justify-content:flex-end}
-  @media(max-width:560px){ .unit{flex-wrap:wrap} .unit .u-m{flex:1 1 100%;order:2} .u-actions{order:3;flex:1 1 100%} }
   .unit .u-m{min-width:0;flex:1}
   .unit .u-n{font-family:'Fraunces';font-weight:600;font-size:17px;color:var(--ink)}
   .unit .u-s{font-size:13px;color:var(--soft)}
@@ -94,14 +88,14 @@
   .pill.paused{color:#a8560a;background:rgba(255,155,61,.14);border:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .pill.paused:hover{background:rgba(255,155,61,.24)}
   /* D4: comfortable touch targets on phones */
-  @media(max-width:560px){ .btn-sm{min-height:40px} .langbtn{padding:9px 13px} .pill.paused{padding:6px 11px} }
+  @media(max-width:560px){ .btn-sm{min-height:40px} .pill.paused{padding:6px 11px} }
   .u-actions{display:flex;gap:8px;flex:none}
   .u-more{position:relative;display:inline-flex}
   .u-more-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--soft);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;font-family:inherit}
   .u-more-btn:hover{border-color:rgba(255,61,139,.5);color:var(--pink)}
-  .u-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:176px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lift);padding:6px;z-index:40;display:flex;flex-direction:column;gap:2px}
+  .u-menu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;min-width:176px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lift);padding:6px;z-index:40;display:flex;flex-direction:column;gap:2px}
   .u-menu[hidden]{display:none}
-  .u-menu .u-mi{display:block;width:100%;text-align:left;background:none;border:none;font:inherit;font-size:13.5px;color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
+  .u-menu .u-mi{display:block;width:100%;text-align:start;background:none;border:none;font:inherit;font-size:13.5px;color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
   .u-menu .u-mi:hover{background:rgba(20,16,30,.05)}
   .u-menu .u-mi.danger{color:#c81e5b}
   .u-menu .u-mi.danger:hover{background:rgba(200,30,91,.08)}
@@ -135,13 +129,13 @@
 
   /* guest reports inbox */
   .gr-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:26px 0 6px;box-shadow:var(--shadow)}
-  .gr-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;text-align:left;cursor:pointer}
+  .gr-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;text-align:start;cursor:pointer}
   .gr-head h2{font-family:'Fraunces';font-size:19px;color:var(--ink);margin:0}
   .gr-count{font-size:11px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:999px;color:#a8560a;background:rgba(255,155,61,.16)}
   .gr-count.zero{color:var(--cyan);background:rgba(14,154,141,.12)}
   .gr-count.urgent{color:#e11d48;background:rgba(225,29,72,.12)}
   /* Round chevron button, as the editor sections: DOWN when open, RIGHT when collapsed. */
-  .gr-chev{margin-left:auto;align-self:center;position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg,#f7f5fa);border:1px solid rgba(20,16,30,.22);
+  .gr-chev{margin-inline-start:auto;align-self:center;position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg,#f7f5fa);border:1px solid rgba(20,16,30,.22);
     font-size:0;color:transparent;transition:background .15s,border-color .15s}
   .gr-chev::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;
     border-right:2.5px solid #4a4458;border-bottom:2.5px solid #4a4458;
@@ -160,9 +154,9 @@
   .us-bars{display:flex;align-items:flex-end;gap:3px;height:60px;margin:4px 0 14px}
   .us-bars span{flex:1;min-width:3px;background:var(--grad);border-radius:3px 3px 0 0;opacity:.85}
   .us-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
-  .us-tbl th{text-align:left;font-size:11.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+  .us-tbl th{text-align:start;font-size:11.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
   .us-tbl td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);color:var(--ink)}
-  .us-tbl td.n,.us-tbl th.n{text-align:right;white-space:nowrap}
+  .us-tbl td.n,.us-tbl th.n{text-align:end;white-space:nowrap}
   .gr-sub{color:var(--soft);font-size:13px;margin:2px 0 14px}
   .gr-filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
   .gr-chip{font:inherit;font-size:12.5px;font-weight:600;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
@@ -175,7 +169,7 @@
   .gr-cat{font-family:'Fraunces';font-weight:600;font-size:15.5px;color:var(--ink)}
   .gr-unit{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--soft);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
   .gr-flag{font-size:10.5px;font-weight:800;letter-spacing:.03em;padding:3px 8px;border-radius:999px;color:#e11d48;background:rgba(225,29,72,.1)}
-  .gr-when{font-size:12px;color:var(--dim);margin-left:auto}
+  .gr-when{font-size:12px;color:var(--dim);margin-inline-start:auto}
   .gr-desc{color:var(--text);font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;margin:2px 0 9px}
   .gr-who{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);margin-bottom:11px}
   .gr-who b{color:var(--ink);font-weight:600}
@@ -207,10 +201,10 @@
   .gr-st.failed{color:#e11d48;background:rgba(225,29,72,.1)}
   .gr-st.canceled{color:var(--dim);background:var(--bg)}
   @media (max-width:480px){.pa-grid{grid-template-columns:1fr}}
-  .gr-act.mla{margin-left:auto}
+  .gr-act.mla{margin-inline-start:auto}
   .gr-del{font:inherit;font-size:13px;line-height:1;padding:6px 8px;border-radius:8px;border:0;background:none;color:var(--dim);cursor:pointer;min-height:34px}
   .gr-del:hover{color:#e11d48;background:rgba(225,29,72,.09)}
-  @media(max-width:560px){ .gr-act{min-height:40px} .gr-when{margin-left:0;width:100%} }
+  @media(max-width:560px){ .gr-act{min-height:40px} .gr-when{margin-inline-start:0;width:100%} }
 
   /* billing banner */
   .bill{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:26px 0 6px;box-shadow:var(--shadow)}
@@ -226,7 +220,7 @@
   .bill-use{font-size:12.5px;color:var(--dim);margin-top:7px}
   /* pricing v2 (build#171): Basic / Advanced cards + apartments calculator */
   .pv-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:12px}
-  .pv-card{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 13px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;color:var(--ink)}
+  .pv-card{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 13px;text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;color:var(--ink)}
   .pv-card.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 8%,var(--panel))}
   .pv-card:focus-visible,.pv-step:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
   .pv-n{font-weight:700;font-size:14px}
@@ -240,7 +234,7 @@
   .pv-step:disabled{opacity:.4;cursor:default}
   .pv-calc-n{min-width:22px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
   .pv-quote{font-size:12px;color:var(--dim)}
-  .tab-adv{margin-left:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pink);border:1px solid currentColor;border-radius:999px;padding:1px 6px;vertical-align:1px}
+  .tab-adv{margin-inline-start:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pink);border:1px solid currentColor;border-radius:999px;padding:1px 6px;vertical-align:1px}
   .tab-gate{font-size:12.5px;color:var(--dim);margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .bill-use.at{color:#b26a00;font-weight:600}
   .bill-use.over{color:#c81e5b;font-weight:600}
@@ -256,16 +250,16 @@
   /* the form runs to six cards, so the actions have to travel with you */
   .ed-head{position:sticky;top:var(--hdr,64px);z-index:20;background:var(--panel);padding:12px 0 10px;
     border-bottom:1px solid var(--line);flex-wrap:wrap}
-  .ed-head h2{margin-right:auto}
+  .ed-head h2{margin-inline-end:auto}
   .ed-switch{max-width:min(220px,100%);font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--panel,#fff);color:inherit}
-  .ed-head .btn{margin-left:0}
-  .ed-msg{margin-left:auto;font-size:13px;color:var(--cyan)}
+  .ed-head .btn{margin-inline-start:0}
+  .ed-msg{margin-inline-start:auto;font-size:13px;color:var(--cyan)}
   .btn-x{background:none;border:none;font-size:26px;line-height:1;color:var(--dim);cursor:pointer;
     padding:0 4px;font-family:inherit}
   .btn-x:hover{color:var(--ink)}
 
   .ed-head h2{font-size:22px}
-  .ed-head .btn{margin-left:auto}
+  .ed-head .btn{margin-inline-start:auto}
   .ed-sub{color:var(--soft);font-size:14px;margin-bottom:22px}
   .grp{margin:24px 0 8px;font-family:'Fraunces';font-weight:600;font-size:16px;color:var(--ink);padding-bottom:8px;border-bottom:1px solid var(--line)}
   /* group dividers: an accent dot + a top rule so each group reads as its own
@@ -302,7 +296,7 @@
   .sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
   .sec>.grp{margin-top:0;border:none;padding-bottom:2px}
   /* collapsible editor sections (state persisted in localStorage) */
-  #editor .sec>.grp{cursor:pointer;position:relative;padding-left:44px;user-select:none;min-height:32px;line-height:32px}
+  #editor .sec>.grp{cursor:pointer;position:relative;padding-inline-start:44px;user-select:none;min-height:32px;line-height:32px}
   /* Bigger, clearer accordion toggle: a chevron inside a soft circular button
      that rotates — points DOWN when the section is open, RIGHT when collapsed. */
   #editor .sec>.grp::before{content:'';position:absolute;left:0;top:50%;width:30px;height:30px;
@@ -342,7 +336,7 @@
   .pay-panel .pp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .pay-panel .pp-ok{color:#0e7a63;font-weight:700}
   .pay-panel .pp-warn{color:#b45309;font-size:12.5px;margin:6px 0 0}
-  .pay-panel .pp-test{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#b45309;border:1px solid #f3c58a;border-radius:999px;padding:2px 8px;margin-left:6px}
+  .pay-panel .pp-test{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#b45309;border:1px solid #f3c58a;border-radius:999px;padding:2px 8px;margin-inline-start:6px}
   .pay-panel a.pp-link{font-size:13px;color:var(--soft);cursor:pointer;text-decoration:underline}
   .pp-list{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
   .pp-list .pp-item{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
@@ -366,7 +360,7 @@
   .addr{position:relative}
   .addr-list{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:1px solid var(--line);
     border-radius:12px;box-shadow:var(--shadow-lift);margin-top:4px;overflow:hidden;display:none}
-  .addr-list button{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;background:none;
+  .addr-list button{display:block;width:100%;text-align:start;font:inherit;font-size:13.5px;background:none;
     border:none;border-bottom:1px solid var(--line);padding:10px 13px;cursor:pointer;color:var(--ink)}
   .addr-list button:last-child{border-bottom:none}
   .addr-list button:hover{background:var(--bg);color:var(--pink)}
@@ -377,15 +371,15 @@
   .pick-row{position:relative}
   .pk-list{position:absolute;left:0;right:33%;top:100%;z-index:25;background:#fff;border:1px solid var(--line);
     border-radius:11px;box-shadow:var(--shadow-lift);margin-top:3px;overflow:hidden;display:none}
-  .pk-list button{display:block;width:100%;text-align:left;font:inherit;font-size:13px;background:none;border:none;
+  .pk-list button{display:block;width:100%;text-align:start;font:inherit;font-size:13px;background:none;border:none;
     border-bottom:1px solid var(--line);padding:8px 11px;cursor:pointer;color:var(--ink)}
   .pk-list button:last-child{border-bottom:none}
   .pk-list button:hover{background:var(--bg);color:var(--pink)}
   .pk-list .w{color:var(--soft);font-size:11.5px}
   #lgHead{display:flex;align-items:baseline;gap:10px;width:100%;background:none;border:none;
-    padding:0 0 4px;font:inherit;text-align:left;cursor:pointer}
+    padding:0 0 4px;font:inherit;text-align:start;cursor:pointer}
   .pk-dist{font-size:12.5px;font-weight:700;color:var(--muted,#5b5566);white-space:nowrap;
-    min-width:54px;text-align:right}
+    min-width:54px;text-align:end}
   .pk-thumb{width:38px;height:38px;flex:none;border-radius:9px;border:1px solid var(--line);
     background-size:cover;background-position:center;cursor:pointer;padding:0;position:relative}
   .pk-thumb::after{content:'×';position:absolute;inset:0;display:none;align-items:center;justify-content:center;
@@ -397,7 +391,7 @@
   .tones{display:flex;gap:9px;flex-wrap:wrap}
   .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px}
   .th{border:2px solid var(--line);border-radius:18px;padding:0;cursor:pointer;background:#fff;
-    overflow:hidden;font:inherit;text-align:left;display:flex;flex-direction:column;position:relative;
+    overflow:hidden;font:inherit;text-align:start;display:flex;flex-direction:column;position:relative;
     transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .15s ease}
   .th:hover{transform:translateY(-4px);box-shadow:0 16px 34px -14px rgba(20,16,30,.34)}
   /* The chosen theme should feel chosen: it lifts, glows and thickens. */
@@ -452,13 +446,13 @@
   .th .acts a{font-size:11.5px;font-weight:700;color:var(--muted,#5b5566);text-decoration:none;
     border:1px solid var(--line);border-radius:8px;padding:4px 9px}
   .th .acts a:hover{border-color:var(--pink);color:var(--pink)}
-  .th .acts .state{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--dim,#8a8494)}
+  .th .acts .state{margin-inline-start:auto;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--dim,#8a8494)}
   .th.on .acts .state{color:var(--pink)}
   .th .badge{position:absolute;top:8px;left:8px;z-index:2;font-size:9.5px;font-weight:800;letter-spacing:.02em;
     padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.94);color:#15101b;box-shadow:0 2px 8px rgba(20,16,30,.22);
     display:inline-block;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media(max-width:520px){ .themes{grid-template-columns:1fr} }
-  .sug{font:inherit;display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;
+  .sug{font:inherit;display:flex;flex-direction:column;gap:2px;text-align:start;cursor:pointer;
     background:linear-gradient(105deg,rgba(155,92,255,.10),rgba(255,61,139,.09));
     border:1px solid rgba(155,92,255,.30);border-radius:16px;padding:13px 18px;margin-bottom:14px;width:100%;
     transition:border-color .15s,box-shadow .15s,transform .15s}
@@ -498,15 +492,22 @@
   /* a11y: visible keyboard focus (mouse users unaffected) */
   a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  @media(max-width:560px){ .unit{flex-wrap:wrap} .unit .u-m{flex:1 1 60%} .unit .pill{order:2} .u-actions{order:3;flex:1 1 auto;justify-content:flex-end} }
+  .pick-row input{width:100%;min-width:0;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+  /* phones: room to type in every row (recommendations, extras), long hints end in "…" */
+  @media(max-width:520px){ .pick-row{grid-template-columns:auto 1fr auto auto!important} .pick-row .pk-note{order:1;grid-column:1/-1} .pick-row .pk-dist{min-width:0} .pick-row .pk-dist:empty{display:none}
+    .ad-row,#addonList.pay-off .ad-row{grid-template-columns:1fr auto} .ad-row .ad-l{grid-column:1/-1} .ad-row>*{min-width:0} .ad-row input,.ad-row .ad-pay{width:100%} .ad-row .ad-p,.ad-row .ad-pay{grid-column:1;max-width:none} .ad-row .ad-warn{grid-column:1/-1} header [data-lang-menu] select{max-width:104px!important} }
+  [dir=rtl] code{direction:ltr;unicode-bidi:isolate}
 </style>
+<script src="/assets/i18n.js" data-dict="places apartments"></script>
 <script src="/assets/shou-analytics.js"></script>
 </head>
 <body>
 <header><div class="bar">
-  <a class="brand" href="/apartments">shou <small>apartments</small></a>
-  <a class="allp" id="allPlaces" href="/signin" title="All my places" hidden>‹ <span class="allp-w">All my </span>places</a>
-  <div class="uilang"><div class="langsw" role="group" aria-label="Language"><button type="button" class="langbtn" data-lang="en">EN</button><button type="button" class="langbtn" data-lang="fr">FR</button><button type="button" class="langbtn" data-lang="nl">NL</button></div></div>
-  <span class="who" id="who"></span>
+  <a class="brand" href="/apartments"><span data-no-i18n>shou</span> <small>Apartments</small></a>
+  <a class="allp" id="allPlaces" href="/signin" hidden>‹ Your places</a>
+  <span data-lang-menu></span>
+  <span class="who" id="who" data-no-i18n></span>
   <button class="signout" id="signout" style="display:none" data-i="signout">Sign out</button>
 </div></header>
 <script>/* "‹ All my places" (2026-12-20): back to the one sign-in (theshou.com/signin), only for someone signed in there —
@@ -517,14 +518,14 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
 <div class="wrap">
   <div class="auth" id="auth">
     <h1 data-i="authTitle">Start free</h1>
-    <p data-i="authSub">Enter your email and we'll send a secure link — no password. New here? It creates your account — 14 days free once you publish. The same link signs you back in later.</p>
+    <p data-i="authSub">Enter your email and we'll send a secure link — no password. New here? It creates your account — 14 days free once you publish. Later you sign in the same way.</p>
     <input type="email" id="email" placeholder="you@company.com" autocomplete="email" data-i-ph="emailPh">
     <p class="imp-pend" id="impPend" hidden data-i="impPend">Your listing link is saved. Enter your email — as soon as you sign in, we'll draft your guest page from it.</p>
     <p class="imp-pend" id="claimPend" hidden data-i="claimPend">Your preview is saved. Enter your email — as soon as you sign in, we'll copy it into your account as a draft.</p>
     <button class="btn btn-primary" id="loginBtn" data-i="loginBtn">Email me a link →</button>
     <div class="msg" id="authMsg"></div>
     <p class="note"><span data-i="firstTime">First time? Signing in creates your account.</span> <a href="/apartments/pricing" style="color:var(--cyan)" data-i="seePricing">See pricing</a></p>
-    <p class="note"><a href="/signin" style="color:var(--cyan)">Hotels too? Sign in once for all your places</a></p>
+    <p class="note"><a href="/signin" style="color:var(--cyan)">Sign in once for all your places</a></p>
   </div>
 </div>
 
@@ -555,16 +556,16 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
   <!-- EDITOR -->
   <div id="editor">
     <div class="ed-head" id="edHead">
-      <h2 id="edTitle" style="margin-right:12px">New apartment</h2>
+      <h2 id="edTitle" style="margin-inline-end:12px">New apartment</h2>
       <select id="edSwitch" class="ed-switch" style="display:none"></select>
       <span id="edStatus" style="display:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap"></span>
       <span id="saveStatus" class="muted" style="font-size:12px;white-space:nowrap"></span>
-      <button class="btn btn-ghost btn-sm" id="previewBtn" data-i="previewBtn" style="margin-left:auto"></button>
+      <button class="btn btn-ghost btn-sm" id="previewBtn" data-i="previewBtn" style="margin-inline-start:auto"></button>
       <button class="btn btn-ghost btn-sm" id="copyBtn" data-i="copyBtn" style="display:none"></button>
       <button class="btn btn-ghost btn-sm" id="discardBtn" data-i="discardBtn" style="display:none"></button>
       <button class="btn btn-ghost btn-sm" id="unpubBtn" data-i="unpublish" style="display:none"></button>
       <button class="btn btn-primary btn-sm" id="pubBtn" style="display:none">Publish</button>
-      <button class="btn-x" id="edClose" title="Close" aria-label="Close">&times;</button>
+      <button class="btn-x" id="edClose" title="Close window" aria-label="Close window">&times;</button>
     </div>
     <p class="ed-sub" data-i="edSub">Fill in what your guests always ask. You can edit any of this later, and it goes live the moment you save.</p>
 
@@ -599,7 +600,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
     <div class="fields">
       <div class="f full">
         <div class="row" style="margin-bottom:8px">
-          <input id="logoSite" placeholder="yourwebsite.com" style="max-width:210px">
+          <input id="logoSite" placeholder="https://www.example.com" style="max-width:210px">
           <button type="button" class="btn btn-ghost btn-sm" id="logoFetch" data-i="logoFetch"></button>
           <button type="button" class="btn btn-ghost btn-sm" id="logoUpBtn" data-i="logoUpBtn"></button>
           <input type="file" id="logoFile" accept="image/jpeg,image/png,image/webp" style="display:none">
@@ -843,7 +844,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
     <label><span data-i="paName">Guest first name (optional)</span><input id="paName" maxlength="80" autocomplete="off"></label>
     <label><span data-i="paArrival">Arrival date</span><input id="paArrival" type="date"></label>
     <label><span data-i="paDeparture">Departure date (optional)</span><input id="paDeparture" type="date"></label>
-    <label class="full"><span data-i="paLang">Guest's language</span><select id="paLang">
+    <label class="full"><span data-i="paLang">Guest's language</span><select id="paLang" data-no-i18n>
       <option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option>
       <option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option>
     </select></label>
@@ -887,190 +888,497 @@ function show(el,on){el.classList.toggle('show',on!==false);}
 function msg(el,text,kind){el.textContent=text;el.className='msg show '+(kind||'ok');}
 function clearMsg(el){el.className='msg';}
 
-// ---------- i18n (owner UI: EN / FR / NL) ----------
-var T={
- en:{pOther:'Anything else',pOtherHint:'A park, a pool, a cinema, the parking you actually use',pSupermarket:'Supermarket',pBakery:'Bakery',pPharmacy:'Pharmacy',pTransport:'Public transport',pkImgDrop:'Remove this photo',pkDistTip:'Distance from the apartment — measured for you',pkPhoto:'Photo of this place',thBoutiqueN:'Welcome to Grand Residence',thBoutiqueO:'Reads like a five-star stay. Ideal for high-end, design-led apartments.',thBoldN:'Welcome to City Loft',thBoldO:'Bold and night-ready. Ideal for lofts and nightlife districts.',thMedN:'Welcome to Casa Oliva',thMed3:'Sunlit',thMed2:'Olive',thMed1:'Sand',thMedO:'Feels like a holiday the moment they arrive. Perfect for sunny, coastal lets.',thMed:'Mediterranean',thBotanicalN:'Welcome to Garden House',thBotanicalO:'Creates a calm, premium atmosphere. Perfect near parks or greenery.',thNordicN:'Welcome to Nordic Nest',thNordicO:'Feels calm and uncluttered. Ideal for business guests and long stays.',thWarmN:'Welcome to Maison Claire',thWarmO:'Feels like a home, not a rental. Ideal for family and Airbnb stays.',thCleanN:'Welcome to Bloom Loft',thCleanO:'Feels bright and effortless. Ideal for contemporary city flats.',bdNature:'🌳 Near parks & nature',bdLux:'✨ Luxury stays',bdBiz:'💼 Best for business guests',bdBnb:'🌿 Great for Airbnb',bdCity:'⭐ Best for city apartments',thSelect:'Select',thActive:'ACTIVE',thPreview:'Preview →',thSugSub:'Based on your photo, your address and your apartment style',thSug:'✨ Find my perfect theme',thSugBusy:'Looking at your photo and location…',thSugPick:'We suggest {t} —',thSugNeed:'Add a photo or the address first — that is what we look at.',thSugFail:'Could not suggest a theme just now. Pick one below.',thBoutique3:'Refined',thBoutique2:'Gold',thBoutique1:'Charcoal',thBoutique:'Luxury',thBold3:'Loft',thBold2:'Graphic',thBold1:'Dark',thBotanical3:'Restful',thBotanical2:'Natural',thBotanical1:'Green',thNordic3:'Scandi',thNordic2:'Crisp',thNordic1:'Airy',thWarm3:'Inviting',thWarm2:'Homely',thWarm1:'Terracotta',thClean3:'Spacious',thClean2:'Minimal',thClean1:'Light',thLux:'LUXURY',thBnb:'GREAT FOR AIRBNB',thPop:'MOST POPULAR',thClassic:'Classic',thClassicN:'Welcome to The Waverley',thClassicO:'Crisp, clean and professional. Ideal for serviced apartments and business stays.',thClassic1:'White',thClassic2:'Crisp',thClassic3:'Professional',thMiniH:'Everything for your stay',duplicate:'Duplicate',moreActions:'More actions',unpubConfirm:"Take this page offline? The QR codes in the apartment will stop working.",previewBtn:'👁 Preview',previewBusy:'Saving…',previewFirst:'Save first, then preview.',mapOpen:'Open in OpenStreetMap ↗',upBtn:'⬆ Upload a photo',upBusy:'Uploading…',upFail:'Could not upload that image.',upBig:'That image is very large — trying a smaller version.',fPhotoUrl:'…or paste a link',langWarn:'You are filling this in in {ui}, but the writing language is set to {base}. Translations are made FROM the writing language, so set them to match or guests get nonsense.',fLangHint:'Your welcome book is translated from this into all 7 guest languages. Guests switch freely on the page.',addrPick:'Pick your address from the list so we place you on the map correctly.',grpTheme:'Brand theme',themeSub:'The personality of your guest page. Colours, typography, cards and background all change together — pick the one that feels like your apartment.',thClean:'Modern',thWarm:'Cosy',thNordic:'Nordic',thBold:'Urban',thBotanical:'Botanical',grpTone:'Concierge voice',toneSub:'How the concierge phrases its suggestions. The facts never change — only the wording.',tnNeutral:'Neutral',tnHost:'Warm host',tnConcierge:'Five-star',tnBrief:'Brief',tnPlayful:'Playful',toneEg:'For example:',grpPhoto:'Photo',grpLogo:"Logo",logoSub:"The little badge beside your apartment name. Pull it from your website, or upload one — leave it empty to use the initial.",logoFetch:"✨ Fetch from our website",logoUpBtn:"⬆ Upload",logoNone:"Use initial",logoNeed:"Type your website first.",logoBusy:"Looking on your website…",logoNone2:"Nothing usable found — upload one instead.",logoPick:"Pick the one that looks right.",logoFail:"Could not reach your website.",photoSub:"Shown at the top of your guest page. Paste a link to your own photo, or pick one below.",fPhoto:'Photo link',usePh:'use this',geoPending:'📍 We find this on the map from the address — no coordinates to look up.',geoOk:'📍 Located on the map from your address.',geoNone:'📍 We could not place this address yet. Guests still get the welcome book; the events tab needs a location.',suggestBtn:'✨ Suggest nearby places',suggesting:'Looking around the address…',suggestDone:'Added as suggestions — edit or delete any you would not recommend.',suggestNone:'Nothing found nearby. Add your own below.',suggestNoAddr:'Add the address first.',picksT:'Your recommendations',picksS:"The places you would actually send a guest to. The concierge answers with these instead of a generic map search.",picksName:'Place name',picksNote:'Short note (optional)',picksAdd:'+ Add',pDinner:'Restaurants',pCoffee:'Coffee & breakfast',pBar:'Bars',lgCountry:'Country',invT:'Payments',lgT:'Billing details',lgS:"These appear on your invoices. The VAT number is optional — leave it blank if you are a private individual.",lgName:'Name on the invoice',lgNameH:'Your company, or your own name',lgAddr:'Billing address',lgVat:'VAT number',lgOpt:'optional',lgEmail:'Invoice email',lgSave:'Save billing details',lgSaved:'Saved. Your invoices will use these details.',lgNeed:'Add your billing details before starting a plan.',lgOn:'On file',lgOff:'Incomplete',signout:'Sign out',authTitle:'Start free',authSub:"Enter your email and we'll send a secure link — no password. New here? It creates your account — 14 days free once you publish. The same link signs you back in later.",emailPh:'you@company.com',loginBtn:'Email me a link →',adPay_request:'Pay: arranged with me',adPay_online:'Pay online in the guide',adPay_both:'Guest chooses',adPayTitle:'How the guest pays',adPayWarn:'Online payment needs one clear price, e.g. €25.',ppTitle:'Get paid in the guide (optional)',ppIntro:'Let guests pay for extras by card, Bancontact or Apple Pay right in the guide. The money goes straight to your own Mollie account; shou keeps 2% per paid extra, VAT included (plus Mollie’s own fees). Prefer cash or a transfer? Leave this off — requests work as before, free.',ppConnect:'Connect my Mollie account',ppSignup:'No Mollie account? Create one',ppConnected:'Connected to Mollie — {org}',ppTest:'TEST MODE',ppHow:'Choose per extra how guests pay: arranged with you (cash, transfer…), online in the guide, or let the guest choose. Online payments: shou keeps 2%, VAT included.',ppVerifying:'Mollie is still verifying your account — guests can pay online once that’s done.',ppNoProfile:'Your Mollie account has no website profile yet — add one in Mollie, then refresh.',ppRefresh:'Refresh status',ppDisconnect:'Disconnect',ppDisconnectQ:'Disconnect Mollie? Extras set to online payment fall back to requests.',ppPaidList:'Recently paid extras',ppBackOk:'Mollie is connected. Choose per extra whether guests can pay online.',ppBackDenied:'Mollie connection cancelled — nothing changed.',ppBackErr:'Mollie connection didn’t complete. Please try again.',impPend:'Your listing link is saved. Enter your email — as soon as you sign in, we\'ll draft your guest page from it.',claimPend:'Your preview is saved. Enter your email — as soon as you sign in, we\'ll copy it into your account as a draft.',claimDone:'Your preview is now your own draft. Add your Wi‑Fi and check-in details, then publish when you\'re ready.',sending:'Sending…',checkInbox:'Check your inbox — we sent a sign-in link to ',invalidEmail:'Please enter a valid email.',genericErr:'Something went wrong.',firstTime:'First time? Signing in creates your account.',seePricing:'See pricing',yourApts:'Your apartments',addApt:'＋ Add apartment',empty:'No apartments yet. Add your first one to get a QR code for your guests.',newApt:'New apartment',editApt:'Edit apartment',close:'Close',edSub:'Fill in what your guests always ask. You can edit any of this later, and it goes live the moment you save.',grpBasics:'Basics',grpWelcome:'Welcome book',fName:'Apartment name',fBuilding:'Building',fHood:'Neighbourhood label',fAddress:'Address',fLat:'Latitude',fLatHint:'(Maps → right-click → copy)',fLng:'Longitude',fGuestLang:'The language you write in',fRadius:'Walking radius label',optional:'(optional)',wl_wifi:'Wi-Fi',wl_checkin:'Check-in',wl_checkout:'Check-out',wl_heating:'Heating',wl_laundry:'Washing machine',wl_coffee:'Coffee',wl_trash:'Trash & recycling',wl_parking:'Parking',wl_luggage:'Luggage',wl_rules:'House rules',wl_emergency:'Emergency',save:'Save',saving:'Saving…',publish:'Publish',unpublish:'Unpublish',delete:'Delete',saved:'Saved.',savedDraft:'Saved. Not visible to guests until you publish.',couldNotSave:'Could not save.',publishedMsg:'Published — your guest page is live.',saveSaved:'✓ Saved',saveSaving:'Saving…',saveDirty:'Unsaved changes',saveFailed:'Save failed — retrying',publishChanges:'Publish changes',publishedClean:'✓ Published',stDraft:'● Draft',stLive:'● Live',stLiveEdited:'● Live · unpublished changes',discardBtn:'Discard changes',discardConfirm:'Discard your unpublished changes and revert to the live version?',discarded:'Reverted to the live version.',unpublishedMsg:'Unpublished.',deleteConfirm:'Delete this apartment? This cannot be undone.',couldNotDelete:'Could not delete.',pbTitle:'Live — put this QR in the apartment',viewLive:'View live ↗',downloadQr:'Download QR',flyerBtn:'🖨 Printable guest card',liveBadge:'Live',draftBadge:'Draft',edit:'Edit',view:'View ↗',bStartT:'🎁 Start your free month',bStartS:'Add a payment method — free for 30 days, first charge on day 30, cancel anytime. + VAT.',bTrialT:'🎁 Your free month is running',bTrialS:"First charge on {d} · {p} plan · cancel anytime before then and you're never charged.",bActiveT:'✅ Subscription active',bActiveS:'Next charge {d} · {p} plan.',bWarnT:'⚠️ Payment needs attention',bWarnS:"Your last payment didn't go through. Restart to keep your guest pages live.",cancel:'Cancel',restart:'Restart',importApt:'⤵ Import a listing',impTitle:'Import from a listing',impSub:'Paste an Airbnb link — or, for Booking.com and most other sites, paste the listing text — and we’ll draft the apartment for you to review.',impUrlL:'Listing link',impTextL:'…or paste the listing description',impTextPh:'Paste the title, description, amenities and house rules from your listing',impNote:'We don’t fill Wi-Fi or check-in details — those aren’t on a public listing, so you’ll add them after.',impCancel:'Cancel',impGo:'Generate draft',impBusy:'Reading your listing…',impNeed:'Paste a listing link or its description first.',impNoRead:'Couldn’t read that link — some sites (like Booking.com) block automated reads. Paste the listing description instead.',impFail:'Could not import that listing. Please try again.',impDone:'Draft created from your listing — {n} field(s) filled.',impHotel:'This link looks like a hotel{n}. Hotels get their own guest page with shou for Hotels — we read what we could and filled in the sign-up for you.',impHotelGo:'Continue with shou for Hotels →',impType:'This link looks like {t} — we started an apartment page from it; change anything that doesn’t fit.',impT_serviced_apartments:'serviced apartments',impT_student_residence:'a student residence',impT_coworking:'a coworking space',impT_restaurant:'a restaurant',impThin:'Draft started from your listing — the name and area came through.',impAdd:'Still to add: {x}.',impWifi:'Wi-Fi',impCheckin:'check-in',impAddr:'the exact address (we saw: {a})',planUse:'{n} of {c} apartments live',planUseUncapped:'{n} apartments live',planAtCap:'plan limit reached',planOverCap:'{x} over your plan — unpublish or upgrade',changePlan:'Change plan',planCurrent:'Current',planChanged:'Plan updated — the new price applies from your next charge.',dgBlocked:'That plan covers {c} apartment(s) — unpublish {x} first.',aptWord:'apartment',aptsWord:'apartments',cancelConfirm:'Cancel your subscription? Your guest pages stay live until the end of your paid period, then go offline. No refund.',billNotT:'🎁 First month free',billNotS:'Card-at-signup billing is being switched on — you can build and preview apartments now.',couldNotStart:'Could not start billing.',needBilling:'Set up billing to publish — the first month is free.',qiQuestions:'questions',qiByLang:'By language',qiReset:'Reset stats',qiResetConfirm:'Reset guest-question stats for this apartment? This clears the counts (including test data) and cannot be undone.',qiNone:'No guest questions yet — once guests scan the QR and ask, their most-asked topics show up here.',qiTitle:'What your guests asked',qiSub:'Last 30 days · counts only, never the questions themselves',qiGapT:'Guests asked about things your welcome book doesn’t cover',qiGapS:'Add these to your welcome book and guests will stop asking.',sessionExpired:'Your session expired. Enter your email for a fresh sign-in link.',linkExpired:'That sign-in link is no longer valid. Enter your email for a fresh one.',planLimit:'Your plan covers {n} published apartment(s) — upgrade to publish more.',planUpCta:'Upgrade to {p} & publish',planMax:'Your plan already covers {n} apartments — our largest self-serve tier. Contact us for a bigger portfolio.',upgrading:'Upgrading your plan…',pausedBadge:'Offline — billing',pausedTip:'This apartment is offline — add or fix billing to bring it back online.',bOffT:'⏸ Subscription canceled',bOffS:'Your subscription is canceled and your guest pages are offline. Restart to bring them back.',perMonth:'/mo',perYear:'/yr',ivMonthly:'Monthly',ivYearly:'Yearly',ivSave:'2 months free',bOffUntil:'Canceled — your guest pages stay live until {d}, then go offline. No more charges.',picksDel:'Remove',lgErrName:'Please give the name the invoice should be made out to.',lgErrAddr:'Please give the full billing address.',lgErrEmail:'That invoice email does not look valid.',phName:'e.g. Apartment 32',phBuilding:'e.g. Dansaert Residence · 2nd floor',phAddress:'Street, postcode, city',phRadius:'Everything within a 10-min walk',phWifi:'Network "…" · password …',adQuickAdd:'Quick add:',grpBookDirect:'Book-direct link',bookDirectHint:'Show a “Book direct next time” button on your guest page, linking to your own booking site — repeat guests skip the OTA commission.',fBookUrl:'Booking link',phBookUrl:'https://your-site.com/book',fBookMsg:'Offer line (optional)',phBookMsg:'10% off when you book with us directly',grpExtras:'Extras — guest requests',extrasHint:'Offer paid add-ons like a late check-out or a mid-stay clean. A guest taps “Request”, you get an email, and you arrange and charge as usual — cash, transfer, on the bill. Optionally, guests can pay online in the guide.',addAddon:'+ Add',adLabelPh:'Late check-out (2pm)',adPricePh:'€25 (optional)',delTitle:'Delete this apartment?',delWarn:'This permanently deletes the apartment and its guest page — this cannot be undone.',delTypePrompt:'Type the apartment name to confirm:',delGo:'Delete permanently',delCancel:'Cancel',grpSecOrder:'Section order',grpTabs:'Guest page tabs',tabsHint:'Choose which tabs your guests see. The concierge is always on: it answers from your whole welcome book, so even a concierge-only guide knows your Wi‑Fi and check-in. Tabs with nothing in them (no events nearby, no extras) stay hidden anyway.',tabBook:'Welcome book',tabWeek:'This week',tabPlan:'Plan my stay',tabShop:'Enhance your stay',tabAsk:'Ask the concierge (always on)',tabsAskOnly:'Concierge only: guests land straight in the chat, with no tabs. Keep your welcome book filled in — it is what the concierge answers from.',secOrderHint:'Drag, or use the arrows, to set the order your guests see these sections in.',so_apt:'Your apartment',so_picks:'The host’s picks',so_building:'Around the corner',so_address:'Where you are',so_safety:'House & safety',so_extras:'Extras',so_bookd:'Book-direct link',soMoveUp:'Move up',soMoveDown:'Move down',wl_airco:'Air conditioning',phAirco:'How to turn it on · the remote is on the shelf',wl_kitchen:'Kitchen',phKitchen:'Hob, oven and basics provided · oil, salt, coffee',wl_dishwasher:'Dishwasher',phDishwasher:'How to run it · tablets under the sink',wl_bathroom:'Bathroom',phBathroom:'Extra towels in the closet · hairdryer under the sink',wl_tv:'TV & streaming',phTv:'Remote on the shelf · Netflix is signed in',wl_fireplace:'Fireplace',phFireplace:'How to light it safely · wood in the basket',wl_elevator:'Lift / elevator',phElevator:'3rd floor · lift on the right',wl_outdoor:'Balcony & garden',phOutdoor:'Terrace access · please keep the door closed',phCheckin:'From 15:00 · self check-in…',phCheckout:'By 11:00 · keys in the lockbox',phHeating:'Thermostat by the entrance…',phLaundry:'Under the counter · Eco 40°…',phCoffee:'Nespresso · capsules in the cupboard',phTrash:'Blue bag = PMD… · collection days',phParking:'Interparking … · €…/day',phLuggage:'Store bags in the lockbox…',phRules:'No smoking · quiet hours 22:00–08:00',phEmergency:'Host: +32 … · EU emergency: 112',phInvEmail:'accounting@...'},
- fr:{pOther:'Autre chose',pOtherHint:'Un parc, une piscine, un cinéma, le parking que vous utilisez',pSupermarket:'Supermarché',pBakery:'Boulangerie',pPharmacy:'Pharmacie',pTransport:'Transports en commun',pkImgDrop:'Retirer cette photo',pkDistTip:'Distance depuis l’appartement — calculée pour vous',pkPhoto:'Photo de ce lieu',thBoutiqueN:'Bienvenue à Grand Residence',thBoutiqueO:'Un air de cinq étoiles. Idéal pour les appartements haut de gamme.',thBoldN:'Bienvenue à City Loft',thBoldO:'Audacieux et nocturne. Idéal pour les lofts et les quartiers festifs.',thMedN:'Bienvenue à Casa Oliva',thMed3:'Ensoleillé',thMed2:'Olive',thMed1:'Sable',thMedO:"L'impression d'être en vacances dès l'arrivée. Parfait pour le soleil et la côte.",thMed:'Méditerranéen',thBotanicalN:'Bienvenue à Garden House',thBotanicalO:'Crée une atmosphère calme et haut de gamme. Parfait près d’un parc.',thNordicN:'Bienvenue à Nordic Nest',thNordicO:"Calme et épuré. Idéal pour les voyages d'affaires et les longs séjours.",thWarmN:'Bienvenue à Maison Claire',thWarmO:"On s'y sent chez soi, pas en location. Idéal en famille et sur Airbnb.",thCleanN:'Bienvenue à Bloom Loft',thCleanO:'Lumineux et sans effort. Idéal pour les appartements contemporains.',bdNature:'🌳 Près des parcs',bdLux:'✨ Séjours haut de gamme',bdBiz:'💼 Idéal voyages d’affaires',bdBnb:'🌿 Parfait pour Airbnb',bdCity:'⭐ Idéal en ville',thSelect:'Choisir',thActive:'ACTIF',thPreview:'Aperçu →',thSugSub:"D'après votre photo, votre adresse et le style de votre appartement",thSug:'✨ Trouvez mon thème idéal',thSugBusy:'Nous regardons votre photo et votre adresse…',thSugPick:'Nous suggérons {t} —',thSugNeed:"Ajoutez d'abord une photo ou l'adresse — c'est ce que nous regardons.",thSugFail:'Impossible de proposer un thème pour le moment. Choisissez ci-dessous.',thBoutique3:'Raffiné',thBoutique2:'Or',thBoutique1:'Anthracite',thBoutique:'Luxe',thBold3:'Loft',thBold2:'Graphique',thBold1:'Sombre',thBotanical3:'Apaisant',thBotanical2:'Naturel',thBotanical1:'Vert',thNordic3:'Scandi',thNordic2:'Net',thNordic1:'Aérien',thWarm3:'Accueillant',thWarm2:'Douillet',thWarm1:'Terracotta',thClean3:'Aéré',thClean2:'Minimal',thClean1:'Clair',thLux:'LUXE',thBnb:'IDÉAL AIRBNB',thPop:'LE PLUS CHOISI',thClassic:'Classique',thClassicN:'Bienvenue à The Waverley',thClassicO:'Net, épuré et professionnel. Idéal pour les appart-hôtels et les voyages d’affaires.',thClassic1:'Blanc',thClassic2:'Net',thClassic3:'Professionnel',thMiniH:'Tout pour votre séjour',duplicate:'Dupliquer',moreActions:'Plus d’actions',unpubConfirm:"Mettre cette page hors ligne ? Les QR codes de l'appartement cesseront de fonctionner.",previewBtn:'👁 Aperçu',previewBusy:'Enregistrement…',previewFirst:"Enregistrez d'abord, puis prévisualisez.",mapOpen:'Ouvrir dans OpenStreetMap ↗',upBtn:'⬆ Téléverser une photo',upBusy:'Envoi…',upFail:"Impossible d'envoyer cette image.",upBig:'Image très lourde — nous essayons une version réduite.',fPhotoUrl:'…ou collez un lien',langWarn:"Vous remplissez ce formulaire en {ui}, mais la langue de rédaction est {base}. Les traductions partent de la langue de rédaction : alignez-les, sinon les voyageurs reçoivent du charabia.",fLangHint:"Votre livret d'accueil est traduit depuis cette langue vers les 7 langues des voyageurs. Ils changent librement sur la page.",addrPick:'Choisissez votre adresse dans la liste pour un placement correct sur la carte.',grpTheme:'Thème de marque',themeSub:'La personnalité de votre page voyageur. Couleurs, typographie, cartes et fond changent ensemble — choisissez celui qui ressemble à votre appartement.',thClean:'Moderne',thWarm:'Chaleureux',thNordic:'Nordique',thBold:'Urbain',thBotanical:'Botanique',grpTone:'Voix du concierge',toneSub:'La façon dont le concierge formule ses suggestions. Les faits ne changent jamais — seulement les mots.',tnNeutral:'Neutre',tnHost:'Hôte chaleureux',tnConcierge:'Cinq étoiles',tnBrief:'Concise',tnPlayful:'Enjouée',toneEg:'Par exemple :',grpPhoto:'Photo',grpLogo:"Logo",logoSub:"Le petit badge à côté du nom de votre logement. Récupérez-le depuis votre site, ou téléversez-le — laissez vide pour utiliser l'initiale.",logoFetch:"✨ Depuis notre site",logoUpBtn:"⬆ Téléverser",logoNone:"Utiliser l'initiale",logoNeed:"Indiquez d'abord votre site.",logoBusy:"Recherche sur votre site…",logoNone2:"Rien d'exploitable — téléversez plutôt un logo.",logoPick:"Choisissez celui qui convient.",logoFail:"Impossible de joindre votre site.",photoSub:"Affichée en haut de votre page voyageur. Collez le lien de votre photo, ou choisissez ci-dessous.",fPhoto:'Lien de la photo',usePh:'utiliser',geoPending:"📍 Nous la localisons à partir de l'adresse — aucune coordonnée à chercher.",geoOk:'📍 Localisée sur la carte à partir de votre adresse.',geoNone:"📍 Adresse introuvable pour l'instant. Le livret reste disponible ; l'onglet des événements nécessite une localisation.",suggestBtn:'✨ Proposer des adresses proches',suggesting:"Recherche autour de l'adresse…",suggestDone:'Ajoutées comme suggestions — modifiez ou supprimez celles que vous ne recommanderiez pas.',suggestNone:'Rien trouvé à proximité. Ajoutez les vôtres ci-dessous.',suggestNoAddr:"Renseignez d'abord l'adresse.",picksT:'Vos recommandations',picksS:"Les adresses où vous enverriez vraiment un invité. Le concierge répond avec celles-ci plutôt qu'avec une recherche générique.",picksName:'Nom du lieu',picksNote:'Note courte (facultatif)',picksAdd:'+ Ajouter',pDinner:'Restaurants',pCoffee:'Café & petit-déjeuner',pBar:'Bars',lgCountry:'Pays',invT:'Paiements',lgT:'Coordonnées de facturation',lgS:"Ces informations figurent sur vos factures. Le numéro de TVA est facultatif — laissez-le vide si vous êtes un particulier.",lgName:'Nom sur la facture',lgNameH:'Votre société, ou votre propre nom',lgAddr:'Adresse de facturation',lgVat:'Numéro de TVA',lgOpt:'facultatif',lgEmail:'E-mail de facturation',lgSave:'Enregistrer',lgSaved:'Enregistré. Vos factures utiliseront ces informations.',lgNeed:'Complétez vos coordonnées de facturation avant de choisir une formule.',lgOn:'Enregistré',lgOff:'Incomplet',signout:'Se déconnecter',authTitle:'Commencer gratuitement',authSub:"Saisissez votre e-mail et nous vous enverrons un lien sécurisé — sans mot de passe. Nouveau ? Cela crée votre compte — 14 jours offerts dès la publication. Le même lien vous reconnecte ensuite.",emailPh:'vous@entreprise.com',loginBtn:'Envoyez-moi un lien →',adPay_request:'Paiement : avec moi',adPay_online:'Paiement en ligne dans le guide',adPay_both:'Au choix du voyageur',adPayTitle:'Comment le voyageur paie',adPayWarn:'Le paiement en ligne demande un prix unique, ex. 25 €.',ppTitle:'Être payé dans le guide (facultatif)',ppIntro:'Les voyageurs paient les extras par carte, Bancontact ou Apple Pay directement dans le guide. L’argent arrive sur votre propre compte Mollie ; shou garde 2 % TVA comprise par extra payé (plus les frais Mollie). Vous préférez l’espèce ou le virement ? Laissez désactivé — les demandes fonctionnent comme avant, gratuitement.',ppConnect:'Connecter mon compte Mollie',ppSignup:'Pas de compte Mollie ? Créez-en un',ppConnected:'Connecté à Mollie — {org}',ppTest:'MODE TEST',ppHow:'Choisissez pour chaque extra comment le voyageur paie : avec vous (espèces, virement…), en ligne dans le guide, ou au choix du voyageur. Paiements en ligne : shou garde 2 %, TVA comprise.',ppVerifying:'Mollie vérifie encore votre compte — les paiements en ligne seront possibles ensuite.',ppNoProfile:'Votre compte Mollie n’a pas encore de profil de site — ajoutez-en un dans Mollie, puis actualisez.',ppRefresh:'Actualiser le statut',ppDisconnect:'Déconnecter',ppDisconnectQ:'Déconnecter Mollie ? Les extras en paiement en ligne repassent en demandes.',ppPaidList:'Extras payés récemment',ppBackOk:'Mollie est connecté. Choisissez pour chaque extra si le voyageur peut payer en ligne.',ppBackDenied:'Connexion Mollie annulée — rien n’a changé.',ppBackErr:'La connexion Mollie n’a pas abouti. Réessayez.',impPend:'Le lien de votre annonce est enregistré. Saisissez votre e-mail — dès votre connexion, nous préparons votre page voyageurs à partir de celui-ci.',claimPend:'Votre aperçu est enregistré. Saisissez votre e-mail — dès votre connexion, nous le copions dans votre compte en brouillon.',claimDone:'Votre aperçu est maintenant votre brouillon. Ajoutez votre Wi‑Fi et vos infos d’arrivée, puis publiez quand vous êtes prêt.',sending:'Envoi…',checkInbox:'Vérifiez votre boîte mail — nous avons envoyé un lien de connexion à ',invalidEmail:'Veuillez saisir un e-mail valide.',genericErr:'Une erreur est survenue.',firstTime:'Première fois ? La connexion crée votre compte.',seePricing:'Voir les tarifs',yourApts:'Vos appartements',addApt:'＋ Ajouter un appartement',empty:"Aucun appartement pour l'instant. Ajoutez le premier pour obtenir un QR code pour vos voyageurs.",newApt:'Nouvel appartement',editApt:"Modifier l'appartement",close:'Fermer',edSub:"Renseignez ce que vos voyageurs demandent toujours. Vous pouvez tout modifier plus tard, et c'est publié dès l'enregistrement.",grpBasics:'Informations',grpWelcome:"Livret d'accueil",fName:"Nom de l'appartement",fBuilding:'Bâtiment',fHood:'Quartier (libellé)',fAddress:'Adresse',fLat:'Latitude',fLatHint:'(Maps → clic droit → copier)',fLng:'Longitude',fGuestLang:"La langue dans laquelle vous écrivez",fRadius:'Rayon à pied (libellé)',optional:'(facultatif)',wl_wifi:'Wi-Fi',wl_checkin:'Arrivée',wl_checkout:'Départ',wl_heating:'Chauffage',wl_laundry:'Machine à laver',wl_coffee:'Café',wl_trash:'Déchets & tri',wl_parking:'Parking',wl_luggage:'Bagages',wl_rules:'Règlement',wl_emergency:'Urgences',save:'Enregistrer',saving:'Enregistrement…',publish:'Publier',unpublish:'Dépublier',delete:'Supprimer',saved:'Enregistré.',savedDraft:"Enregistré. Non visible par les voyageurs tant que ce n'est pas publié.",couldNotSave:"Impossible d'enregistrer.",publishedMsg:'Publié — votre page voyageur est en ligne.',unpublishedMsg:'Dépublié.',deleteConfirm:'Supprimer cet appartement ? Action irréversible.',couldNotDelete:'Impossible de supprimer.',pbTitle:"En ligne — placez ce QR code dans l'appartement",viewLive:'Voir en ligne ↗',downloadQr:'Télécharger le QR',flyerBtn:'🖨 Carte imprimable',liveBadge:'En ligne',draftBadge:'Brouillon',edit:'Modifier',view:'Voir ↗',bStartT:'🎁 Commencez votre mois gratuit',bStartS:'Ajoutez un moyen de paiement — gratuit 30 jours, premier prélèvement au 30e jour, annulable à tout moment. + TVA.',bTrialT:'🎁 Votre mois gratuit est en cours',bTrialS:'Premier prélèvement le {d} · offre {p} · annulez avant sans être débité.',bActiveT:'✅ Abonnement actif',bActiveS:'Prochain prélèvement le {d} · offre {p}.',bWarnT:'⚠️ Paiement à vérifier',bWarnS:"Votre dernier paiement n'est pas passé. Relancez pour garder vos pages en ligne.",cancel:'Annuler',restart:'Relancer',importApt:'⤵ Importer une annonce',impTitle:'Importer depuis une annonce',impSub:'Collez un lien Airbnb — ou, pour Booking.com et la plupart des autres sites, collez le texte de l’annonce — et nous préparons un brouillon à vérifier.',impUrlL:'Lien de l’annonce',impTextL:'…ou collez la description de l’annonce',impTextPh:'Collez le titre, la description, les équipements et le règlement de votre annonce',impNote:'Nous ne remplissons pas le Wi-Fi ni l’arrivée — ils ne figurent pas sur une annonce publique, vous les ajouterez ensuite.',impCancel:'Annuler',impGo:'Générer le brouillon',impBusy:'Lecture de votre annonce…',impNeed:'Collez d’abord un lien ou une description.',impNoRead:'Impossible de lire ce lien — certains sites (comme Booking.com) bloquent la lecture automatique. Collez plutôt la description.',impFail:'Impossible d’importer cette annonce. Réessayez.',impDone:'Brouillon créé depuis votre annonce — {n} champ(s) rempli(s).',impHotel:'Ce lien ressemble à un hôtel{n}. Les hôtels ont leur propre page voyageurs avec shou for Hotels — nous avons lu ce que nous pouvions et pré-rempli l’inscription.',impHotelGo:'Continuer avec shou for Hotels →',impType:'Ce lien ressemble à {t} — nous en avons tiré une page d’appartement ; modifiez ce qui ne convient pas.',impT_serviced_apartments:'des appartements avec services',impT_student_residence:'une résidence étudiante',impT_coworking:'un espace de coworking',impT_restaurant:'un restaurant',impThin:'Brouillon lancé depuis votre annonce — le nom et le quartier sont repris.',impAdd:'À ajouter encore : {x}.',impWifi:'le Wi-Fi',impCheckin:'l’arrivée',impAddr:'l’adresse exacte (repérée : {a})',planUse:'{n} appartement(s) sur {c} en ligne',planUseUncapped:'{n} appartement(s) en ligne',planAtCap:'limite du forfait atteinte',planOverCap:'{x} de trop — dépubliez ou passez à un forfait supérieur',changePlan:'Changer de forfait',planCurrent:'Actuel',planChanged:'Forfait mis à jour — le nouveau tarif s’applique dès le prochain prélèvement.',dgBlocked:'Ce forfait couvre {c} appartement(s) — dépubliez-en {x} d’abord.',aptWord:'appartement',aptsWord:'appartements',planLimit:'Votre forfait couvre {n} appartement(s) publié(s) — passez à un forfait supérieur pour en publier plus.',planUpCta:'Passer à {p} et publier',planMax:'Votre forfait couvre déjà {n} appartements — notre plus grande formule en libre-service. Contactez-nous pour un portefeuille plus grand.',upgrading:'Mise à niveau du forfait…',bOffS:'Votre abonnement est annulé et vos pages voyageur sont hors ligne. Relancez pour les réactiver.',cancelConfirm:"Annuler votre abonnement ? Vos pages voyageurs et les QR codes de vos appartements seront hors ligne immédiatement.",billNotT:'🎁 Premier mois gratuit',billNotS:"Le paiement à l'inscription est en cours d'activation — vous pouvez déjà créer et prévisualiser des appartements.",couldNotStart:'Impossible de démarrer la facturation.',needBilling:'Activez la facturation pour publier — le premier mois est gratuit.',qiQuestions:'questions',qiByLang:'Par langue',qiReset:'Réinitialiser',qiResetConfirm:'Réinitialiser les statistiques de questions pour tous vos logements ? Cela efface les compteurs (y compris les tests) et est irréversible.',qiTitle:'Ce que vos voyageurs ont demandé',qiSub:'30 derniers jours · comptages uniquement, jamais les questions',qiGapT:'Vos voyageurs ont posé des questions non couvertes par votre livret',qiGapS:'Ajoutez-les à votre livret d’accueil et ils cesseront de demander.',sessionExpired:"Votre session a expiré. Saisissez votre e-mail pour recevoir un nouveau lien.",linkExpired:"Ce lien de connexion n'est plus valide. Saisissez votre e-mail pour en recevoir un nouveau.",planLimit:"Votre formule couvre {n} appartement(s) publié(s) — passez à une formule supérieure pour en publier davantage.",pausedBadge:'Hors ligne — facturation',pausedTip:'Cet appartement est hors ligne — ajoutez ou corrigez la facturation pour le remettre en ligne.',bOffT:'⏸ Abonnement annulé',bOffS:"Vos pages voyageurs sont hors ligne et les QR codes de vos appartements ne fonctionnent plus. Relancez pour les remettre en ligne.",perMonth:'/mois',perYear:'/an',ivMonthly:'Mensuel',ivYearly:'Annuel',ivSave:'2 mois offerts',bOffUntil:'Annulé — vos pages voyageur restent en ligne jusqu’au {d}, puis se désactivent. Plus aucun prélèvement.',cancelConfirm:'Annuler votre abonnement ? Vos pages voyageur restent en ligne jusqu’à la fin de la période payée, puis se désactivent. Aucun remboursement.',picksDel:'Retirer',lgErrName:'Indiquez le nom qui doit figurer sur la facture.',lgErrAddr:"Indiquez l'adresse de facturation complète.",lgErrEmail:'Cet e-mail de facturation ne semble pas valide.',phName:'ex. Appartement 32',phBuilding:'ex. Dansaert Residence · 2e étage',phAddress:'Rue, code postal, ville',phRadius:'Tout à moins de 10 min à pied',phWifi:'Réseau "…" · mot de passe …',adQuickAdd:'Ajout rapide :',grpBookDirect:'Lien de réservation directe',bookDirectHint:'Affichez un bouton « Réserver en direct » sur votre page invité, vers votre propre site de réservation — les habitués évitent la commission des OTA.',fBookUrl:'Lien de réservation',phBookUrl:'https://votre-site.com/reserver',fBookMsg:'Ligne d’offre (facultatif)',phBookMsg:'10 % de réduction en réservant en direct',grpExtras:'Extras — demandes des invités',extrasHint:'Proposez des extras payants comme un départ tardif ou un ménage en cours de séjour. Le voyageur touche « Demander », vous recevez un e-mail, et vous organisez et facturez comme d’habitude — espèces, virement, sur la note. En option, le voyageur peut payer en ligne dans le guide.',addAddon:'+ Ajouter',adLabelPh:'Départ tardif (14h)',adPricePh:'25 € (facultatif)',delTitle:'Supprimer cet appartement ?',delWarn:'Cela supprime définitivement l’appartement et sa page invité — action irréversible.',delTypePrompt:'Tapez le nom de l’appartement pour confirmer :',delGo:'Supprimer définitivement',delCancel:'Annuler',grpSecOrder:'Ordre des sections',grpTabs:'Onglets de la page voyageur',tabsHint:'Choisissez les onglets que vos voyageurs voient. Le concierge est toujours actif : il répond à partir de tout votre livret d’accueil, donc même un guide « concierge seul » connaît votre Wi‑Fi et l’arrivée. Les onglets vides (aucun événement à proximité, aucun extra) restent masqués de toute façon.',tabBook:'Livret d’accueil',tabWeek:'Cette semaine',tabPlan:'Planifier mon séjour',tabShop:'Sublimez votre séjour',tabAsk:'Demander au concierge (toujours actif)',tabsAskOnly:'Concierge seul : les voyageurs arrivent directement dans le chat, sans onglets. Gardez votre livret d’accueil complet — c’est la base des réponses du concierge.',secOrderHint:'Glissez, ou utilisez les flèches, pour définir l’ordre des sections vues par vos invités.',so_apt:'Votre appartement',so_picks:'Les adresses de l’hôte',so_building:'À deux pas',so_address:'Où vous êtes',so_safety:'Maison & sécurité',so_extras:'Services en plus',so_bookd:'Lien de réservation directe',soMoveUp:'Monter',soMoveDown:'Descendre',wl_airco:'Climatisation',phAirco:'Comment l’allumer · télécommande sur l’étagère',wl_kitchen:'Cuisine',phKitchen:'Plaques, four et l’essentiel fourni · huile, sel, café',wl_dishwasher:'Lave-vaisselle',phDishwasher:'Comment le lancer · pastilles sous l’évier',wl_bathroom:'Salle de bain',phBathroom:'Serviettes en plus dans l’armoire · sèche-cheveux sous l’évier',wl_tv:'TV & streaming',phTv:'Télécommande sur l’étagère · Netflix déjà connecté',wl_fireplace:'Cheminée',phFireplace:'Comment l’allumer en sécurité · bois dans le panier',wl_elevator:'Ascenseur',phElevator:'3e étage · ascenseur à droite',wl_outdoor:'Balcon & jardin',phOutdoor:'Accès terrasse · merci de garder la porte fermée',phCheckin:'À partir de 15:00 · arrivée autonome…',phCheckout:'Avant 11:00 · clés dans la boîte à clés',phHeating:"Thermostat près de l'entrée…",phLaundry:'Sous le plan de travail · Eco 40°…',phCoffee:'Nespresso · capsules dans le placard',phTrash:'Sac bleu = PMC… · jours de collecte',phParking:'Interparking … · €…/jour',phLuggage:'Bagages dans le casier à bagages…',phRules:'Non-fumeur · calme de 22:00 à 08:00',phEmergency:'Hôte : +32 … · urgences UE : 112',phInvEmail:'comptabilite@...'},
- nl:{pOther:'Iets anders',pOtherHint:'Een park, een zwembad, een bioscoop, de parking die je echt gebruikt',pSupermarket:'Supermarkt',pBakery:'Bakkerij',pPharmacy:'Apotheek',pTransport:'Openbaar vervoer',pkImgDrop:'Deze foto verwijderen',pkDistTip:'Afstand vanaf het appartement — voor jou berekend',pkPhoto:'Foto van deze plek',thBoutiqueN:'Welkom in Grand Residence',thBoutiqueO:'Leest als een vijfsterrenverblijf. Ideaal voor high-end appartementen.',thBoldN:'Welkom in City Loft',thBoldO:'Gedurfd en avondklaar. Ideaal voor lofts en uitgaansbuurten.',thMedN:'Welkom in Casa Oliva',thMed3:'Zonnig',thMed2:'Olijf',thMed1:'Zand',thMedO:'Vakantiegevoel vanaf de eerste stap. Perfect voor zon en kust.',thMed:'Mediterraan',thBotanicalN:'Welkom in Garden House',thBotanicalO:'Creëért een rustige, premium sfeer. Perfect bij parken of groen.',thNordicN:'Welkom in Nordic Nest',thNordicO:'Rustig en opgeruimd. Ideaal voor zakelijke gasten en lange verblijven.',thWarmN:'Welkom in Maison Claire',thWarmO:'Voelt als een thuis, niet als een verhuur. Ideaal voor gezinnen en Airbnb.',thCleanN:'Welkom in Bloom Loft',thCleanO:'Licht en moeiteloos. Ideaal voor eigentijdse stadsappartementen.',bdNature:'🌳 Dicht bij groen',bdLux:'✨ Luxe verblijven',bdBiz:'💼 Ideaal voor zakelijke gasten',bdBnb:'🌿 Perfect voor Airbnb',bdCity:'⭐ Ideaal in de stad',thSelect:'Kiezen',thActive:'ACTIEF',thPreview:'Voorbeeld →',thSugSub:'Op basis van je foto, je adres en de stijl van je appartement',thSug:'✨ Vind mijn perfecte thema',thSugBusy:'We bekijken je foto en locatie…',thSugPick:'Wij raden {t} aan —',thSugNeed:'Voeg eerst een foto of het adres toe — daar kijken we naar.',thSugFail:'Kon nu geen thema voorstellen. Kies er hieronder een.',thBoutique3:'Verfijnd',thBoutique2:'Goud',thBoutique1:'Antraciet',thBoutique:'Luxe',thBold3:'Loft',thBold2:'Grafisch',thBold1:'Donker',thBotanical3:'Rustgevend',thBotanical2:'Natuurlijk',thBotanical1:'Groen',thNordic3:'Scandi',thNordic2:'Strak',thNordic1:'Luchtig',thWarm3:'Gastvrij',thWarm2:'Huiselijk',thWarm1:'Terracotta',thClean3:'Ruim',thClean2:'Minimaal',thClean1:'Licht',thLux:'LUXE',thBnb:'IDEAAL VOOR AIRBNB',thPop:'MEEST GEKOZEN',thClassic:'Klassiek',thClassicN:'Welkom in The Waverley',thClassicO:'Strak, helder en professioneel. Ideaal voor aparthotels en zakelijke gasten.',thClassic1:'Wit',thClassic2:'Strak',thClassic3:'Professioneel',thMiniH:'Alles voor je verblijf',duplicate:'Dupliceren',moreActions:'Meer acties',unpubConfirm:"Deze pagina offline halen? De QR-codes in het appartement werken dan niet meer.",previewBtn:'👁 Voorbeeld',previewBusy:'Opslaan…',previewFirst:'Sla eerst op, bekijk daarna.',mapOpen:'Openen in OpenStreetMap ↗',upBtn:'⬆ Foto uploaden',upBusy:'Uploaden…',upFail:'Kon die afbeelding niet uploaden.',upBig:'Erg grote afbeelding — we proberen een kleinere versie.',fPhotoUrl:'…of plak een link',langWarn:'Je vult dit in het {ui} in, maar de schrijftaal staat op {base}. Vertalingen vertrekken vanuit de schrijftaal — zet ze gelijk, anders krijgen gasten onzin.',fLangHint:'Je welkomstboekje wordt hieruit vertaald naar alle 7 gastentalen. Gasten wisselen zelf op de pagina.',addrPick:'Kies je adres uit de lijst zodat we je correct op de kaart zetten.',grpTheme:'Merkthema',themeSub:'De persoonlijkheid van je gastenpagina. Kleuren, typografie, kaarten en achtergrond veranderen samen — kies wat bij je appartement past.',thClean:'Modern',thWarm:'Knus',thNordic:'Noords',thBold:'Urban',thBotanical:'Botanisch',grpTone:'Stem van de concierge',toneSub:'Hoe de concierge zijn suggesties verwoordt. De feiten veranderen nooit — alleen de woorden.',tnNeutral:'Neutraal',tnHost:'Warme gastheer',tnConcierge:'Vijfsterren',tnBrief:'Kort',tnPlayful:'Speels',toneEg:'Bijvoorbeeld:',grpPhoto:'Foto',grpLogo:"Logo",logoSub:"Het kleine logo naast je appartementsnaam. Haal het van je website of upload er een — laat leeg voor de initiaal.",logoFetch:"✨ Van onze website",logoUpBtn:"⬆ Uploaden",logoNone:"Gebruik initiaal",logoNeed:"Vul eerst je website in.",logoBusy:"Zoeken op je website…",logoNone2:"Niets bruikbaars gevonden — upload er zelf een.",logoPick:"Kies de juiste.",logoFail:"Kon je website niet bereiken.",photoSub:'Bovenaan je gastenpagina. Plak een link naar je eigen foto, of kies er hieronder een.',fPhoto:'Link naar foto',usePh:'gebruik',geoPending:'📍 We vinden dit op de kaart via het adres — geen coördinaten nodig.',geoOk:'📍 Gevonden op de kaart via je adres.',geoNone:'📍 We konden dit adres nog niet plaatsen. Het welkomstboekje werkt gewoon; het tabblad met evenementen heeft een locatie nodig.',suggestBtn:'✨ Plekken in de buurt voorstellen',suggesting:'Zoeken rond het adres…',suggestDone:'Toegevoegd als suggesties — pas aan of verwijder wat je niet zou aanraden.',suggestNone:'Niets gevonden in de buurt. Voeg hieronder je eigen toe.',suggestNoAddr:'Vul eerst het adres in.',picksT:'Jouw aanraders',picksS:'De plekken waar je een gast echt naartoe zou sturen. De concierge antwoordt hiermee in plaats van met een algemene zoekopdracht.',picksName:'Naam van de zaak',picksNote:'Korte notitie (optioneel)',picksAdd:'+ Toevoegen',pDinner:'Restaurants',pCoffee:'Koffie & ontbijt',pBar:'Bars',lgCountry:'Land',invT:'Betalingen',lgT:'Facturatiegegevens',lgS:"Deze gegevens staan op je facturen. Het btw-nummer is optioneel — laat het leeg als je een particulier bent.",lgName:'Naam op de factuur',lgNameH:'Je bedrijf, of je eigen naam',lgAddr:'Factuuradres',lgVat:'Btw-nummer',lgOpt:'optioneel',lgEmail:'Factuur-e-mail',lgSave:'Opslaan',lgSaved:'Opgeslagen. Je facturen gebruiken deze gegevens.',lgNeed:'Vul je facturatiegegevens in voordat je een abonnement start.',lgOn:'Bewaard',lgOff:'Onvolledig',signout:'Afmelden',authTitle:'Gratis starten',authSub:'Vul je e-mail in en we sturen je een beveiligde link — geen wachtwoord. Nieuw hier? Dit maakt je account aan — 14 dagen gratis zodra je publiceert. Dezelfde link logt je later weer in.',emailPh:'jij@bedrijf.com',loginBtn:'Stuur me een link →',adPay_request:'Betalen: met mij',adPay_online:'Online betalen in de gids',adPay_both:'Gast kiest',adPayTitle:'Hoe de gast betaalt',adPayWarn:'Online betalen vraagt één duidelijke prijs, bv. €25.',ppTitle:'Betaald worden in de gids (optioneel)',ppIntro:'Gasten betalen extra’s met kaart, Bancontact of Apple Pay rechtstreeks in de gids. Het geld komt op je eigen Mollie-rekening; shou houdt 2% per betaalde extra, btw inbegrepen (plus Mollie’s eigen kosten). Liever cash of overschrijving? Laat dit uit — aanvragen werken zoals voorheen, gratis.',ppConnect:'Mijn Mollie-account koppelen',ppSignup:'Geen Mollie-account? Maak er een',ppConnected:'Gekoppeld aan Mollie — {org}',ppTest:'TESTMODUS',ppHow:'Kies per extra hoe gasten betalen: met jou (cash, overschrijving…), online in de gids, of laat de gast kiezen. Online betalingen: shou houdt 2%, btw inbegrepen.',ppVerifying:'Mollie controleert je account nog — daarna kunnen gasten online betalen.',ppNoProfile:'Je Mollie-account heeft nog geen websiteprofiel — voeg er een toe in Mollie en vernieuw.',ppRefresh:'Status vernieuwen',ppDisconnect:'Ontkoppelen',ppDisconnectQ:'Mollie ontkoppelen? Extra’s met online betalen worden weer aanvragen.',ppPaidList:'Recent betaalde extra’s',ppBackOk:'Mollie is gekoppeld. Kies per extra of gasten online kunnen betalen.',ppBackDenied:'Mollie-koppeling geannuleerd — er is niets gewijzigd.',ppBackErr:'De Mollie-koppeling is niet gelukt. Probeer opnieuw.',impPend:'De link naar je advertentie is bewaard. Vul je e-mailadres in — zodra je bent aangemeld, maken we er je gastenpagina van.',claimPend:'Je voorbeeld is bewaard. Vul je e-mail in — zodra je inlogt, zetten we het als concept in je account.',claimDone:'Je voorbeeld is nu je eigen concept. Vul je wifi en check-ingegevens in en publiceer wanneer je klaar bent.',sending:'Versturen…',checkInbox:'Check je inbox — we hebben een inloglink gestuurd naar ',invalidEmail:'Vul een geldig e-mailadres in.',genericErr:'Er ging iets mis.',firstTime:'Eerste keer? Inloggen maakt je account aan.',seePricing:'Bekijk prijzen',yourApts:'Je appartementen',addApt:'＋ Appartement toevoegen',empty:'Nog geen appartementen. Voeg je eerste toe voor een QR-code voor je gasten.',newApt:'Nieuw appartement',editApt:'Appartement bewerken',close:'Sluiten',edSub:'Vul in wat je gasten altijd vragen. Je kunt alles later aanpassen en het gaat live zodra je opslaat.',grpBasics:'Basis',grpWelcome:'Welkomstboekje',fName:'Naam appartement',fBuilding:'Gebouw',fHood:'Buurt (label)',fAddress:'Adres',fLat:'Breedtegraad',fLatHint:'(Maps → rechtsklik → kopiëren)',fLng:'Lengtegraad',fGuestLang:'De taal waarin je schrijft',fRadius:'Loopafstand (label)',optional:'(optioneel)',wl_wifi:'Wifi',wl_checkin:'Inchecken',wl_checkout:'Uitchecken',wl_heating:'Verwarming',wl_laundry:'Wasmachine',wl_coffee:'Koffie',wl_trash:'Afval & recyclage',wl_parking:'Parkeren',wl_luggage:'Bagage',wl_rules:'Huisregels',wl_emergency:'Noodgeval',save:'Opslaan',saving:'Opslaan…',publish:'Publiceren',unpublish:'Depubliceren',delete:'Verwijderen',saved:'Opgeslagen.',savedDraft:'Opgeslagen. Niet zichtbaar voor gasten tot je publiceert.',couldNotSave:'Kon niet opslaan.',publishedMsg:'Gepubliceerd — je gastenpagina is live.',unpublishedMsg:'Gedepubliceerd.',deleteConfirm:'Dit appartement verwijderen? Dit kan niet ongedaan worden gemaakt.',couldNotDelete:'Kon niet verwijderen.',pbTitle:'Live — hang deze QR-code in het appartement',viewLive:'Bekijk live ↗',downloadQr:'QR downloaden',flyerBtn:'🖨 Printbare gastenkaart',liveBadge:'Live',draftBadge:'Concept',edit:'Bewerken',view:'Bekijk ↗',bStartT:'🎁 Start je gratis maand',bStartS:'Voeg een betaalmethode toe — 30 dagen gratis, eerste afschrijving op dag 30, altijd opzegbaar. + btw.',bTrialT:'🎁 Je gratis maand loopt',bTrialS:'Eerste afschrijving op {d} · {p}-abonnement · zeg op vóór die datum en je betaalt niets.',bActiveT:'✅ Abonnement actief',bActiveS:'Volgende afschrijving {d} · {p}-abonnement.',bWarnT:'⚠️ Betaling vereist aandacht',bWarnS:"Je laatste betaling is mislukt. Herstart om je gastenpagina's live te houden.",cancel:'Opzeggen',restart:'Herstarten',importApt:'⤵ Advertentie importeren',impTitle:'Importeren uit een advertentie',impSub:'Plak een Airbnb-link — of, voor Booking.com en de meeste andere sites, plak de advertentietekst — en we maken een concept om na te kijken.',impUrlL:'Advertentielink',impTextL:'…of plak de advertentiebeschrijving',impTextPh:'Plak de titel, beschrijving, voorzieningen en huisregels uit je advertentie',impNote:'We vullen geen wifi of check-in in — die staan niet in een openbare advertentie, dus die voeg je daarna toe.',impCancel:'Annuleren',impGo:'Concept genereren',impBusy:'Je advertentie lezen…',impNeed:'Plak eerst een link of beschrijving.',impNoRead:'Kon die link niet lezen — sommige sites (zoals Booking.com) blokkeren automatisch lezen. Plak liever de beschrijving.',impFail:'Kon die advertentie niet importeren. Probeer opnieuw.',impDone:'Concept gemaakt uit je advertentie — {n} veld(en) ingevuld.',impHotel:'Deze link lijkt op een hotel{n}. Hotels krijgen hun eigen gastenpagina met shou for Hotels — we lazen wat we konden en vulden de aanmelding voor je in.',impHotelGo:'Verder met shou for Hotels →',impType:'Deze link lijkt op {t} — we maakten er een appartementpagina van; pas aan wat niet klopt.',impT_serviced_apartments:'serviced apartments',impT_student_residence:'een studentenresidentie',impT_coworking:'een coworkingruimte',impT_restaurant:'een restaurant',impThin:'Concept gestart uit je advertentie — de naam en buurt zijn overgenomen.',impAdd:'Nog toevoegen: {x}.',impWifi:'wifi',impCheckin:'check-in',impAddr:'het exacte adres (gezien: {a})',planUse:'{n} van {c} appartementen live',planUseUncapped:'{n} appartementen live',planAtCap:'abonnementslimiet bereikt',planOverCap:'{x} te veel — depubliceer of upgrade',changePlan:'Abonnement wijzigen',planCurrent:'Huidig',planChanged:'Abonnement bijgewerkt — de nieuwe prijs geldt vanaf je volgende afschrijving.',dgBlocked:'Dat abonnement dekt {c} appartement(en) — depubliceer er eerst {x}.',aptWord:'appartement',aptsWord:'appartementen',bOffS:'Je abonnement is opgezegd en je gastenpagina’s zijn offline. Herstart om ze terug te brengen.',cancelConfirm:"Je abonnement opzeggen? Je gastenpagina's en de QR-codes in je appartementen gaan meteen offline.",billNotT:'🎁 Eerste maand gratis',billNotS:'Betalen bij inschrijving wordt geactiveerd — je kunt nu al appartementen aanmaken en bekijken.',couldNotStart:'Kon facturatie niet starten.',needBilling:'Activeer facturatie om te publiceren — de eerste maand is gratis.',qiQuestions:'vragen',qiByLang:'Per taal',qiReset:'Reset',qiResetConfirm:'Statistieken van gastenvragen voor al je appartementen wissen? Dit verwijdert de tellingen (ook testdata) en kan niet ongedaan worden gemaakt.',qiTitle:'Wat je gasten vroegen',qiSub:'Laatste 30 dagen · alleen aantallen, nooit de vragen zelf',qiGapT:'Gasten vroegen naar dingen die je welkomstboekje niet dekt',qiGapS:'Voeg ze toe aan je welkomstboekje en gasten stoppen met vragen.',sessionExpired:'Je sessie is verlopen. Vul je e-mail in voor een nieuwe inloglink.',linkExpired:'Deze inloglink is niet meer geldig. Vul je e-mail in voor een nieuwe.',planLimit:'Je abonnement dekt {n} gepubliceerd(e) appartement(en) — upgrade om er meer te publiceren.',planUpCta:'Upgraden naar {p} en publiceren',planMax:'Je abonnement dekt al {n} appartementen — onze grootste selfservice-formule. Neem contact op voor een groter portfolio.',upgrading:'Je abonnement wordt geüpgraded…',pausedBadge:'Offline — facturatie',pausedTip:'Dit appartement is offline — voeg facturatie toe of herstel ze om het weer online te zetten.',bOffT:'⏸ Abonnement opgezegd',bOffS:"Je gastenpagina's zijn offline en de QR-codes in je appartementen werken niet meer. Herstart om ze terug te zetten.",perMonth:'/mnd',perYear:'/jr',ivMonthly:'Maandelijks',ivYearly:'Jaarlijks',ivSave:'2 maanden gratis',bOffUntil:'Opgezegd — je gastenpagina’s blijven live tot {d}, daarna offline. Geen afschrijvingen meer.',cancelConfirm:'Je abonnement opzeggen? Je gastenpagina’s blijven live tot het einde van je betaalde periode, daarna offline. Geen terugbetaling.',picksDel:'Verwijderen',lgErrName:'Vul de naam in die op de factuur moet staan.',lgErrAddr:'Vul het volledige factuuradres in.',lgErrEmail:'Dit factuur-e-mailadres lijkt niet geldig.',phName:'bv. Appartement 32',phBuilding:'bv. Dansaert Residence · 2e verdieping',phAddress:'Straat, postcode, stad',phRadius:'Alles binnen 10 min lopen',phWifi:'Netwerk "…" · wachtwoord …',adQuickAdd:'Snel toevoegen:',grpBookDirect:'Directe-boekingslink',bookDirectHint:'Toon een “Rechtstreeks boeken”-knop op je gastenpagina, naar je eigen boekingssite — vaste gasten vermijden de OTA-commissie.',fBookUrl:'Boekingslink',phBookUrl:'https://jouw-site.com/boeken',fBookMsg:'Aanbiedingstekst (optioneel)',phBookMsg:'10% korting bij rechtstreeks boeken',grpExtras:'Extra’s — gastverzoeken',extrasHint:'Bied betaalde extra’s aan, zoals laat uitchecken of een tussentijdse schoonmaak. Een gast tikt op “Aanvragen”, jij krijgt een e-mail en regelt en rekent af zoals altijd — cash, overschrijving, op de rekening. Optioneel kunnen gasten online betalen in de gids.',addAddon:'+ Toevoegen',adLabelPh:'Laat uitchecken (14u)',adPricePh:'€25 (optioneel)',delTitle:'Dit appartement verwijderen?',delWarn:'Dit verwijdert het appartement en de gastenpagina definitief — dit kan niet ongedaan worden gemaakt.',delTypePrompt:'Typ de naam van het appartement om te bevestigen:',delGo:'Definitief verwijderen',delCancel:'Annuleren',grpSecOrder:'Volgorde van secties',grpTabs:'Tabbladen voor gasten',tabsHint:'Kies welke tabbladen je gasten zien. De conciërge staat altijd aan: hij antwoordt vanuit je hele welkomstboek, dus ook een gids met alleen de conciërge kent je wifi en check-in. Lege tabbladen (geen evenementen in de buurt, geen extra’s) blijven sowieso verborgen.',tabBook:'Welkomstboek',tabWeek:'Deze week',tabPlan:'Plan mijn verblijf',tabShop:'Verrijk je verblijf',tabAsk:'Vraag de conciërge (altijd aan)',tabsAskOnly:'Alleen conciërge: gasten komen meteen in de chat, zonder tabbladen. Houd je welkomstboek ingevuld — daar antwoordt de conciërge uit.',secOrderHint:'Sleep, of gebruik de pijlen, om de volgorde in te stellen die je gasten zien.',so_apt:'Je appartement',so_picks:'De favorieten van je gastheer',so_building:'Om de hoek',so_address:'Waar je bent',so_safety:'Huis & veiligheid',so_extras:'Extra’s',so_bookd:'Directe-boekingslink',soMoveUp:'Omhoog',soMoveDown:'Omlaag',wl_airco:'Airco',phAirco:'Hoe aanzetten · afstandsbediening op de plank',wl_kitchen:'Keuken',phKitchen:'Kookplaat, oven en basics aanwezig · olie, zout, koffie',wl_dishwasher:'Vaatwasser',phDishwasher:'Hoe aanzetten · tabletten onder de gootsteen',wl_bathroom:'Badkamer',phBathroom:'Extra handdoeken in de kast · föhn onder de wastafel',wl_tv:'Tv & streaming',phTv:'Afstandsbediening op de plank · Netflix is ingelogd',wl_fireplace:'Open haard',phFireplace:'Hoe veilig aansteken · hout in de mand',wl_elevator:'Lift',phElevator:'3e verdieping · lift rechts',wl_outdoor:'Balkon & tuin',phOutdoor:'Toegang terras · houd de deur gesloten',phCheckin:'Vanaf 15:00 · zelf inchecken…',phCheckout:'Voor 11:00 · sleutels in de sleutelkluis',phHeating:'Thermostaat bij de ingang…',phLaundry:'Onder het aanrecht · Eco 40°…',phCoffee:'Nespresso · cups in de kast',phTrash:'Blauwe zak = PMD… · ophaaldagen',phParking:'Interparking … · €…/dag',phLuggage:'Bagage in de bagagekluis…',phRules:'Niet roken · nachtrust 22:00–08:00',phEmergency:'Host: +32 … · EU-noodnummer: 112',phInvEmail:'boekhouding@...'}
+// ---------- texts of this page: key → English, translated by T() (16 languages, assets/i18n.js; dictionaries assets/i18n/apartments.<lang>.js) ----------
+var TX={
+ pOther:T('Anything else'),
+ pOtherHint:T('A park, a pool, a cinema, the parking you actually use'),
+ pSupermarket:T('Supermarket'),
+ pBakery:T('Bakery'),
+ pPharmacy:T('Pharmacy'),
+ pTransport:T('Public transport'),
+ pkImgDrop:T('Remove this photo'),
+ pkDistTip:T('Distance from the apartment — measured for you'),
+ thBoutiqueN:T('Welcome to Grand Residence'),
+ thBoutiqueO:T('Reads like a five-star stay. Ideal for high-end, design-led apartments.'),
+ thBoldN:T('Welcome to City Loft'),
+ thBoldO:T('Bold and night-ready. Ideal for lofts and nightlife districts.'),
+ thBotanicalN:T('Welcome to Garden House'),
+ thBotanicalO:T('Creates a calm, premium atmosphere. Perfect near parks or greenery.'),
+ thNordicN:T('Welcome to Nordic Nest'),
+ thNordicO:T('Feels calm and uncluttered. Ideal for business guests and long stays.'),
+ thWarmN:T('Welcome to Maison Claire'),
+ thWarmO:T('Feels like a home, not a rental. Ideal for family and Airbnb stays.'),
+ thCleanN:T('Welcome to Bloom Loft'),
+ thCleanO:T('Feels bright and effortless. Ideal for contemporary city flats.'),
+ bdNature:T('🌳 Near parks & nature'),
+ bdLux:T('✨ Luxury stays'),
+ bdBiz:T('💼 Best for business guests'),
+ bdBnb:T('🌿 Great for Airbnb'),
+ bdCity:T('⭐ Best for city apartments'),
+ thSelect:T('Select'),
+ thActive:T('ACTIVE'),
+ thPreview:T('Preview →'),
+ thSugSub:T('Based on your photo, your address and your apartment style'),
+ thSug:T('✨ Find my perfect theme'),
+ thSugBusy:T('Looking at your photo and location…'),
+ thSugPick:T('We suggest {t} —'),
+ thSugNeed:T('Add a photo or the address first — that is what we look at.'),
+ thSugFail:T('Could not suggest a theme just now. Pick one below.'),
+ thBoutique3:T('Refined'),
+ thBoutique2:T('Gold'),
+ thBoutique1:T('Charcoal'),
+ thBoutique:T('Luxury'),
+ thBold3:T('Loft'),
+ thBold2:T('Graphic'),
+ thBold1:T('Dark'),
+ thBotanical3:T('Restful'),
+ thBotanical2:T('Natural'),
+ thBotanical1:T('Green'),
+ thNordic3:T('Scandi'),
+ thNordic2:T('Crisp'),
+ thNordic1:T('Airy'),
+ thWarm3:T('Inviting'),
+ thWarm2:T('Homely'),
+ thWarm1:T('Terracotta'),
+ thClean3:T('Spacious'),
+ thClean2:T('Minimal'),
+ thClean1:T('Light'),
+ thClassic:T('Classic'),
+ thClassicN:T('Welcome to The Waverley'),
+ thClassicO:T('Crisp, clean and professional. Ideal for serviced apartments and business stays.'),
+ thClassic1:T('White'),
+ thClassic2:T('Crisp'),
+ thClassic3:T('Professional'),
+ duplicate:T('Duplicate'),
+ moreActions:T('More actions'),
+ unpubConfirm:T('Take this page offline? The QR codes in the apartment will stop working.'),
+ previewBtn:T('👁 Preview'),
+ previewBusy:T('Saving…'),
+ mapOpen:T('Open in OpenStreetMap ↗'),
+ upBtn:T('⬆ Upload a photo'),
+ upBusy:T('Uploading…'),
+ upFail:T('Could not upload that image.'),
+ fPhotoUrl:T('…or paste a link'),
+ grpTheme:T('🎨 Brand theme'),
+ themeSub:T('The personality of your guest page. Colours, typography, cards and background all change together — pick the one that feels like your apartment.'),
+ thClean:T('Modern'),
+ thWarm:T('Cosy'),
+ thNordic:T('Nordic'),
+ thBold:T('Urban'),
+ thBotanical:T('Botanical'),
+ grpTone:T('💬 Concierge voice'),
+ toneSub:T('How the concierge phrases its suggestions. The facts never change — only the wording.'),
+ tnNeutral:T('Neutral'),
+ tnHost:T('Warm host'),
+ tnConcierge:T('Five-star'),
+ tnBrief:T('Brief'),
+ tnPlayful:T('Playful'),
+ toneEg:T('For example:'),
+ grpPhoto:T('Photo'),
+ grpLogo:T('Logo'),
+ logoSub:T('The little badge beside your apartment name. Pull it from your website, or upload one — leave it empty to use the initial.'),
+ logoFetch:T('✨ Fetch from our website'),
+ logoUpBtn:T('⬆ Upload'),
+ logoNone:T('Use initial'),
+ logoNeed:T('Type your website first.'),
+ logoBusy:T('Looking on your website…'),
+ logoNone2:T('Nothing usable found — upload one instead.'),
+ logoPick:T('Pick the one that looks right.'),
+ logoFail:T('Could not reach your website.'),
+ photoSub:T('Shown at the top of your guest page. Paste a link to your own photo, or pick one below.'),
+ usePh:T('use this'),
+ geoPending:T('📍 We find this on the map from the address — no coordinates to look up.'),
+ geoOk:T('📍 Located on the map from your address.'),
+ geoNone:T('📍 We could not place this address yet. Guests still get the welcome book; the events tab needs a location.'),
+ suggestBtn:T('✨ Suggest nearby places'),
+ suggesting:T('Looking around the address…'),
+ suggestDone:T('Added as suggestions — edit or delete any you would not recommend.'),
+ suggestNone:T('Nothing found nearby. Add your own below.'),
+ suggestNoAddr:T('Add the address first.'),
+ picksT:T('📍 Your recommendations'),
+ picksS:T('The places you would actually send a guest to. The concierge answers with these instead of a generic map search.'),
+ picksName:T('Place name'),
+ picksNote:T('Short note (optional)'),
+ picksAdd:T('+ Add'),
+ pDinner:T('Restaurants'),
+ pCoffee:T('Coffee & breakfast'),
+ pBar:T('Bars'),
+ invT:T('Payments'),
+ signout:T('Sign out'),
+ authTitle:T('Start free'),
+ authSub:T('Enter your email and we\'ll send a secure link — no password. New here? It creates your account — 14 days free once you publish. Later you sign in the same way.'),
+ emailPh:T('you@company.com'),
+ loginBtn:T('Email me a link →'),
+ adPay_request:T('Pay: arranged with me'),
+ adPay_online:T('Pay online in the guide'),
+ adPay_both:T('Guest chooses'),
+ adPayTitle:T('How the guest pays'),
+ adPayWarn:T('Online payment needs one clear price, e.g. €25.'),
+ ppTitle:T('Tips and payments'),
+ ppTips:T('Guests can tip you or your cleaner from the guide, and pay extras online. The money goes straight to your own Mollie account. You choose per extra how guests pay; requests stay free.'),
+ ppOpen:T('Open tips and payments'),
+ ppConnected:T('Connected to Mollie — {org}'),
+ ppTest:T('TEST MODE'),
+ ppHow:T('Choose per extra how guests pay: arranged with you (cash, transfer…), online in the guide, or let the guest choose. Online payments: shou keeps 2%, VAT included.'),
+ ppNoProfile:T('Your Mollie account has no website profile yet — add one in Mollie, then refresh.'),
+ ppBackOk:T('Mollie is connected. Choose per extra whether guests can pay online.'),
+ ppBackDenied:T('Mollie connection cancelled — nothing changed.'),
+ ppBackErr:T('Mollie connection didn’t complete. Please try again.'),
+ impPend:T('Your listing link is saved. Enter your email — as soon as you sign in, we\'ll draft your guest page from it.'),
+ claimPend:T('Your preview is saved. Enter your email — as soon as you sign in, we\'ll copy it into your account as a draft.'),
+ claimDone:T('Your preview is now your own draft. Add your Wi‑Fi and check-in details, then publish when you\'re ready.'),
+ sending:T('Sending…'),
+ invalidEmail:T('Please enter a valid email.'),
+ genericErr:T('Something went wrong.'),
+ firstTime:T('First time? Signing in creates your account.'),
+ seePricing:T('See pricing'),
+ yourApts:T('Your apartments'),
+ addApt:T('＋ Add apartment'),
+ empty:T('No apartments yet. Add your first one to get a QR code for your guests.'),
+ newApt:T('New apartment'),
+ editApt:T('Edit apartment'),
+ close:T('Close window'),
+ edSub:T('Fill in what your guests always ask. You can edit any of this later, and it goes live the moment you save.'),
+ grpBasics:T('🏠 Basics'),
+ grpWelcome:T('📖 Welcome book'),
+ fName:T('Apartment name'),
+ fAddress:T('Address'),
+ optional:T('(optional)'),
+ wl_wifi:T('Wi-Fi'),
+ wl_checkin:T('Check-in'),
+ wl_checkout:T('Check-out'),
+ wl_heating:T('Heating'),
+ wl_laundry:T('Washing machine'),
+ wl_coffee:T('Coffee'),
+ wl_trash:T('Trash & recycling'),
+ wl_parking:T('Parking'),
+ wl_luggage:T('Luggage'),
+ wl_rules:T('House rules'),
+ wl_emergency:T('Emergency'),
+ save:T('Save'),
+ saving:T('Saving…'),
+ publish:T('Publish'),
+ unpublish:T('Unpublish'),
+ delete:T('Delete'),
+ saved:T('Saved.'),
+ couldNotSave:T('Could not save.'),
+ publishedMsg:T('Published — your guest page is live.'),
+ saveSaved:T('✓ Saved'),
+ saveSaving:T('Saving…'),
+ saveDirty:T('Unsaved changes'),
+ saveFailed:T('Save failed — retrying'),
+ publishChanges:T('Publish changes'),
+ publishedClean:T('✓ Published'),
+ stDraft:T('● Draft'),
+ stLive:T('Live'),
+ stLiveEdited:T('● Live · unpublished changes'),
+ discardBtn:T('Discard changes'),
+ discardConfirm:T('Discard your unpublished changes and revert to the live version?'),
+ discarded:T('Reverted to the live version.'),
+ unpublishedMsg:T('Unpublished.'),
+ couldNotDelete:T('Could not delete.'),
+ pbTitle:T('Live — put this QR in the apartment'),
+ viewLive:T('View live ↗'),
+ downloadQr:T('Download QR'),
+ flyerBtn:T('🖨 Printable guest card'),
+ liveBadge:T('Live'),
+ draftBadge:T('Draft'),
+ edit:T('Edit'),
+ view:T('View ↗'),
+ importApt:T('⤵ Import a listing'),
+ impTitle:T('Import from a listing'),
+ impSub:T('Paste an Airbnb link — or, for Booking.com and most other sites, paste the listing text — and we’ll draft the apartment for you to review.'),
+ impUrlL:T('Listing link'),
+ impTextL:T('…or paste the listing description'),
+ impTextPh:T('Paste the title, description, amenities and house rules from your listing'),
+ impNote:T('We don’t fill Wi-Fi or check-in details — those aren’t on a public listing, so you’ll add them after.'),
+ impCancel:T('Cancel'),
+ impGo:T('Generate draft'),
+ impBusy:T('Reading your listing…'),
+ impNeed:T('Paste a listing link or its description first.'),
+ impNoRead:T('Couldn’t read that link — some sites (like Booking.com) block automated reads. Paste the listing description instead.'),
+ impFail:T('Could not import that listing. Please try again.'),
+ impDone:T('Draft created from your listing — {n} field(s) filled.'),
+ impHotel:T('This link looks like a hotel{n}. Hotels get their own guest page with shou for Hotels — we read what we could and filled in the sign-up for you.'),
+ impHotelGo:T('Continue with shou for Hotels →'),
+ impType:T('This link looks like {t} — we started an apartment page from it; change anything that doesn’t fit.'),
+ impT_serviced_apartments:T('serviced apartments'),
+ impT_student_residence:T('a student residence'),
+ impT_coworking:T('a coworking space'),
+ impT_restaurant:T('a restaurant'),
+ impThin:T('Draft started from your listing — the name and area came through.'),
+ impAdd:T('Still to add: {x}.'),
+ impWifi:T('Wi-Fi'),
+ impCheckin:T('check-in'),
+ impAddr:T('the exact address (we saw: {a})'),
+ qiQuestions:T('questions'),
+ qiByLang:T('By language'),
+ qiReset:T('Reset stats'),
+ qiResetConfirm:T('Reset guest-question stats for this apartment? This clears the counts (including test data) and cannot be undone.'),
+ qiNone:T('No guest questions yet — once guests scan the QR and ask, their most-asked topics show up here.'),
+ qiTitle:T('📊 What your guests asked'),
+ qiSub:T('Last 30 days · counts only, never the questions themselves'),
+ qiGapT:T('Guests asked about things your welcome book doesn’t cover'),
+ qiGapS:T('Add these to your welcome book and guests will stop asking.'),
+ sessionExpired:T('Your session expired. Enter your email for a fresh sign-in link.'),
+ linkExpired:T('That sign-in link is no longer valid. Enter your email for a fresh one.'),
+ pausedBadge:T('Offline — billing'),
+ pausedTip:T('This apartment is offline — add or fix billing to bring it back online.'),
+ picksDel:T('Remove'),
+ phName:T('e.g. Apartment 32'),
+ phAddress:T('Street, postcode, city'),
+ phWifi:T('Network "…" · password …'),
+ adQuickAdd:T('Quick add:'),
+ grpBookDirect:T('🔑 Book-direct link'),
+ bookDirectHint:T('Show a “Book direct next time” button on your guest page, linking to your own booking site — repeat guests skip the OTA commission.'),
+ fBookUrl:T('Booking link'),
+ phBookUrl:T('https://your-site.com/book'),
+ fBookMsg:T('Offer line (optional)'),
+ phBookMsg:T('10% off when you book with us directly'),
+ grpExtras:T('🛎️ Extras — guest requests'),
+ extrasHint:T('Offer paid add-ons like a late check-out or a mid-stay clean. A guest taps “Request”, you get an email, and you arrange and charge as usual — cash, transfer, on the bill. Optionally, guests can pay online in the guide.'),
+ addAddon:T('+ Add'),
+ adLabelPh:T('Late check-out (2pm)'),
+ adPricePh:T('€25 (optional)'),
+ delTitle:T('Delete this apartment?'),
+ delWarn:T('This permanently deletes the apartment and its guest page — this cannot be undone.'),
+ delTypePrompt:T('Type the apartment name to confirm:'),
+ delGo:T('Delete permanently'),
+ delCancel:T('Cancel'),
+ grpSecOrder:T('↕️ Section order'),
+ grpTabs:T('🗂️ Guest page tabs'),
+ tabsHint:T('Choose which tabs your guests see. The concierge is always on: it answers from your whole welcome book, so even a concierge-only guide knows your Wi‑Fi and check-in. Tabs with nothing in them (no events nearby, no extras) stay hidden anyway.'),
+ tabBook:T('Welcome book'),
+ tabWeek:T('This week'),
+ tabPlan:T('Plan my stay'),
+ tabShop:T('Enhance your stay'),
+ tabAsk:T('Ask the concierge (always on)'),
+ tabsAskOnly:T('Concierge only: guests land straight in the chat, with no tabs. Keep your welcome book filled in — it is what the concierge answers from.'),
+ secOrderHint:T('Drag, or use the arrows, to set the order your guests see these sections in.'),
+ soMoveUp:T('Move up'),
+ soMoveDown:T('Move down'),
+ wl_airco:T('Air conditioning'),
+ phAirco:T('How to turn it on · the remote is on the shelf'),
+ wl_kitchen:T('Kitchen'),
+ phKitchen:T('Hob, oven and basics provided · oil, salt, coffee'),
+ wl_dishwasher:T('Dishwasher'),
+ phDishwasher:T('How to run it · tablets under the sink'),
+ wl_bathroom:T('Bathroom'),
+ phBathroom:T('Extra towels in the closet · hairdryer under the sink'),
+ wl_tv:T('TV & streaming'),
+ phTv:T('Remote on the shelf · Netflix is signed in'),
+ wl_fireplace:T('Fireplace'),
+ phFireplace:T('How to light it safely · wood in the basket'),
+ wl_elevator:T('Lift / elevator'),
+ phElevator:T('3rd floor · lift on the right'),
+ wl_outdoor:T('Balcony & garden'),
+ phOutdoor:T('Terrace access · please keep the door closed'),
+ phCheckin:T('From 15:00 · self check-in…'),
+ phCheckout:T('By 11:00 · keys in the lockbox'),
+ phHeating:T('Thermostat by the entrance…'),
+ phLaundry:T('Under the counter · Eco 40°…'),
+ phCoffee:T('Nespresso · capsules in the cupboard'),
+ phTrash:T('Blue bag = PMD… · collection days'),
+ phParking:T('Interparking … · €…/day'),
+ phLuggage:T('Store bags in the lockbox…'),
+ phRules:T('No smoking · quiet hours 22:00–08:00'),
+ phEmergency:T('Host: +32 … · EU emergency: 112'),
+ copyBtn:T('⧉ Copy to…'),
+ copyTitle:T('Copy settings to your other apartments'),
+ copySub:T('Choose what to copy and where. Copies land as drafts — each apartment stays exactly as guests see it until you publish it.'),
+ copyWhat:T('What to copy'),
+ copyWhere:T('Apply to'),
+ copyTheme:T('Brand theme'),
+ copyTone:T('Concierge voice'),
+ copyLogo:T('Logo'),
+ copyServices:T('Recommended services'),
+ copyExtras:T('Extras'),
+ copyExp:T('Experiences & tours'),
+ copyTick:T('Tickets & attractions'),
+ copySecOrder:T('Section order'),
+ copyTabs:T('Guest page tabs'),
+ copyBookd:T('Book-direct link & after the stay'),
+ copyApply:T('Apply'),
+ copyCancel:T('Cancel'),
+ copyNeed:T('Pick at least one thing to copy and one apartment.'),
+ copyBusy:T('Copying…'),
+ copyDone:T('Copied to {n} apartment(s) — open each to review, then publish.'),
+ pvCompanion:T('Your guest companion'),
+ pvWifi:T('Wi-Fi'),
+ pvCheckout:T('Check-out'),
+ pvWhatson:T('What’s on'),
+ pvPlan:T('Plan my stay'),
+ grpVideo:T('🎬 Video guide'),
+ videoHint:T('Add a welcome video or how-to clips (YouTube, Vimeo, or a video link). Guests watch right on the page.'),
+ addVideo:T('+ Add'),
+ vidTitlePh:T('Welcome from your host'),
+ vidUrlPh:T('https://youtube.com/watch?v=...'),
+ grpDeparture:T('🧳 Before you leave'),
+ departureHint:T('Checkout-day notes — bins, keys, windows, thermostat. Shown as its own section on your guest page.'),
+ departurePh:T('Strip the beds, start the dishwasher, drop the keys in the lockbox, close the windows.'),
+ grpPlaylist:T('🎧 The playlist'),
+ playlistHint:T('Paste a Spotify playlist or album link to set the mood — guests play it right on the page.'),
+ playlistPh:T('https://open.spotify.com/playlist/...'),
+ fPlaylist:T('Spotify link'),
+ grpServices:T('🧭 Recommended services'),
+ grpExperiences:T('🎟️ Experiences & tours'),
+ expEditHint:T('Top-rated tours, tickets and activities near your apartment, updated automatically — a nice extra for guests. They book externally; powered by shou.'),
+ expShow:T('Show experiences on my guest page'),
+ expCountL:T('How many to show'),
+ expCountH:T('1–12'),
+ grpTickets:T('🎫 Tickets & attractions'),
+ tiqEditHint:T('Skip-the-line tickets to top attractions near your apartment, updated automatically — guests book on Tiqets; powered by shou.'),
+ tiqShow:T('Show tickets & attractions on my guest page'),
+ tiqCountL:T('How many to show'),
+ tiqCountH:T('1–12'),
+ servicesHint:T('Add your own partner links — car or bike rental, tours, tickets. Guests tap to open; you keep any referral.'),
+ addService:T('+ Add'),
+ svcLabelPh:T('Rent a car'),
+ svcUrlPh:T('https://partner-link.com'),
+ svcPricePh:T('from €12/day (optional)'),
+ swAria:T('Switch to another apartment'),
+ paMenu:T('✉ Send to a guest before arrival'),
+ paTitle:T('Send the guide before arrival'),
+ paName:T('Guest first name (optional)'),
+ paArrival:T('Arrival date'),
+ paLang:T('Guest’s language'),
+ paSecPaste:T('Paste it yourself'),
+ paPasteNote:T('A ready message with the link to your guide — paste it into Airbnb, Booking, WhatsApp, SMS or your own email.'),
+ paCopy:T('Copy message'),
+ paCopied:T('Copied — paste it into your message to the guest.'),
+ paSecEmail:T('Or let shou email it'),
+ paEmailNote:T('We send it from shou with your apartment’s name; replies go to your email. With a departure date, the email lists what’s on during the stay and your guest gets a thank-you email the day after they leave. The guest’s address is deleted 30 days after the stay.'),
+ paEmail:T('Guest email'),
+ paWhen:T('Send'),
+ paW1:T('1 day before arrival'),
+ paW2:T('2 days before arrival'),
+ paW3:T('3 days before arrival'),
+ paW7:T('7 days before arrival'),
+ paWNow:T('Now'),
+ paConsent:T('My guest agreed to receive emails from me before and after the stay.'),
+ paDeparture:T('Departure date (optional)'),
+ paErrDep:T('The departure must be after the arrival.'),
+ paLeaves:T('leaves {d}'),
+ paAfterSent:T('Thank-you email sent'),
+ paAfterNone:T('No departure date — no thank-you email'),
+ paFeedback:T('Private feedback'),
+ paReviewOpened:T('Review link opened'),
+ grpAfterStay:T('After the stay'),
+ afterStayHint:T('The day after departure, guests who got your guide by email receive a thank-you email: your review link (if you add one), a private feedback form that only you see, and your book-direct link.'),
+ fAfterStay:T('Send the thank-you email'),
+ fReviewUrl:T('Review link (optional)'),
+ phReviewUrl:T('https://g.page/r/… or your Airbnb listing'),
+ paClose:T('Close window'),
+ paSend:T('Schedule email'),
+ paSendNow:T('Send email now'),
+ paScheduled:T('Scheduled — we’ll send it on {d}.'),
+ paSentNow:T('Sent.'),
+ paSendFail:T('Saved, but the email could not be sent. Try again later or paste the message yourself.'),
+ paErr:T('Something went wrong — please try again.'),
+ paErrEmail:T('Enter the guest’s email address.'),
+ paErrDate:T('Choose the arrival date.'),
+ paErrConsent:T('Tick the box to confirm your guest agreed.'),
+ paPanelT:T('Upcoming arrivals'),
+ paPanelSub:T('Guides you sent or scheduled before arrival, and the arrival times guests sent back.'),
+ paArrives:T('Arrives {d}'),
+ paStSched:T('Email on {d}'),
+ paStSent:T('Email sent'),
+ paStFailed:T('Email failed'),
+ paStCanceled:T('Canceled'),
+ paGuests:T('{n} guests'),
+ paNoDetails:T('No arrival time yet.'),
+ paCancel:T('Cancel email'),
+ paCancelQ:T('Cancel this scheduled email?'),
+ pvSwitchTo:T('Switch to {p}'),
+ pvGateBasic:T('Your Basic plan shows guests the welcome book and the concierge. These tabs are kept for when you switch to Advanced.'),
+ pvPubGated:T('Published. On Basic, guests don’t see: {t}. Switch to Advanced to show them.'),
+ egSetup:T('Set up your apartment'),
+ egSeen:T('What your guests see'),
+ egRevenue:T('Extra revenue'),
+ egMeta:T('Arrange & insights'),
+ stSample:T('Sample — always on'),
+ stNotLive:T('Not live yet — Publish to activate this QR'),
+ stOff:T('Offline — add a plan to go live'),
+ grTitle:T('Guest reports'),
+ grSub:T('Problems your guests reported — across all your apartments. Contact them, then mark each one as you handle it.'),
+ grOpenN:T('{n} open'),
+ grUrgentN:T('{n} urgent'),
+ grAllClear:T('All clear'),
+ grFAll:T('All'),
+ grFOpen:T('Unresolved'),
+ grFDone:T('Resolved'),
+ grUrgent:T('Urgent'),
+ grStOpen:T('Unresolved'),
+ grStProg:T('In progress'),
+ grStDone:T('Resolved'),
+ grMarkProg:T('Start'),
+ grMarkDone:T('Mark resolved'),
+ grReopen:T('Reopen'),
+ grDelete:T('Delete'),
+ grDelConfirm:T('Delete this report permanently? This cannot be undone.'),
+ grDelFail:T('Could not delete — please try again.'),
+ grNoContact:T('no contact given'),
+ grNone:T('No reports for this filter.'),
+ grcHeating:T('Heating / AC'),
+ grcWater:T('Water / plumbing'),
+ grcElectricity:T('Electricity'),
+ grcWifi:T('Wi-Fi'),
+ grcAppliance:T('TV / appliance'),
+ grcBathroom:T('Bathroom'),
+ grcAccess:T('Lock / keys'),
+ grcCleanliness:T('Cleanliness'),
+ grcNoise:T('Noise'),
+ grcOther:T('Other'),
+ usT:T('How guests use your guides'),
+ usSub:T('Last {n} days · counts only, never who your guests are'),
+ us7:T('7 days'),
+ us30:T('30 days'),
+ usOpens:T('guide opens'),
+ usQ:T('questions asked'),
+ usTaps:T('taps on your picks & partners'),
+ usBook:T('“Book direct” taps'),
+ usReq:T('extra requests'),
+ usVs:T('{d}% vs before'),
+ usDay:T('Guide opens per day'),
+ usApt:T('Apartment'),
+ usO:T('Opens'),
+ usQs:T('Questions'),
+ usR:T('Requests'),
+ usNone:T('No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.'),
+ usMail:T('The Monday email sums up the week.')
 };
-(function(){var X={copyBtn:['⧉ Copy to…','⧉ Copier vers…','⧉ Kopiëren naar…'],copyTitle:['Copy settings to your other apartments','Copier les réglages vers vos autres logements','Instellingen naar je andere appartementen kopiëren'],copySub:['Choose what to copy and where. Copies land as drafts — each apartment stays exactly as guests see it until you publish it.','Choisissez quoi copier et où. Les copies arrivent en brouillon — chaque logement reste tel que vos voyageurs le voient jusqu’à publication.','Kies wat je kopieert en waarheen. Kopieën komen als concept — elk appartement blijft zoals gasten het zien tot je publiceert.'],copyWhat:['What to copy','Que copier','Wat kopiëren'],copyWhere:['Apply to','Appliquer à','Toepassen op'],copyTheme:['Brand theme','Thème de marque','Merkthema'],copyTone:['Concierge voice','Voix du concierge','Stem van de concierge'],copyLogo:['Logo','Logo','Logo'],copyServices:['Recommended services','Services recommandés','Aanbevolen diensten'],copyExtras:['Extras','Extras','Extra’s'],copyExp:['Experiences & tours','Expériences & excursions','Ervaringen & tours'],copyTick:['Tickets & attractions','Billets & attractions','Tickets & attracties'],copySecOrder:['Section order','Ordre des sections','Volgorde van secties'],copyTabs:['Guest page tabs','Onglets de la page voyageur','Tabbladen voor gasten'],copyBookd:['Book-direct link & after the stay','Réservation directe & après le séjour','Directe boeking & na het verblijf'],copyApply:['Apply','Appliquer','Toepassen'],copyCancel:['Cancel','Annuler','Annuleren'],copyNeed:['Pick at least one thing to copy and one apartment.','Choisissez au moins un élément à copier et un logement.','Kies minstens één ding om te kopiëren en één appartement.'],copyBusy:['Copying…','Copie…','Kopiëren…'],copyDone:['Copied to {n} apartment(s) — open each to review, then publish.','Copié vers {n} logement(s) — ouvrez chacun pour vérifier, puis publiez.','Gekopieerd naar {n} appartement(en) — open elk om te controleren en publiceer daarna.'],pvCompanion:['Your guest companion','Votre compagnon de séjour','Je gastengids'],pvWifi:['Wi-Fi','Wi-Fi','Wi-Fi'],pvCheckout:['Check-out','Départ','Check-out'],pvWhatson:['What’s on','À l’affiche','Wat is er'],pvPlan:['Plan my stay','Organisez votre séjour','Plan je verblijf'],grpVideo:['Video guide','Guide vidéo','Videogids'],videoHint:['Add a welcome video or how-to clips (YouTube, Vimeo, or a video link). Guests watch right on the page.','Ajoutez une vidéo de bienvenue ou des clips explicatifs (YouTube, Vimeo ou un lien vidéo). Les voyageurs regardent sur la page.','Voeg een welkomstvideo of uitlegclips toe (YouTube, Vimeo of een videolink). Gasten kijken op de pagina zelf.'],addVideo:['+ Add','+ Ajouter','+ Toevoegen'],vidTitlePh:['Welcome from your host','Bienvenue de votre hôte','Welkom van je host'],vidUrlPh:['https://youtube.com/watch?v=...','https://youtube.com/watch?v=...','https://youtube.com/watch?v=...'],grpDeparture:['Before you leave','Avant de partir','Voordat je vertrekt'],departureHint:['Checkout-day notes — bins, keys, windows, thermostat. Shown as its own section on your guest page.','Notes pour le jour du départ — poubelles, clés, fenêtres, thermostat. Affiché comme section à part.','Notities voor de vertrekdag — afval, sleutels, ramen, thermostaat. Als aparte sectie getoond.'],departurePh:['Strip the beds, start the dishwasher, drop the keys in the lockbox, close the windows.','Défaites les lits, lancez le lave-vaisselle, déposez les clés dans la boîte, fermez les fenêtres.','Haal de bedden af, zet de vaatwasser aan, leg de sleutels in de kluis, sluit de ramen.'],grpPlaylist:['The playlist','La playlist','De playlist'],playlistHint:['Paste a Spotify playlist or album link to set the mood — guests play it right on the page.','Collez un lien de playlist ou d’album Spotify pour donner le ton — les voyageurs l’écoutent sur la page.','Plak een Spotify-playlist- of albumlink voor de sfeer — gasten spelen het op de pagina af.'],playlistPh:['https://open.spotify.com/playlist/...','https://open.spotify.com/playlist/...','https://open.spotify.com/playlist/...'],fPlaylist:['Spotify link','Lien Spotify','Spotify-link'],so_video:['Video guide','Guide vidéo','Videogids'],so_departure:['Before you leave','Avant de partir','Voordat je vertrekt'],so_playlist:['The playlist','La playlist','De playlist'],grpServices:['Recommended services','Services recommandés','Aanbevolen diensten'],so_services:['Recommended services','Services recommandés','Aanbevolen diensten'],so_experiences:['Experiences & tours','Expériences & excursions','Ervaringen & tours'],so_tickets:['Tickets & attractions','Billets & attractions','Tickets & attracties'],grpExperiences:['Experiences & tours','Expériences & excursions','Ervaringen & tours'],expEditHint:['Top-rated tours, tickets and activities near your apartment, updated automatically — a nice extra for guests. They book externally; powered by shou.','Excursions, billets et activités les mieux notés près de votre logement, mis à jour automatiquement — un plus pour vos voyageurs. Réservation externe ; propulsé par shou.','Best beoordeelde tours, tickets en activiteiten bij je appartement, automatisch bijgewerkt — een leuke extra voor gasten. Ze boeken extern; mogelijk gemaakt door shou.'],expShow:['Show experiences on my guest page','Afficher les expériences sur ma page','Toon ervaringen op mijn gastenpagina'],expCountL:['How many to show','Combien en afficher','Hoeveel tonen'],expCountH:['1–12','1–12','1–12'],grpTickets:['Tickets & attractions','Billets & attractions','Tickets & attracties'],tiqEditHint:['Skip-the-line tickets to top attractions near your apartment, updated automatically — guests book on Tiqets; powered by shou.','Billets coupe-file pour les attractions près de votre logement, mis à jour automatiquement — réservation sur Tiqets.','Skip-the-line tickets voor attracties bij je appartement, automatisch bijgewerkt — boeken op Tiqets.'],tiqShow:['Show tickets & attractions on my guest page','Afficher billets & attractions sur ma page','Toon tickets & attracties op mijn gastenpagina'],tiqCountL:['How many to show','Combien en afficher','Hoeveel tonen'],tiqCountH:['1–12','1–12','1–12'],servicesHint:['Add your own partner links — car or bike rental, tours, tickets. Guests tap to open; you keep any referral.','Ajoutez vos propres liens partenaires — location de voiture ou vélo, visites, billets. Le voyageur ouvre le lien ; vous gardez la commission.','Voeg je eigen partnerlinks toe — auto- of fietsverhuur, tours, tickets. Gasten openen de link; jij houdt de commissie.'],addService:['+ Add','+ Ajouter','+ Toevoegen'],svcLabelPh:['Rent a car','Location de voiture','Auto huren'],svcUrlPh:['https://partner-link.com','https://lien-partenaire.com','https://partnerlink.com'],svcPricePh:['from €12/day (optional)','à partir de 12 €/jour (optionnel)','vanaf €12/dag (optioneel)'],swAria:['Switch to another apartment','Passer à un autre logement','Naar een ander appartement'],swSaving:['Saving…','Enregistrement…','Opslaan…']};for(var k in X){if(typeof T!=='undefined'){if(T.en)T.en[k]=X[k][0];if(T.fr)T.fr[k]=X[k][1];if(T.nl)T.nl[k]=X[k][2];}}})();
-// theshou P3.4 — pre-arrival strings. [en, fr, nl]
-(function(){var X={
-paMenu:['✉ Send to a guest before arrival','✉ Envoyer à un invité avant l’arrivée','✉ Naar een gast sturen vóór aankomst'],
-paTitle:['Send the guide before arrival','Envoyer le guide avant l’arrivée','Stuur de gids vóór aankomst'],
-paName:['Guest first name (optional)','Prénom de l’invité (facultatif)','Voornaam van de gast (optioneel)'],
-paArrival:['Arrival date','Date d’arrivée','Aankomstdatum'],
-paLang:['Guest’s language','Langue de l’invité','Taal van de gast'],
-paSecPaste:['Paste it yourself','Collez-le vous-même','Plak het zelf'],
-paPasteNote:['A ready message with the link to your guide — paste it into Airbnb, Booking, WhatsApp, SMS or your own email.','Un message prêt avec le lien vers votre guide — collez-le dans Airbnb, Booking, WhatsApp, un SMS ou votre propre e-mail.','Een kant-en-klaar bericht met de link naar je gids — plak het in Airbnb, Booking, WhatsApp, sms of je eigen e-mail.'],
-paCopy:['Copy message','Copier le message','Bericht kopiëren'],
-paCopied:['Copied — paste it into your message to the guest.','Copié — collez-le dans votre message à l’invité.','Gekopieerd — plak het in je bericht aan de gast.'],
-paSecEmail:['Or let shou email it','Ou laissez shou l’envoyer par e-mail','Of laat shou het mailen'],
-paEmailNote:['We send it from shou with your apartment’s name; replies go to your email. With a departure date, the email lists what’s on during the stay and your guest gets a thank-you email the day after they leave. The guest’s address is deleted 30 days after the stay.','Nous l’envoyons depuis shou avec le nom de votre appartement ; les réponses arrivent dans votre boîte. Avec une date de départ, l’e-mail liste ce qui se passe pendant le séjour et votre invité reçoit un e-mail de remerciement le lendemain de son départ. L’adresse de l’invité est supprimée 30 jours après le séjour.','We sturen het vanuit shou met de naam van je appartement; antwoorden komen in jouw mailbox. Met een vertrekdatum toont de e-mail wat er te doen is tijdens het verblijf en krijgt je gast de dag na vertrek een bedankmail. Het adres van de gast wordt 30 dagen na het verblijf verwijderd.'],
-paEmail:['Guest email','E-mail de l’invité','E-mail van de gast'],
-paWhen:['Send','Envoyer','Versturen'],
-paW1:['1 day before arrival','1 jour avant l’arrivée','1 dag vóór aankomst'],
-paW2:['2 days before arrival','2 jours avant l’arrivée','2 dagen vóór aankomst'],
-paW3:['3 days before arrival','3 jours avant l’arrivée','3 dagen vóór aankomst'],
-paW7:['7 days before arrival','7 jours avant l’arrivée','7 dagen vóór aankomst'],
-paWNow:['Now','Maintenant','Nu'],
-paConsent:['My guest agreed to receive emails from me before and after the stay.','Mon invité a accepté de recevoir mes e-mails avant et après le séjour.','Mijn gast heeft ermee ingestemd e-mails van mij te ontvangen vóór en na het verblijf.'],
-paDeparture:['Departure date (optional)','Date de départ (facultatif)','Vertrekdatum (optioneel)'],
-paErrDep:['The departure must be after the arrival.','Le départ doit être après l’arrivée.','Het vertrek moet na de aankomst liggen.'],
-paLeaves:['leaves {d}','départ le {d}','vertrekt op {d}'],
-paAfterSent:['Thank-you email sent','E-mail de remerciement envoyé','Bedankmail verstuurd'],
-paAfterNone:['No departure date — no thank-you email','Pas de date de départ — pas d’e-mail de remerciement','Geen vertrekdatum — geen bedankmail'],
-paFeedback:['Private feedback','Retour privé','Privéfeedback'],
-paReviewOpened:['Review link opened','Lien d’avis ouvert','Reviewlink geopend'],
-grpAfterStay:['After the stay','Après le séjour','Na het verblijf'],
-afterStayHint:['The day after departure, guests who got your guide by email receive a thank-you email: your review link (if you add one), a private feedback form that only you see, and your book-direct link.','Le lendemain du départ, les invités qui ont reçu votre guide par e-mail reçoivent un e-mail de remerciement : votre lien d’avis (si vous en ajoutez un), un formulaire de retour privé que vous seul voyez, et votre lien de réservation directe.','De dag na vertrek krijgen gasten die je gids per e-mail kregen een bedankmail: je reviewlink (als je er een toevoegt), een privéfeedbackformulier dat alleen jij ziet, en je link om rechtstreeks te boeken.'],
-fAfterStay:['Send the thank-you email','Envoyer l’e-mail de remerciement','Bedankmail versturen'],
-fReviewUrl:['Review link (optional)','Lien pour laisser un avis (facultatif)','Reviewlink (optioneel)'],
-phReviewUrl:['https://g.page/r/… or your Airbnb listing','https://g.page/r/… ou votre annonce Airbnb','https://g.page/r/… of je Airbnb-advertentie'],
-paClose:['Close','Fermer','Sluiten'],
-paSend:['Schedule email','Programmer l’e-mail','E-mail inplannen'],
-paSendNow:['Send email now','Envoyer l’e-mail maintenant','E-mail nu versturen'],
-paScheduled:['Scheduled — we’ll send it on {d}.','Programmé — nous l’enverrons le {d}.','Ingepland — we sturen het op {d}.'],
-paSentNow:['Sent.','Envoyé.','Verstuurd.'],
-paSendFail:['Saved, but the email could not be sent. Try again later or paste the message yourself.','Enregistré, mais l’e-mail n’a pas pu partir. Réessayez plus tard ou collez le message vous-même.','Opgeslagen, maar de e-mail kon niet vertrekken. Probeer later opnieuw of plak het bericht zelf.'],
-paErr:['Something went wrong — please try again.','Une erreur s’est produite — veuillez réessayer.','Er ging iets mis — probeer opnieuw.'],
-paErrEmail:['Enter the guest’s email address.','Indiquez l’adresse e-mail de l’invité.','Vul het e-mailadres van de gast in.'],
-paErrDate:['Choose the arrival date.','Choisissez la date d’arrivée.','Kies de aankomstdatum.'],
-paErrConsent:['Tick the box to confirm your guest agreed.','Cochez la case pour confirmer l’accord de votre invité.','Vink het vakje aan om te bevestigen dat je gast akkoord is.'],
-paPanelT:['Upcoming arrivals','Arrivées à venir','Komende aankomsten'],
-paPanelSub:['Guides you sent or scheduled before arrival, and the arrival times guests sent back.','Les guides envoyés ou programmés avant l’arrivée, et les heures d’arrivée renvoyées par vos invités.','Gidsen die je vóór aankomst stuurde of inplande, en de aankomsttijden die gasten terugstuurden.'],
-paArrives:['Arrives {d}','Arrive le {d}','Komt aan op {d}'],
-paStSched:['Email on {d}','E-mail le {d}','E-mail op {d}'],
-paStSent:['Email sent','E-mail envoyé','E-mail verstuurd'],
-paStFailed:['Email failed','Échec de l’e-mail','E-mail mislukt'],
-paStCanceled:['Canceled','Annulé','Geannuleerd'],
-paGuests:['{n} guests','{n} invités','{n} gasten'],
-paNoDetails:['No arrival time yet.','Pas encore d’heure d’arrivée.','Nog geen aankomsttijd.'],
-paCancel:['Cancel email','Annuler l’e-mail','E-mail annuleren'],
-paCancelQ:['Cancel this scheduled email?','Annuler cet e-mail programmé ?','Deze ingeplande e-mail annuleren?']
-};for(var k in X){if(typeof T!=='undefined'){if(T.en)T.en[k]=X[k][0];if(T.fr)T.fr[k]=X[k][1];if(T.nl)T.nl[k]=X[k][2];}}})();
-// build#171 — pricing v2 strings (Basic / Advanced, 14-day trial). [en, fr, nl]
-(function(){var X={
-bStartT:['🎁 Start your 14-day free trial','🎁 Démarrez votre essai gratuit de 14 jours','🎁 Start je gratis proefperiode van 14 dagen'],
-bTrialT:['🎁 Your 14-day free trial is running','🎁 Votre essai gratuit de 14 jours est en cours','🎁 Je gratis proefperiode van 14 dagen loopt'],
-billNotT:['🎁 14 days free','🎁 14 jours offerts','🎁 14 dagen gratis'],
-needBilling:['Set up billing to publish — your first 14 days are free.','Activez la facturation pour publier — vos 14 premiers jours sont offerts.','Activeer facturatie om te publiceren — je eerste 14 dagen zijn gratis.'],
-stTrial:['Live · 14-day free trial · first payment {d}','En ligne · essai gratuit de 14 jours · premier paiement le {d}','Live · gratis proefperiode van 14 dagen · eerste betaling op {d}'],
-pvStartS:['Free for 14 days with Advanced — every tab. Pick the plan that continues afterwards; switch or cancel anytime. Prices per apartment per month, + VAT.','Gratuit 14 jours avec Advanced — tous les onglets. Choisissez la formule qui suit ; changez ou annulez à tout moment. Prix par logement et par mois, + TVA.','14 dagen gratis met Advanced — alle tabbladen. Kies het abonnement dat daarna doorloopt; wissel of zeg op wanneer je wilt. Prijzen per appartement per maand, + btw.'],
-pvStartCta:['Start free trial','Démarrer l’essai gratuit','Start gratis proefperiode'],
-pvTrialS:['Free until {d} — Advanced during the trial. Then {p} at {price} + VAT. Switch or cancel before then and you’re never charged.','Gratuit jusqu’au {d} — Advanced pendant l’essai. Ensuite {p} à {price} + TVA. Changez ou annulez avant et vous ne serez jamais débité.','Gratis tot {d} — Advanced tijdens de proefperiode. Daarna {p} aan {price} + btw. Wissel of zeg op vóór die datum en je betaalt niets.'],
-pvUseLine:['Live apartments: {n} · {p} · {price} + VAT','Logements en ligne : {n} · {p} · {price} + TVA','Live appartementen: {n} · {p} · {price} + btw'],
-pvFeatBasic:['Welcome book + AI concierge (knows what’s on)','Livret d’accueil + concierge IA (connaît les sorties)','Welkomstboek + AI-concierge (weet wat er te doen is)'],
-pvFeatAdv:['All 5 tabs: + This week, Plan my stay, Enhance your stay','Les 5 onglets : + cette semaine, planning du séjour, boutique','Alle 5 tabbladen: + deze week, verblijfsplanner, shop'],
-pvVat:['+ VAT','+ TVA','+ btw'],
-pvVatRc:['excl. VAT — reverse charge','HTVA — autoliquidation','excl. btw — btw verlegd'],
-pvVatUk:['excl. VAT — no Belgian VAT (outside Belgium)','HTVA — pas de TVA belge (hors Belgique)','excl. btw — geen Belgische btw (buiten België)'],
-pvPayCard:['Payment by card, in euros (EUR): a €1 check payment saves your card for the subscription and is refunded straight away.','Paiement par carte, en euros (EUR) : un paiement de vérification de 1 € enregistre votre carte pour l’abonnement et est remboursé aussitôt.','Betaling met kaart, in euro (EUR): een controlebetaling van € 1 bewaart je kaart voor het abonnement en wordt meteen terugbetaald.'],
-pvForApt:['for 1 apartment','pour 1 logement','voor 1 appartement'],
-pvForApts:['for {n} apartments','pour {n} logements','voor {n} appartementen'],
-pvPerApt:['≈ {p} per apartment','≈ {p} par logement','≈ {p} per appartement'],
-pvAptsLbl:['Apartments','Logements','Appartementen'],
-pvQuote:['25 or more? Ask us for a quote.','25 ou plus ? Demandez-nous un devis.','25 of meer? Vraag een offerte.'],
-pvSwitchTo:['Switch to {p}','Passer à {p}','Overstappen naar {p}'],
-pvPlanAria:['Plan','Formule','Abonnement'],
-pvGateTrial:['After your trial ({d}) you’re on Basic: these extra tabs then stop showing to guests. Keep them with Advanced.','Après votre essai ({d}), vous passez en Basic : ces onglets en plus ne seront plus visibles pour vos voyageurs. Gardez-les avec Advanced.','Na je proefperiode ({d}) ga je naar Basic: deze extra tabbladen zijn dan niet meer zichtbaar voor gasten. Houd ze met Advanced.'],
-pvGateBasic:['Your Basic plan shows guests the welcome book and the concierge. These tabs are kept for when you switch to Advanced.','Votre formule Basic montre à vos voyageurs le livret d’accueil et le concierge. Ces onglets sont conservés pour le jour où vous passez à Advanced.','Je Basic-abonnement toont gasten het welkomstboek en de concierge. Deze tabbladen blijven bewaard voor als je overstapt naar Advanced.'],
-pvPendingDown:['Switching to {p} on {d} — you keep {c} until then.','Passage à {p} le {d} — vous gardez {c} jusque-là.','Overstap naar {p} op {d} — je houdt {c} tot dan.'],
-pvKeep:['Keep {p}','Garder {p}','{p} houden'],
-pvScheduled:['Scheduled','Programmé','Gepland'],
-pvSwitchLater:['Switch to {p} from {d}','Passer à {p} à partir du {d}','Overstappen naar {p} vanaf {d}'],
-pvSwitchPro:['Switch to {p} · {a} now (prorated)','Passer à {p} · {a} maintenant (au prorata)','Overstappen naar {p} · {a} nu (pro rata)'],
-pvDownScheduled:['Done — you keep {c} until {d}, then {p} starts with your next charge.','C’est fait — vous gardez {c} jusqu’au {d}, puis {p} commence avec votre prochain prélèvement.','Klaar — je houdt {c} tot {d}, daarna begint {p} bij je volgende afschrijving.'],
-pvUpCharged:['Upgraded — {a} (incl. VAT) is charged now for the rest of your yearly period.','C’est fait — {a} (TVA comprise) est débité maintenant pour le reste de votre période annuelle.','Klaar — {a} (incl. btw) wordt nu afgeschreven voor de rest van je jaarperiode.'],
-pvGatePending:['From {d} you’re on Basic: these extra tabs then stop showing to guests.','À partir du {d}, vous passez en Basic : ces onglets en plus ne seront plus visibles pour vos voyageurs.','Vanaf {d} ga je naar Basic: deze extra tabbladen zijn dan niet meer zichtbaar voor gasten.'],
-pvPubGated:['Published. On Basic, guests don’t see: {t}. Switch to Advanced to show them.','Publié. En Basic, vos voyageurs ne voient pas : {t}. Passez à Advanced pour les afficher.','Gepubliceerd. Op Basic zien gasten niet: {t}. Stap over naar Advanced om ze te tonen.']
-};for(var k in X){if(typeof T!=='undefined'){if(T.en)T.en[k]=X[k][0];if(T.fr)T.fr[k]=X[k][1];if(T.nl)T.nl[k]=X[k][2];}}})();
-(function(){var IC={grpBasics:'🏠',grpTheme:'🎨',grpTone:'💬',grpWelcome:'📖',picksT:'📍',grpExperiences:'🎟️',grpTickets:'🎫',grpVideo:'🎬',grpPlaylist:'🎧',grpDeparture:'🧳',grpExtras:'🛎️',grpServices:'🧭',grpBookDirect:'🔑',grpSecOrder:'↕️',grpTabs:'🗂️',qiTitle:'📊'};var EG={egSetup:['Set up your apartment','Configurez votre logement','Stel je appartement in'],egSeen:['What your guests see','Ce que voient vos voyageurs','Wat je gasten zien'],egRevenue:['Extra revenue','Revenus supplémentaires','Extra inkomsten'],egMeta:['Arrange & insights','Agencement et statistiques','Indeling en inzichten']};var ST={stSample:['Sample — always on','Exemple — toujours actif','Voorbeeld — altijd actief'],stNotLive:['Not live yet — Publish to activate this QR','Pas encore en ligne — publiez pour activer ce QR','Nog niet live — publiceer om deze QR te activeren'],stTrial:['Live · 14-day free trial · first payment {d}','En ligne · essai gratuit de 14 jours · premier paiement le {d}','Live · gratis proefperiode van 14 dagen · eerste betaling op {d}'],stActive:['Live · your plan is active','En ligne · votre forfait est actif','Live · je abonnement is actief'],stPastDue:['Live · payment failed — update your card by {d} to stay live','En ligne · paiement échoué — carte à mettre à jour avant le {d}','Live · betaling mislukt — werk je kaart bij vóór {d}'],stCanceled:['Live until {d} — reactivate to keep it live','En ligne jusqu’au {d} — réactivez pour rester en ligne','Live tot {d} — heractiveer om live te blijven'],stOff:['Offline — add a plan to go live','Hors ligne — ajoutez un forfait pour publier','Offline — voeg een abonnement toe om live te gaan'],stLive:['Live','En ligne','Live']};['en','fr','nl'].forEach(function(L,li){if(typeof T==='undefined'||!T[L])return;for(var k in IC){var v=T[L][k];if(v!=null&&String(v).indexOf(IC[k])<0)T[L][k]=IC[k]+' '+v;}for(var g in EG)T[L][g]=EG[g][li];for(var m in ST)T[L][m]=ST[m][li];});})();
-(function(){var GR={
- grTitle:['Guest reports','Signalements des voyageurs','Meldingen van gasten'],
- grSub:['Problems your guests reported — across all your apartments. Contact them, then mark each one as you handle it.','Les problèmes signalés par vos voyageurs — sur tous vos logements. Contactez-les, puis marquez chaque signalement au fur et à mesure.','Problemen die je gasten hebben gemeld — voor al je appartementen. Neem contact op en markeer elke melding terwijl je ze afhandelt.'],
- grOpenN:['{n} open','{n} en cours','{n} open'],
- grUrgentN:['{n} urgent','{n} urgent','{n} dringend'],
- grAllClear:['All clear','Tout est réglé','Alles opgelost'],
- grFAll:['All','Tous','Alle'],
- grFOpen:['Open','En cours','Open'],
- grFDone:['Resolved','Résolus','Opgelost'],
- grUrgent:['Urgent','Urgent','Dringend'],
- grStOpen:['Open','Ouvert','Open'],
- grStProg:['In progress','En cours','In behandeling'],
- grStDone:['Resolved','Résolu','Opgelost'],
- grMarkProg:['Start','Prendre en charge','Oppakken'],
- grMarkDone:['Mark resolved','Marquer résolu','Markeer opgelost'],
- grReopen:['Reopen','Rouvrir','Heropenen'],
- grDelete:['Delete','Supprimer','Verwijderen'],
- grDelConfirm:['Delete this report permanently? This cannot be undone.','Supprimer définitivement ce signalement ? Action irréversible.','Deze melding definitief verwijderen? Dit kan niet ongedaan worden gemaakt.'],
- grDelFail:['Could not delete — please try again.','Suppression impossible — réessayez.','Verwijderen mislukt — probeer opnieuw.'],
- grNoContact:['no contact given','pas de contact','geen contact opgegeven'],
- grNone:['No reports for this filter.','Aucun signalement pour ce filtre.','Geen meldingen voor dit filter.'],
- grcHeating:['Heating / AC','Chauffage / clim','Verwarming / airco'],
- grcWater:['Water / plumbing','Eau / plomberie','Water / sanitair'],
- grcElectricity:['Electricity','Électricité','Elektriciteit'],
- grcWifi:['Wi-Fi','Wi-Fi','Wifi'],
- grcAppliance:['TV / appliance','TV / appareil','Tv / apparaat'],
- grcBathroom:['Bathroom','Salle de bain','Badkamer'],
- grcAccess:['Lock / keys','Serrure / clés','Slot / sleutels'],
- grcCleanliness:['Cleanliness','Propreté','Netheid'],
- grcNoise:['Noise','Bruit','Geluid'],
- grcOther:['Other','Autre','Overig']
-};for(var k in GR){if(typeof T!=='undefined'){if(T.en)T.en[k]=GR[k][0];if(T.fr)T.fr[k]=GR[k][1];if(T.nl)T.nl[k]=GR[k][2];}}})();
-var uiLang='en';
-function t(k){var d=T[uiLang]||T.en;return d[k]!=null?d[k]:(T.en[k]!=null?T.en[k]:k);}
+var uiLang=I18N.lang;
+function t(k){return TX[k]!=null?TX[k]:k;}
 // The emergency field's example follows the apartment's country (apartments-any-country, 2026-12-22): its phone prefix
 // and emergency number. Belgium (or no country / a new apartment) keeps "+32 … · 112". PLACE_DIAL / PLACE_EMG MIRROR
 // shou-backend api/_shared/country.js DIAL_CODE / EMERGENCY.
 var PLACE_DIAL={GB:'+44',IE:'+353',FR:'+33',NL:'+31',LU:'+352',DE:'+49',ES:'+34',PT:'+351',IT:'+39',CH:'+41',AT:'+43',DK:'+45',SE:'+46',NO:'+47',FI:'+358',PL:'+48',CZ:'+420',GR:'+30',UA:'+380',US:'+1',CA:'+1',AU:'+61'};
 var PLACE_EMG={GB:'999',US:'911',CA:'911',AU:'000'};
-var EMG_PH={en:'Host: {dial} … · emergency: {n}',fr:'Hôte : {dial} … · urgences : {n}',nl:'Host: {dial} … · noodnummer: {n}'};
 function emgPh(unit){var el=document.getElementById('w_emergency');if(!el)return;
   var cc=String((unit&&unit.country)||'').toUpperCase();
   if(!/^[A-Z]{2}$/.test(cc)||cc==='BE'){el.placeholder=t('phEmergency');return;}
-  el.placeholder=(EMG_PH[uiLang]||EMG_PH.en).replace('{dial}',PLACE_DIAL[cc]||'+…').replace('{n}',PLACE_EMG[cc]||'112');}
+  el.placeholder=T('Host: {dial} … · emergency: {n}',{dial:PLACE_DIAL[cc]||'+…',n:PLACE_EMG[cc]||'112'});}
 function applyI18n(){
-  document.documentElement.lang=uiLang;
   document.querySelectorAll('[data-i]').forEach(function(el){var v=t(el.getAttribute('data-i'));if(v!=null)el.textContent=v;});
   document.querySelectorAll('[data-i-ph]').forEach(function(el){var v=t(el.getAttribute('data-i-ph'));if(v!=null)el.placeholder=v;});
   emgPh(editing);   // after the sweep: the apartment's own country (Belgium = the placeholder just set)
   document.querySelectorAll('[data-i-title]').forEach(function(el){var v=t(el.getAttribute('data-i-title'));if(v!=null)el.title=v;});
 }
-function reI18n(){
-  applyI18n();
-  if(token){ if(lastUnits)renderUnits(lastUnits); loadBilling(true);   // keep = do not re-seed the billing form the owner may be filling in
-    if(document.getElementById('editor').classList.contains('show')){ $('edTitle').textContent=t(editing?'editApt':'newApt'); updatePubBtn(); loadUnitQuestions(editing&&editing.id);
-      // These two are built in JS, so the [data-i] sweep above cannot reach them.
-      renderTheme(); renderTone();
-      // The AI suggestion is a fetched sentence in the old language; it cannot be
-      // re-translated without asking again, so retire it rather than leave it stale.
-      var why=$('thWhy'); if(why){ why.className='sug-why'; why.innerHTML=''; }
-    } }
-}
-(function initLang(){
-  // Shared preference key across /hosts, /pricing, /examples and this dashboard,
-  // so a language picked on any of them carries here (falls back to the old
-  // apt_ui_lang for returning users). Browser language is the default.
-  var saved=null; try{saved=localStorage.getItem('shou_lang')||localStorage.getItem('apt_ui_lang');}catch(e){}
-  var nav=(navigator.language||'en').slice(0,2).toLowerCase();
-  uiLang=(saved&&T[saved])?saved:((nav==='fr'||nav==='nl')?nav:'en');
-  function setUiLang(l){ uiLang=T[l]?l:'en'; try{localStorage.setItem('shou_lang',uiLang);}catch(_){}
-    document.querySelectorAll('.langsw .langbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===uiLang);});
-    reI18n(); renderAddonPresets(); }
-  document.querySelectorAll('.langsw .langbtn').forEach(function(b){ b.onclick=function(){ setUiLang(b.getAttribute('data-lang')); }; b.classList.toggle('on', b.getAttribute('data-lang')===uiLang); });
-  applyI18n();
-})();
+// The language menu is the shared one (assets/i18n.js): the page opens again in the chosen language, an edit waiting for its autosave first.
+I18N.onchoose=function(){ if(!saveTimer||JSON.stringify(collect())===lastSavedJSON)return null; clearTimeout(saveTimer); saveTimer=null; return saveUnit(); };
+I18N.page(); applyI18n();
 
 function api(method,body,auth){
   var h={'Content-Type':'application/json'};
   if(auth&&token)h['Authorization']='Bearer '+token;
   return fetch(API,{method:method,headers:h,body:body?JSON.stringify(body):undefined})
-    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return{ok:r.ok,status:r.status,j:j};});});
+    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return{ok:r.ok,status:r.status,j:said(j)};});});
 }
+// The backend answers in English: its sentence in the reader's language (the original stays in `raw` for code that tests it).
+function said(j){ if(j&&j.error){j.raw=j.error;j.error=T.s(j.error);} return j; }
 function apiGet(qs){
   var h={};if(token)h['Authorization']='Bearer '+token;
-  return fetch(API+qs,{headers:h}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return{ok:r.ok,j:j};});});
+  return fetch(API+qs,{headers:h}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return{ok:r.ok,j:said(j)};});});
 }
 
 // ---------- AUTH ----------
@@ -1079,12 +1387,12 @@ $('loginBtn').onclick=function(){
   clearMsg($('authMsg'));
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){return msg($('authMsg'),t('invalidEmail'),'err');}
   $('loginBtn').disabled=true;$('loginBtn').textContent=t('sending');
-  api('POST',{action:'login',email:email}).then(function(r){
+  api('POST',{action:'login',email:email,lang:I18N.lang}).then(function(r){
     $('loginBtn').disabled=false;$('loginBtn').textContent=t('loginBtn');
     // Lead = a sign-up request from a browser that has never been signed in here, so
     // returning owners (and our own logins) don't count. The server reply is kept
     // identical for new and existing emails on purpose (no account probing).
-    if(r.ok){msg($('authMsg'),t('checkInbox')+email+'.','ok'); var known=false; try{known=!!(localStorage.getItem('apt_known')||localStorage.getItem('apt_sess'));}catch(e){} if(window.shouTrack&&!known)shouTrack('Lead'); if(window.shouEvent)shouEvent('Sign-in link requested',{returning:known,ad:window.shouAd||'none'});}
+    if(r.ok){msg($('authMsg'),T('Check your inbox — we sent a sign-in link to {email}.',{email:email}),'ok'); var known=false; try{known=!!(localStorage.getItem('apt_known')||localStorage.getItem('apt_sess'));}catch(e){} if(window.shouTrack&&!known)shouTrack('Lead'); if(window.shouEvent)shouEvent('Sign-in link requested',{returning:known,ad:window.shouAd||'none'});}
     else{msg($('authMsg'),(r.j&&r.j.error)||t('genericErr'),'err');}
   });
 };
@@ -1143,17 +1451,14 @@ function handleImportDeepLink(){
 }
 
 // ---------- BILLING ----------
-function fmtD(x){ if(!x)return ''; try{return new Date(x).toLocaleDateString(uiLang==='en'?'en-GB':uiLang,{day:'numeric',month:'short',year:'numeric'});}catch(e){return x;} }
+function fmtD(x){ return x?T.date(x,{day:'numeric',month:'short',year:'numeric'})||x:''; }
 function loadBilling(keep){ api('POST',{action:'billing_status'},true).then(function(r){
   if(r.ok){ renderBilling(r.j); loadInvoices(); }
 }); }
 
 /* ---------- guest intelligence ---------- */
-var QI_LBL={
- en:{wifi:'Wi-Fi',checkin:'Check-in',checkout:'Check-out',heating:'Heating',laundry:'Washing machine',coffee:'Coffee',trash:'Trash',luggage:'Luggage',parking:'Parking',rules:'House rules',emergency:'Emergency',supermarket:'Groceries',pharmacy:'Pharmacy',bakery:'Bakery',transport:'Transport',atm:'Cash / ATM',attractions:'Things to do',taxi:'Taxi',dinner:'Dinner',breakfast:'Breakfast',bar:'Bars',events:'What’s on',other:'Other'},
- fr:{wifi:'Wi-Fi',checkin:'Arrivée',checkout:'Départ',heating:'Chauffage',laundry:'Machine à laver',coffee:'Café',trash:'Déchets',luggage:'Bagages',parking:'Parking',rules:'Règlement',emergency:'Urgences',supermarket:'Courses',pharmacy:'Pharmacie',bakery:'Boulangerie',transport:'Transports',atm:'Distributeur',attractions:'À voir',taxi:'Taxi',dinner:'Dîner',breakfast:'Petit-déjeuner',bar:'Bars',events:'Que faire',other:'Autre'},
- nl:{wifi:'Wifi',checkin:'Inchecken',checkout:'Uitchecken',heating:'Verwarming',laundry:'Wasmachine',coffee:'Koffie',trash:'Afval',luggage:'Bagage',parking:'Parkeren',rules:'Huisregels',emergency:'Noodgeval',supermarket:'Boodschappen',pharmacy:'Apotheek',bakery:'Bakkerij',transport:'Vervoer',atm:'Geldautomaat',attractions:'Bezienswaardigheden',taxi:'Taxi',dinner:'Uit eten',breakfast:'Ontbijt',bar:'Bars',events:'Wat te doen',other:'Overig'}};
-function qiLabel(k){var d=QI_LBL[uiLang]||QI_LBL.en;return d[k]||QI_LBL.en[k]||k;}
+var QI_LBL={wifi:T('Wi-Fi'),checkin:T('Check-in'),checkout:T('Check-out'),heating:T('Heating'),laundry:T('Washing machine'),coffee:T('Coffee'),trash:T('Trash'),luggage:T('Luggage'),parking:T('Parking'),rules:T('House rules'),emergency:T('Emergency'),supermarket:T('Groceries'),pharmacy:T('Pharmacy'),bakery:T('Bakery'),transport:T('Transport'),atm:T('Cash / ATM'),attractions:T('Things to do'),taxi:T('Taxi'),dinner:T('Dinner'),breakfast:T('Breakfast'),bar:T('Bars'),events:T('What’s on'),other:T('Other')};
+function qiLabel(k){return QI_LBL[k]||k;}
 // By-language mix, mirroring the hotels dashboard: a conic-gradient pie (no chart
 // lib) + a legend. Same palette as hotels so the two products read alike.
 var LANG_L={en:'English',fr:'Français',nl:'Nederlands',de:'Deutsch',es:'Español',it:'Italiano',uk:'Українська'};
@@ -1206,8 +1511,8 @@ $('qiResetBtn').onclick=function(){
   api('POST',{action:'reset_questions',unitId:editing.id},true).then(function(r){
     b.disabled=false;
     if(r.ok)loadUnitQuestions(editing.id);
-    else alert((r.j&&r.j.error)||'Could not reset.');
-  }).catch(function(){ b.disabled=false; alert('Could not reset.'); });
+    else alert((r.j&&r.j.error)||T('Could not reset.'));
+  }).catch(function(){ b.disabled=false; alert(T('Could not reset.')); });
 };
 // Asked questions in the Preview tab? Refresh this apartment's stats on return.
 window.addEventListener('focus',function(){ if(editing&&$('editor').classList.contains('show'))loadUnitQuestions(editing.id); });
@@ -1223,7 +1528,7 @@ function loadInvoices(){
       return '<div style="display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px">'
         +'<b style="min-width:92px">'+esc(v.invoice_no||('P-'+v.id))+'</b>'   // no number = payment confirmation (VAT invoice comes from the accountant)
         +'<span class="muted" style="flex:1">'+esc(fmtD(v.paid_at||v.invoiced_at))+'</span>'
-        +'<span>€ '+(((v.gross_cents||0)/100).toFixed(2).replace('.',','))+'</span>'
+        +'<span>'+T.money(v.gross_cents)+'</span>'
         +'<a href="/apartments/invoice?id='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener" '
         +'style="color:var(--cyan);font-weight:600;text-decoration:none">PDF &#8595;</a></div>';
     }).join('');
@@ -1237,12 +1542,13 @@ function normPlan(k){k=String(k||'').toLowerCase();if(k==='basic'||k==='advanced
 function tabName(k){return t(({book:'tabBook',week:'tabWeek',plan:'tabPlan',shop:'tabShop'})[k]||k);}
 // Every apartment is billed in the billing account for all the host's places (theshou.com/signin → Account; backend billing-flow.js).
 // The apartments' own subscriptions are gone (2026-12-30).
-var ACCT_T={
- en:{keep:'This apartment has invoices, so it can’t be deleted. Unpublish it to take it offline and stop paying.',t:'One bill for all your places',s:'Your free trial, payment method, invoices and the plan of every apartment and hotel you run are in your account.',cta:'Manage billing for all your places →',live:'Billed in your account',pub:'Start your free trial in your account, then publish: theshou.com/signin → Account.'},
- fr:{keep:'Cet appartement a des factures : il ne peut pas être supprimé. Dépubliez-le pour le mettre hors ligne et arrêter de payer.',t:'Une seule facture pour tous vos lieux',s:'Votre essai gratuit, votre moyen de paiement, vos factures et la formule de chaque logement et hôtel sont dans votre compte.',cta:'Gérer la facturation de tous vos lieux →',live:'Facturé dans votre compte',pub:'Démarrez votre essai gratuit dans votre compte, puis publiez : theshou.com/signin → Compte.'},
- nl:{keep:'Dit appartement heeft facturen en kan niet worden verwijderd. Depubliceer het om het offline te halen en niet meer te betalen.',t:'Eén factuur voor al je plekken',s:'Je gratis proefperiode, betaalmethode, facturen en het abonnement van elk appartement en hotel staan in je account.',cta:'Facturatie voor al je plekken beheren →',live:'Gefactureerd in je account',pub:'Start je gratis proefperiode in je account en publiceer daarna: theshou.com/signin → Account.'}
-};
-function at(k){var d=ACCT_T[uiLang]||ACCT_T.en;return d[k]!=null?d[k]:ACCT_T.en[k];}
+var ACCT_T={keep:T('This apartment has invoices, so it can’t be deleted. Unpublish it to take it offline and stop paying.'),
+ t:T('One bill for all your places'),
+ s:T('Your free trial, payment method, invoices and the plan of every apartment and hotel you run are in your account.'),
+ cta:T('Manage billing for all your places →'),
+ live:T('Billed in your account'),
+ pub:T('Start your free trial in your account, then publish: theshou.com/signin → Account.')};
+function at(k){return ACCT_T[k];}
 function acctUrl(){return (lastBilling&&lastBilling.account_url)||'/signin#account';}
 function acctBillHtml(d){
   return '<div class="bill" id="acctBill"><div class="bill-t">'+esc(at('t'))+'</div>'
@@ -1308,7 +1614,7 @@ function handleUnitDeepLink(){
 // Deleting an apartment is permanent, so it is gated behind a modal that requires
 // typing the apartment name (used by both the list Delete and the editor Delete).
 var _delUnit=null;
-function openDelModal(u){ _delUnit=u; $('delName').textContent=u.name||'Apartment'; $('delUrl').textContent=u.slug?(LIVE_BASE+u.slug):''; $('delInput').value=''; $('delGo').disabled=true; try{clearMsg($('delMsg'));}catch(e){} $('delModal').classList.add('on'); $('delModal').setAttribute('aria-hidden','false'); setTimeout(function(){try{$('delInput').focus();}catch(e){}},30); }
+function openDelModal(u){ _delUnit=u; $('delName').textContent=u.name||T('Apartment'); $('delUrl').textContent=u.slug?(LIVE_BASE+u.slug):''; $('delInput').value=''; $('delGo').disabled=true; try{clearMsg($('delMsg'));}catch(e){} $('delModal').classList.add('on'); $('delModal').setAttribute('aria-hidden','false'); setTimeout(function(){try{$('delInput').focus();}catch(e){}},30); }
 function closeDelModal(){ $('delModal').classList.remove('on'); $('delModal').setAttribute('aria-hidden','true'); _delUnit=null; }
 $('delInput').oninput=function(){ var ok=!!_delUnit && this.value.trim().toLowerCase()===String(_delUnit.name||'').trim().toLowerCase(); $('delGo').disabled=!ok; };
 $('delInput').onkeydown=function(e){ if(e.key==='Enter'&&!$('delGo').disabled)$('delGo').click(); };
@@ -1320,7 +1626,7 @@ $('delGo').onclick=function(){ if(!_delUnit)return; var id=_delUnit.id; $('delGo
 function loadUnits(){
   apiGet('?mine=1').then(function(r){
     if(!r.ok){
-      if(r.j&&/sign in/.test(r.j.error||'')){          // stale token: drop it and show the auth panel
+      if(r.j&&/sign in/.test(r.j.raw||'')){          // stale token: drop it and show the auth panel
         try{localStorage.removeItem('apt_sess');}catch(e){}
         token=null; owner=null; lastUnits=null;
         $('app').style.display='none';
@@ -1339,20 +1645,6 @@ function loadUnits(){
 }
 
 // ---------- GUEST USAGE (build#theshou/91): counts only, per apartment ----------
-(function(){var X={
-usT:['How guests use your guides','Comment vos invités utilisent vos guides','Hoe gasten je gidsen gebruiken'],
-usSub:['Last {n} days · counts only, never who your guests are','{n} derniers jours · des chiffres seulement, jamais qui sont vos invités','Laatste {n} dagen · alleen aantallen, nooit wie je gasten zijn'],
-us7:['7 days','7 jours','7 dagen'],us30:['30 days','30 jours','30 dagen'],
-usOpens:['guide opens','ouvertures du guide','keer geopend'],usQ:['questions asked','questions posées','vragen gesteld'],
-usTaps:['taps on your picks & partners','clics sur vos adresses & partenaires','tikken op je tips & partners'],
-usBook:['“Book direct” taps','clics « Réserver en direct »','tikken op “Rechtstreeks boeken”'],
-usReq:['extra requests','demandes d’extras','aanvragen voor extra’s'],
-usVs:['{d}% vs before','{d} % vs avant','{d}% t.o.v. ervoor'],
-usDay:['Guide opens per day','Ouvertures par jour','Geopend per dag'],
-usApt:['Apartment','Logement','Appartement'],usO:['Opens','Ouvertures','Geopend'],usQs:['Questions','Questions','Vragen'],usR:['Requests','Demandes','Aanvragen'],
-usNone:['No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.','Aucun invité n’a encore ouvert de guide sur cette période. Partagez le lien ou imprimez la carte QR.','Nog geen gast opende een gids in deze periode. Deel de link of print de QR-kaart.'],
-usMail:['The Monday email sums up the week.','L’e-mail du lundi résume la semaine.','De maandagmail vat de week samen.']
-};for(var k in X){if(typeof T!=='undefined'){if(T.en)T.en[k]=X[k][0];if(T.fr)T.fr[k]=X[k][1];if(T.nl)T.nl[k]=X[k][2];}}})();
 var _usDays=7;
 function loadUsage(){
   api('POST',{action:'usage',days:_usDays},true).then(function(r){
@@ -1369,7 +1661,7 @@ function renderUsage(j){
   var bars=(u.byDay||[]).map(function(d){return '<span title="'+esc(fmtD(d.date+'T12:00:00'))+': '+d.opens+'" style="height:'+Math.max(2,Math.round(d.opens/max*100))+'%"></span>';}).join('');
   var rows=(u.perUnit||[]).map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="n">'+x.opens+'</td><td class="n">'+x.questions+'</td><td class="n">'+x.requests+'</td></tr>';}).join('');
   p.innerHTML='<div class="gr-head" style="cursor:default"><h2>'+esc(t('usT'))+'</h2>'
-      +'<span style="margin-left:auto;margin-bottom:0;flex-wrap:nowrap;flex:none" class="gr-filters" id="usSeg"><button type="button" class="gr-chip'+(_usDays===7?' on':'')+'" data-d="7">'+esc(t('us7'))+'</button><button type="button" class="gr-chip'+(_usDays===30?' on':'')+'" data-d="30">'+esc(t('us30'))+'</button></span></div>'
+      +'<span style="margin-inline-start:auto;margin-bottom:0;flex-wrap:nowrap;flex:none" class="gr-filters" id="usSeg"><button type="button" class="gr-chip'+(_usDays===7?' on':'')+'" data-d="7">'+esc(t('us7'))+'</button><button type="button" class="gr-chip'+(_usDays===30?' on':'')+'" data-d="30">'+esc(t('us30'))+'</button></span></div>'
     +'<p class="gr-sub">'+esc(t('usSub').replace('{n}',u.days||_usDays))+'</p>'
     +'<div class="us-tiles">'+tile(u.opens,'usOpens',dl(ch.opens))+tile(u.questions,'usQ',dl(ch.questions))
       +tile((tp.picks||0)+(tp.services||0)+(tp.tours||0),'usTaps')+tile(tp.book,'usBook')+tile(u.requests,'usReq')+'</div>'
@@ -1458,7 +1750,7 @@ function paCardHtml(p){
     +'<div class="gr-who"><span>'+esc(p.guest_email||'')+'</span><span>'+esc(String(p.guest_lang||'').toUpperCase())+'</span></div>'
     +(det||(st==='sent'?'<div class="gr-who"><span style="color:var(--dim)">'+esc(t('paNoDetails'))+'</span></div>':''))
     +'<div class="gr-foot"><span class="gr-st '+esc(st)+'">'+esc(stTxt)+'</span>'+(after?'<span class="gr-who" style="margin:0 0 0 8px"><span style="color:var(--dim)">'+esc(after)+'</span></span>':'')
-      +(st==='scheduled'?'<button class="gr-act mla" style="margin-left:auto" type="button" onclick="cancelPrearr(\''+esc(p.id)+'\')">'+esc(t('paCancel'))+'</button>':'')
+      +(st==='scheduled'?'<button class="gr-act mla" style="margin-inline-start:auto" type="button" onclick="cancelPrearr(\''+esc(p.id)+'\')">'+esc(t('paCancel'))+'</button>':'')
     +'</div></div>';
 }
 function renderPrearr(){
@@ -1592,7 +1884,7 @@ function renderUnits(units){
     return '<div class="unit" data-open="'+u.id+'" role="button" tabindex="0">'+(ph
       ? '<div class="u-i u-ph" style="background-image:url(&quot;'+esc(ph)+'&quot;)"></div>'
       : '<div class="u-i">🔑</div>')+
-      '<div class="u-m"><div class="u-n">'+esc(u.name||'Apartment')+'</div>'+
+      '<div class="u-m"><div class="u-n">'+esc(u.name||T('Apartment'))+'</div>'+
       '<div class="u-s">'+esc(u.building||u.address||'')+'</div></div>'+
       (paused?'<button type="button" class="pill paused" data-billing="1" title="'+esc(t('pausedTip'))+'">'+esc(t('pausedBadge'))+' \u2192</button>':'<span class="pill '+(live?'live':'draft')+'">'+esc(t(live?'liveBadge':'draftBadge'))+'</span>')+
       '<div class="u-actions"><button class="btn btn-ghost btn-sm" data-edit="'+u.id+'">'+esc(t('edit'))+'</button>'+
@@ -1942,7 +2234,7 @@ function renderMap(){
   var m=$('addrMap');
   if(addrLat==null||addrLng==null){ m.style.display='none'; m.innerHTML=''; return; }
   m.style.display='block';
-  m.innerHTML='<iframe title="map" loading="lazy" src="'+mapSrc(addrLat,addrLng)+'"></iframe>'
+  m.innerHTML='<iframe title="'+T('map')+'" loading="lazy" src="'+mapSrc(addrLat,addrLng)+'"></iframe>'
     +'<a class="maplink" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='
     +addrLat+'&mlon='+addrLng+'#map=17/'+addrLat+'/'+addrLng+'">'+esc(t('mapOpen'))+'</a>';
 }
@@ -2013,28 +2305,12 @@ var TONE_OPTS=[{id:'',k:'tnNeutral'},{id:'host',k:'tnHost'},{id:'concierge',k:'t
 // rather than whatever the model produces that second.
 // Per language: a sample that demonstrates a voice only demonstrates it in a
 // language the owner reads.
-var TONE_SAMPLE_L={
- en:{
-  '':          {q:'What is on tonight?', a:'Six concerts within a 10-minute walk, from jazz at the Botanique to a DJ set on a rooftop.'},
-  'host':      {q:'What is on tonight?', a:'There is jazz at the Botanique tonight — it is where I send everyone — and a rooftop DJ set ten minutes away.'},
-  'concierge': {q:'What is on tonight?', a:'Certainly — may I suggest the jazz programme at the Botanique this evening, with a rooftop DJ set also within walking distance.'},
-  'brief':     {q:'What is on tonight?', a:'Six events within 10 minutes. Jazz at Botanique, rooftop DJ set.'},
-  'playful':   {q:'What is on tonight?', a:'Six things on tonight and all of them walkable — jazz at the Botanique, or a rooftop DJ set if you would rather dance.'}
- },
- fr:{
-  '':          {q:'Que faire ce soir ?', a:'Six concerts à moins de 10 minutes à pied, du jazz au Botanique à un DJ set en rooftop.'},
-  'host':      {q:'Que faire ce soir ?', a:'Il y a du jazz au Botanique ce soir — c’est là que j’envoie tout le monde — et un DJ set en rooftop à dix minutes.'},
-  'concierge': {q:'Que faire ce soir ?', a:'Bien sûr — puis-je vous suggérer la programmation jazz du Botanique ce soir, ainsi qu’un DJ set en rooftop, également accessible à pied.'},
-  'brief':     {q:'Que faire ce soir ?', a:'Six événements à moins de 10 minutes. Jazz au Botanique, DJ set en rooftop.'},
-  'playful':   {q:'Que faire ce soir ?', a:'Six choses ce soir, toutes à pied — du jazz au Botanique, ou un DJ set en rooftop si vous préférez danser.'}
- },
- nl:{
-  '':          {q:'Wat is er vanavond te doen?', a:'Zes concerten op minder dan 10 minuten lopen, van jazz in de Botanique tot een dakterras-DJ-set.'},
-  'host':      {q:'Wat is er vanavond te doen?', a:'Vanavond is er jazz in de Botanique — daar stuur ik iedereen naartoe — en een DJ-set op een dakterras, tien minuten verderop.'},
-  'concierge': {q:'Wat is er vanavond te doen?', a:'Zeker — mag ik u vanavond het jazzprogramma in de Botanique aanbevelen, met ook een dakterras-DJ-set op loopafstand.'},
-  'brief':     {q:'Wat is er vanavond te doen?', a:'Zes evenementen binnen 10 minuten. Jazz in de Botanique, DJ-set op het dak.'},
-  'playful':   {q:'Wat is er vanavond te doen?', a:'Zes dingen vanavond en allemaal op loopafstand — jazz in de Botanique, of een dakterras-DJ-set als je liever danst.'}
- }
+var TONE_SAMPLE={
+  '':{q:T('What is on tonight?'),a:T('Six concerts within a 10-minute walk, from jazz at the Botanique to a DJ set on a rooftop.')},
+  'host':{q:T('What is on tonight?'),a:T('There is jazz at the Botanique tonight — it is where I send everyone — and a rooftop DJ set ten minutes away.')},
+  'concierge':{q:T('What is on tonight?'),a:T('Certainly — may I suggest the jazz programme at the Botanique this evening, with a rooftop DJ set also within walking distance.')},
+  'brief':{q:T('What is on tonight?'),a:T('Six events within 10 minutes. Jazz at Botanique, rooftop DJ set.')},
+  'playful':{q:T('What is on tonight?'),a:T('Six things on tonight and all of them walkable — jazz at the Botanique, or a rooftop DJ set if you would rather dance.')}
 };
 var themeSel='', toneSel='';
 function renderTheme(){
@@ -2117,8 +2393,7 @@ function renderTone(){
   $('toneRow').querySelectorAll('.tn').forEach(function(b){
     b.onclick=function(){ toneSel=b.getAttribute('data-id'); renderTone(); scheduleAutosave(); };
   });
-  var TS=TONE_SAMPLE_L[uiLang]||TONE_SAMPLE_L.en;
-  var sm=TS[toneSel]||TS[''];
+  var sm=TONE_SAMPLE[toneSel]||TONE_SAMPLE[''];
   var d=$('toneDemo'); d.style.display='block';
   d.innerHTML='<div class="q">'+esc(t('toneEg'))+' “'+esc(sm.q)+'”</div><div class="a">'+esc(sm.a)+'</div>';
 }
@@ -2438,7 +2713,7 @@ function mergePickEnrichment(picks){
 
 // ---- guest-page section order (owner reorders the Welcome-book sections) ----
 var SEC_KEYS=['apt','video','picks','building','address','safety','departure','extras','services','experiences','tickets','playlist','bookd'];
-var SEC_EN={apt:'Your apartment',picks:'The host’s picks',building:'Around the corner',address:'Where you are',safety:'House & safety',extras:'Extras',services:'Recommended services',experiences:'Experiences & tours',tickets:'Tickets & attractions',video:'Video guide',departure:'Before you leave',playlist:'The playlist',bookd:'Book-direct link'};
+var SEC_EN={apt:T('Your apartment'),picks:T('The host’s picks'),building:T('Around the corner'),address:T('Where you are'),safety:T('House & safety'),extras:T('Extras'),services:T('Recommended services'),experiences:T('Experiences & tours'),tickets:T('Tickets & attractions'),video:T('Video guide'),departure:T('Before you leave'),playlist:T('The playlist'),bookd:T('Book-direct link')};
 var secOrder=SEC_KEYS.slice();
 function normSecOrder(a){var seen={},out=[];(Array.isArray(a)?a:[]).concat(SEC_KEYS).forEach(function(k){if(SEC_KEYS.indexOf(k)>=0&&!seen[k]){seen[k]=1;out.push(k);}});return out;}
 // build#161 — which tabs guests see. content.tabs lists the visible ones;
@@ -2462,20 +2737,16 @@ function paintTabGate(){
   n.innerHTML='<span>'+esc(t('pvGateBasic'))+'</span><a class="btn btn-ghost btn-sm" id="tabGateUp" style="text-decoration:none" href="'+esc(acctUrl())+'">'+esc(t('pvSwitchTo').replace('{p}','Advanced'))+'</a>';
 }
 document.addEventListener('change',function(e){if(e.target&&e.target.matches&&e.target.matches('#tabPick input[data-tab]'))tabsNote();});
-function renderSecOrder(){var el=$('secOrderList');if(!el)return;el.innerHTML=secOrder.map(function(k,i){return '<div class="secord-row" draggable="true" data-k="'+k+'"><span class="secord-h" aria-hidden="true">≡</span><span class="secord-n" data-i="so_'+k+'">'+esc(SEC_EN[k])+'</span><button type="button" class="secord-up" data-i-title="soMoveUp" title="Move up"'+(i===0?' disabled':'')+'>↑</button><button type="button" class="secord-dn" data-i-title="soMoveDown" title="Move down"'+(i===secOrder.length-1?' disabled':'')+'>↓</button></div>';}).join('');wireSecOrder();try{applyI18n();}catch(e){}}
+function renderSecOrder(){var el=$('secOrderList');if(!el)return;el.innerHTML=secOrder.map(function(k,i){return '<div class="secord-row" draggable="true" data-k="'+k+'"><span class="secord-h" aria-hidden="true">≡</span><span class="secord-n">'+esc(SEC_EN[k])+'</span><button type="button" class="secord-up" data-i-title="soMoveUp" title="'+esc(t('soMoveUp'))+'"'+(i===0?' disabled':'')+'>↑</button><button type="button" class="secord-dn" data-i-title="soMoveDown" title="'+esc(t('soMoveDown'))+'"'+(i===secOrder.length-1?' disabled':'')+'>↓</button></div>';}).join('');wireSecOrder();try{applyI18n();}catch(e){}}
 function moveSec(from,to){if(to<0||to>=secOrder.length)return;var x=secOrder.splice(from,1)[0];secOrder.splice(to,0,x);renderSecOrder();try{scheduleAutosave();}catch(e){}}
 var _dragSec=null;
 function wireSecOrder(){var el=$('secOrderList');if(!el)return;el.querySelectorAll('.secord-up').forEach(function(b){b.onclick=function(){var i=secOrder.indexOf(b.closest('.secord-row').getAttribute('data-k'));moveSec(i,i-1);};});el.querySelectorAll('.secord-dn').forEach(function(b){b.onclick=function(){var i=secOrder.indexOf(b.closest('.secord-row').getAttribute('data-k'));moveSec(i,i+1);};});el.querySelectorAll('.secord-row').forEach(function(row){row.ondragstart=function(e){_dragSec=row.getAttribute('data-k');row.classList.add('drag');try{e.dataTransfer.effectAllowed='move';}catch(_){}};row.ondragend=function(){row.classList.remove('drag');_dragSec=null;};row.ondragover=function(e){e.preventDefault();};row.ondrop=function(e){e.preventDefault();var from=secOrder.indexOf(_dragSec),to=secOrder.indexOf(row.getAttribute('data-k'));if(from>=0&&to>=0&&from!==to)moveSec(from,to);};});}
 
 // ---- Extras: owner-set add-ons a guest can request (emails the owner) ----
-var ADDON_PRESETS={
-  en:[{l:'Late check-out',p:'\u20ac25'},{l:'Early check-in',p:'\u20ac15'},{l:'Mid-stay clean',p:'\u20ac35'},{l:'Extra night',p:''},{l:'Airport transfer',p:'\u20ac35'},{l:'Luggage drop-off',p:'\u20ac10'},{l:'Fresh towels & linen',p:'\u20ac15'},{l:'Welcome basket',p:'\u20ac25'}],
-  fr:[{l:'D\u00e9part tardif',p:'25 \u20ac'},{l:'Arriv\u00e9e anticip\u00e9e',p:'15 \u20ac'},{l:'M\u00e9nage en cours de s\u00e9jour',p:'35 \u20ac'},{l:'Nuit suppl\u00e9mentaire',p:''},{l:'Transfert a\u00e9roport',p:'35 \u20ac'},{l:'D\u00e9p\u00f4t de bagages',p:'10 \u20ac'},{l:'Serviettes & linge frais',p:'15 \u20ac'},{l:'Panier de bienvenue',p:'25 \u20ac'}],
-  nl:[{l:'Laat uitchecken',p:'\u20ac25'},{l:'Vroeg inchecken',p:'\u20ac15'},{l:'Tussentijdse schoonmaak',p:'\u20ac35'},{l:'Extra nacht',p:''},{l:'Luchthaventransfer',p:'\u20ac35'},{l:'Bagage afgeven',p:'\u20ac10'},{l:'Verse handdoeken & linnen',p:'\u20ac15'},{l:'Welkomstmand',p:'\u20ac25'}]
-};
-function renderAddonPresets(){var el=$('addonPresets');if(!el)return;var arr=ADDON_PRESETS[uiLang]||ADDON_PRESETS.en;el.innerHTML=arr.map(function(o){return '<button type="button" class="ad-chip" data-label="'+esc(o.l)+'" data-price="'+esc(o.p||'')+'">+ '+esc(o.l)+'</button>';}).join('');}
+var ADDON_PRESETS=[{l:T('Late check-out'),p:25},{l:T('Early check-in'),p:15},{l:T('Mid-stay clean'),p:35},{l:T('Extra night')},{l:T('Airport transfer'),p:35},{l:T('Luggage drop-off'),p:10},{l:T('Fresh towels & linen'),p:15},{l:T('Welcome basket'),p:25}];
+function renderAddonPresets(){var el=$('addonPresets');if(!el)return;var eur=new Intl.NumberFormat(T.locale,{style:'currency',currency:'EUR',maximumFractionDigits:0});el.innerHTML=ADDON_PRESETS.map(function(o){return '<button type="button" class="ad-chip" data-label="'+esc(o.l)+'" data-price="'+esc(o.p?eur.format(o.p):'')+'">+ '+esc(o.l)+'</button>';}).join('');}
 $('addonPresets').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ad-chip');if(!b)return;var lbl=b.getAttribute('data-label'),dup=false;$('addonList').querySelectorAll('.ad-l').forEach(function(i){if(i.value.trim().toLowerCase()===lbl.toLowerCase())dup=true;});if(dup)return;$('addonList').insertAdjacentHTML('beforeend',addonRow({label:lbl,price:b.getAttribute('data-price')||''}));wireAddons();try{applyI18n();}catch(_){}});
-function addonRow(a){a=a||{};var m=(a.pay==='online'||a.pay==='both')?a.pay:'request';return '<div class="ad-row"><input class="ad-l" maxlength="60" data-i-ph="adLabelPh" placeholder="Late check-out (2pm)" value="'+esc(a.label||'')+'"><input class="ad-p" maxlength="24" data-i-ph="adPricePh" placeholder="\u20ac25 (optional)" value="'+esc(a.price||'')+'"><select class="ad-pay" data-i-title="adPayTitle" title="How the guest pays">'+['request','online','both'].map(function(v){return '<option value="'+v+'"'+(v===m?' selected':'')+' data-i="adPay_'+v+'">'+esc(t('adPay_'+v))+'</option>';}).join('')+'</select><button type="button" class="btn btn-ghost btn-sm ad-del" data-i-title="picksDel" title="Remove">&times;</button><div class="ad-warn" hidden data-i="adPayWarn">Online payment needs one clear price, e.g. \u20ac25.</div></div>';}
+function addonRow(a){a=a||{};var m=(a.pay==='online'||a.pay==='both')?a.pay:'request';return '<div class="ad-row"><input class="ad-l" maxlength="60" data-i-ph="adLabelPh" placeholder="'+esc(t('adLabelPh'))+'" value="'+esc(a.label||'')+'"><input class="ad-p" maxlength="24" data-i-ph="adPricePh" placeholder="'+esc(t('adPricePh'))+'" value="'+esc(a.price||'')+'"><select class="ad-pay" data-i-title="adPayTitle" title="'+esc(t('adPayTitle'))+'">'+['request','online','both'].map(function(v){return '<option value="'+v+'"'+(v===m?' selected':'')+' data-i="adPay_'+v+'">'+esc(t('adPay_'+v))+'</option>';}).join('')+'</select><button type="button" class="btn btn-ghost btn-sm ad-del" data-i-title="picksDel" title="'+esc(t('picksDel'))+'">&times;</button><div class="ad-warn" hidden data-i="adPayWarn">'+esc(t('adPayWarn'))+'</div></div>';}
 function wireAddons(){$('addonList').querySelectorAll('.ad-del').forEach(function(b){b.onclick=function(){var r=b.closest('.ad-row');if(r)r.remove();};});
   // Online modes need a chargeable single price (same rule the server applies).
   $('addonList').querySelectorAll('.ad-row').forEach(function(r){var chk=function(){var m=r.querySelector('.ad-pay').value;r.querySelector('.ad-warn').hidden=(m==='request'||!!payPriceCents(r.querySelector('.ad-p').value));};r.querySelector('.ad-pay').onchange=chk;r.querySelector('.ad-p').addEventListener('input',chk);chk();});
@@ -2487,47 +2758,35 @@ function collectAddons(){var out=[];$('addonList').querySelectorAll('.ad-row').f
 // Extras default to "arranged with me" (cash, transfer…: request by email, no
 // fee). A host who connects their own Mollie account can switch an extra to
 // "online" or "guest chooses": guests then pay in the guide, the money lands in
-// the host's Mollie account, shou keeps 2%. Backend: api/apt.js connect_* /
+// the host's Mollie account, shou keeps 2%. Connecting: openTips (tips_open). Backend: api/apt.js connect_status /
 // pay_addon, api/apt-connect.js (OAuth return + webhook).
 var payState={available:false,connected:false,ready:false};
 function payPriceCents(s){s=String(s||'').trim();if(!s||/\b(from|vanaf|\u00e0 partir|a partir|per|par|pp|p\.p\.|ab|desde|da)\b|\/|[-\u2013]\s*\d/i.test(s))return null;var n=s.match(/\d+(?:[.,]\d{1,2})?/g)||[];if(n.length!==1)return null;var c=Math.round(parseFloat(n[0].replace(',','.'))*100);return(c>=100&&c<=100000)?c:null;}
 function renderPayModes(){var l=$('addonList');if(l)l.classList.toggle('pay-off',!payState.connected);}
 function renderPayPanel(){
-  var el=$('payPanel');if(!el)return;
-  if(!payState.available){el.hidden=true;renderPayModes();return;}
-  el.hidden=false;
-  var test=payState.testmode?'<span class="pp-test">'+esc(t('ppTest'))+'</span>':'';
-  if(!payState.connected){
-    el.innerHTML='<div class="pp-h">'+esc(t('ppTitle'))+'</div><p class="pp-p">'+esc(t('ppIntro'))+'</p>'
-      +'<div class="pp-row"><button type="button" class="btn btn-primary btn-sm" id="ppConnect">'+esc(t('ppConnect'))+'</button><a class="pp-link" id="ppSignup">'+esc(t('ppSignup'))+'</a></div>';
-    $('ppConnect').onclick=function(){payConnect(false);};$('ppSignup').onclick=function(){payConnect(true);};
-  }else{
-    var warn=!payState.hasProfile?t('ppNoProfile'):((!payState.canReceive&&!payState.testmode)?t('ppVerifying'):'');
-    el.innerHTML='<div class="pp-h"><span class="pp-ok">\u2713</span> '+esc(t('ppConnected').replace('{org}',payState.org||'Mollie'))+test+'</div>'
-      +'<p class="pp-p">'+esc(t('ppHow'))+'</p>'+(warn?'<p class="pp-warn">'+esc(warn)+'</p>':'')
-      +'<div class="pp-row"><a class="pp-link" id="ppRefresh">'+esc(t('ppRefresh'))+'</a><a class="pp-link" id="ppDisconnect">'+esc(t('ppDisconnect'))+'</a></div><div class="pp-list" id="ppList" hidden></div>';
-    $('ppRefresh').onclick=function(){loadPayConnect(true);};
-    $('ppDisconnect').onclick=function(){if(!confirm(t('ppDisconnectQ')))return;api('POST',{action:'connect_disconnect'},true).then(function(){loadPayConnect(false);});};
-    loadPaidExtras();
-  }
-  renderPayModes();
+  var el=$('payPanel');if(!el)return;el.hidden=false;
+  // The Mollie account, who can receive tips, the weekly report and the paid extras live on ONE page, the same for every kind of place
+  // (tips/dashboard.html, 1 Jan 2027); here only the way in and how extras are paid.
+  el.innerHTML='<div class="pp-h">'+(payState.connected?'<span class="pp-ok">\u2713</span> '+esc(t('ppConnected').replace('{org}',payState.org||'Mollie'))+(payState.testmode?'<span class="pp-test">'+esc(t('ppTest'))+'</span>':''):esc(t('ppTitle')))+'</div>'
+    +'<p class="pp-p">'+esc(t(payState.connected?'ppHow':'ppTips'))+'</p>'
+    +'<div class="pp-row"><button type="button" class="btn btn-primary btn-sm" id="ppOpen">'+esc(t('ppOpen'))+' \u2192</button></div>';
+  $('ppOpen').onclick=openTips;renderPayModes();
 }
-function payConnect(signup){api('POST',{action:'connect_start',signup:signup,lang:uiLang},true).then(function(r){if(r.ok&&r.j&&r.j.url)location.href=r.j.url;else msg($('edMsg'),(r.j&&r.j.error)||t('couldNotSave'),'err');});}
+function openTips(){var b=$('ppOpen');b.disabled=true;api('POST',{action:'tips_open'},true).then(function(r){var u=r.ok&&r.j&&r.j.url;
+  if(/^https:\/\/theshou\.com\/tips\/dashboard\?/.test(u||'')){location.href=u;return;}b.disabled=false;msg($('edMsg'),(r.j&&r.j.error)||t('couldNotSave'),'err');});}
 function loadPayConnect(refresh){api('POST',{action:'connect_status',refresh:!!refresh},true).then(function(r){if(!r.ok||!r.j)return;payState=r.j;renderPayPanel();});}
-function loadPaidExtras(){api('POST',{action:'addon_payments'},true).then(function(r){var el=$('ppList');if(!el||!r.ok||!r.j)return;var list=(r.j.payments||[]).filter(function(p){return p.status==='paid';});if(!list.length){el.hidden=true;return;}
-  el.hidden=false;el.innerHTML='<div class="pp-h" style="font-size:13px">'+esc(t('ppPaidList'))+'</div>'+list.slice(0,8).map(function(p){return '<div class="pp-item"><span>'+esc(fmtD(p.paid_at||p.created_at))+' \u00b7 '+esc(p.addon_label)+' \u00b7 '+esc(p.unit_name||'')+(p.guest_name?' \u00b7 '+esc(p.guest_name):'')+(p.testmode?' (test)':'')+'</span><span>\u20ac'+(p.amount_cents/100).toFixed(2)+'</span></div>';}).join('');});}
 // Back from Mollie (?connect=ok|denied|error|expired|noprofile): say so once, strip the param.
 function handleConnectReturn(){try{var u=new URL(location.href),c=u.searchParams.get('connect');if(!c)return;u.searchParams.delete('connect');history.replaceState({},'',u.pathname+u.search+u.hash);
   var ok=c==='ok';msg($('appMsg'),t(ok?'ppBackOk':(c==='denied'?'ppBackDenied':(c==='noprofile'?'ppNoProfile':'ppBackErr'))),ok?'ok':'err');
   if(ok&&window.shouEvent)shouEvent('Mollie connected',{lang:uiLang});}catch(e){}}
 $('addAddon').onclick=function(){$('addonList').insertAdjacentHTML('beforeend',addonRow(null));wireAddons();try{applyI18n();}catch(e){}};
 // ---- Recommended services: host partner/affiliate links (click-through) ----
-function svcRow(s){s=s||{};return '<div class="sv-row"><input class="sv-l" maxlength="60" data-i-ph="svcLabelPh" placeholder="Rent a car" value="'+esc(s.label||'')+'"><input class="sv-u" maxlength="300" data-i-ph="svcUrlPh" placeholder="https://partner-link.com" value="'+esc(s.url||'')+'"><input class="sv-p" maxlength="24" data-i-ph="svcPricePh" placeholder="from \u20ac12/day (optional)" value="'+esc(s.price||'')+'"><button type="button" class="btn btn-ghost btn-sm ad-del" data-i-title="picksDel" title="Remove">&times;</button></div>';}
+function svcRow(s){s=s||{};return '<div class="sv-row"><input class="sv-l" maxlength="60" data-i-ph="svcLabelPh" placeholder="'+esc(t('svcLabelPh'))+'" value="'+esc(s.label||'')+'"><input class="sv-u" maxlength="300" data-i-ph="svcUrlPh" placeholder="'+esc(t('svcUrlPh'))+'" value="'+esc(s.url||'')+'"><input class="sv-p" maxlength="24" data-i-ph="svcPricePh" placeholder="'+esc(t('svcPricePh'))+'" value="'+esc(s.price||'')+'"><button type="button" class="btn btn-ghost btn-sm ad-del" data-i-title="picksDel" title="'+esc(t('picksDel'))+'">&times;</button></div>';}
 function wireServices(){$('svcList').querySelectorAll('.ad-del').forEach(function(b){b.onclick=function(){var r=b.closest('.sv-row');if(r)r.remove();};});}
 function renderServices(list){var el=$('svcList');if(!el)return;el.innerHTML=(Array.isArray(list)?list:[]).map(svcRow).join('');wireServices();}
 function collectServices(){var out=[];$('svcList').querySelectorAll('.sv-row').forEach(function(r){var l=r.querySelector('.sv-l').value.trim(),u=r.querySelector('.sv-u').value.trim();if(!l||!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u.replace(/^\/+/,'');var o={label:l,url:u};var p=r.querySelector('.sv-p').value.trim();if(p)o.price=p;out.push(o);});return out.slice(0,12);}
 $('addSvc').onclick=function(){$('svcList').insertAdjacentHTML('beforeend',svcRow(null));wireServices();try{applyI18n();}catch(e){}};
-function vidRow(v){v=v||{};return '<div class="sv-row"><input class="sv-l" maxlength="80" data-i-ph="vidTitlePh" value="'+esc(v.title||'')+'"><input class="sv-u" maxlength="300" data-i-ph="vidUrlPh" value="'+esc(v.url||'')+'"><button type="button" class="btn btn-ghost btn-sm ad-del" data-i-title="picksDel" title="Remove">&times;</button></div>';}
+function vidRow(v){v=v||{};return '<div class="sv-row"><input class="sv-l" maxlength="80" data-i-ph="vidTitlePh" value="'+esc(v.title||'')+'"><input class="sv-u" maxlength="300" data-i-ph="vidUrlPh" value="'+esc(v.url||'')+'"><button type="button" class="btn btn-ghost btn-sm ad-del" data-i-title="picksDel" title="'+esc(t('picksDel'))+'">&times;</button></div>';}
 function wireVideos(){$('vidList').querySelectorAll('.ad-del').forEach(function(b){b.onclick=function(){var r=b.closest('.sv-row');if(r)r.remove();};});}
 function renderVideos(list){var el=$('vidList');if(!el)return;el.innerHTML=(Array.isArray(list)?list:[]).map(vidRow).join('');wireVideos();}
 function collectVideos(){var out=[];$('vidList').querySelectorAll('.sv-row').forEach(function(r){var u=r.querySelector('.sv-u').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u.replace(/^\/+/,'');var o={url:u};var t=r.querySelector('.sv-l').value.trim();if(t)o.title=t;out.push(o);});return out.slice(0,8);}

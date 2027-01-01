@@ -53,7 +53,7 @@ async function page(browser, name, url, check, { mobile = true, apiStub = null, 
       }
       let body = {}; try { body = JSON.parse(rq.postData() || '{}'); } catch (e) { /* beacon text */ }
       if (body.action !== 'track_event' && body.action !== 'public_content') posted.push(body);   // also when a fixture answers
-      const fx = apiStub && apiStub(body);
+      const fx = apiStub && apiStub(body, u);
       if (fx) return route.fulfill({ status: fx._status || 200, contentType: 'application/json', body: JSON.stringify(fx) });   // _status: a fixture's HTTP status (410…)
       if (body.action === 'public_content') return route.fulfill({ response: await route.fetch() });
       if (body.action === 'usage') return route.fulfill({ contentType: 'application/json', body: JSON.stringify(USAGE) });
@@ -248,7 +248,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   });
   // Quick fixes from the page review (2026-12-26): weak Google picks hidden, quick tiles, one tab row on phones, pick rails,
   // calm ALL-CAPS titles / no "No description available", one language flag. Production public_content of the Paris sample.
-  await page(browser, 'hotel guest page: quick fixes (picks filter, quick tiles, rails, one tab row, one flag)', '/hotels/sample.html?slug=sample-paris', async pg => {
+  await page(browser, 'hotel guest page: quick fixes (picks filter, quick tiles, rails, one tab row)', '/hotels/sample.html?slug=sample-paris', async pg => {
     const r = await pg.evaluate(() => [weakPick({ gpid: 'x', gratings: 1, gphoto: 'p' }), weakPick({ gpid: 'x', gratings: 7 }), weakPick({ gpid: 'x', gratings: 7, gphoto: 'p' }),
       weakPick({ n: 'Our own pick' }), JSON.stringify(cleanPicks({ bar: [{ gpid: 'a', gratings: 0 }], food: [{ n: 'Own' }] })),
       calmCaps('ROCK NIGHT AT THE ROXY'), calmCaps('Rock night at the ROXY'), noDesc('No description available'), noDesc('A real line.')]);
@@ -266,10 +266,10 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       document.querySelector('#langSel option').textContent, (document.querySelector('.picks') ? getComputedStyle(document.querySelector('.picks')).display : 'flex'),
       getComputedStyle(document.querySelector('.hc-name')).display]);
     if (v[0] !== 'none') throw new Error('second tab row shown with the bottom bar');
-    if (v[1] === 'none' || /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(v[2])) throw new Error('language flag: ' + v[1] + ' / ' + v[2]);
+    if (v[1] !== 'none' || /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(v[2])) throw new Error('language flag on a phone: ' + v[1] + ' / ' + v[2]);
     if (v[3] !== 'flex') throw new Error('picks not a rail on a phone: ' + v[3]);
     if (v[4] !== 'none') throw new Error('hotel name repeated in the hero');
-    return 'weak picks hidden, tiles, rails, one tab row, one flag';
+    return 'weak picks hidden, tiles, rails, one tab row, no emoji flag';
   });
   // "Can I book direct next time?" in the concierge (during-stay-parity, 2026-12-22): ported from the apartment guide's ask().
   // Answered on the page (lead + code + the hotel's own link), never sent to the search; no link set = no such answer.
@@ -431,7 +431,6 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (await pg.$('#thBody script')) throw new Error('message not escaped');
     if (!(await pg.$eval('#thOn', e => e.checked))) throw new Error('switch not on');
     if (!(await pg.$eval('[data-thh="restaurant"]', e => e.checked))) throw new Error('hidden team not ticked');
-    if (!(await pg.$('#thxCard a[href="https://tipshou.com"]'))) throw new Error('Tip & Shou line missing');
     const saved = await pg.evaluate(() => collectThanks());
     await pg.evaluate(() => { DATA.hotel.content.thanks.teams.reception.tipUrl = 'https://tips.example.com/team';
       DATA.hotel.content.thanks.people = [{ name: 'Anna', team: 'reception', tipUrl: 'https://tips.example.com/anna' }]; renderThanksCard();
@@ -496,6 +495,241 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (Object.keys(sent).some(k => /email|name|card/i.test(k))) throw new Error('guest data sent');
     return 'reception · Ana · 5.00 + 0.10 = 5.10';
   }, { mobile: false, apiStub: b => b.action === 'tip_pay' ? { ok: true, id: '00000000-0000-0000-0000-000000000000', checkoutUrl: 'https://nightly.invalid/checkout' } : null });
+  // Tip & Shou, a restaurant's guest page (tips-venue-page, 2026-12-30): /tips/<slug>. Venue, payment, status and events are all stubbed.
+  const TIPV = (split, o = {}) => ({ ok: true, venue: { slug: 'sample-restaurant', name: 'Sample Restaurant Brussels', kind: 'restaurant', area: 'near the Sablon, Brussels', country: 'BE',
+    tz: 'Europe/Brussels', lat: 50.8412, lng: 4.3549, teams: [{ key: 'kitchen' }, { key: 'floor', label: 'Dining room' }, { key: 'bar' }],
+    people: [{ key: 'p:floor:Noah', name: 'Noah', team: 'floor' }, { key: 'p:bar:Sofia', name: 'Sofia', team: 'bar' }], split, sample: true,
+    online: { currency: 'EUR', presets: [200, 500, 1000], min: 200, max: 20000, feePct: 2, feePayer: 'guest' }, ...o } });
+  const TIP_SHARES = { kitchen: 40, floor: 40, bar: 20 }, TIP_REVIEW = { review: 'https://g.page/r/nightly/review' }, TIP_ID = '11111111-1111-4111-8111-111111111111';
+  const tipStub = (venue, status) => b => b.action === 'venue' ? venue : b.action === 'tip_status' ? { ok: true, amount: 500, currency: 'EUR', status }
+    : b.action === 'tip_pay' ? { ok: true, id: TIP_ID, checkoutUrl: 'https://nightly.invalid/checkout' } : null;
+  // 8 good events today (6 shown) + three that must never show: a shou.be link, a venue known only to the city, one 5 km away.
+  const tipEvents = u => { if (!u.includes('/events?')) return null; if (!u.includes('category=music')) return { events: [] };
+    const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
+    const ev = (i, o) => ({ id: 'n' + i, name: 'AN INVENTED CONCERT WITH A VERY LONG TITLE ' + i, venue: 'Invented <b>Hall</b> ' + i, url: 'https://nightly.invalid/e' + i, seg: 'Live music',
+      categorySlug: 'music', date: d, time: '20:00', geoPrecision: 'exact', lat: 50.8442, lng: 4.3549, ...o });
+    return { events: [ev(90, { url: 'https://shou.be/e/x', name: 'HIDDEN' }), ev(91, { geoPrecision: 'city', name: 'HIDDEN' }), ev(92, { lat: 50.89, name: 'HIDDEN' }), ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ev(i))] }; };
+  const tipPay = async pg => { const from = posted.length; await pg.click('#pay'); await pg.waitForTimeout(600); return posted.slice(from).find(b => b.action === 'tip_pay') || {}; };
+  await page(browser, 'tip page: the guest picks a person, the fee shows before paying (stubbed)', '/tips/venue.html', async pg => {
+    if ((await pg.textContent('#vname')) !== 'Sample Restaurant Brussels') throw new Error('name missing');
+    if (await pg.isVisible('#shareBox') || await pg.isVisible('#review') || !(await pg.isVisible('#sample'))) throw new Error('shares / review card shown, or no sample line');
+    if (!(await pg.isDisabled('#pay'))) throw new Error('pay enabled before a choice');
+    await pg.click('#teams button >> nth=1');
+    if (!/Dining room/.test(await pg.textContent('#teams')) || (await pg.$$('#people button')).length !== 1) throw new Error('team label / its people wrong');
+    await pg.click('#people button >> nth=0');
+    await pg.fill('#other', '1');
+    if (!/at least €2/.test(await pg.textContent('#min')) || !(await pg.isDisabled('#pay'))) throw new Error('1.00 accepted');
+    await pg.click('#amts button >> nth=1');
+    const sum = await pg.textContent('#sum');
+    if (!/5\.00.*0\.10.*5\.10/.test(sum) || !/5\.10/.test(await pg.textContent('#pay'))) throw new Error('breakdown wrong: ' + sum);
+    await pg.fill('#msg', 'Lovely evening');
+    const b = await tipPay(pg);
+    if (b.pick !== 'p:floor:Noah' || b.amount !== 500 || b.message !== 'Lovely evening' || b.shares || b.from) throw new Error('request wrong: ' + JSON.stringify(b));
+    return 'Noah · 5.00 + 0.10 = 5.10';
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null })), getStub: tipEvents });
+  // Every kind of place (2027-01-01): a salon opens with its people (names, teams below), its own team, no restaurant word.
+  const SALON = { kind: 'salon', name: 'Nightly Hair', sample: false, peopleFirst: true, teams: [{ key: 'stylists' }, { key: 'reception' }, { key: 't1', label: 'Nails <b>' }],
+    people: [{ key: 'p:stylists:Lea', name: 'Lea', team: 'stylists' }, { key: 'p:t1:Zoé', name: 'Zoé', team: 't1' }] };
+  await page(browser, 'tip page: a salon opens with its people, then the teams (stubbed)', '/tips/venue.html?lang=fr', async pg => {
+    const y = async s => (await (await pg.$(s)).boundingBox()).y;
+    if ((await pg.$$('#people button')).length !== 2 || (await y('#people')) > (await y('#teams')) || !/Ou choisissez une équipe/.test(await pg.textContent('#pplH'))) throw new Error('people not first');
+    if (!/Stylistes/.test(await pg.textContent('#teams')) || !/Accueil/.test(await pg.textContent('#teams')) || await pg.$('#teams b')) throw new Error('team names');
+    await pg.click('#people button >> nth=1'); await pg.click('#amts button >> nth=1');
+    if (await pg.$('#teams [aria-pressed="true"]')) throw new Error('team and person both picked');
+    const a = (await tipPay(pg)).pick; await pg.waitForTimeout(200);
+    if (a !== 'p:t1:Zoé') throw new Error('person: ' + a);
+    return a;
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, SALON)), getStub: tipEvents });
+  await page(browser, 'tip page: a salon, a team instead of a person (stubbed)', '/tips/venue.html', async pg => {
+    await pg.click('#people button >> nth=0'); await pg.click('#amts button >> nth=0'); await pg.click('#people button >> nth=0');
+    if (!(await pg.isDisabled('#pay'))) throw new Error('nobody picked, yet it can be paid');
+    await pg.click('#teams button >> nth=2');
+    const a = (await tipPay(pg)).pick; if (a !== 't1') throw new Error('team: ' + a);
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, SALON)), getStub: tipEvents });
+  const APTV = { kind: 'apartment', slug: 'nightly-loft', name: 'Nightly Loft', area: null, lat: undefined, lng: undefined, sample: false, peopleFirst: true, teams: [{ key: 'host' }, { key: 'cleaning' }], people: [{ key: 'p:cleaning:Maria', name: 'Maria', team: 'cleaning' }] };
+  await page(browser, 'tip page: from an apartment\'s guide, and back to it (stubbed)', '/tips/venue.html?apt=nightly-loft&lang=nl', async pg => {
+    const g = await pg.$eval('#guide', a => a.getAttribute('href') + '|' + a.textContent);
+    if (g !== '/apartments/u/nightly-loft?lang=nl|‹ Terug naar je gids') throw new Error('guide link: ' + g);
+    if (!/Je host/.test(await pg.textContent('#teams')) || !/Schoonmaak/.test(await pg.textContent('#people'))) throw new Error('names');
+    await pg.click('#teams button >> nth=0'); await pg.click('#amts button >> nth=1');
+    const b = await tipPay(pg); if (b.apt !== 'nightly-loft' || b.slug || b.pick !== 'host') throw new Error('sent: ' + JSON.stringify(b));
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, APTV)), getStub: tipEvents });
+  await page(browser, 'tip page: fixed shares are shown and can\'t be changed (stubbed)', '/tips/venue.html?lang=fr', async pg => {
+    if (await pg.isVisible('#pickBox') || (await pg.$$('.step')).length) throw new Error('the guest can change fixed shares');
+    await pg.click('#amts button >> nth=1');
+    const x = (await pg.textContent('#shares')).replace(/\s/g, ' ');
+    if (!/Cuisine.*2,00.*40 %.*Dining room.*40 %.*Bar.*1,00.*20 %/.test(x)) throw new Error('shares wrong: ' + x);
+    const b = await tipPay(pg);
+    if (b.amount !== 500 || b.shares || b.pick || b.lang !== 'fr') throw new Error('request wrong: ' + JSON.stringify(b));
+    return 'fr · 40 / 40 / 20';
+  }, { apiStub: tipStub(TIPV({ mode: 'fixed', shares: TIP_SHARES })), getStub: tipEvents });
+  await page(browser, 'tip page: suggested shares change and always make 100 % (stubbed)', '/tips/venue.html', async pg => {
+    await pg.click('#amts button >> nth=1');
+    const pcs = () => pg.$$eval('.pc', e => e.map(x => parseInt(x.textContent, 10)));
+    const step = async d => { const b = await pg.$(`.share:first-child .step[data-d="${d}"]:not([disabled])`); if (!b) return false; await b.click();
+      const p = await pcs(); if (p.reduce((a, c) => a + c, 0) !== 100) throw new Error('shares sum to ' + p); return true; };
+    for (let i = 0; i < 25 && await step(5); i++) { /* to the top */ }
+    if ((await pcs()).join() !== '100,0,0') throw new Error('kitchen does not reach 100: ' + await pcs());
+    await step(-5); await step(-5);
+    const p = await pcs(), b = await tipPay(pg);
+    if (!b.shares || [b.shares.kitchen, b.shares.floor, b.shares.bar].join() !== p.join() || b.pick) throw new Error('request wrong: ' + JSON.stringify(b));
+    return p.join(' / ');
+  }, { apiStub: tipStub(TIPV({ mode: 'suggest', shares: TIP_SHARES }, TIP_REVIEW)), getStub: tipEvents });
+  await page(browser, 'tip page: back from the payment — thank-you, review, nearby (stubbed)', '/tips/venue.html?tip=' + TIP_ID, async pg => {
+    if (!/€5\.00 was paid/.test(await pg.textContent('#thanksT')) || await pg.isVisible('#tip')) throw new Error('no thank-you');
+    if (!(await pg.isVisible('#thanksRev')) || (await pg.getAttribute('#thanksRev', 'href')) !== TIP_REVIEW.review) throw new Error('review missing in the thank-you');
+    if (/tip=/.test(pg.url())) throw new Error('URL not cleaned');
+    const evs = await pg.textContent('#evs');
+    if ((await pg.$$('#evs a.ev')).length !== 6 || !/min walk/.test(evs) || /HIDDEN/i.test(evs) || await pg.$('#evs b')) throw new Error('event cards wrong');
+    await pg.click('#again');
+    if (!(await pg.isVisible('#tip'))) throw new Error('no way to tip again');
+    return 'paid · 6 events';
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, TIP_REVIEW), 'paid'), getStub: tipEvents });
+  await page(browser, 'tip page: a payment that failed says nothing was charged (stubbed)', '/tips/venue.html?lang=uk&tip=' + TIP_ID, async pg => {
+    if (!/Кошти не списано/.test(await pg.textContent('#thanksT')) || await pg.isVisible('#thanksRev')) throw new Error('wrong message after a failed payment');
+    return 'uk · not charged';
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, TIP_REVIEW), 'canceled'), getStub: tipEvents });
+  await page(browser, 'tip page: tips switched off → review and nearby stay (stubbed)', '/tips/venue.html', async pg => {
+    if (!(await pg.isVisible('#off')) || await pg.isVisible('#tip') || !(await pg.isVisible('#review')) || !(await pg.isVisible('#near'))) throw new Error('wrong areas');
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, { online: null, ...TIP_REVIEW })), getStub: tipEvents });
+  await page(browser, 'tip page: a QR card\'s person is picked (stubbed)', '/tips/venue.html?p=p:bar:Sofia', async pg => {
+    if (!/Sofia/.test(await pg.textContent('#people [aria-pressed="true"]'))) throw new Error('?p= not picked');
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null })), getStub: tipEvents });
+  await page(browser, 'tip page: a draft opens for its manager only, and says so (stubbed)', '/tips/venue.html', async pg => {
+    if (!/isn’t live yet/.test(await pg.textContent('#sample')) || !(await pg.isVisible('#sample'))) throw new Error('no preview line');
+  }, { apiStub: tipStub({ ...TIPV({ mode: 'guest', shares: null }, { online: null, sample: undefined }), preview: 'draft' }), getStub: tipEvents });
+  await page(browser, 'tip page: an unknown place (stubbed)', '/tips/venue.html?slug=nightly-unknown', async pg => {
+    if (!/isn’t available/.test(await pg.textContent('#goneT')) || await pg.isVisible('#tip')) throw new Error('no "not available"');
+  }, { apiStub: b => b.action === 'venue' ? { _status: 404, error: 'not found' } : null });
+  // The restaurant dashboard + its QR cards (tips-venue-dashboard, 2026-12-31): every answer stubbed, nothing saved or connected.
+  const VD_CONTENT = { teams: { kitchen: { on: true }, floor: { on: true, label: 'Dining room' }, bar: { on: true } }, people: [{ name: 'Noah', team: 'floor' }, { name: 'Sofia <b>', team: 'bar' }],
+    split: { mode: 'suggest', shares: { kitchen: 40, floor: 40, bar: 20 } } };
+  const VD_KEYS = ['kitchen', 'floor', 'bar', 'p:floor:Noah', 'p:bar:Sofia <b>'];
+  const vdMe = (o = {}, tips = {}) => ({ ok: true, venue: { id: 1, slug: 'nightly-bistro', name: 'Nightly Bistro', kind: 'restaurant', area: 'Ghent', address: '', country: 'BE', tz: 'Europe/Brussels', lat: null, lng: null,
+      review_url: null, status: 'draft', sample: false, content: VD_CONTENT, guestUrl: 'https://theshou.com/tips/nightly-bistro', ...o },
+    teams: [['kitchen', 'Kitchen'], ['floor', 'Floor'], ['bar', 'Bar'], ['team', 'The whole team']].map(([key, name]) => ({ key, name, on: key !== 'team' })), keys: VD_KEYS,
+    ownTeams: ['t1', 't2'], kinds: [['restaurant', 'Restaurant'], ['bar', 'Bar'], ['salon', 'Hair or beauty salon'], ['other', 'Other place']].map(([key, name]) => ({ key, name })),
+    tips: { allowed: true, enabled: true, testmode: true, feePct: 2, currency: 'EUR', online: false, connection: null, ...tips } });
+  const VD_REP = { ok: true, week: '2026-12-28', until: '2027-01-03', thisWeek: '2026-12-28', weeks: ['2026-12-28', '2026-12-21'], count: 2, tips: 1501, fees: 30, currency: 'EUR', testmode: true,
+    lines: [{ key: 'p:bar:Ana', team: 'bar', label: 'Bar', person: 'Ana', count: 2, cents: 900 }, { key: 'kitchen', team: 'kitchen', label: 'Kitchen', person: null, count: 1, cents: 601 }],
+    messages: [{ day: '2026-12-28', from: 'Mia', message: 'Merci <img src=x onerror=alert(1)>' }], csv: 'a,b\n', tipsCsv: 'c,d\n' };
+  const vdStub = (me, extra) => b => (extra && extra(b)) || (b.action === 'me' ? me : b.action === 'tips_list' ? VD_REP : null);
+  await page(browser, 'tips dashboard: signed out → Your places', '/tips/dashboard.html', async pg => {
+    if (!(await pg.isVisible('#out')) || await pg.isVisible('#app') || !(await pg.$('#out a[href="/signin"]'))) throw new Error('no way back to Your places');
+  });
+  await page(browser, 'tips dashboard: weekly report, team, shares, go live (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    if (/[?&]s=/.test(pg.url())) throw new Error('session left in the address bar');
+    const rep = await pg.textContent('#tipsCard');
+    if (!/€15\.01/.test(rep) || !/Ana/.test(rep) || !/€6\.01/.test(rep) || !/Test payments/.test(rep)) throw new Error('report wrong');
+    if (await pg.$('#tipsCard img') || !/Merci </.test(rep)) throw new Error('a guest message is not shown as plain text');
+    const n0 = posted.length, sent = a => posted.slice(n0).filter(b => b.action === a).pop();
+    // shares: never saved unless they make 100 %
+    await pg.fill('#shares input >> nth=0', '50');
+    if (!(await pg.isDisabled('#saveS')) || !/Total 110 %/.test(await pg.textContent('#tot'))) throw new Error('110 % can be saved');
+    await pg.fill('#shares input >> nth=1', '30'); await pg.click('#saveS'); await pg.waitForTimeout(300);
+    const s = sent('save_split');
+    if (!s || s.mode !== 'suggest' || s.shares.kitchen !== 50 || Object.values(s.shares).reduce((a, c) => a + c, 0) !== 100) throw new Error('shares sent wrong: ' + JSON.stringify(s));
+    await pg.click('#modes input[value="guest"]');
+    if (await pg.$('#shares input')) throw new Error('shares shown though the guest chooses');
+    // the team
+    await pg.click('#addP'); await pg.fill('#people .person:last-child [data-n]', 'Léa'); await pg.selectOption('#people .person:last-child select', 'kitchen');
+    await pg.click('#saveP'); await pg.waitForTimeout(300);
+    const p = sent('save_people');
+    if (!p || p.people.length !== 3 || p.people[2].name !== 'Léa' || p.people[2].team !== 'kitchen' || p.teams.floor.label !== 'Dining room' || p.teams.team) throw new Error('team sent wrong: ' + JSON.stringify(p));
+    if (!/please check them/i.test(await pg.textContent('#splM'))) throw new Error('changed shares not said');
+    await pg.click('#liveGo'); await pg.waitForTimeout(300);
+    if ((sent('set_status') || {}).status !== 'live' || !/live/i.test(await pg.textContent('#state'))) throw new Error('go live');
+    const links = await pg.$$eval('#liveCard a', a => a.map(x => x.getAttribute('href')).join());
+    if (links !== '/tips/nightly-bistro,/tips/cards?slug=nightly-bistro') throw new Error('links: ' + links);
+    return '€15.01 · 100 % · live';
+  }, { apiStub: vdStub(vdMe(), b => b.action === 'save_split' ? vdMe() : b.action === 'save_people' ? { ...vdMe(), splitChanged: true } : b.action === 'set_status' ? vdMe({ status: b.status }) : null) });
+  const SALON_ME = { ...vdMe({ kind: 'salon', content: { teams: {}, split: { mode: 'guest' } } }), teams: [{ key: 'stylists', name: 'Stylists', on: true }, { key: 'reception', name: 'Reception', on: true }, { key: 'team', name: 'The whole team', on: false }], keys: ['stylists', 'reception'] };
+  await page(browser, 'tips dashboard: another kind of place, a team of its own (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    const n0 = posted.length, sent = a => posted.slice(n0).filter(b => b.action === a).pop();
+    await pg.selectOption('#fKind', 'salon'); await pg.click('#saveV'); await pg.waitForTimeout(300);
+    if ((sent('save_venue') || {}).kind !== 'salon' || !/Stylists/.test(await pg.textContent('#teams')) || /Kitchen/.test(await pg.textContent('#teams'))) throw new Error('teams do not follow the kind');
+    await pg.click('#addT'); await pg.fill('#teams .team:last-child [data-l]', 'Nails'); await pg.click('#addP');
+    await pg.fill('#people .person:last-child [data-n]', 'Zoé'); await pg.selectOption('#people .person:last-child select', { label: 'Nails' });
+    await pg.click('#addT'); if (await pg.isVisible('#addT')) throw new Error('more teams than allowed');
+    if ((await pg.inputValue('#people .person:last-child [data-n]')) !== 'Zoé') throw new Error('a typed name was lost');
+    await pg.click('#saveP'); await pg.waitForTimeout(300);
+    const p = sent('save_people'), z = p.people[p.people.length - 1];
+    if (p.teams.t1.label !== 'Nails' || !p.teams.t1.on || z.name !== 'Zoé' || z.team !== 't1') throw new Error('sent wrong: ' + JSON.stringify(p));
+    return 'Nails · Zoé';
+  }, { apiStub: vdStub(vdMe(), b => b.action === 'save_venue' || b.action === 'save_people' ? SALON_ME : null) });
+  const APT_ME = { ...vdMe({ kind: 'apartment', name: 'Apartments', guestUrl: null, status: 'live', content: { teams: {}, split: { mode: 'guest' } } }, { connection: { org: 'Loft BV', ready: true } }), extras: { open: true, testmode: true },
+    teams: [{ key: 'host', name: 'Host', on: true }, { key: 'cleaning', name: 'Cleaning', on: true }, { key: 'team', name: 'The whole team', on: false }], keys: ['host', 'cleaning'] };
+  const APT_REP = { places: [{ name: 'Loft <i>', count: 2, cents: 1000 }, { name: 'Studio', count: 1, cents: 501 }], extras: [{ when: '2026-12-30T10:00:00Z', label: 'Late check-out', place: 'Studio', cents: 2500, currency: 'EUR', testmode: true, guest: 'Mia <b>', contact: 'mia@example.com' }] };
+  await page(browser, 'tips dashboard: a host\'s apartments — tips and extras in one place (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    await pg.waitForSelector('#tsPlaces');
+    for (const id of ['liveCard', 'placeCard', 'delCard', 'state']) if (await pg.isVisible('#' + id)) throw new Error(id + ' shown');
+    if ((await pg.getAttribute('#back', 'href')) !== '/apartments/dashboard' || (await pg.textContent('#vname')) !== 'Your apartments') throw new Error('head');
+    const x = await pg.textContent('#tips');
+    for (const w of ['in my guides', 'tips and for the extras|Tips and paid extras', 'Loft <i>', 'Extras paid online', 'Late check-out', '€25.00', 'Mia <b>']) if (!new RegExp(w).test(x)) throw new Error('missing: ' + w);
+    if (await pg.$('#tips td i, #tips td small b')) throw new Error('a name is not shown as plain text');
+    if (!/Host/.test(await pg.textContent('#teams')) || !/Cleaning/.test(await pg.textContent('#teams'))) throw new Error('teams');
+    await pg.evaluate(() => { D.tips.allowed = false; drawTips(); });
+    if (!(await pg.$('#tsSoonTips')) || !(await pg.$('#tsDisc')) || await pg.$('#tsOnline')) throw new Error('extras only: Mollie yes, tips "soon"');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > 400) throw new Error('overflow at phone width ' + sw);
+  }, { apiStub: b => b.action === 'me' ? APT_ME : b.action === 'tips_list' ? { ...VD_REP, ...APT_REP } : null });
+  await page(browser, 'tips dashboard: Mollie back, tips on, the place saved (stubbed)', '/tips/dashboard.html?s=nightly-fixture&tips=ok', async pg => {
+    if (!/Mollie is connected/.test(await pg.textContent('#tsMsg')) || !/Test mode/.test(await pg.textContent('#tips'))) throw new Error('back from Mollie not said / no test badge');
+    const n0 = posted.length, sent = a => posted.slice(n0).filter(b => b.action === a).pop();
+    await pg.check('#tsOnline'); await pg.waitForTimeout(300);
+    if ((sent('set_online') || {}).on !== true || !(await pg.isChecked('#tsOnline')) || !/can leave a tip/.test(await pg.textContent('#tsMsg'))) throw new Error('tips not switched on');
+    await pg.fill('#fRev', 'https://evil.example/'); await pg.click('#saveV'); await pg.waitForTimeout(300);
+    if (!/must be a Google link/.test(await pg.textContent('#venM'))) throw new Error('the refusal is not shown');
+    if ((sent('save_venue') || {}).name !== 'Nightly Bistro') throw new Error('details not sent');
+    await pg.fill('#delN', 'wrong'); await pg.click('#del'); await pg.waitForTimeout(300);
+    if (!/exactly/.test(await pg.textContent('#delM'))) throw new Error('delete without the name');
+  }, { apiStub: vdStub(vdMe({ status: 'live' }, { connection: { org: 'Nightly BV', ready: true } }), b => b.action === 'set_online' ? vdMe({ status: 'live' }, { online: b.on, connection: { org: 'Nightly BV', ready: true } })
+    : b.action === 'save_venue' ? { _status: 400, error: 'The review link must be a Google link.' } : b.action === 'delete_venue' ? { _status: 400, error: 'Type the place’s name exactly to confirm.' } : null) });
+  await page(browser, 'tips dashboard: a new place before online tips open (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    if (!/open for new places soon/.test(await pg.textContent('#tips')) || await pg.$('#tips button') || await pg.$('#tips input')) throw new Error('online tips offered');
+  }, { apiStub: vdStub(vdMe({}, { allowed: false })) });
+  await page(browser, 'tips dashboard: company details asked before real tips (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    if (!/Add your company and VAT details/.test(await pg.textContent('#tsDetails')) || (await pg.getAttribute('#tsDetails a', 'href')) !== '/signin#account') throw new Error('not asked');
+    if (!(await pg.isDisabled('#tsOnline'))) throw new Error('real tips can be switched on without the details');
+    await pg.evaluate(() => { D.tips.testmode = true; drawTips(); });
+    await pg.check('#tsOnline'); await pg.waitForTimeout(300);
+    if (await pg.isChecked('#tsOnline') || !/details first/.test(await pg.textContent('#tsMsg'))) throw new Error('the refusal is not shown');
+  }, { apiStub: vdStub(vdMe({ status: 'live' }, { testmode: false, details: { ready: false, reason: 'none', mine: true }, connection: { org: 'Nightly BV', ready: true } }),
+    b => b.action === 'set_online' ? { _status: 409, error: 'Add your company and VAT details first: theshou.com/signin, tab Account.', code: 'details_needed' } : null) });
+  // ONE section for every kind of place (1 Jan 2027): hotels and restaurants show the same steps, in the same order, with the same words.
+  let SECT = null;
+  const steps = pg => pg.$$eval('[data-step] .ts-h', a => a.map(x => x.textContent).join('|'));
+  await page(browser, 'tips and payments: the restaurant section on a phone (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    await pg.waitForSelector('#tsPeriod'); SECT = await steps(pg);
+    if (SECT !== 'Your company details (done)|Your Mollie account (done)|Let guests tip (done)|Tips for your team') throw new Error('steps: ' + SECT);
+    if (!(await pg.evaluate(() => { const c = document.getElementById('tips').getBoundingClientRect(); return [...document.querySelectorAll('#tips *')].every(e => e.getBoundingClientRect().right <= c.right + 1); }))) throw new Error('something is wider than its card');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > 400) throw new Error('overflow at phone width ' + sw);
+  }, { apiStub: vdStub(vdMe({ status: 'live' }, { online: true, details: { ready: true, reason: null, mine: true }, connection: { org: 'Nightly BV', ready: true } })) });
+  await page(browser, 'tips and payments: the hotel section = the restaurant section, on a phone (stubbed)', '/hotels/dashboard.html', async pg => {
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, online: true } } } }; for (let e = document.getElementById('tipsCard').parentElement; e && e !== document.body; e = e.parentElement) { e.hidden = false; e.style.display = 'block'; e.classList.remove('hidden', 'hide'); }
+      _tp = { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2 }, currency: 'EUR', online: true, details: { ready: true, mine: true }, connection: { org: 'Nightly BV', ready: true } };
+      _tpList = { ok: true, month: '2026-12', months: ['2026-12'], summary: { count: 1, tips: 500, fees: 10, currency: 'EUR', testmode: true, byPerson: [{ team: 'team', name: 'Ana <i>', count: 1, tips: 500 }], byTeam: {} }, csv: 'x' }; renderTips(); });
+    const now = await steps(pg); if (!SECT || now !== SECT) throw new Error('not the same section: ' + now);
+    const fits = await pg.evaluate(() => { const c = document.getElementById('tipsCard').getBoundingClientRect(); return c.width > 250 && [...document.querySelectorAll('#tpDash *')].every(e => e.getBoundingClientRect().right <= c.right + 1); });
+    if (!fits) throw new Error('hidden, or wider than its card');
+    if (await pg.$('#tpDash i')) throw new Error('a name is not shown as plain text');
+  });
+  const CARDV = split => b => b.action === 'venue' ? { ok: true, venue: { slug: 'nightly-bistro', name: 'Nightly Bistro', teams: [{ key: 'kitchen' }, { key: 'floor', label: 'Dining room' }],
+    people: [{ key: 'p:floor:Noé', name: 'Noé', team: 'floor' }], split, online: null } } : null;
+  await page(browser, 'tip cards: a QR per place, team and person, drawn in the page (stubbed)', '/tips/cards.html?slug=nightly-bistro', async pg => {
+    const c = await pg.$$eval('.qc', a => a.map(x => [x.getAttribute('data-url'), !!x.querySelector('svg path[fill="#000"]')]));
+    const want = ['', '?team=kitchen', '?team=floor', '?p=p%3Afloor%3ANo%C3%A9'].map(q => 'https://theshou.com/tips/nightly-bistro' + q);
+    if (c.map(x => x[0]).join() !== want.join() || !c.every(x => x[1])) throw new Error('cards wrong: ' + JSON.stringify(c));
+    // One code's exact modules (read back correctly with a QR reader on 31 Dec 2026): a change in qr.js must be checked with a reader again.
+    const h = await pg.evaluate(async () => { const s = ShouQR.matrix('https://theshou.com/tips/nightly-bistro').map(r => r.map(x => x ? 1 : 0).join('')).join('\n');
+      return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''); });
+    if (h !== '759edea1d604faa9') throw new Error('QR modules changed: ' + h);
+    await pg.selectOption('#lang', 'fr'); if (!/Scannez/.test(await pg.textContent('.qc'))) throw new Error('language');
+    return '4 cards';
+  }, { apiStub: CARDV({ mode: 'guest', shares: null }) });
+  await page(browser, 'tip cards: shared tips → the same card for every table (stubbed)', '/tips/cards.html?slug=nightly-bistro', async pg => {
+    const c = await pg.$$eval('.qc', a => a.map(x => x.getAttribute('data-url')));
+    if (c.length !== 4 || new Set(c).size !== 1) throw new Error('cards: ' + c);
+  }, { apiStub: CARDV({ mode: 'fixed', shares: { kitchen: 50, floor: 50 } }) });
   // "Other" never below the smallest preset (2026-12-22): the hint names the minimum in the hotel's currency, a lower amount is
   // explained and never sent (min 100 from an older server still shows 2.00 = the smallest preset).
   await page(browser, 'hotel guest page: tip "Other" below the minimum (stubbed)', '/hotels/sample.html', async pg => {
@@ -580,12 +814,12 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         statement: { fees: 30, net: 25, vat: 5, rate: 21, testmode: true }, csv: 'month,team,person,tips,amount_eur\n' };
       renderTips(); });
     const txt = await pg.textContent('#tpDash');
-    for (const w of ['TEST MODE', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s invoice', '2026 so far · 7 tips', '€42.00'])
+    for (const w of ['Test mode', 'Nightly Hotel BV', 'Ana', 'Download for payroll', 'Shou’s service fee, already collected by Mollie: €0.30 (€0.25 + VAT 21% €0.05)', 'December 2026', '2026 so far · 7 tips', '€42.00'])
       if (!txt.includes(w)) throw new Error('missing: ' + w);
-    if (!(await pg.$eval('#tpOnline', e => e.checked))) throw new Error('online switch not ticked');
+    if (!(await pg.$eval('#tsOnline', e => e.checked))) throw new Error('online switch not ticked');
     if (!(await pg.evaluate(() => collectThanks().online === true))) throw new Error('save loses the online switch');
     await pg.evaluate(() => { _tp.connection = null; renderTips(); });
-    if (!(await pg.$('#tpConnect'))) throw new Error('no Connect Mollie button');
+    if (!(await pg.$('#tsConnect')) || !(await pg.isDisabled('#tsOnline'))) throw new Error('no Connect Mollie button / tips on without Mollie');
     return 'connected · month · CSV · statement · connect';
   }, { mobile: false });
   // Every tip on its own line + the UK Tips Act note (owner, 24 Dec 2026): a second CSV button when the list carries tipsCsv;
@@ -600,40 +834,46 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         tipsCsv: 'date,time,team,person,tip,shou_fee_paid_by_guest,guest_paid,currency,payment_reference,mode\n2026-12-03,22:41,"Reception","Ana",5.00,0.10,5.10,GBP,"tr_abc",test\n' };
       renderTips(); }, cc);
     await set('GB');
-    if (!(await pg.$('#tpAll'))) throw new Error('no "Download every tip" button');
-    const uk = await pg.$('#tpUkNote');
+    if (!(await pg.$('#tsAll'))) throw new Error('no "Download every tip" button');
+    const uk = await pg.$('#tsUk');
     if (!uk || !/Mollie’s payment fee is your cost/.test(await uk.textContent()) || !/3 years/.test(await uk.textContent())) throw new Error('UK note missing');
     const name = await pg.evaluate(() => { let got = null; const orig = HTMLAnchorElement.prototype.click;
-      HTMLAnchorElement.prototype.click = function () { got = this.download; }; document.getElementById('tpAll').click();
+      HTMLAnchorElement.prototype.click = function () { got = this.download; }; document.getElementById('tsAll').click();
       HTMLAnchorElement.prototype.click = orig; return got; });
     if (!/^tips-2026-12-every-tip\.csv$/.test(name || '')) throw new Error('file name: ' + name);
     await set('BE');
-    if (await pg.$('#tpUkNote')) throw new Error('UK note shown to a Belgian hotel');
+    if (await pg.$('#tsUk')) throw new Error('UK note shown to a Belgian hotel');
     return 'every-tip CSV downloads · UK note for GB only';
   }, { mobile: false });
   // Online tips first (owner, 24 Dec 2026): "Tips paid on your page" sits right under the Thank the team switch, marked
-  // Recommended; a tipping service's links are hidden until "I already use a tipping service" (or a saved link) shows them.
-  await page(browser, 'hotel dashboard: online tips first, tipping-service links behind a toggle', '/hotels/dashboard.html', async pg => {
+  // Recommended; a tipping service's links only where the hotel already saved one (31 Dec 2026, owner: no new ones).
+  await page(browser, 'hotel dashboard: online tips first, tipping-service links only where one is saved, company details asked', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });
-    const order = await pg.evaluate(() => { const c = document.getElementById('thxCard'); const kids = [...c.querySelectorAll('#thOn, #tpDash, #thTeams')];
+    const order = await pg.evaluate(() => { const c = document.getElementById('thxCard'); const kids = [...c.querySelectorAll('#thOn, #thTeams')];
       return kids.map(e => e.id).join(','); });
-    if (order !== 'thOn,tpDash,thTeams') throw new Error('order: ' + order);
+    if (order !== 'thOn,thTeams' || !(await pg.evaluate(() => !!(document.getElementById('tipsCard').compareDocumentPosition(document.getElementById('thxCard')) & 4)))) throw new Error('order: ' + order);
     const shown = () => pg.$eval('[data-thu="reception"]', e => getComputedStyle(e).display !== 'none');
-    if (await shown()) throw new Error('tip link field shown without the toggle');
-    await pg.$eval('#thLinksOn', e => { e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); });
-    if (!(await shown())) throw new Error('toggle does not show the tip links');
+    if (await shown() || await pg.$('#thLinksOn')) throw new Error('a new hotel can add a tipping link');
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, teams: { reception: { tipUrl: 'https://tips.example.com/r' } } } } } }; renderThanksCard(); });
-    if (!(await pg.$eval('#thLinksOn', e => e.checked)) || !(await shown())) throw new Error('saved link hidden');
+    if (!(await shown())) throw new Error('saved link hidden');
     await pg.evaluate(() => { _tp = { ok: true, allowed: true, enabled: true, testmode: false, fee: { pct: 2, payer: 'guest' }, currency: 'EUR', online: false, connection: null }; renderTips(); });
-    if (!/Recommended/.test(await pg.textContent('#tpDash'))) throw new Error('no Recommended badge');
-    return 'online tips first · links behind the toggle · saved link shown';
-  }, { mobile: false });
+    // The switch is saved on its own, at once, and "Thank the team" comes on with it.
+    await pg.evaluate(() => { _tp.connection = { org: 'Nightly BV', ready: true }; DATA.hotel.content = { info: 1, thanks: { on: false } }; renderThanksCard(); renderTips(); });
+    const n0 = posted.length; await pg.$eval('#tsOnline', e => e.click()); await pg.waitForTimeout(400);
+    const sent = posted.slice(n0).find(b => b.action === 'tips_online');
+    if (!sent || sent.on !== true || posted.slice(n0).some(b => b.action === 'save_thanks') || !(await pg.evaluate(() => document.getElementById('thOn').checked && collectThanks().online === true && DATA.hotel.content.info === 1))) throw new Error('switch not saved on its own');
+    const det = d => pg.evaluate(x => { _tp.details = x; renderTips(); const e = document.getElementById('tsDetails'); return e ? e.textContent + '|' + ((e.querySelector('a') || { getAttribute() {} }).getAttribute('href') || '') : ''; }, d);
+    if (!/Add your company and VAT details.*\|\/signin#account$/.test(await det({ ready: false, reason: 'none', mine: true }))) throw new Error('company details not asked');
+    if (!/the person who added this place.*\|$/.test(await det({ ready: false, reason: 'none', mine: false }))) throw new Error('a colleague is sent to an account that is not theirs');
+    if (await det({ ready: true, reason: null, mine: true }) || await det(null)) throw new Error('asked although complete');
+    return 'online tips first · only a saved link shows · company details asked';
+  }, { mobile: false, apiStub: b => b.action === 'tips_online' ? { ok: true, thanks: { on: true, online: true } } : null });
   // "Messages only with a tip" (2026-12-22): the switch is usable only with a tip link / online tips, and is saved (stubbed).
   await page(browser, 'hotel dashboard: "Messages only with a tip" switch saves (stubbed)', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true } } } }; renderThanksCard(); });
     if (!(await pg.$eval('#thTipOnly', e => e.disabled))) throw new Error('switch usable without any way to tip');
-    if (!/Needs a tip link/.test(await pg.textContent('#thTipOnlyNote'))) throw new Error('no note when disabled');
-    await pg.$eval('[data-thu="reception"]', e => { e.value = 'https://tips.example.com/r'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    if (!/Needs tips paid on your page/.test(await pg.textContent('#thTipOnlyNote'))) throw new Error('no note when disabled');
+    await pg.evaluate(() => { DATA = { ro: false, hotel: { content: { thanks: { on: true, teams: { reception: { tipUrl: 'https://tips.example.com/r' } } } } } }; renderThanksCard(); });
     if (await pg.$eval('#thTipOnly', e => e.disabled)) throw new Error('switch still disabled with a tip link');
     if (!/only see “Leave a tip”/.test(await pg.textContent('#thTipOnlyNote'))) throw new Error('tip-link note missing');
     await pg.$eval('#thTipOnly', e => { e.checked = true; });
@@ -824,9 +1064,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.waitForTimeout(300);
     if (!/#0057B7/.test(await fill())) throw new Error('flag did not follow Ukrainian');
   }, { mobile: false });
-  // One flag at every width (2026-12-26): the menu's options carry no emoji flag, so the SVG beside it shows on phones too.
-  await page(browser, 'hotel guest page: language flag shown on a phone (one flag)', '/hotels/sample.html', async pg => {
-    if (!(await pg.$eval('#langFlag', e => e.getClientRects().length > 0))) throw new Error('flag hidden at 375 px');
+  // Up to 440 px the flag goes so a long hotel name keeps its room (2026-12-30, .hname); the language menu itself stays.
+  await page(browser, 'hotel guest page: no language flag on a phone, the menu stays', '/hotels/sample.html', async pg => {
+    if (await pg.isVisible('#langFlag') || !(await pg.isVisible('#langSel'))) throw new Error('flag shown, or language menu missing, at 375 px');
   });
   await page(browser, 'hotel dashboard: "Plan my stay" switch', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; renderPlannerCard(); });
@@ -977,6 +1217,25 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       return null;
     } });
   }
+  // Tips for a host's apartments (2027-01-01, shou-backend apt-tips.js): the guide's card → the tip page; the host's way in. All stubbed.
+  const TIP_UNIT = { slug: 'nightly-loft', name: 'Nightly Loft', baseLang: 'en', country: 'BE', tz: 'Europe/Brussels', branding: {}, published: true, content: { welcome: { wifi: 'NightlyNet' } } };
+  const guideTip = async pg => { await need(pg, '.tab', 'tabs'); return pg.$eval('#tipCard', a => a.href).catch(() => null); };
+  await page(browser, 'apartment guide: "Leave a tip" card → the tip page (stubbed)', '/apartments/u.html?u=nightly-loft', async pg => {
+    const h = await guideTip(pg); if (!/^https:\/\/theshou\.com\/tips\/venue\?apt=nightly-loft&lang=/.test(h || '')) throw new Error('card: ' + h);
+    const b = await (await pg.$('#tipCard')).boundingBox(); if (!b || b.height < 44) throw new Error('too small to tap');
+  }, { getStub: u => /\/api\/apt\?slug=/.test(u) ? { unit: { ...TIP_UNIT, tipUrl: 'https://theshou.com/tips/venue?apt=nightly-loft' } } : /\/api\/(events|viator|tiqets)/.test(u) ? { events: [], experiences: [], attractions: [] } : null });
+  await page(browser, 'apartment guide: no tip card without tips, or for another address (stubbed)', '/apartments/u.html?u=nightly-loft', async pg => {
+    if (await guideTip(pg)) throw new Error('a card for a foreign address');
+  }, { getStub: u => /\/api\/apt\?slug=/.test(u) ? { unit: { ...TIP_UNIT, tipUrl: 'https://evil.example/tips/' } } : /\/api\/(events|viator|tiqets)/.test(u) ? { events: [], experiences: [], attractions: [] } : null });
+  await page(browser, 'apartment dashboard: the way into "Tips and payments" (stubbed)', '/apartments/dashboard.html', async pg => {
+    const n0 = posted.length;
+    await pg.evaluate(() => { openEditor({ id: 'n-1', name: 'Nightly', country: 'BE', content: { welcome: {}, addons: [] }, branding: {} }); payState = { available: true, connected: true, org: 'Loft <b>', testmode: true }; renderPayPanel(); });
+    const txt = await pg.$eval('#payPanel', e => e.textContent); if (!/Connected to Mollie — Loft <b>/.test(txt) || !/Open tips and payments/.test(txt)) throw new Error('panel: ' + txt);
+    for (const l of ['fr', 'nl', 'en']) { const x = await pg.evaluate(k => { uiLang = k; payState.connected = false; renderPayPanel(); return $('payPanel').textContent; }, l); if (/undefined|ppT|ppO/.test(x) || x.length < 80) throw new Error(l + ': ' + x); }
+    await pg.evaluate(() => $('ppOpen').click()); await pg.waitForTimeout(400);
+    if (!posted.slice(n0).some(b => b.action === 'tips_open')) throw new Error('not asked');
+    if (!/switched on for apartments yet/.test(await pg.$eval('#edMsg', e => e.textContent)) || await pg.$eval('#ppOpen', b => b.disabled)) throw new Error('the refusal is not shown');
+  }, { mobile: false, apiStub: b => b.action === 'tips_open' ? { _status: 503, error: 'Tips aren’t switched on for apartments yet.' } : null });
   await page(browser, 'apartment guide: extras basket', '/apartments/sample.html', async pg => {
     if (!(await pg.$('.xt-req'))) return 'sample has no extras (skipped)';
     await pg.evaluate(() => document.querySelector('.xt-req').click());
@@ -993,7 +1252,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   await page(browser, 'apartment dashboard: emergency example follows the apartment\'s country', '/apartments/dashboard.html', async pg => {
     const ph = await pg.evaluate(() => { const out = {};
       for (const cc of ['BE', 'FR', 'GB']) { openEditor({ id: 'n-' + cc, name: 'Nightly', country: cc, content: { welcome: {} }, branding: {} }); out[cc] = $('w_emergency').placeholder; }
-      uiLang = 'fr'; reI18n(); out.frGB = $('w_emergency').placeholder; uiLang = 'en'; reI18n(); return out; });
+      return out; });
+    await pg.goto(pg.url().split('?')[0] + '?lang=fr', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+    ph.frGB = await pg.evaluate(() => { emgPh({ country: 'GB' }); return $('w_emergency').placeholder; });
     if (ph.BE !== 'Host: +32 … · EU emergency: 112') throw new Error('Belgium changed: ' + ph.BE);
     if (!ph.FR.includes('+33') || !ph.FR.includes('112')) throw new Error('Paris: ' + ph.FR);
     if (!ph.GB.includes('+44') || !ph.GB.includes('999') || ph.GB.includes('112')) throw new Error('London: ' + ph.GB);
@@ -1079,7 +1340,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.evaluate(() => { DATA = { ro: false, legal: { complete: true, country: 'FR', vat: 'FR12345678901', vat_verified: true }, billing: { status: 'none', vat_rate: 0, reverse_charge: true, rooms: 45, band: 'r60', band_label: '21–60 rooms', year_months: 10, trial_days: 14, terms: { plan: 'r60', monthly_cents: 7900 } } }; renderLegal(); renderBilling(); });
     if (!/VIES/.test(await pg.textContent('#lg-vatnote'))) throw new Error('VIES note missing');
     const t = await pg.textContent('#plans');
-    if (!/79,00 \/ month excl\. VAT \(reverse charge\)/.test(t)) throw new Error('0% price label wrong: ' + t.slice(0, 120));
+    if (!/79\.00 \/ month excl\. VAT \(reverse charge\)/.test(t)) throw new Error('0% price label wrong: ' + t.slice(0, 120));
   }, { mobile: false });
   // Card checkout in EUR outside Belgium (2026-12-09, uk-eur-billing; backend checkout-payment.js + vat.js):
   // a UK company (no VAT number needed) sees "no Belgian VAT" (never "reverse charge") and pays by card;
@@ -1093,7 +1354,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const t = await pg.textContent('#plans');
     if (!/by card, in euros \(EUR\)/.test(t)) throw new Error('card checkout text missing: ' + t.slice(0, 160));
     if (!/no Belgian VAT/.test(t) || /reverse charge|Bancontact|SEPA/i.test(t)) throw new Error('UK VAT / payment words wrong: ' + t.slice(0, 160));
-    if (!/€ 79,00 \/ month excl\. VAT \(no Belgian VAT — outside Belgium\)/.test(t)) throw new Error('UK price label wrong');
+    if (!/€79\.00 \/ month excl\. VAT \(no Belgian VAT — outside Belgium\)/.test(t)) throw new Error('UK price label wrong');
     await pg.evaluate(() => document.getElementById('startSub').click());
     await pg.waitForTimeout(500);
     if (!posted.length || posted[posted.length - 1].action !== 'start_checkout') throw new Error('checkout not started (stubbed)');
@@ -1237,7 +1498,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     return 'preview + Make it mine';
   }, { apiStub: b => b.action === 'try_preview' ? { ok: true, slug: 'try-nightly-start-abc123', name: 'Nightly Start',
       guestUrl: 'https://theshou.com/hotels/try-nightly-start-abc123', expiresAt: new Date(Date.now() + 7 * 864e5).toISOString(), apply: ST_APPLY } : null });
-  await page(browser, 'start: a rental link → apartments, a bar link → not yet (stubbed)', '/start.html', async pg => {
+  await page(browser, 'start: a rental link → apartments, a bar / club / any other place → a tip page (stubbed)', '/start.html', async pg => {
     await pg.fill('#stUrl', 'https://www.airbnb.com/rooms/123');
     await pg.click('#stGo'); await pg.waitForTimeout(600);
     const apt = await pg.$eval('#stApt', a => a.getAttribute('href'));
@@ -1245,14 +1506,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.fill('#stUrl', 'https://bar-nightly.example');
     await pg.click('#stGo'); await pg.waitForTimeout(600);
     const t = await pg.textContent('#stOut');
-    if (!/isn't available for bars and pubs yet/.test(t)) throw new Error('bar: ' + t.slice(0, 80));
+    if (!/tip page for your team/i.test(t) || (await pg.$eval('#stVenue', a => a.getAttribute('href'))) !== '/signin?add=' + encodeURIComponent('https://bar-nightly.example')) throw new Error('bar: ' + t.slice(0, 80));
     if (await pg.isVisible('#stPv')) throw new Error('a preview shown for a bar');
+    await pg.fill('#stUrl', 'https://club-nightly.example'); await pg.click('#stGo'); await pg.waitForTimeout(600);
+    if ((await pg.$eval('#stVenue', a => a.getAttribute('href'))) !== '/signin?add=' + encodeURIComponent('https://club-nightly.example')) throw new Error('club');
+    await pg.fill('#stUrl', 'https://guide-nightly.example'); await pg.click('#stGo'); await pg.waitForTimeout(600);
+    if (!/set up a tip page/.test(await pg.textContent('#stTip'))) throw new Error('no way on for an unclear page');
     await pg.click('[data-kind="other"]');
-    if (await pg.isVisible('#stNoSite')) throw new Error('"No website yet?" offered for another kind of place');
+    if ((await pg.$eval('#stNoSiteGo', a => a.getAttribute('href'))) !== '/signin?add=other' || !/tip page/.test(await pg.textContent('#stGo')) || await pg.isVisible('.steps')) throw new Error('any other place without a link');
+    await pg.click('[data-kind="restaurant"]');
+    if ((await pg.$eval('#stNoSiteGo', a => a.getAttribute('href'))) !== '/signin?add=venue') throw new Error('restaurant without a link');
+    await pg.fill('#stUrl', 'https://bistro-nightly.example'); await pg.click('#stGo'); await pg.waitForTimeout(300);
+    if (!(await pg.isVisible('#stVenue'))) throw new Error('restaurant link');
     await pg.click('[data-kind="apartment"]');
     if ((await pg.$eval('#stNoSiteGo', a => a.getAttribute('href'))) !== '/apartments/dashboard') throw new Error('apartment without a link');
   }, { apiStub: b => b.action === 'try_preview' ? { _status: 422, error: 'This doesn’t look like a hotel.', code: 'not_hotel',
-      type: /airbnb/.test(b.url) ? 'vacation_rental' : 'bar' } : null });
+      type: /airbnb/.test(b.url) ? 'vacation_rental' : /club/.test(b.url) ? 'nightclub' : /guide/.test(b.url) ? 'other' : 'bar' } : null });
   await page(browser, 'hotel sign-up: from an instant preview sends its slug (stubbed)', '/hotels/apply.html?name=Nightly%20Start&city=Ghent&rooms=20&preview=try-nightly-start-abc123', async pg => {
     if (!(await pg.isVisible('#pvNote'))) throw new Error('"your preview comes with you" note hidden');
     await pg.fill('#contactName', 'Nightly Tester'); await pg.fill('#email', 'nightly@example.com');
@@ -1381,7 +1650,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!logoAsked) throw new Error('logo not requested');
     // AI use this month: the hotel's bar (86 % = amber, "Close to…"), the apartment's count only (under 50 %).
     if (!/AI answers in December: 690 of 800/.test(mineTxt) || !(await pg.$('#mine .pl:first-child .ai.warn .barf'))) throw new Error('hotel AI usage bar missing');
-    if (!/Close to this month's allowance/.test(mineTxt)) throw new Error('hotel "close to" note missing');
+    if (!/Close to this month’s allowance/.test(mineTxt)) throw new Error('hotel "close to" note missing');
     if (!/AI searches in December: 12/.test(mineTxt) || (await pg.$('#mine .pl:nth-child(2) .barf'))) throw new Error('apartment AI count wrong (no bar under 50 %)');
     if (!/for places/i.test(await pg.textContent('header .brand'))) throw new Error('header "shou for places" missing');
     if ((await pg.textContent('#mine .pl:nth-child(2) .lg')).trim() !== 'N') throw new Error('no letter badge without a logo');
@@ -1556,7 +1825,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     : /hotel-nightly/.test(b.url || '') ? { ok: true, supported: true, kind: 'hotel', type: 'hotel', needs: ['rooms'],
         draft: { name: 'Nightly Link Hotel', city: 'Ghent', rooms: null, website: 'https://hotel-nightly.example', photo: '', info: { checkin: 'From 15:00' } } }
     : /airbnb/.test(b.url || '') ? { ok: true, created: true, kind: 'apartment', id: 'n31', name: 'Nightly Canal Loft', imported: true }
-    : /bar-nightly/.test(b.url || '') ? { ok: true, supported: false, kind: 'bar', message: "Shou isn't available for bars and pubs yet. Today it works for hotels and holiday apartments." }
+    : /club-nightly/.test(b.url || '') ? { ok: true, created: true, kind: 'venue', id: 42, name: 'Club Nightly' }
+    : /guide-nightly/.test(b.url || '') ? { ok: true, supported: false, kind: 'other', message: "We couldn't tell what kind of place this is. Choose what it is below.", draft: { name: 'Anna Shows You Ghent', city: 'Ghent', venueKind: 'other' } }
+    : /bar-nightly/.test(b.url || '') || b.kind === 'venue' ? { ok: true, created: true, kind: 'venue', id: 41, name: b.name || 'Nightly Bar' }
     : b.kind === 'hotel' && b.name && b.city && b.rooms ? { ok: true, created: true, kind: 'hotel', id: 31, name: b.name }
     : b.kind === 'apartment' ? { ok: true, created: true, kind: 'apartment', id: 'n32', name: b.name || 'Apartment' }
     : { _status: 400, error: 'stub: unexpected place_add' };
@@ -1583,12 +1854,32 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!o || o.kind !== 'apartment' || o.id !== 'n31') throw new Error('new apartment not opened');
     if (await pg.isVisible('#addHotel')) throw new Error('hotel form shown for an apartment');
   }, { apiStub: addStub });
-  await page(browser, 'sign-in: a bar link → "not available yet", nothing created (stubbed)', '/signin.html', async pg => {
+  await page(browser, 'sign-in: a club link → its tip page; an unclear link → "Any other place" with its name (stubbed)', '/signin.html', async pg => {
     const n0 = await openAdd(pg);
-    await pg.fill('#addUrl', 'https://bar-nightly.example/'); await pg.click('#addGo'); await pg.waitForTimeout(600);
-    if (!/isn't available for bars and pubs yet/.test(await pg.textContent('#addMsg'))) throw new Error('no "not available yet"');
+    await pg.fill('#addUrl', 'https://guide-nightly.example/'); await pg.click('#addGo'); await pg.waitForTimeout(600);
+    if (!/Choose what it is/.test(await pg.textContent('#addMsg'))) throw new Error('not asked what it is');
     if (since(n0).some(b => b.action === 'open') || await pg.isVisible('#addHotel')) throw new Error('something was opened / asked');
     if (!(await pg.isVisible('[data-add-kind="hotel"]'))) throw new Error('no "No website yet?" choice');
+    await pg.click('[data-add-kind="other"]');
+    if ((await pg.inputValue('#avName')) !== 'Anna Shows You Ghent' || (await pg.inputValue('#avKind')) !== 'other') throw new Error('the page\'s name is lost');
+    if ((await pg.$$eval('#avKind option', o => o.map(x => x.value).join())) !== 'restaurant,cafe,bar,club,salon,spa,other') throw new Error('kinds');
+    await pg.fill('#addUrl', 'https://club-nightly.example/'); await pg.click('#addGo'); await pg.waitForTimeout(600);
+    const o = since(n0).filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'venue' || String(o.id) !== '42') throw new Error('club: tip page not opened');
+  }, { apiStub: addStub });
+  await page(browser, 'sign-in: from /start with a bar\'s link → the panel opens with it; no website → name, then created (stubbed)', '/signin.html?add=' + encodeURIComponent('https://bar-nightly.example/'), async pg => {
+    if (/add=/.test(pg.url()) || !/Sign in with your email first/.test(await pg.textContent('#authMsg'))) throw new Error('not told to sign in first');
+    const n0 = posted.length; await signedIn(pg);
+    if (!(await pg.isVisible('#addPanel')) || (await pg.inputValue('#addUrl')) !== 'https://bar-nightly.example/') throw new Error('panel not pre-filled');
+    if (since(n0).some(b => b.action === 'place_add')) throw new Error('created without a tap');
+    await pg.click('#addGo'); await pg.waitForTimeout(700);
+    const o = since(n0).filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'venue' || String(o.id) !== '41') throw new Error('tip page not opened');
+    await pg.click('[data-add-kind="venue"]'); await pg.click('#avGo'); await pg.waitForTimeout(200);
+    if (since(n0).filter(b => b.action === 'place_add').length !== 1) throw new Error('sent without a name');
+    await pg.fill('#avName', 'Chez Nightly'); await pg.fill('#avCity', 'Ghent'); await pg.selectOption('#avKind', 'bar'); await pg.click('#avGo'); await pg.waitForTimeout(500);
+    const c = since(n0).filter(b => b.action === 'place_add').pop();
+    if (c.kind !== 'venue' || c.name !== 'Chez Nightly' || c.city !== 'Ghent' || c.venueKind !== 'bar') throw new Error('sent wrong: ' + JSON.stringify(c));
   }, { apiStub: addStub });
   await page(browser, 'sign-in: no website yet → hotel form, then created (stubbed)', '/signin.html', async pg => {
     const n0 = await openAdd(pg);
@@ -1672,6 +1963,37 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     if (sw > 400) throw new Error('overflow at phone width ' + sw);
   }, { apiStub: billStub });
+  // Shou's 2 % on tips and extras (31 Dec 2026): one list for every place; a restaurant-only account has no subscription parts.
+  const FEE_INV = { date: '2027-01-03', number: 'INV-7', kind: 'service_fee', period: { start: '2026-12-01', end: '2026-12-31' }, gross_cents: 121, vat_rate: 21, pdf: null, state: 'issued' };
+  const FEES = { ok: true, feePct: 2, month: '2026-12', months: ['2026-12', '2026-11'], places: { hotels: 1, venues: 1, apartments: 0 }, ready: true, reason: null, truncated: false,
+    live: { lines: [{ kind: 'venue', place_id: '1', name: 'Bistro <b>x</b>', what: 'tips', currency: 'EUR', count: 3, amount_cents: 6050, fee_cents: 121 }],
+      totals: [{ currency: 'EUR', fee_cents: 121, net_cents: 100, vat_cents: 21, vat_rate: 21, mention: null }] },
+    test: { lines: [{ kind: 'hotel', place_id: '2', name: 'Paying Hotel', what: 'tips', currency: 'GBP', count: 1, amount_cents: 500, fee_cents: 10 }], totals: [{ currency: 'GBP', fee_cents: 10, net_cents: 8, vat_cents: 2, vat_rate: 21, mention: null }] } };
+  await page(browser, 'sign-in: Account tab — service fees on tips and extras, per month (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForSelector('#feeBox:not([hidden])');
+    const live = (await pg.textContent('[data-fees="live"]')).replace(/\s+/g, ' ');
+    if (!/Bistro <b>x<\/b>/.test(live) || !/3 tips · €60\.50/.test(live) || !/VAT 21%\s*€0\.21/.test(live) || !/Total fee\s*€1\.21/.test(live) || /£/.test(live)) throw new Error('fees: ' + live);
+    if (!/£0\.10/.test(await pg.textContent('[data-fees="test"]')) || !/no fee is due/.test(await pg.textContent('#feeBox'))) throw new Error('test payments not kept apart');
+    if (!(await pg.$('#bfSetup')) || await pg.$('[data-fee-details]')) throw new Error('billing card changed for a hotel account');
+    const inv = (await pg.textContent('#account ul[data-invoices]')).replace(/\s+/g, ' ');
+    if (!/Service fees on tips and extras, December 2026/.test(inv) || !/£3\.00/.test(inv)) throw new Error('fee invoice not listed: ' + inv);
+    const n0 = posted.length; await pg.selectOption('#feeMonth', '2026-11'); await pg.waitForTimeout(400);
+    if (!posted.slice(n0).some(b => b.action === 'service_fees' && b.month === '2026-11')) throw new Error('month not asked');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > 400) throw new Error('overflow at phone width ' + sw);
+  }, { apiStub: b => b.action === 'service_fees' ? FEES : b.action === 'billing_account' ? { ...BILL_ACCT, invoices: [{ date: '2027-01-03', number: null, kind: 'service_fee', period: { start: '2026-12-01', end: '2026-12-31' }, gross_cents: 300, currency: 'GBP', vat_rate: 0, pdf: null, state: 'by_email' }] } : billStub(b) });
+  await page(browser, 'sign-in: Account tab — a restaurant only: company details, no subscription (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForSelector('#feeBox:not([hidden])');
+    const t = await pg.textContent('#account');
+    if (!/no subscription/.test(t) || /Next invoice|Set up payment|Yearly/.test(t) || await pg.$('#bfSetup') || !(await pg.$('#bfCompany'))) throw new Error('subscription parts shown: ' + t.replace(/\s+/g, ' ').slice(0, 200));
+    if (!/Service fees on tips and extras, December 2026/.test(await pg.textContent('#account ul[data-invoices]'))) throw new Error('fee invoice not listed');
+    if (!/Add your company and VAT details above/.test(await pg.textContent('[data-fee-details]')) || !(await pg.$('[data-fees-none]'))) throw new Error('details not asked');
+    await pg.fill('#bfCompany', 'Bistro BV'); await pg.fill('#bfAddress', 'Kade 1'); await pg.fill('#bfCity', 'Gent');
+    const n0 = posted.length; await pg.click('#bfSave'); await pg.waitForTimeout(400);
+    if ((posted.slice(n0).find(b => b.action === 'billing_save') || {}).company_name !== 'Bistro BV') throw new Error('details not saved');
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'chef@example.com', admin: false, attention: [], places: [{ kind: 'venue', id: '1', slug: 'bistro', name: 'Bistro', access: 'manager', state: 'live' }] }
+    : b.action === 'billing_account' ? { ...BILL_ACCT, exists: false, account: null, places: [], invoices: [FEE_INV], details: { country: 'BE', interval: 'month' } }
+    : b.action === 'service_fees' ? { ...FEES, months: [], places: { hotels: 0, venues: 1, apartments: 0 }, ready: false, reason: 'none', live: { lines: [], totals: [] }, test: { lines: [], totals: [] } }
+    : b.action === 'billing_save' ? { ok: true } : null });
   await page(browser, 'sign-in: Account tab — first visit pre-filled, Set up payment only after saving (stubbed)', '/signin.html', async pg => {
     await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForTimeout(700);
     if ((await pg.inputValue('#bfCompany')) !== 'Old Apartments BV') throw new Error('no prefill from the earlier details');
@@ -1773,7 +2095,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click(`${cardOf('hotel', 42)} [data-bill-act="resume"]`); await pg.waitForTimeout(600);
     const r = await pg.textContent('#cfText');
     if (!/rest of your paid year \(162 days, until 1 June 2027\)/.test(r) || !/€121\.00 incl\. VAT once/.test(r)) throw new Error('resume wording: ' + r);
-    if (!/Pay and make live/.test(await pg.textContent('#cfGo'))) throw new Error('resume button wording');
+    if (!/Pay and go live/.test(await pg.textContent('#cfGo'))) throw new Error('resume button wording');
     await pg.click('#cfCancel');
     // Draft → Go live (a hotel on the account; pro rata on a yearly account mid-year)
     if (!/Draft/.test(await pg.textContent(`${cardOf('hotel', 44)} .state`))) throw new Error('no Draft pill');
@@ -1903,7 +2225,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!(await pg.$('a[href="/signin"]'))) throw new Error('no link to theshou.com/signin');
     // The example view mirrors the real dashboard's panels and labels (owner, 20 Dec 2026: "make sure it matches the real one").
     const all = await pg.textContent('[aria-labelledby="dash-h"]');
-    for (const w of ['How guests use your page', 'page opens', 'questions asked', 'What your guests asked', 'By language', 'Guest requests', 'Team thanks', 'Hotel system'])
+    for (const w of ['How guests use your page', 'page opens', 'questions asked', 'Questions from your guests', 'By language', 'Guest requests', 'Team thanks', 'Hotel system'])
       if (!all.includes(w)) throw new Error('dashboard example: "' + w + '" missing');
     if ((await pg.$$('.dash-more .dash')).length !== 3) throw new Error('dashboard example: requests / thanks / hotel system panels missing');
     // Plan my stay (20 Dec 2026): the section with its screenshot; tips paid on the page are worded as early access.
@@ -2055,6 +2377,125 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
         return 'hidden';
       }, { getStub: stub({ be: '+ 21% VAT' }) });
     }
+  }
+  // 16 languages for the service pages (owner, 1 Jan 2027; assets/i18n.js + .github/nightly/i18n/check.js). Every answer stubbed.
+  {
+    const TR = require('./i18n/check'), MK = require('../marketing/build'), base = `http://localhost:${PORT}`, list = {};
+    const LANG_PAGES = [['/signin.html', async pg => { await signedIn(pg); await pg.click('[data-tab="account"]'); }], ['/tips/dashboard.html?s=nightly-fixture', async pg => { await pg.waitForSelector('#tipsCard .ts-kpis'); }], ['/start.html', async () => {}],
+      ['/hotels/apply.html', async pg => { await pg.click('#submitBtn'); await pg.evaluate(() => { document.getElementById('doneBox').classList.add('show'); document.querySelectorAll('[hidden]').forEach(e => { e.hidden = false; }); }); }],
+      ['/hotels/dashboard.html', async pg => { await pg.waitForSelector('#invBody table'); await pg.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); }],
+      ['/apartments/dashboard.html', async pg => { await pg.evaluate(() => localStorage.setItem('apt_sess', JSON.stringify({ token: 'nightly-fixture', owner: { email: 'ana@example.com' } }))); await pg.reload({ waitUntil: 'domcontentloaded' });
+        await pg.waitForSelector('.unit'); await pg.waitForTimeout(300); await pg.evaluate(() => { openEditor(lastUnits[0]); setIssFilter('all'); document.querySelectorAll('.u-menu').forEach((m, i) => { m.hidden = i > 0; }); }); await pg.waitForTimeout(250); }]];
+    // A host with three apartments (live, draft, live with edits), reports, arrivals, questions, an invoice; the first one filled in.
+    const APT_UNIT = (id, name, o) => ({ id, name, slug: 'nightly-' + id, address: 'Nightly street 1', lat: 51.05, lng: 3.72, branding: { theme: 'warm', tone: 'host' }, content: { welcome: { wifi: 'nightly' }, picks: { dinner: [{ n: 'Nightly Bistro', dist: '200 m' }] },
+      addons: [{ label: 'Nightly extra', price: '€25', pay: 'online' }], services: [{ label: 'Nightly service', url: 'https://nightly.example' }], videos: [{ title: 'Nightly video', url: 'https://youtu.be/x' }] }, ...o });
+    const APT_UNITS = { units: [APT_UNIT('a', 'Nightly Loft', { published: true, dirty: true }), APT_UNIT('b', 'Nightly Flat', { published: false }), APT_UNIT('c', 'Nightly Studio', { published: true })] };
+    const aptStub = b => ({
+      billing_status: { ok: true, configured: true, account_ok: true, door: 'account', account_url: '/signin#account' }, connect_status: { ok: true, available: true, connected: true, ready: true, testmode: true, org: 'Nightly BV' },
+      invoices: { ok: true, invoices: [{ id: 1, invoice_no: 'INV-1', paid_at: '2026-12-28T10:00:00Z', gross_cents: 2900 }] },
+      list_issues: { ok: true, issues: ['open', 'in_progress', 'resolved'].map((status, i) => ({ id: i + 1, status, category: ['heating', 'noise', 'other'][i], urgency: i ? 'normal' : 'urgent', description: 'Nightly', guest_name: 'Mia', contact: i ? 'mia@example.com' : '', unit_name: 'Nightly Loft', created_at: '2026-12-28T10:00:00Z' })) },
+      prearr_list: { ok: true, items: [{ id: 'p', unit_name: 'Nightly Loft', guest_name: 'Mia', guest_email: 'mia@example.com', guest_lang: 'en', status: 'sent', arrival_date: '2027-01-03', departure_date: '2027-01-05', details: { arrival_time: '15:00', guests: 2 }, feedback: { rating: 4 }, after_status: 'sent', review_clicked_at: 'x' }, { id: 'q', unit_name: 'Nightly Flat', guest_email: 'noah@example.com', guest_lang: 'fr', status: 'scheduled', send_on: '2027-01-08', arrival_date: '2027-01-09' }] },
+      questions: { ok: true, units: [{ total: 9, intents: [{ intent: 'wifi', count: 5 }, { intent: 'events', count: 4 }], gaps: [{ intent: 'parking', count: 2 }], langs: [{ lang: 'en', count: 6 }, { lang: 'fr', count: 3 }] }] },
+      usage: USAGE }[b.action] || null);
+    // A hotel whose every card has something to show (tips, requests, thanks, arrivals, hotel system, questions, invoices).
+    const AT = '2026-12-28T10:00:00Z', HD = { thanks: { on: true, tipOnly: true, online: true, teams: { reception: { tipUrl: 'https://tips.example/r' } }, people: [{ name: 'Ana', team: 'reception', photo: 'https://theshou.com/img/hero.jpg' }, { name: 'Mia', team: 'team' }] },
+      services: { items: { late_checkout: { on: true, note: '€25' } } }, addons: [{ label: 'Nightly extra', price: '€35' }], info: { wifi: { network: 'Nightly' } }, rooms: [{ name: 'Nightly room' }], webhook: { url: 'https://nightly.example/h', secret: 'nightly' },
+      picks: { dinner: [{ n: 'Nightly Bistro' }] }, videos: [{ url: 'https://youtu.be/x' }] };
+    const hdStub = bill => b => ({
+      me: { ok: true, admin: false, hotel: { id: 1, name: 'Nightly Hotel', city: 'Ghent', portal_slug: 'nightly', website: 'https://nightly.example', contacts: [{ name: 'Ana', email: 'ana@example.com' }], lat: 51.05, lng: 3.72, content: HD, branding: { theme: 'classic', tone: 'host' } },
+        info_missing: [{ key: 'parking', label: 'Parking', count: 3 }], legal: { complete: false, country: 'BE' }, billing: { self_signup: true, page_live: false, rooms: 45, plan: 'r60', band_label: '21–60 rooms', year_months: 10, fair_use: 1200, answers_month: 1300, vat_rate: 21, terms: { monthly_cents: 7900 }, ...bill },
+        invoices: [{ id: 1, status: 'paid', invoice_no: 'INV-1', paid_at: AT, kind: 'subscription', net_cents: 7900, vat_cents: 1659, gross_cents: 9559 }, { id: 2, status: 'paid', paid_at: AT, kind: 'setup', net_cents: 100, vat_cents: 21, gross_cents: 121 }],
+        questions: { total: 9, intents: [{ intent: 'wifi', count: 5, unanswered: 2 }, { intent: 'events', count: 4, unanswered: 0 }], langs: [{ lang: 'en', count: 6 }, { lang: 'fr', count: 3 }] } },
+      my_hotels: { ok: true, hotels: [{ id: 1, name: 'Nightly Hotel', city: 'Ghent', current: true, billing_status: 'trialing' }, { id: 2, name: 'Nightly Hotel B', city: 'Bruges', billing_status: 'active' }] },
+      requests_list: { ok: true, requests: [{ id: 'a', kind: 'late_checkout', status: 'new', wanted: '14:00', guest_name: 'Mia', contact: 'mia@example.com', room: '12', lang: 'en', created_at: AT }, { id: 'b', kind: 'issue', status: 'confirmed', note: 'Problem: Heating / AC · URGENT\n-', room: '3', created_at: AT }, { id: 'c', kind: 'taxi', status: 'done', created_at: AT }, { id: 'd', kind: 'extras', status: 'declined', created_at: AT }] },
+      thanks_summary: { ok: true, summary: { total: 3, taps: 2, months: [{ month: new Date().toISOString().slice(0, 7), total: 2, byTeam: { reception: 2 }, byName: { Ana: 1 }, taps: 2, tapsByTeam: { team: 2 }, tapsByName: {} }, { month: '2026-11', total: 1, byTeam: {}, byName: {} }], latest: [{ team: 'reception', name: 'Ana', at: AT, message: 'Merci' }, { team: 'team', at: AT }] } },
+      tips_status: { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2 }, currency: 'EUR', online: true, connection: { org: 'Nightly Hotel BV', ready: true } },
+      tips_list: { ok: true, month: '2026-12', months: ['2026-12'], year: { year: '2026', count: 7, tips: 4200, currency: 'EUR' }, summary: { count: 2, tips: 1500, fees: 30, currency: 'EUR', byPerson: [{ team: 'reception', name: 'Ana', count: 2, tips: 1500 }], byTeam: { team: { count: 2, tips: 1500 } } }, statement: { fees: 30, net: 25, vat: 5, rate: 21, testmode: true }, csv: 'a\n' },
+      pms_status: { ok: true, enabled: true, connection: { enterprise_name: 'Nightly Hotel' } },
+      pms_stays: { ok: true, arrivals: [{ first_name: 'Mia', arrival: '2027-01-03', nights: 2, guests: 1, lang: 'en' }], departures: [] },
+      prearr_list: { ok: true, items: [{ id: 'p', guest_name: 'Mia', guest_email: 'mia@example.com', guest_lang: 'en', status: 'sent', arrival_date: '2027-01-03', details: { arrival_time: '15:00', guests: 2, departure: '2027-01-05' }, review_clicked_at: AT }, { id: 'q', guest_email: 'noah@example.com', guest_lang: 'fr', status: 'scheduled', send_on: '2027-01-08', arrival_date: '2027-01-09' }] },
+      usage: USAGE }[b.action] || null);
+    const HD_DOOR = hdStub({ door: 'account', account_url: '/signin#account' }), HD_TRIAL = hdStub({ status: 'none', trial_days: 14 }), HD_RUN = hdStub({ status: 'trialing', page_live: true, trial_ends_at: AT, interval: 'year', vat_rate: 0, vat_code: 'outside_eu_b2b' });
+    let hdNow = HD_DOOR;
+    const langGet = u => /\/apt\?mine=1/.test(u) ? APT_UNITS : null;
+    const langStub = (b, u) => /hotel-portal/.test(u) ? hdNow(b) : /\/api\/apt$/.test(u) ? aptStub(b) : vdStub(vdMe({}, { online: true }))(b) || (b.action === 'service_fees' ? FEES : billStub(b));
+    // The sales pages in French, Dutch and German: written by .github/marketing/build.js from the English pages + its dictionaries.
+    await page(browser, 'marketing languages: every page complete and up to date', '/hotels/pricing.html', async () => {
+      const r = await MK.run(browser), old = Object.keys(r.out).filter(f => { const p = path.join(MK.ROOT, f); return !fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== r.out[f]; });
+      if (r.problems.length || old.length) throw new Error(`${r.problems.length} problems: ${r.problems.slice(0, 5).join(' · ')}${old.length ? ` · run node .github/marketing/build.js: ${old.join(', ')}` : ''}`);
+      return `${r.used.length} texts, ${Object.keys(r.out).length} pages`;
+    });
+    for (const l of MK.LANGS) await page(browser, `marketing languages: ${l} on a phone (own address, links stay in the language, prices filled, nothing too wide)`, `/${l}/hotels.html`, async pg => {
+      const wrong = [];
+      for (const url of Object.keys(MK.PAGES)) {
+        await pg.goto(`${base}/${l}${url}.html`, { waitUntil: 'load' }); await pg.waitForTimeout(900);
+        const r = await pg.evaluate(() => ({ lang: document.documentElement.lang, w: document.documentElement.scrollWidth, canon: (document.querySelector('link[rel=canonical]') || {}).href, robots: (document.querySelector('meta[name=robots]') || {}).content || '', menu: document.querySelectorAll('[data-langs] a').length,
+          hrefs: [...document.querySelectorAll('a[href]')].filter(a => !a.closest('[data-langs]')).map(a => a.getAttribute('href').replace('https://theshou.com', '')), prices: [...document.querySelectorAll('[data-p]')].filter(e => e.getClientRects().length).map(e => e.textContent), all: document.body.innerText, tip: !!document.querySelector('.lgtip') }));
+        const bad = (t, x) => wrong.push(`${url}: ${t} ${x == null ? '' : x}`);
+        if (r.lang !== l) bad('lang', r.lang);
+        if (r.w > 376) bad('too wide', r.w);
+        if (r.canon !== `https://theshou.com/${l}${url}`) bad('canonical', r.canon);
+        if (/noindex/.test(r.robots) === MK.INDEXED.includes(l)) bad('robots', r.robots);
+        if (r.menu !== 3 || r.tip) bad('language menu', r.menu);
+        const en = r.hrefs.find(h => Object.keys(MK.PAGES).includes(h.split(/[?#]/)[0])), svc = r.hrefs.find(h => /^\/(start|signin|hotels\/(apply|dashboard)|apartments\/dashboard)(\?|#|$)/.test(h) && !h.includes('lang=' + l));
+        if (en) bad('a link to the English page', en); if (svc) bad('a link without the language', svc);
+        const pr = r.prices.find(x => /€/.test(x) && !(l === 'nl' ? /€\s\d/ : /\d\s€/).test(x)); if (pr) bad('price', pr);
+        if (/undefined|\[object|NaN|\{\w+\}/.test(r.all)) bad('broken text', (r.all.match(/.{20}(undefined|\[object|NaN|\{\w+\})/) || [])[0]);
+      }
+      if (wrong.length) throw new Error(wrong.slice(0, 8).join(' · '));
+    });
+    await page(browser, 'marketing languages: a French browser sees one line that the page exists in French, no redirect', '/hotels.html', async pg => {
+      await pg.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'fr-BE' })); await pg.reload({ waitUntil: 'load' }); await pg.waitForTimeout(300);
+      if (new URL(pg.url()).pathname !== '/hotels.html') throw new Error('redirected: ' + pg.url());
+      if (await pg.getAttribute('.lgtip a', 'href') !== '/fr/hotels') throw new Error('no line');
+      await pg.click('.lgtip button'); await pg.reload({ waitUntil: 'load' }); await pg.waitForTimeout(300);
+      if (await pg.$('.lgtip')) throw new Error('the closed line came back');
+    });
+    await page(browser, 'languages: every text of the service pages in all 15 translations', '/start.html', async () => {
+      for (const d of Object.keys(TR.DICTS)) list[d] = await TR.keys(d, TR.pageTexts(browser, base));
+      const bad = Object.keys(list).flatMap(d => TR.LANGS.flatMap(l => TR.problems(d, l, list[d])));
+      if (bad.length) throw new Error(`${bad.length} problems: ${bad.slice(0, 5).join(' · ')}`);
+      return Object.keys(list).map(d => `${d}: ${list[d].length} texts`).join(', ');
+    });
+    for (const part of [0, 1, 2]) {
+      const langs = TR.LANGS.slice(part * 5, part * 5 + 5);
+      await page(browser, `languages: ${langs.join(' ')} — sign-in, tips, hotel and apartment dashboards, start on a phone: translated, nothing too wide (stubbed)`, '/start.html', async pg => {
+        const wrong = [];
+        for (const l of langs) for (const [url, ready] of LANG_PAGES) {
+          await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=' + l, { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(250);
+          const r = await pg.evaluate(() => ({ w: document.documentElement.scrollWidth, lang: document.documentElement.lang, dir: document.documentElement.dir, menu: (document.getElementById('langMenu') || {}).value, wait: getComputedStyle(document.body).visibility }));
+          if (r.w > 380) wrong.push(`${l} ${url.slice(0, 12)} ${r.w}px wide`);
+          if (await pg.evaluate(() => { const b = document.querySelector('#shou-consent .no'); return !!b && b.textContent === 'Decline'; })) wrong.push(`${l} cookie notice in English`);
+          if (r.lang !== l || r.menu !== l || r.wait !== 'visible' || (r.dir === 'rtl') !== (l === 'ar')) wrong.push(`${l} ${url.slice(0, 12)} ${JSON.stringify(r)}`);
+        }
+        if (wrong.length) throw new Error(wrong.join(' · '));
+      }, { apiStub: langStub, getStub: langGet, session: true });
+    }
+    await page(browser, 'languages: no English left outside the translations (made-up language, stubbed)', '/start.html', async pg => {
+      await pg.route(/\/i18n\/\w+\.fr\.js/, r => r.fulfill({ contentType: 'text/javascript', body: TR.pseudo(list[r.request().url().match(/(\w+)\.fr\.js/)[1]] || []) }));
+      const country = new Intl.DisplayNames(['fr'], { type: 'region' }), lands = new Set(['BE', 'NL', 'FR', 'DE', 'LU', 'GB', 'AT', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'MT', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'].map(c => country.of(c)));
+      const data = /^[A-Z]{2}$|cookies pour|^(Refuser|Accepter|Loft|Cookie consent)$|PDF ↓|^200 m$|^→?\\s*$|^(décembre|novembre)|^· \d+ \S+|X-Shou-Signature|guest_request|^(English|Français)$|^\S+ \d+ \S+$|^https?:|^\S+@\S+$|nightly|Canal Loft|Quiet Hotel|Nightly|Tip & Shou|Ghent|Bruges|Brussels|Ana|Mia|Noah|Sofia|Dining room|Draft Hotel|Paying Hotel|Managed Hotel|Closing Loft|Canal Loft|Quiet Hotel|Bistro|Merci|Noah|Ana|@example\.com|INV-|^PDF$|^\W*\d+ \S+ \d{4}/, left = [];
+      for (const [url, ready, hd] of [...LANG_PAGES, [...LANG_PAGES.find(x => x[0] === '/hotels/dashboard.html'), HD_TRIAL], [...LANG_PAGES.find(x => x[0] === '/hotels/dashboard.html'), HD_RUN]]) {
+        hdNow = hd || HD_DOOR;
+        await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=fr', { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(300);
+        left.push(...(await pg.evaluate(TR.leaks)).filter(x => !data.test(x) && !lands.has(x)));
+      }
+      if (left.length) throw new Error('English: ' + [...new Set(left)].slice(0, 40).join(' · '));
+    }, { apiStub: langStub, getStub: langGet, session: true });
+    let kept = 'en';
+    await page(browser, 'languages: a choice in the menu is kept and goes to the account (stubbed)', '/signin.html', async pg => {
+      await signedIn(pg); const n0 = posted.length;
+      await Promise.all([pg.waitForNavigation({ waitUntil: 'domcontentloaded' }), pg.selectOption('#langMenu', 'ja')]); await pg.waitForTimeout(500);
+      if (await pg.evaluate(() => document.documentElement.lang + localStorage.getItem('shou_lang')) !== 'jaja') throw new Error('not in Japanese after the choice');
+      if (!posted.slice(n0).some(b => b.action === 'set_lang' && b.lang === 'ja')) throw new Error('choice not sent to the account');
+      await pg.goto(base + '/tips/dashboard.html', { waitUntil: 'domcontentloaded' });
+      if (await pg.evaluate(() => document.documentElement.lang) !== 'ja') throw new Error('the tips page forgot the choice');
+    }, { apiStub: b => b.action === 'places' ? { ...ACT_PLACES, lang: kept } : b.action === 'set_lang' ? (kept = b.lang, { ok: true }) : null });
+    await page(browser, 'languages: a new device opens in the account\'s language (stubbed)', '/signin.html', async pg => {
+      await signedIn(pg); await pg.waitForTimeout(1200);
+      if (await pg.evaluate(() => document.documentElement.lang) !== 'pl') throw new Error('not in Polish');
+      if (posted.filter(b => b.action === 'set_lang' && b.lang !== 'ja').length) throw new Error('the account\'s own language sent back');
+    }, { apiStub: b => b.action === 'places' ? { ...ACT_PLACES, lang: 'pl' } : null });
   }
   await browser.close(); srv.close();
 

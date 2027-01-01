@@ -372,6 +372,69 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   app, no guest accounts, cancel anytime) and one Tip & Shou line ("coming soon" → tipshou.com; tipping is NOT built — never say it
   works). Every claim there must stay true of shou-landing hotels/sample.html + the backend's hotel-portal.js.
 
+## Tip & Shou venue pages (2026-12-30, tips-venue-page)
+- **Every kind of place (2027-01-01, owner: "restaurants, bars, clubs, hair salons, massage centers, etc."):** kinds, their first teams and
+  "people first" live in shou-backend tip-venues.js `KIND_INFO`; the dashboard gets `kinds`, `teams` (fitting + in use + own) and `ownTeams`
+  (t1 … t8, "+ Add a team", a name is a must) from it; signin.html `#avKind` MIRRORS the kinds (render check). Team names in 7 languages: tips/venue.html
+  AND tips/cards.html (a new team = both). `peopleFirst` (salon, spa, other) = names and photos before the teams. /start has "Any other place"
+  (`?kind=other|club|salon|spa` → `/signin?add=other`); an unclear link asks what it is and keeps the page's name.
+- **Apartments (2027-01-01, owner; backend apt-tips.js):** one setup per HOST. apartments/dashboard.html's Extras panel only opens it (`openTips` → apt.js
+  `tips_open` → `/tips/dashboard?s=`); tips/dashboard.html in apartment mode (`isApt()`) hides what the apartments dashboard owns (live, place, delete,
+  QR cards) and the shared section adds "Extras paid online" + tips per apartment (`st.extras`, `rep.extras`, `rep.places`). The guide (u.html AND
+  sample.html) shows "Leave a tip" only with `unit.tipUrl` → `/tips/venue?apt=<slug>`, which links back to the guide. English dashboard, 7-language guest pages.
+- `tips/venue.html` = the guest page of a place, `/tips/<slug>` → `/tips/venue` (vercel.json, CLEAN name), noindex, 7 languages (`L`).
+  Three areas: Tip (split mode guest = pick a team / person · fixed = shares shown · suggest = − / + steppers, always 100 %), Review on Google
+  (only with a review link), What's on nearby (≤ 6 events, today + 3 days, ≤ 1.6 km, /api/events like the hotel page; never a shou.be link).
+- Data: shou-backend `api/tip-venue.js` (venue / tip_pay / tip_status). `splitInt` and `quote` MIRROR the backend's tip-allocation.js / tip-core.js;
+  the backend recomputes both. Back from Mollie = `?tip=<id>` (then removed from the URL). `?team=` / `?p=` preselect (QR cards).
+- **"Tips and payments" = ONE section for every kind of place (2027-01-01, owner, tips-fees step 3):** `/assets/tips-section.js` (`ShouTips.render(el,
+  st, rep, on)`) draws company details → Mollie → guests can tip → tips for the team; hotels/dashboard.html (`renderTips` / `tipsRep`) and
+  tips/dashboard.html (`drawTips` / `repView`) only translate their API answer. Change words / steps THERE, never in a page. The switch is saved at
+  once (hotel: `tips_online`, which also switches Thank the team on; restaurant: `set_online`), not with the page's Save. render-smoke "tips and
+  payments" fails when the two differ. Apartments joined the same day.
+- **Shou's 2 % through the account (2026-12-31, tips-fees-account step 1):** /signin's Account tab has a "Service fees on tips and extras" card
+  (backend account.js `service_fees`, every place per month, test payments apart); an account with ONLY tip pages shows no plan / payment method /
+  next invoice (`tipsOnly`). Hotel, restaurant and apartment dashboards ask for the company + VAT details (`details` from the backend, link
+  /signin#account): no real payment before. Tipping-service links: fields only for a hotel that already saved one, no new ones.
+  Since 2027-01-01 the monthly fee invoice is in the same Invoices list (kind `service_fee`, "Service fees on tips and extras, <month>", own
+  currency when not euros); such invoices alone never bring the subscription parts back for a tips-only account.
+- **Dashboard + QR cards + sign-up (2026-12-31, tips-venue-dashboard):** `tips/dashboard.html` (opened from /signin with `?s=` = a 12 h
+  session, kept in localStorage `shou_venue_sess`; every save is checked again by the backend): go live / pause, tips by week + payroll CSVs,
+  team + photos (agreement tick), how tips are shared (must be exactly 100 %), Mollie, place + Google review link, delete. `tips/cards.html`
+  (`?slug=`) = A4 sheets of 4 cards: place / team / person, or one card ×4 when tips are shared; codes drawn by `assets/qr.js` (our own maker;
+  after ANY change read codes back with a QR reader, then update the pinned hash in the render check). A draft page opens only in its manager's browser ("Only you
+  can see this page"). `/start` "A restaurant or bar" / "Any other place" → `/signin?add=<link>|venue|other` (kept a day in localStorage until signed in) → "Add a new place".
+- Render checks "tips dashboard: …", "tip cards: …", "tip page: …" (everything stubbed, no payment). Look and event cards ported from hotels/sample.html.
+
+## Sales pages in French, Dutch, German (2027-01-02, owner; `.github/marketing/build.js`)
+- **One page per LANGUAGE, not per country** (owner): /hotels, /hotels/pricing, /apartments, /apartments/pricing = the global English pages and the ONLY source; /fr/…, /nl/…, /de/… are
+  WRITTEN by `node .github/marketing/build.js` from them + `.github/marketing/<lang>.json` (English text = the key, HTML of a sentence included). **Never edit fr/ nl/ de/ by hand.** A changed
+  English sentence = its three translations + a build in the SAME PR (the nightly "marketing languages: …" fails otherwise; `--check`, `--keys`). In a page's script: `/*t*/'text'` is translated at
+  build time, `/*tmap*/[…]` = the backend's sentences; `data-no-i18n`, `data-translated-only`, `data-en-only`. Prices: `Intl` with `document.documentElement.lang`.
+- A country page (/uk/…, /france/…, /netherlands/…) only where we really sell with something local (currency, VAT, references).
+- New languages are public but `noindex` until a native speaker has read them: then add the language to `INDEXED` and build (noindex goes, hreflang comes on every version).
+- An old link with a language (/apartments?lang=fr: the pages switched in the browser until 2 Jan 2027) → that language's page (vercel.json).
+- No redirect by country or browser: a language menu, and one closable line on the English page for a French / Dutch / German browser. Links from a translated page carry `?lang=` to
+  the service pages (sign-up form `hotels/apply.html` = 16 languages, dictionary `places`).
+
+## 16 languages for the service pages (2027-01-01, owner; `assets/i18n.js`)
+- en, fr, nl, de, es, it, pt, pl, ro, el, tr, uk, ar (right to left), zh, ja, th. Step 1 = signin, start, tips/dashboard, tips/cards + tips-section.js.
+  Step 2 (2 Jan 2027) = hotels/dashboard.html (`data-dict="places hotel"`: a dictionary's `base` in check.js = texts it shares, never translated twice).
+  Step 3 = apartments/dashboard.html (`data-dict="places apartments"`): its `t('key')` reads `TX` = key → `T('English text')`, one list, no fr / nl tables in the page any
+  more; `data-i` / `data-i-ph` / `data-i-title` elements are filled from it (I18N.page() leaves them alone). Two meanings = two English texts (“Unresolved” for a report, not
+  “Open”: a base dictionary's word wins). The backend's sentences: `said()` keeps the English in `raw` for code that tests it.
+  Next: emails, guest pages; marketing pages (own URL per language). Texts a manager copies for GUESTS (`SH_TX`) keep their own 7
+  languages. The dashboard quotes guest-page names (“Plan my stay”, “At the hotel”, “Leave a tip”…): when the guest pages get more languages, use the SAME words
+  as in `assets/i18n/hotel.<lang>.js`. Terms, privacy, DPA,
+  the admin tabs of /signin and the sales pages stay English.
+- **The English text IS the key**: `T('Hello {name}',{name:esc(x)})`, `T.n('{n} tip|{n} tips',n)`, `T.s(server sentence)`, `T.date`, `T.money`, `T.country`;
+  static HTML is translated by `I18N.page()` (called before the page's script; `data-no-i18n` = leave alone). Dictionaries: `assets/i18n/places.<lang>.js`.
+  **Any new or changed English text = the key + its 15 translations in the SAME PR**; the backend's sentences are listed in `.github/nightly/i18n/server-messages.js`.
+  Whole sentences only, never glued pieces; `text-align:start`, `margin-inline-*` (Arabic).
+- `node .github/nightly/i18n/check.js` (missing / unused texts, lost {names} or tags, plural forms; `--keys` = the list). Nightly render checks "languages: …": complete,
+  every language fits a phone, no English left (a made-up language), the choice is kept on the account (`set_lang`; the latest choice wins on every device).
+- Language: `?lang=` → this browser's choice → the browser's language → English. No native speaker has read the translations yet: ask one before promoting a language.
+
 ## Home page (2026-12-07, owner: events first)
 - `index.html`: events-first hero (London / Paris tonight), city cards with photos (`img/cards/<city>.jpg`, Tonight · This
   weekend · This week + interest links), Belgium cards linking shou.be, "Coming next" (countries whose feeds are read), the

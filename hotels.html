@@ -31,7 +31,7 @@
 {"@type":"Question","name":"Which countries does Shou work in?","acceptedAnswer":{"@type":"Answer","text":"Any country. Your page answers about your hotel and nearby places wherever you are, in your guests' languages, and shows what's on nearby from our event listings, which grow city by city."}},
 {"@type":"Question","name":"Can I run several hotels?","acceptedAnswer":{"@type":"Answer","text":"Yes. One sign-in covers all your hotels: add each one from the dashboard, switch between them in one click and copy the theme, voice, logo, guest services and extras from one hotel to the others. Each hotel keeps its own name, address, Wi-Fi and recommendations, and is priced by its own rooms, with one free trial for the group. For 5 hotels or more, we'll make you a quote. At theshou.com/signin one sign-in also shows every hotel and apartment you manage, with what needs your attention."}},
 {"@type":"Question","name":"Does it connect to my hotel system (PMS)?","acceptedAnswer":{"@type":"Answer","text":"Mews is in early access: connect it and your dashboard shows the next 7 days' arrivals and the coming departures, read-only, and Shou stores nothing about your guests. Ask us to switch it on. Cloudbeds, apaleo, Oracle OPERA and protel are next: tell us in your dashboard which one you use."}},
-{"@type":"Question","name":"Can guests tip my staff?","acceptedAnswer":{"@type":"Answer","text":"Yes, in two ways. Tips paid on your page (early access): guests pay by card, Bancontact or Apple Pay straight into your hotel's own Mollie account, with a 2% service fee added for the guest and shown before they pay, and your dashboard totals them per person with a payroll export. Or, if you already use a tipping service, add its link per team or per person and guests get a “Leave a tip” button that opens your provider's page; then Shou never handles the money and takes no fee."}},
+{"@type":"Question","name":"Can guests tip my staff?","acceptedAnswer":{"@type":"Answer","text":"Yes, on your page (early access): guests pay by card, Bancontact or Apple Pay straight into your hotel's own Mollie account, with a 2% service fee added for the guest and shown before they pay. Your dashboard totals the tips per person, with a payroll export."}},
 {"@type":"Question","name":"How do I start, and what does it cost?","acceptedAnswer":{"@type":"Answer","text":"Sign up online, fill in your hotel's details in the dashboard and print the QR card. There is a 14-day free trial; plans are priced by the number of rooms and are listed on the plans page."}}
 ]}
 ]}
@@ -79,6 +79,7 @@
   .nav { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 15px; align-items: center; }
   .nav a { color: var(--soft); text-decoration: none; padding: 8px 0; }
   .nav a:hover { color: var(--text); }
+  html:not([lang=en]) .nav { gap: 6px 15px; font-size: 14.5px; } html:not([lang=en]) .nav a { white-space: nowrap; } html:not([lang=en]) .nav a[href="/cities"] { display: none; }   /* longer words, one line */
   .nav a.cta { color: #fff; background: var(--grad); border-radius: 999px; padding: 9px 16px; font-weight: 600; }
   main { flex: 1; display: block; padding: 8px 0 40px; }
   .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--pink); }
@@ -247,7 +248,7 @@
   .plans th, .plans td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--line); }
   .plans tr:last-child td { border-bottom: 0; }
   .plans th { font: 600 12.5px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
-  .plans td.n { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .plans td.n { font-weight: 600; color: var(--text); white-space: nowrap; } .plans td.n small { white-space: normal; }
   .plans td small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
   .from { font: 650 clamp(26px, 3.4vw, 34px)/1.15 var(--serif); margin: 0 0 6px; }
   .vatl { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
@@ -330,6 +331,17 @@
   .said-dots i.on { width: 20px; border-radius: 4px; background: var(--ink); }
   @media (max-width: 900px) { .said-c { flex-basis: calc((100% - 16px) / 2); } }
   @media (max-width: 620px) { .said-c { flex-basis: 86%; } .said-nav { display: none; } }
+
+  /* the page in other languages (.github/marketing/build.js) */
+  .lgs{position:relative;font-size:13.5px;font-weight:700;flex:none}
+  .lgs summary{list-style:none;cursor:pointer;padding:9px 11px;border:1px solid rgba(20,16,30,.16);border-radius:999px;background:#fff;color:#15101b;line-height:1;white-space:nowrap}
+  .lgs summary::-webkit-details-marker{display:none} .lgs summary::after{content:"▾";margin-left:5px;font-size:11px;color:#8a8494}
+  .lgs div{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:#fff;border:1px solid rgba(20,16,30,.12);border-radius:14px;padding:6px;box-shadow:0 16px 34px -14px rgba(20,16,30,.35);z-index:60}
+  .lgs div a,.lgs div b{display:block!important;padding:10px 12px;border-radius:9px;text-decoration:none;color:#15101b;font-weight:600;font-size:14.5px;line-height:1.2;background:none;margin:0}
+  .lgs div b{background:#faf3f7} .lgs div a:hover{background:#f6f4f8}
+  .lgtip{display:flex;gap:8px;justify-content:center;align-items:center;background:#15101b;color:#fff;padding:3px 12px;font-size:14px}
+  .lgtip a{color:#fff;font-weight:700;padding:8px 0} .lgtip button{background:none;border:0;color:#fff;font-size:19px;line-height:1;padding:9px 11px;cursor:pointer}
+  @media(max-width:480px){.brand small{display:none}.nav-links{gap:10px}.nav-cta{padding-left:15px;padding-right:15px}}
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -349,6 +361,7 @@
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
       <a href="/signin">Sign in</a>
+      <details class="lgs" data-langs><summary aria-label="Language: English">EN</summary><div><b lang="en" aria-current="true">English</b><a href="/fr/hotels" hreflang="fr" lang="fr">Français</a><a href="/nl/hotels" hreflang="nl" lang="nl">Nederlands</a><a href="/de/hotels" hreflang="de" lang="de">Deutsch</a></div></details>
       <a class="cta" href="/start?kind=hotel">Get started</a>
     </nav>
   </div>
@@ -424,30 +437,32 @@
         var f=document.getElementById('hotelTry'); if(!f)return;
         var out=document.getElementById('tryOut'), btn=document.getElementById('tryGo'), inp=document.getElementById('tryUrl');
         var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
-        var SIGNUP='/hotels/apply';
+        var SIGNUP='/hotels/apply', LG=document.documentElement.lang||'en', LQ=LG==='en'?'':'lang='+LG;
+        var W=/*tmap*/['This doesn’t look like a hotel. Paste your hotel’s own website, or its Booking.com, Tripadvisor or Google Maps link.','That link is not a public web address.','You’ve made a few previews already — sign up to set up your own guest page.','We couldn’t read your hotel’s name from that page. Try your hotel’s own website.','We couldn’t find where your hotel is from that page. Try your hotel’s own website or its Google Maps link.'];   // the backend's sentences (build-languages.js)
+        var said=function(s){return W[s]||(LG==='en'?s:'');};
         function show(html,err){out.innerHTML=html;out.className='try-out'+(err?' err':'');out.hidden=false;}
         function fail(msg,v){
-          show('<p>'+esc(msg||'Something went wrong building the preview. Please try again.')+'</p><div class="row"><a class="btn" href="'+SIGNUP+(v?'?website='+encodeURIComponent(v):'')+'">Sign up instead, it takes 2 minutes</a></div>',true);
+          show('<p>'+esc(msg||/*t*/'Something went wrong building the preview. Please try again.')+'</p><div class="row"><a class="btn" href="'+SIGNUP+(v?'?website='+encodeURIComponent(v)+(LQ&&'&'+LQ):LQ&&'?'+LQ)+'">'+/*t*/'Sign up instead, it takes 2 minutes'+'</a></div>',true);
         }
         f.addEventListener('submit',function(e){
           e.preventDefault();
           var v=inp.value.trim();
           if(v&&!/^https?:\/\//i.test(v))v='https://'+v;
-          if(!/^https?:\/\/[^\s\/]+\.[^\s]+/i.test(v)){show('<p>Paste a link to your hotel, for example https://www.your-hotel.com.</p>',true);inp.focus();return;}
-          var label=btn.textContent; btn.disabled=true; btn.textContent='Building your preview…';
-          show('<p>Reading your page and finding places nearby… this takes up to 30 seconds.</p>');
+          if(!/^https?:\/\/[^\s\/]+\.[^\s]+/i.test(v)){show('<p>'+/*t*/'Paste a link to your hotel, for example https://www.your-hotel.com.'+'</p>',true);inp.focus();return;}
+          var label=btn.textContent; btn.disabled=true; btn.textContent=/*t*/'Building your preview…';
+          show('<p>'+/*t*/'Reading your page and finding places nearby… this takes up to 30 seconds.'+'</p>');
           fetch('https://shou-backend.vercel.app/api/hotel-portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'try_preview',url:v.slice(0,500)})})
             .then(function(r){return r.json().catch(function(){return {};});})
             .then(function(j){
               if(j&&j.ok&&j.slug&&/^try-[a-z0-9-]+$/.test(j.slug)){
                 var page='/hotels/'+j.slug;
                 var mine=/^https:\/\/(theshou\.com|shou\.be)\/hotels\/apply(\?|$)/.test(j.apply||'')?j.apply.replace(/^https:\/\/[^\/]+/,''):SIGNUP;
-                show('<p><b>'+esc(j.name||'Your hotel')+'</b>: your preview is ready'+(j.reused?' (you made it earlier)':'')+'. Open it on your phone and ask it something.</p>'
-                  +'<div class="row"><a class="btn primary" id="tryOpen" href="'+esc(page)+'" target="_blank" rel="noopener">Open my guest page →</a>'
-                  +'<a class="btn" id="tryMine" href="'+esc(mine)+'">Make it yours</a></div>');
+                show('<p><b>'+esc(j.name||/*t*/'Your hotel')+'</b>: '+(j.reused?/*t*/'your preview is ready (you made it earlier). Open it on your phone and ask it something.':/*t*/'your preview is ready. Open it on your phone and ask it something.')+'</p>'
+                  +'<div class="row"><a class="btn primary" id="tryOpen" href="'+esc(page)+'" target="_blank" rel="noopener">'+/*t*/'Open my guest page →'+'</a>'
+                  +'<a class="btn" id="tryMine" href="'+esc(mine+(LQ&&(mine.indexOf('?')<0?'?':'&')+LQ))+'">'+/*t*/'Make it yours'+'</a></div>');
                 return;
               }
-              fail(j&&j.error,v);
+              fail(said(j&&j.error),v);
             })
             .catch(function(){fail('',v);})
             .then(function(){btn.disabled=false;btn.textContent=label;});
@@ -464,8 +479,8 @@
         <li>What time is breakfast?</li>
         <li>Somewhere good for dinner nearby?</li>
         <li>Is there live music tonight?</li>
-        <li>Was können wir morgen mit den Kindern machen?</li>
-        <li>¿Qué exposiciones hay esta semana?</li>
+        <li data-no-i18n lang="de">Was können wir morgen mit den Kindern machen?</li>
+        <li data-no-i18n lang="es">¿Qué exposiciones hay esta semana?</li>
       </ul>
       <div class="cards">
         <div class="card">
@@ -550,6 +565,7 @@
         <figure class="said-c"><span class="said-k">Easy setup</span><blockquote>“We wanted something modern for our guests without introducing another complicated system for our staff. Shou gives us a simple digital concierge that is available around the clock.”</blockquote><figcaption><b>Hotel Director</b>Boutique Hotel, Berlin</figcaption></figure>
       </div>
       <div class="said-dots" aria-hidden="true"></div>
+      <p class="note" data-translated-only hidden>Translated from English.</p>
     </section>
 
 <script>
@@ -667,7 +683,6 @@
         <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><h3>Every thank-you in one place</h3><p>See them per month, per team and per person in your dashboard: a good read for the next team meeting. You choose which teams guests see.</p></div>
         <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/></svg></span><h3>Faces, not just names</h3><p>Add your staff with a photo, once they've agreed to show it, so guests recognise who helped them. No photo? Their initial shows instead.</p></div>
         <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A6 6 0 0 0 7.5 12 6 6 0 0 0 17 17.5M5 10.5h8M5 13.5h8"/></svg></span><h3>Tips paid on your page</h3><p><b>Early access.</b> Guests tip a team or a person by card, Bancontact or Apple Pay, straight into your hotel's own Mollie account. A 2% service fee is added for the guest and shown before they pay. Your dashboard totals tips per month and per person, with a payroll export.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span><h3>Or your own tipping service</h3><p>Already use one? Add its link for a team or a person, and guests get a “Leave a tip” button that opens your provider's page. Then Shou never handles the money and takes no fee.</p></div>
       </div>
     </section>
 
@@ -731,7 +746,7 @@
         <div class="us-bars" aria-hidden="true"><span style="height:55%"></span><span style="height:78%"></span><span style="height:68%"></span><span style="height:88%"></span><span style="height:100%"></span><span style="height:72%"></span><span style="height:75%"></span></div>
       </div>
       <div class="dash" style="margin-top:14px">
-        <h3>What your guests asked</h3>
+        <h3>Questions from your guests</h3>
         <p class="small">Last 30 days · counts only, never the questions themselves</p>
         <div class="ex-q">
           <div>
@@ -883,7 +898,7 @@
       </details>
       <details>
         <summary>Can guests tip my staff?</summary>
-        <p>Yes, in two ways. Tips paid on your page (early access): guests pay by card, Bancontact or Apple Pay straight into your hotel's own Mollie account, with a 2% service fee added for the guest and shown before they pay, and your dashboard totals them per person with a payroll export. Or, if you already use a tipping service, add its link per team or per person and guests get a “Leave a tip” button that opens your provider's page; then Shou never handles the money and takes no fee.</p>
+        <p>Yes, on your page (early access): guests pay by card, Bancontact or Apple Pay straight into your hotel's own Mollie account, with a 2% service fee added for the guest and shown before they pay. Your dashboard totals the tips per person, with a payroll export.</p>
       </details>
       <details>
         <summary>How do I start, and what does it cost?</summary>
@@ -924,27 +939,30 @@
 // Plans (hotels-page-pricing, 17 Dec 2026): prices come ONLY from the backend (shou-backend api/_shared/hotel-pricing.js via
 // GET /api/hotel-portal?pricing=1); without an answer the page keeps its "priced by the number of rooms" text — never a guess.
 (function(){
-  var eur=function(c){var v=c/100;return '€'+(v%1?v.toFixed(2):v.toLocaleString('en-GB'));};
+  var LG=document.documentElement.lang||'en', eur=function(c){return new Intl.NumberFormat(LG==='en'?'en-GB':LG,{style:'currency',currency:'EUR',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2}).format(c/100);};
+  var f=function(s,v){return s.replace(/\{(\w+)\}/g,function(m,k){return v[k]!=null?v[k]:m;});};
+  var W=/*tmap*/['excl. VAT','+ 21% VAT','excl. VAT — reverse charge','excl. VAT — no Belgian VAT (outside Belgium)'], w=function(s){return W[s]||s;};   // the backend's words
+  var label=function(b){return b.min>1&&b.max?f(/*t*/'{a}–{b} rooms',{a:b.min,b:b.max}):b.max?f(/*t*/'Up to {n} rooms',{n:b.max}):f(/*t*/'More than {n} rooms',{n:b.min-1});};
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   try{
     fetch('https://shou-backend.vercel.app/api/hotel-portal?pricing=1&site=theshou').then(function(r){return r.ok?r.json():null;}).then(function(d){
       var p=d&&d.pricing; if(!p||!Array.isArray(p.bands)||!p.bands.length)return;
       var bands=p.bands.filter(function(b){return b&&b.price_cents>0&&b.year_cents>0;}); if(!bands.length)return;
       var low=bands.reduce(function(a,b){return b.price_cents<a.price_cents?b:a;});
-      var vat=(p.vat_note||'excl. VAT'), days=p.trial_days||14;
-      document.getElementById('plansFrom').textContent='From '+eur(low.price_cents)+' / month, '+vat;
+      var vat=w(p.vat_note||'excl. VAT'), days=p.trial_days||14;
+      document.getElementById('plansFrom').textContent=f(/*t*/'From {price} / month, {vat}',{price:eur(low.price_cents),vat:vat});
       document.getElementById('plansRows').innerHTML=bands.map(function(b){
-        return '<tr><td>'+esc(b.label)+'</td><td class="n">'+eur(b.price_cents)+'<small>per month</small></td><td class="n">'+eur(b.year_cents)+'<small>per year ('+p.year_months+' × monthly)</small></td></tr>';
-      }).join('')+(p.quote?'<tr><td>'+esc(p.quote.label)+'</td><td class="n" colspan="2">On quote</td></tr>'
+        return '<tr><td>'+esc(label(b))+'</td><td class="n">'+eur(b.price_cents)+'<small>'+/*t*/'per month'+'</small></td><td class="n">'+eur(b.year_cents)+'<small>'+f(/*t*/'per year ({n} × monthly)',{n:p.year_months})+'</small></td></tr>';
+      }).join('')+(p.quote?'<tr><td>'+esc(p.quote.min?label({min:p.quote.min}):p.quote.label)+'</td><td class="n" colspan="2">'+/*t*/'On quote'+'</td></tr>'
         // Groups (owner, 15 Dec 2026): from 5 hotels a quote, as on /hotels/pricing and the FAQ below.
-        +'<tr><td>5 hotels or more</td><td class="n" colspan="2">On quote</td></tr>':'');
+        +'<tr><td>'+/*t*/'5 hotels or more'+'</td><td class="n" colspan="2">'+/*t*/'On quote'+'</td></tr>':'');
       var v=d.vat||{}, lines=[];
-      if(v.be)lines.push('Belgian businesses: '+v.be);
-      if(v.eu)lines.push('EU businesses with a valid VAT number: '+v.eu);
-      if(v.uk)lines.push('UK businesses: '+v.uk);
-      document.getElementById('plansVat').textContent='Prices '+vat+'. '+lines.join(' · ')+(lines.length?'.':'');
-      document.getElementById('plansSub').textContent='One plan with everything, priced by the number of rooms. '+days+' days free, then monthly or yearly ('+p.year_months+' × the monthly price); cancel anytime from your dashboard.';
-      document.getElementById('heroNote').textContent=days+'-day free trial. From '+eur(low.price_cents)+' / month '+vat+', priced by the number of rooms.';
+      if(v.be)lines.push(f(/*t*/'Belgian businesses: {vat}',{vat:w(v.be)}));
+      if(v.eu)lines.push(f(/*t*/'EU businesses with a valid VAT number: {vat}',{vat:w(v.eu)}));
+      if(v.uk)lines.push(f(/*t*/'UK businesses: {vat}',{vat:w(v.uk)}));
+      document.getElementById('plansVat').textContent=f(/*t*/'Prices {vat}.',{vat:vat})+' '+lines.join(' · ')+(lines.length?'.':'');
+      document.getElementById('plansSub').textContent=f(/*t*/'One plan with everything, priced by the number of rooms. {days} days free, then monthly or yearly ({n} × the monthly price); cancel anytime from your dashboard.',{days:days,n:p.year_months});
+      document.getElementById('heroNote').textContent=f(/*t*/'{days}-day free trial. From {price} / month {vat}, priced by the number of rooms.',{days:days,price:eur(low.price_cents),vat:vat});
       document.getElementById('plansBox').hidden=false;
     }).catch(function(){});
   }catch(e){}
@@ -958,5 +976,9 @@ function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
 addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
 ['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+<!-- a reader whose browser is French, Dutch or German: one line that the page exists in that language; never a redirect -->
+<script data-en-only>(function(){try{var l=(navigator.language||'').slice(0,2).toLowerCase(),T={fr:'Cette page existe en français',nl:'Deze pagina is er ook in het Nederlands',de:'Diese Seite gibt es auch auf Deutsch'},C={fr:'Fermer',nl:'Sluiten',de:'Schließen'};
+if(!T[l]||localStorage.getItem('shou_lgtip'))return;var a=document.querySelector('[data-langs] a[lang="'+l+'"]');if(!a)return;var d=document.createElement('div');d.className='lgtip';d.lang=l;d.setAttribute('data-no-i18n','');
+d.innerHTML='<a href="'+a.getAttribute('href')+'">'+T[l]+' →</a><button type="button" aria-label="'+C[l]+'">×</button>';d.querySelector('button').onclick=function(){try{localStorage.setItem('shou_lgtip','1')}catch(e){}d.remove()};document.body.insertBefore(d,document.body.firstChild)}catch(e){}})();</script>
 </body>
 </html>

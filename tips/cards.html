@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR cards · Tip &amp; Shou</title>
+<!-- Printable QR cards of a tip venue (tips-venue-dashboard, 31 Dec 2026): /tips/cards?slug=. A4 sheets of four cards: the place, each
+     team, each person (their code opens the tip page with them picked). Shared tips (fixed / suggested) = one card for everybody, four
+     times. The code is drawn here by /assets/qr.js, no outside service. A draft opens for its own manager (this browser's session). -->
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0} [hidden]{display:none!important}
+  body{background:#efe9dd;color:#1d2420;font-family:'Inter',system-ui,sans-serif;line-height:1.45}
+  .bar{max-width:210mm;margin:0 auto;padding:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .bar h1{font-family:'Fraunces',serif;font-weight:600;font-size:22px;flex:1 1 220px} .bar p{flex-basis:100%;font-size:14px;color:#5d625c}
+  .bar button,.bar select{font:inherit;font-size:16px;min-height:44px;padding:9px 16px;border-radius:12px;border:1px solid rgba(52,46,32,.2);background:#fff}
+  .bar button{background:#1d2420;color:#fff;font-weight:700;cursor:pointer}
+  .sheet{width:210mm;max-width:100%;margin:0 auto 18px;background:#fff;display:grid;grid-template-columns:1fr 1fr;padding:8mm;gap:0}
+  .qc{border:1px dashed #c9c2b2;height:136mm;padding:9mm 7mm 7mm;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;overflow:hidden}
+  .qc .v{font-size:12pt;font-weight:600;color:#5d625c;overflow-wrap:anywhere} .qc .who{font-family:'Fraunces',serif;font-weight:600;font-size:23pt;line-height:1.12;overflow-wrap:anywhere;margin-top:2mm}
+  .qc .t{font-size:11pt;color:#5d625c;margin-top:1mm} .qc .q svg{width:56mm;height:56mm;display:block} .qc .s{font-weight:700;font-size:13pt} .qc .l{font-size:9.5pt;color:#5d625c;margin-top:1mm} .qc .b{font-size:8.5pt;color:#6f736b}
+  @media screen and (max-width:700px){.sheet{grid-template-columns:1fr;padding:12px;gap:12px}.qc{height:auto;min-height:420px;padding:20px 14px;gap:14px}}
+  @media print{@page{size:A4;margin:0}body{background:#fff}.bar{display:none}.sheet{width:210mm;height:296mm;margin:0;break-after:page;align-content:start}.sheet:last-child{break-after:auto}}
+  [dir=rtl] body{letter-spacing:0} [dir=rtl] input[type=email],[dir=rtl] input[type=url]{direction:ltr;text-align:right}
+</style>
+<script src="/assets/i18n.js" data-dict="places"></script>
+</head>
+<body>
+<div class="bar"><h1 id="h">QR cards</h1><select id="lang" data-no-i18n aria-label="Language of the cards"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select><button type="button" id="print">Print / save as PDF</button><p id="note" role="status">Loading…</p></div>
+<div id="sheets"></div>
+<script src="/assets/qr.js"></script>
+<script>I18N.page();</script>
+<script>
+const API='https://shou-backend.vercel.app/api/tip-venue',$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L={en:{h:'Thank our team',scan:'Scan to leave a tip',l:'No app needed',kitchen:'Kitchen',floor:'Floor',bar:'Bar',door:'Door',cloakroom:'Cloakroom',dj:'DJ',stylists:'Stylists',colour:'Colour',therapists:'Therapists',reception:'Reception',team:'The whole team'},fr:{h:'Remerciez notre équipe',scan:'Scannez pour laisser un pourboire',l:'Sans application',kitchen:'Cuisine',floor:'Salle',bar:'Bar',door:'Entrée',cloakroom:'Vestiaire',dj:'DJ',stylists:'Stylistes',colour:'Coloration',therapists:'Thérapeutes',reception:'Accueil',team:'Toute l’équipe'},nl:{h:'Bedank ons team',scan:'Scan om een fooi te geven',l:'Geen app nodig',kitchen:'Keuken',floor:'Zaal',bar:'Bar',door:'Deur',cloakroom:'Garderobe',dj:'DJ',stylists:'Stylisten',colour:'Kleuring',therapists:'Therapeuten',reception:'Receptie',team:'Het hele team'},de:{h:'Danke an unser Team',scan:'Scannen und Trinkgeld geben',l:'Keine App nötig',kitchen:'Küche',floor:'Service',bar:'Bar',door:'Einlass',cloakroom:'Garderobe',dj:'DJ',stylists:'Stylisten',colour:'Farbe',therapists:'Therapeuten',reception:'Empfang',team:'Das ganze Team'},es:{h:'Agradece a nuestro equipo',scan:'Escanea para dejar propina',l:'Sin aplicación',kitchen:'Cocina',floor:'Sala',bar:'Barra',door:'Puerta',cloakroom:'Guardarropa',dj:'DJ',stylists:'Estilistas',colour:'Color',therapists:'Terapeutas',reception:'Recepción',team:'Todo el equipo'},it:{h:'Ringrazia il nostro team',scan:'Scansiona per lasciare una mancia',l:'Senza app',kitchen:'Cucina',floor:'Sala',bar:'Bar',door:'Ingresso',cloakroom:'Guardaroba',dj:'DJ',stylists:'Stylist',colour:'Colore',therapists:'Terapisti',reception:'Reception',team:'Tutto il team'},uk:{h:'Подякуйте нашій команді',scan:'Скануйте, щоб залишити чайові',l:'Без застосунку',kitchen:'Кухня',floor:'Зала',bar:'Бар',door:'Вхід',cloakroom:'Гардероб',dj:'DJ',stylists:'Стилісти',colour:'Фарбування',therapists:'Масажисти',reception:'Рецепція',team:'Уся команда'}};
+const slug=(new URLSearchParams(location.search).get('slug')||'sample-restaurant').toLowerCase().replace(/[^a-z0-9-]/g,'');
+let V=null,lang=L[T.lang]?T.lang:'en';$('lang').value=lang;   // the cards start in the page's language when they have it
+function cards(){
+  const base='https://theshou.com/tips/'+V.slug,t=k=>(V.teams.find(x=>x.key===k)||{}).label||L[lang][k]||k;
+  const all={who:L[lang].h,url:base};
+  if(V.split&&V.split.shares)return [all,all,all,all];
+  const teams=V.teams.map(x=>({who:t(x.key),url:base+'?team='+encodeURIComponent(x.key)})),people=(V.people||[]).map(p=>({who:p.name,sub:t(p.team),url:base+'?p='+encodeURIComponent(p.key)}));
+  return [all].concat(V.peopleFirst?people.concat(teams):teams.concat(people));
+}
+function draw(){
+  const c=cards(),out=[];for(let i=0;i<c.length;i+=4)out.push(c.slice(i,i+4));
+  $('sheets').innerHTML=out.map(s=>'<div class="sheet">'+s.map(x=>'<div class="qc" data-url="'+esc(x.url)+'"><div><div class="v">'+esc(V.name)+'</div><div class="who">'+esc(x.who)+'</div>'+(x.sub?'<div class="t">'+esc(x.sub)+'</div>':'')+'</div><div class="q">'+ShouQR.svg(x.url,'QR code: '+x.who)+'</div><div><div class="s">'+esc(L[lang].scan)+'</div><div class="l">'+esc(L[lang].l)+'</div></div><div class="b">Tip &amp; Shou · theshou.com/tips/'+esc(V.slug)+'</div></div>').join('')+'</div>').join('');
+}
+$('lang').onchange=()=>{lang=$('lang').value;if(V)draw();};$('print').onclick=()=>window.print();
+(async()=>{
+  let tok='';try{tok=localStorage.getItem('shou_venue_sess')||'';}catch(e){}
+  try{const r=await fetch(API,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify({action:'venue',slug})}),j=await r.json();
+    if(!r.ok||!j.venue){$('note').textContent=r.status===404?T('This place isn’t available. Open the cards from your dashboard.'):T('Could not load the cards. Please try again.');return;}
+    V=j.venue;$('h').textContent=T('QR cards')+' · '+V.name;
+    $('note').textContent=(j.preview?T('Your page isn’t live yet: go live before you put these out.')+' ':'')+(V.split&&V.split.shares?T('Tips are shared at your place, so every card is the same.'):T('One card for your place, one per team and one per person.'))+' '+T('Print on A4 and cut along the dotted lines.');
+    draw();
+  }catch(e){$('note').textContent=T('Could not load the cards. Please try again.');}
+})();
+</script>
+</body>
+</html>

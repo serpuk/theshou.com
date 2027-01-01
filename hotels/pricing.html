@@ -191,6 +191,18 @@
   .qmsg.err{color:#c0264f}
   .qnote{font-size:13px;color:var(--text-dim);margin-top:6px}
   @media (max-width:700px){.qgrid{grid-template-columns:1fr}.quote-box{padding:26px 18px}}
+
+  /* the page in other languages (.github/marketing/build.js) */
+  .lgs{position:relative;font-size:13.5px;font-weight:700;flex:none}
+  .lgs summary{list-style:none;cursor:pointer;padding:9px 11px;border:1px solid rgba(20,16,30,.16);border-radius:999px;background:#fff;color:#15101b;line-height:1;white-space:nowrap}
+  .lgs summary::-webkit-details-marker{display:none} .lgs summary::after{content:"▾";margin-left:5px;font-size:11px;color:#8a8494}
+  .lgs div{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:#fff;border:1px solid rgba(20,16,30,.12);border-radius:14px;padding:6px;box-shadow:0 16px 34px -14px rgba(20,16,30,.35);z-index:60}
+  .lgs div a,.lgs div b{display:block!important;padding:10px 12px;border-radius:9px;text-decoration:none;color:#15101b;font-weight:600;font-size:14.5px;line-height:1.2;background:none;margin:0}
+  .lgs div b{background:#faf3f7} .lgs div a:hover{background:#f6f4f8}
+  @media(max-width:480px){html:not([lang=en]) .bp small{display:block;margin-top:2px} html:not([lang=en]) .bp{white-space:nowrap}}
+  .lgtip{display:flex;gap:8px;justify-content:center;align-items:center;background:#15101b;color:#fff;padding:3px 12px;font-size:14px}
+  .lgtip a{color:#fff;font-weight:700;padding:8px 0} .lgtip button{background:none;border:0;color:#fff;font-size:19px;line-height:1;padding:9px 11px;cursor:pointer}
+  @media(max-width:480px){.brand small{display:none}.nav-links{gap:10px}.nav-cta{padding-left:15px;padding-right:15px}}
 </style>
 <!-- Cookieless Vercel Web Analytics (same loader as /hosts) — page visits per URL, no consent needed -->
 <script src="/assets/shou-analytics.js"></script>
@@ -204,6 +216,7 @@
     <div class="nav-links">
       <a class="txt" href="/hotels">Overview</a>
       <a class="txt" href="/hotels/sample" target="_blank" rel="noopener">Live demo</a>
+      <details class="lgs" data-langs><summary aria-label="Language: English">EN</summary><div><b lang="en" aria-current="true">English</b><a href="/fr/hotels/pricing" hreflang="fr" lang="fr">Français</a><a href="/nl/hotels/pricing" hreflang="nl" lang="nl">Nederlands</a><a href="/de/hotels/pricing" hreflang="de" lang="de">Deutsch</a></div></details>
       <a class="nav-cta" href="/hotels/apply">Get started</a>
     </div>
   </div>
@@ -275,19 +288,19 @@
 </div></section>
 <script>
 (function(){
-  var f=document.getElementById('quoteForm'), m=document.getElementById('quoteMsg'); if(!f)return;
+  var LG=document.documentElement.lang||'en', f=document.getElementById('quoteForm'), m=document.getElementById('quoteMsg'); if(!f)return;
   var rin=document.getElementById('roomsIn');
   document.querySelectorAll('a[href="#quote"]').forEach(function(a){a.addEventListener('click',function(){var n=rin&&parseInt(rin.value,10);if(n>300&&!f.rooms.value)f.rooms.value=n;});});
   f.addEventListener('submit',function(e){
     e.preventDefault(); m.className='qmsg';
     var d={action:'quote_request',site:'theshou.com'}; ['name','contact','email','hotels','rooms','city','message','website'].forEach(function(k){d[k]=(f[k].value||'').trim();});
-    if(!d.name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)||!(parseInt(d.rooms,10)>0)){m.textContent='Please fill in the name, a valid work email and the number of rooms.';m.className='qmsg err';return;}
-    var b=f.querySelector('button[type=submit]'); b.disabled=true; m.textContent='Sending…';
+    if(!d.name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)||!(parseInt(d.rooms,10)>0)){m.textContent=/*t*/'Please fill in the name, a valid work email and the number of rooms.';m.className='qmsg err';return;}
+    var b=f.querySelector('button[type=submit]'); b.disabled=true; m.textContent=/*t*/'Sending…';
     fetch('https://shou-backend.vercel.app/api/hotel-portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
-      .then(function(x){ if(x.ok&&x.j.ok){f.reset();f.hidden=false;m.textContent='Thank you — we\u2019ll reply to '+d.email+' within one working day.';m.className='qmsg ok';}
-        else{m.textContent=(x.j&&x.j.error)||'Could not send — please write to hotels@theshou.com.';m.className='qmsg err';} })
-      .catch(function(){m.textContent='Could not send — please write to hotels@theshou.com.';m.className='qmsg err';})
+      .then(function(x){ if(x.ok&&x.j.ok){f.reset();f.hidden=false;m.textContent=/*t*/'Thank you — we’ll reply to {email} within one working day.'.replace('{email}',d.email);m.className='qmsg ok';}
+        else{m.textContent=(LG==='en'&&x.j&&x.j.error)||/*t*/'Could not send — please write to hotels@theshou.com.';m.className='qmsg err';} })
+      .catch(function(){m.textContent=/*t*/'Could not send — please write to hotels@theshou.com.';m.className='qmsg err';})
       .then(function(){b.disabled=false;});
   });
 })();
@@ -330,7 +343,7 @@
   </details>
   <details>
     <summary>How long does setup take?</summary>
-    <div class="a">Usually a day. Send us your logo, address and the links you'd like to feature, and we'll build your branded concierge and send you the QR codes and print-ready flyer.</div>
+    <div class="a">A few minutes to start: paste your website's address, check the facts about your hotel, add the places you recommend and print the QR code. If you'd rather we do it, we set it all up for you for a one-off fee.</div>
   </details>
 </div></section>
 
@@ -339,8 +352,10 @@
 // is the fallback. The room box highlights the band for a room count.
 (function(){
   var API='https://shou-backend.vercel.app/api/hotel-portal?pricing=1';
-  var eur=function(c){return '€'+(c%100?(c/100).toFixed(2):String(c/100));};
-  var num=function(n){return n.toLocaleString('en-GB');};
+  var LG=document.documentElement.lang||'en', eur=function(c){return new Intl.NumberFormat(LG==='en'?'en-GB':LG,{style:'currency',currency:'EUR',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2}).format(c/100);};
+  var f=function(s,v){return s.replace(/\{(\w+)\}/g,function(m,k){return v[k]!=null?v[k]:m;});};
+  var num=function(n){return n.toLocaleString(LG==='en'?'en-GB':LG);};
+  var label=function(b){return b.min>1&&b.max?f(/*t*/'{a}–{b} rooms',{a:b.min,b:b.max}):b.max?f(/*t*/'Up to {n} rooms',{n:b.max}):b.label;};
   var P=null, IV='month', YM=10;
   var FALLBACK=[4900,7900,9900,14900];
   function bandFor(n){
@@ -354,7 +369,7 @@
     if(!(v>=1)){out.textContent='';return;}
     var b=bandFor(v); if(!b){out.textContent='';return;}
     b.classList.add('on');
-    out.textContent=b.getAttribute('data-band')==='quote'?'→ we’ll make you a quote':'→ '+b.querySelector('.bp').textContent.replace(/\s+/g,' ').trim();
+    out.textContent=b.getAttribute('data-band')==='quote'?/*t*/'→ we’ll make you a quote':'→ '+b.querySelector('.bp').textContent.replace(/\s+/g,' ').trim();
   }
   document.getElementById('roomsIn').addEventListener('input',pick);
   // Monthly / yearly: yearly = YM × monthly (from the API), shown per year.
@@ -364,7 +379,7 @@
       if(e.getAttribute('data-band')==='quote')return;
       var m=bands?(bands.find(function(b){return b.key===e.getAttribute('data-band');})||{}).price_cents:FALLBACK[i];
       if(!m)return;
-      e.querySelector('.bp').innerHTML=IV==='year'?eur(m*YM)+'<small> /yr</small>':eur(m)+'<small> /mo</small>';
+      e.querySelector('.bp').innerHTML=IV==='year'?eur(m*YM)+'<small> '+/*t*/'/yr'+'</small>':eur(m)+'<small> '+/*t*/'/mo'+'</small>';
     });
     pick();
   }
@@ -378,13 +393,13 @@
     P.bands.forEach(function(b){
       var e=document.querySelector('#bands .band[data-band="'+b.key+'"]'); if(!e)return;
       e.setAttribute('data-min',b.min); e.setAttribute('data-max',b.max);
-      e.querySelector('.bl').textContent=b.label;
-      e.querySelector('.bp').innerHTML=eur(b.price_cents)+'<small> /mo</small>';
-      e.querySelector('.bf').textContent='up to '+num(b.fair_use_max)+' AI answers a month';
+      e.querySelector('.bl').textContent=label(b);
+      e.querySelector('.bp').innerHTML=eur(b.price_cents)+'<small> '+/*t*/'/mo'+'</small>';
+      e.querySelector('.bf').textContent=f(/*t*/'up to {n} AI answers a month',{n:num(b.fair_use_max)});
     });
     var q=document.querySelector('#bands .band[data-band="quote"]'); if(q&&P.quote)q.setAttribute('data-min',P.quote.min);
     if(P.year_months)YM=P.year_months;
-    document.querySelectorAll('[data-p="yearfree"]').forEach(function(e){e.textContent=(12-YM)+' months free';});
+    document.querySelectorAll('[data-p="yearfree"]').forEach(function(e){e.textContent=f(/*t*/'{n} months free',{n:12-YM});});
     paint();
     document.querySelectorAll('[data-p="setup"]').forEach(function(e){e.textContent=eur(P.setup_optional_cents);});
     document.querySelectorAll('[data-p="overage"]').forEach(function(e){e.textContent=eur(P.overage_cents_per_1000);});
@@ -422,5 +437,9 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
 ['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
 
+<!-- a reader whose browser is French, Dutch or German: one line that the page exists in that language; never a redirect -->
+<script data-en-only>(function(){try{var l=(navigator.language||'').slice(0,2).toLowerCase(),T={fr:'Cette page existe en français',nl:'Deze pagina is er ook in het Nederlands',de:'Diese Seite gibt es auch auf Deutsch'},C={fr:'Fermer',nl:'Sluiten',de:'Schließen'};
+if(!T[l]||localStorage.getItem('shou_lgtip'))return;var a=document.querySelector('[data-langs] a[lang="'+l+'"]');if(!a)return;var d=document.createElement('div');d.className='lgtip';d.lang=l;d.setAttribute('data-no-i18n','');
+d.innerHTML='<a href="'+a.getAttribute('href')+'">'+T[l]+' →</a><button type="button" aria-label="'+C[l]+'">×</button>';d.querySelector('button').onclick=function(){try{localStorage.setItem('shou_lgtip','1')}catch(e){}d.remove()};document.body.insertBefore(d,document.body.firstChild)}catch(e){}})();</script>
 </body>
 </html>

@@ -14,6 +14,54 @@
       "permanent": true
     },
     {
+      "source": "/hotels",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "(?<l>fr|nl|de)"
+        }
+      ],
+      "destination": "/:l/hotels",
+      "permanent": false
+    },
+    {
+      "source": "/hotels/pricing",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "(?<l>fr|nl|de)"
+        }
+      ],
+      "destination": "/:l/hotels/pricing",
+      "permanent": false
+    },
+    {
+      "source": "/apartments",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "(?<l>fr|nl|de)"
+        }
+      ],
+      "destination": "/:l/apartments",
+      "permanent": false
+    },
+    {
+      "source": "/apartments/pricing",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "(?<l>fr|nl|de)"
+        }
+      ],
+      "destination": "/:l/apartments/pricing",
+      "permanent": false
+    },
+    {
       "source": "/hosts",
       "destination": "/apartments",
       "permanent": true
@@ -122,6 +170,10 @@
     {
       "source": "/hotels/:slug",
       "destination": "/hotels/sample?slug=:slug"
+    },
+    {
+      "source": "/tips/:slug",
+      "destination": "/tips/venue?slug=:slug"
     },
     {
       "source": "/llms.txt",
@@ -334,6 +386,54 @@
     {
       "source": "/:city([a-z-]+)/:interest(christmas|new-years-eve|valentines|easter|halloween|sinterklaas|carnival)",
       "destination": "https://shou-backend.vercel.app/api/global-city?city=:city&interest=:interest"
+    },
+    {
+      "source": "/fr/hotels",
+      "destination": "/fr/hotels"
+    },
+    {
+      "source": "/fr/hotels/pricing",
+      "destination": "/fr/hotels/pricing"
+    },
+    {
+      "source": "/fr/apartments",
+      "destination": "/fr/apartments"
+    },
+    {
+      "source": "/fr/apartments/pricing",
+      "destination": "/fr/apartments/pricing"
+    },
+    {
+      "source": "/nl/hotels",
+      "destination": "/nl/hotels"
+    },
+    {
+      "source": "/nl/hotels/pricing",
+      "destination": "/nl/hotels/pricing"
+    },
+    {
+      "source": "/nl/apartments",
+      "destination": "/nl/apartments"
+    },
+    {
+      "source": "/nl/apartments/pricing",
+      "destination": "/nl/apartments/pricing"
+    },
+    {
+      "source": "/de/hotels",
+      "destination": "/de/hotels"
+    },
+    {
+      "source": "/de/hotels/pricing",
+      "destination": "/de/hotels/pricing"
+    },
+    {
+      "source": "/de/apartments",
+      "destination": "/de/apartments"
+    },
+    {
+      "source": "/de/apartments/pricing",
+      "destination": "/de/apartments/pricing"
     },
     {
       "source": "/uk/hotels",

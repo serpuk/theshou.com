@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave a tip · Tip &amp; Shou</title>
+<!-- Tip & Shou, the guest page of a restaurant, club, salon or any other place (tips-venue-page, 2026-12-30): theshou.com/tips/<slug> → /tips/venue (vercel.json).
+     Three areas: Tip · Review on Google · What's on nearby. Data: shou-backend api/tip-venue.js (venue / tip_pay / tip_status) + /api/events.
+     Look, wording and event cards ported from hotels/sample.html. Never a shou.be link. -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="Leave a tip for the team, review the place, and see what's on nearby.">
+<meta name="robots" content="noindex,follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d2420; --text:#2a2f2b; --soft:#5d625c; --dim:#6f736b;
+    --bg:#f6f2ea; --card:#fffdf8; --panel-soft:#efe9dd; --line:rgba(52,46,32,0.14);
+    --pink:#8c6d3f; --orange:#b8975f; --cyan:#0b7268; --violet:#4f5d47; --surface:#fffdf8; --err:#b91c3c;
+    --shadow:0 1px 2px rgba(40,32,18,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+  h1,h2{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.015em;line-height:1.15;color:var(--ink)}
+  [hidden]{display:none!important}
+  button,input,textarea,select{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+  header{max-width:560px;margin:0 auto;padding:14px 16px 6px;display:flex;justify-content:flex-end;align-items:center;gap:8px}
+  .langflag{width:22px;height:15px;border-radius:3px;overflow:hidden;display:inline-block;flex:none} .langflag svg{width:100%;height:100%;display:block}
+  #langSel{font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  .sample{font-size:13px;background:var(--panel-soft);border-radius:12px;padding:9px 12px;margin:6px 0 14px;color:var(--soft)}
+  .eyebrow{display:block;font-size:13px;color:var(--soft)}
+  h1{font-size:30px;margin:2px 0 18px;overflow-wrap:anywhere}
+  h2{font-size:21px;margin:0 0 12px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin:0 0 16px;box-shadow:var(--shadow)}
+  .lbl{font-weight:700;font-size:14px;margin:0 0 8px;color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .chips button,.amts button{font-size:15px;font-weight:600;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:44px}
+  .chips button[aria-pressed="true"],.amts button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:0 0 16px}
+  .people button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 6px 9px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+  .people small{display:block;font-weight:500;font-size:12.5px;color:var(--soft)}
+  .people button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+  .av{width:68px;height:68px;border-radius:50%;object-fit:cover;flex:none;background:var(--panel-soft);display:grid;place-items:center;font-size:25px;font-weight:700;color:var(--soft)}
+  .shares{margin:0 0 16px}
+  .share{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .share:first-child{border-top:0}
+  .share .av{width:38px;height:38px;font-size:15px}
+  .share .nm{flex:1;min-width:0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+  .share .nm small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+  .share .pc{min-width:52px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+  .step{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:21px;line-height:1;cursor:pointer;flex:none;color:var(--ink)}
+  .step:disabled{opacity:.35;cursor:default}
+  .hint{font-size:13.5px;color:var(--soft);margin:-4px 0 10px}
+  .amts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+  .amts input{font-size:16px;width:108px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);min-height:44px}
+  .min{font-size:13px;color:var(--soft);margin:0 0 14px} .min.err{color:var(--err);font-weight:600}
+  .field{display:block;width:100%;font-size:16px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:0 0 10px}
+  textarea.field{min-height:84px;resize:vertical}
+  .cnt{font-size:12.5px;color:var(--soft);text-align:right;margin:0 2px 10px}
+  .sum{font-size:14.5px;color:var(--ink);margin:4px 0 12px;font-variant-numeric:tabular-nums}
+  .main{display:block;width:100%;font-weight:700;font-size:16px;padding:14px;border:0;border-radius:14px;background:var(--ink);color:#fff;cursor:pointer;text-align:center;text-decoration:none;min-height:50px}
+  .main:disabled{opacity:.5;cursor:default}
+  .sec{display:block;width:100%;font-weight:600;font-size:15px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:center;text-decoration:none;min-height:48px;margin-top:10px}
+  .note{font-size:13px;color:var(--soft);margin:10px 0 0;text-align:center}
+  .msg{font-size:14px;margin-top:10px;text-align:center;color:var(--soft)} .msg.err{color:var(--err)}
+  .hrt{width:1.1em;height:1.1em;fill:currentColor;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;vertical-align:-.17em;margin-right:.4em;color:var(--pink)}
+  .thanks{text-align:center} .thanks .hrt{width:38px;height:38px;margin:0 0 6px}
+  .evs{display:grid;gap:12px}
+  .ev{display:flex;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);text-decoration:none;color:inherit}
+  .thumb{width:104px;min-height:112px;flex:none;background:var(--panel-soft);overflow:hidden} .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .meta{min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center;padding:12px 14px}
+  .qpill{align-self:flex-start;color:#fff;font-weight:700;font-size:11px;padding:3px 9px;border-radius:999px}
+  .ev .t{font-weight:700;font-size:15px;line-height:1.3;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ev .date{font-weight:700;font-size:13px;color:var(--cyan)}
+  .ev .venue{color:var(--soft);font-size:13.5px;overflow-wrap:anywhere}
+  footer{max-width:560px;margin:0 auto;padding:6px 16px 34px;font-size:13px;color:var(--soft);text-align:center} footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <span class="langflag" id="langFlag" aria-hidden="true"></span>
+  <select id="langSel" aria-label="Language">
+    <option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option>
+    <option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option>
+  </select>
+</header>
+<main class="wrap">
+  <a id="guide" hidden style="display:inline-block;padding:8px 0;font-weight:600;font-size:14px;color:inherit"></a>
+  <p class="sample" id="sample" hidden></p>
+  <span class="eyebrow" id="area" hidden></span>
+  <h1 id="vname">&nbsp;</h1>
+  <section class="box" id="gone" hidden><p id="goneT"></p><button type="button" class="sec" id="retry" hidden></button></section>
+
+  <section class="box thanks" id="thanks" role="status" hidden><div id="thanksIc"></div><h2 id="thanksT"></h2><a class="main" id="thanksRev" target="_blank" rel="noopener" hidden></a><button type="button" class="sec" id="again"></button></section>
+
+  <section class="box" id="tip" hidden>
+    <h2 id="tipH"></h2>
+    <div id="pickBox"><p class="lbl" id="whoH"></p><div class="chips" id="teams"></div><p class="lbl" id="pplH" hidden></p><div class="people" id="people" hidden></div></div>
+    <div id="shareBox" hidden><p class="lbl" id="shareH"></p><p class="hint" id="shareHint" hidden></p><div class="shares" id="shares"></div></div>
+    <p class="lbl" id="amtH"></p>
+    <div class="amts" id="amts"></div><p class="min" id="min"></p>
+    <input class="field" id="from" maxlength="40" autocomplete="given-name">
+    <textarea class="field" id="msg" maxlength="280"></textarea><div class="cnt" id="cnt"></div>
+    <p class="sum" id="sum" hidden></p>
+    <button type="button" class="main" id="pay" disabled></button>
+    <p class="note" id="note"></p><p class="msg" id="payMsg" role="status"></p>
+  </section>
+  <section class="box" id="off" hidden><p id="offT"></p></section>
+
+  <section class="box" id="review" hidden><h2 id="revH"></h2><p class="hint" id="revS" style="margin:0 0 12px"></p><a class="main" id="revGo" target="_blank" rel="noopener"></a></section>
+
+  <section id="near" hidden><h2 id="nearH" style="margin:22px 0 12px"></h2><div class="evs" id="evs"></div></section>
+</main>
+<footer><b>Tip &amp; Shou</b> · <a href="/">theshou.com</a> · <a href="/privacy" id="priv">Privacy</a></footer>
+
+<script>
+const API='https://shou-backend.vercel.app/api';
+const LOCMAP={fr:'fr-BE',nl:'nl-BE',de:'de-DE',es:'es-ES',it:'it-IT',uk:'uk-UA',en:'en-GB'};
+const L={
+en:{preview:'Only you can see this page: it isn’t live yet.',tip:'Leave a tip',who:'Who would you like to tip?',ppl:'Or choose a person',shared:'Your tip is shared',shareQ:'How should your tip be shared?',shareS:'A suggestion from {v}. Change it if you like.',pick:'Choose an amount',other:'Other',min:'Minimum {min}',minErr:'A tip is at least {min}.',maxErr:'A tip is at most {max}.',from:'Your first name (optional)',msg:'Your message (optional)',sum:'Tip {tip} + service fee {fee} = {total}',sum0:'Tip {tip}',pay:'Pay {total}',need:'Choose who you’d like to tip',note:'Paid securely through Mollie to {v}. Your name and message, if you write them, go with the tip.',paying:'Opening the payment…',fail:'The payment could not be started. Please try again.',off:'Tips can’t be left here online right now.',paid:'Thank you! Your tip of {tip} was paid.',pend:'Thank you! Your tip is being confirmed.',not:'The payment wasn’t completed. Nothing was charged.',again:'Leave another tip',retry:'Try again',revH:'Enjoyed your visit?',revS:'A review helps {v} a lot.',revGo:'Review on Google',near:'What’s on nearby',tonight:'Today',walk:'{n} min walk',gone:'This page isn’t available.',err:'The page could not be loaded.',sample:'This is a sample: the place and the people are invented.',less:'Less for {x}',more:'More for {x}',priv:'Privacy',kitchen:'Kitchen',floor:'Floor',bar:'Bar',door:'Door',cloakroom:'Cloakroom',dj:'DJ',stylists:'Stylists',colour:'Colour',therapists:'Therapists',reception:'Reception',orTeam:'Or choose a team',host:'Your host',cleaning:'Cleaning',guide:'Back to your guide',team:'The whole team'},
+fr:{preview:'Pour l’instant, personne d’autre ne voit cette page : elle n’est pas encore en ligne.',tip:'Laisser un pourboire',who:'À qui souhaitez-vous laisser un pourboire ?',ppl:'Ou choisissez une personne',shared:'Votre pourboire est partagé',shareQ:'Comment partager votre pourboire ?',shareS:'Une suggestion de {v}. Modifiez-la si vous le souhaitez.',pick:'Choisissez un montant',other:'Autre',min:'Minimum {min}',minErr:'Un pourboire est d’au moins {min}.',maxErr:'Un pourboire est de {max} maximum.',from:'Votre prénom (facultatif)',msg:'Votre message (facultatif)',sum:'Pourboire {tip} + frais de service {fee} = {total}',sum0:'Pourboire {tip}',pay:'Payer {total}',need:'Choisissez à qui il est destiné',note:'Paiement sécurisé via Mollie, à {v}. Votre prénom et votre message, si vous les écrivez, accompagnent le pourboire.',paying:'Ouverture du paiement…',fail:'Le paiement n’a pas pu démarrer. Réessayez.',off:'Les pourboires en ligne ne sont pas disponibles pour le moment.',paid:'Merci ! Votre pourboire de {tip} a été payé.',pend:'Merci ! Votre pourboire est en cours de confirmation.',not:'Le paiement n’a pas abouti. Rien n’a été débité.',again:'Laisser un autre pourboire',retry:'Réessayer',revH:'Vous avez passé un bon moment ?',revS:'Un avis aide beaucoup {v}.',revGo:'Donner un avis sur Google',near:'À deux pas d’ici',tonight:'Aujourd’hui',walk:'{n} min à pied',gone:'Cette page n’est pas disponible.',err:'La page n’a pas pu être chargée.',sample:'Ceci est un exemple : le lieu et les personnes sont inventés.',less:'Moins pour {x}',more:'Plus pour {x}',priv:'Confidentialité',kitchen:'Cuisine',floor:'Salle',bar:'Bar',door:'Entrée',cloakroom:'Vestiaire',dj:'DJ',stylists:'Stylistes',colour:'Coloration',therapists:'Thérapeutes',reception:'Accueil',orTeam:'Ou choisissez une équipe',host:'Votre hôte',cleaning:'Ménage',guide:'Retour à votre guide',team:'Toute l’équipe'},
+nl:{preview:'Alleen jij ziet deze pagina: ze staat nog niet live.',tip:'Fooi geven',who:'Wie wil je een fooi geven?',ppl:'Of kies een persoon',shared:'Je fooi wordt verdeeld',shareQ:'Hoe wil je je fooi verdelen?',shareS:'Een voorstel van {v}. Pas het aan als je wilt.',pick:'Kies een bedrag',other:'Ander',min:'Minimum {min}',minErr:'Een fooi is minstens {min}.',maxErr:'Een fooi is hoogstens {max}.',from:'Je voornaam (optioneel)',msg:'Je bericht (optioneel)',sum:'Fooi {tip} + servicekosten {fee} = {total}',sum0:'Fooi {tip}',pay:'Betaal {total}',need:'Kies wie je een fooi geeft',note:'Veilig betaald via Mollie aan {v}. Je naam en bericht, als je die invult, gaan met de fooi mee.',paying:'Betaling openen…',fail:'De betaling kon niet starten. Probeer opnieuw.',off:'Online fooi geven kan hier nu niet.',paid:'Dank je! Je fooi van {tip} is betaald.',pend:'Dank je! Je fooi wordt bevestigd.',not:'De betaling is niet afgerond. Er is niets afgeschreven.',again:'Nog een fooi geven',retry:'Opnieuw proberen',revH:'Was het fijn?',revS:'Een review helpt {v} enorm.',revGo:'Review op Google',near:'Te doen in de buurt',tonight:'Vandaag',walk:'{n} min lopen',gone:'Deze pagina is niet beschikbaar.',err:'De pagina kon niet laden.',sample:'Dit is een voorbeeld: de zaak en de mensen zijn verzonnen.',less:'Minder voor {x}',more:'Meer voor {x}',priv:'Privacy',kitchen:'Keuken',floor:'Zaal',bar:'Bar',door:'Deur',cloakroom:'Garderobe',dj:'DJ',stylists:'Stylisten',colour:'Kleuring',therapists:'Therapeuten',reception:'Receptie',orTeam:'Of kies een team',host:'Je host',cleaning:'Schoonmaak',guide:'Terug naar je gids',team:'Het hele team'},
+de:{preview:'Nur Sie sehen diese Seite: Sie ist noch nicht online.',tip:'Trinkgeld geben',who:'Wem möchten Sie Trinkgeld geben?',ppl:'Oder wählen Sie eine Person',shared:'Ihr Trinkgeld wird aufgeteilt',shareQ:'Wie soll Ihr Trinkgeld aufgeteilt werden?',shareS:'Ein Vorschlag von {v}. Sie können ihn ändern.',pick:'Betrag wählen',other:'Anderer',min:'Mindestens {min}',minErr:'Ein Trinkgeld beträgt mindestens {min}.',maxErr:'Ein Trinkgeld beträgt höchstens {max}.',from:'Ihr Vorname (optional)',msg:'Ihre Nachricht (optional)',sum:'Trinkgeld {tip} + Servicegebühr {fee} = {total}',sum0:'Trinkgeld {tip}',pay:'{total} bezahlen',need:'Wählen Sie, wer es bekommt',note:'Sicher über Mollie an {v} bezahlt. Name und Nachricht werden, falls ausgefüllt, mit dem Trinkgeld übermittelt.',paying:'Zahlung wird geöffnet…',fail:'Die Zahlung konnte nicht starten. Bitte erneut versuchen.',off:'Online-Trinkgeld ist hier gerade nicht möglich.',paid:'Danke! Ihr Trinkgeld von {tip} wurde bezahlt.',pend:'Danke! Ihr Trinkgeld wird bestätigt.',not:'Die Zahlung wurde nicht abgeschlossen. Es wurde nichts abgebucht.',again:'Noch ein Trinkgeld geben',retry:'Erneut versuchen',revH:'Hat es Ihnen gefallen?',revS:'Eine Bewertung hilft {v} sehr.',revGo:'Auf Google bewerten',near:'Was in der Nähe los ist',tonight:'Heute',walk:'{n} Min zu Fuß',gone:'Diese Seite ist nicht verfügbar.',err:'Die Seite konnte nicht geladen werden.',sample:'Dies ist ein Beispiel: Lokal und Personen sind erfunden.',less:'Weniger für {x}',more:'Mehr für {x}',priv:'Datenschutz',kitchen:'Küche',floor:'Service',bar:'Bar',door:'Einlass',cloakroom:'Garderobe',dj:'DJ',stylists:'Stylisten',colour:'Farbe',therapists:'Therapeuten',reception:'Empfang',orTeam:'Oder wählen Sie ein Team',host:'Ihr Gastgeber',cleaning:'Reinigung',guide:'Zurück zu Ihrem Guide',team:'Das ganze Team'},
+es:{preview:'Solo tú ves esta página: aún no está publicada.',tip:'Dejar propina',who:'¿A quién quieres dejar propina?',ppl:'O elige a una persona',shared:'Tu propina se reparte',shareQ:'¿Cómo quieres repartir tu propina?',shareS:'Una sugerencia de {v}. Cámbiala si quieres.',pick:'Elige un importe',other:'Otro',min:'Mínimo {min}',minErr:'La propina mínima es {min}.',maxErr:'La propina máxima es {max}.',from:'Tu nombre (opcional)',msg:'Tu mensaje (opcional)',sum:'Propina {tip} + tarifa de servicio {fee} = {total}',sum0:'Propina {tip}',pay:'Pagar {total}',need:'Elige para quién es',note:'Pago seguro con Mollie a {v}. Tu nombre y tu mensaje, si los escribes, van con la propina.',paying:'Abriendo el pago…',fail:'No se pudo iniciar el pago. Inténtalo de nuevo.',off:'Ahora no se puede dejar propina en línea aquí.',paid:'¡Gracias! Tu propina de {tip} se ha pagado.',pend:'¡Gracias! Tu propina se está confirmando.',not:'El pago no se completó. No se ha cobrado nada.',again:'Dejar otra propina',retry:'Reintentar',revH:'¿Te ha gustado?',revS:'Una reseña ayuda mucho a {v}.',revGo:'Reseña en Google',near:'Qué hacer cerca',tonight:'Hoy',walk:'{n} min a pie',gone:'Esta página no está disponible.',err:'No se pudo cargar la página.',sample:'Esto es un ejemplo: el local y las personas son inventados.',less:'Menos para {x}',more:'Más para {x}',priv:'Privacidad',kitchen:'Cocina',floor:'Sala',bar:'Barra',door:'Puerta',cloakroom:'Guardarropa',dj:'DJ',stylists:'Estilistas',colour:'Color',therapists:'Terapeutas',reception:'Recepción',orTeam:'O elige un equipo',host:'Tu anfitrión',cleaning:'Limpieza',guide:'Volver a tu guía',team:'Todo el equipo'},
+it:{preview:'Solo tu vedi questa pagina: non è ancora online.',tip:'Lascia una mancia',who:'A chi vuoi lasciare una mancia?',ppl:'Oppure scegli una persona',shared:'La tua mancia è divisa',shareQ:'Come vuoi dividere la mancia?',shareS:'Un suggerimento di {v}. Cambialo se vuoi.',pick:'Scegli un importo',other:'Altro',min:'Minimo {min}',minErr:'La mancia minima è {min}.',maxErr:'La mancia massima è {max}.',from:'Il tuo nome (facoltativo)',msg:'Il tuo messaggio (facoltativo)',sum:'Mancia {tip} + commissione di servizio {fee} = {total}',sum0:'Mancia {tip}',pay:'Paga {total}',need:'Scegli a chi è destinata',note:'Pagamento sicuro con Mollie a {v}. Nome e messaggio, se li scrivi, accompagnano la mancia.',paying:'Apertura del pagamento…',fail:'Impossibile avviare il pagamento. Riprova.',off:'Al momento qui non si possono lasciare mance online.',paid:'Grazie! La tua mancia di {tip} è stata pagata.',pend:'Grazie! La tua mancia è in conferma.',not:'Il pagamento non è stato completato. Nessun addebito.',again:'Lascia un’altra mancia',retry:'Riprova',revH:'Ti è piaciuto?',revS:'Una recensione aiuta molto {v}.',revGo:'Recensisci su Google',near:'Cosa fare qui vicino',tonight:'Oggi',walk:'{n} min a piedi',gone:'Questa pagina non è disponibile.',err:'Impossibile caricare la pagina.',sample:'Questo è un esempio: il locale e le persone sono inventati.',less:'Meno per {x}',more:'Di più per {x}',priv:'Privacy',kitchen:'Cucina',floor:'Sala',bar:'Bar',door:'Ingresso',cloakroom:'Guardaroba',dj:'DJ',stylists:'Stylist',colour:'Colore',therapists:'Terapisti',reception:'Reception',orTeam:'Oppure scegli un team',host:'Il tuo host',cleaning:'Pulizie',guide:'Torna alla guida',team:'Tutto il team'},
+uk:{preview:'Цю сторінку бачите лише ви: її ще не опубліковано.',tip:'Залишити чайові',who:'Кому ви хочете залишити чайові?',ppl:'Або оберіть людину',shared:'Ваші чайові діляться',shareQ:'Як поділити ваші чайові?',shareS:'Пропозиція від {v}. Змініть її, якщо хочете.',pick:'Оберіть суму',other:'Інша',min:'Мінімум {min}',minErr:'Мінімальні чайові — {min}.',maxErr:'Максимальні чайові — {max}.',from:'Ваше ім’я (необов’язково)',msg:'Ваше повідомлення (необов’язково)',sum:'Чайові {tip} + сервісний збір {fee} = {total}',sum0:'Чайові {tip}',pay:'Сплатити {total}',need:'Оберіть, кому чайові',note:'Безпечна оплата через Mollie на рахунок {v}. Ім’я та повідомлення, якщо ви їх напишете, передаються разом із чайовими.',paying:'Відкриваємо оплату…',fail:'Не вдалося почати оплату. Спробуйте ще раз.',off:'Зараз тут не можна залишити чайові онлайн.',paid:'Дякуємо! Ваші чайові {tip} сплачено.',pend:'Дякуємо! Ваші чайові підтверджуються.',not:'Оплату не завершено. Кошти не списано.',again:'Залишити ще чайові',retry:'Спробувати ще раз',revH:'Вам сподобалося?',revS:'Відгук дуже допоможе {v}.',revGo:'Відгук у Google',near:'Що відбувається поруч',tonight:'Сьогодні',walk:'{n} хв пішки',gone:'Ця сторінка недоступна.',err:'Не вдалося завантажити сторінку.',sample:'Це приклад: заклад і люди вигадані.',less:'Менше для {x}',more:'Більше для {x}',priv:'Конфіденційність',kitchen:'Кухня',floor:'Зала',bar:'Бар',door:'Вхід',cloakroom:'Гардероб',dj:'DJ',stylists:'Стилісти',colour:'Фарбування',therapists:'Масажисти',reception:'Рецепція',orTeam:'Або оберіть команду',host:'Ваш господар',cleaning:'Прибирання',guide:'Назад до путівника',team:'Уся команда'}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const QS=new URLSearchParams(location.search);
+const SLUG=(()=>{const m=/^\/tips\/([a-z0-9][a-z0-9-]{1,60})\/?$/i.exec(location.pathname);const p=m&&m[1].toLowerCase()!=='venue'?m[1]:'';return (p||QS.get('slug')||'sample-restaurant').toLowerCase();})();
+// An apartment's guide opens this page as /tips/venue?apt=<its slug>: the host's tips, that apartment's name (shou-backend apt-tips.js).
+const APT=/^[a-z0-9][a-z0-9-]{1,60}$/.test(QS.get('apt')||'')?QS.get('apt'):'',PLACE=APT?{apt:APT}:{slug:SLUG};
+let lang=(()=>{let s='';try{s=sessionStorage.getItem('tips_lang')||'';}catch(e){}   // kept for the way back from Mollie
+  for(const x of [QS.get('lang'),s,(navigator.language||'').slice(0,2)]){const k=String(x||'').toLowerCase();if(Object.prototype.hasOwnProperty.call(L,k))return k;}return 'en';})();
+const t=(k,v)=>String((L[lang]||L.en)[k]||L.en[k]||'').replace(/\{(\w+)\}/g,(_,x)=>v&&v[x]!=null?v[x]:'');
+const HEART='<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+var FLAG_SVG={
+  en:'<svg viewBox="0 0 60 30" preserveAspectRatio="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30 M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  fr:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#002395"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#ED2939"/></svg>',
+  nl:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#AE1C28"/><rect width="3" height=".667" y="0.667" fill="#fff"/><rect width="3" height=".667" y="1.333" fill="#21468B"/></svg>',
+  de:'<svg viewBox="0 0 5 3" preserveAspectRatio="none"><rect width="5" height="1" y="0" fill="#000"/><rect width="5" height="1" y="1" fill="#DD0000"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg>',
+  es:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y=".5" fill="#F1BF00"/></svg>',
+  it:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#008C45"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CD212A"/></svg>',
+  uk:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#0057B7"/><rect width="3" height="1" y="1" fill="#FFDD00"/></svg>'
+};
+function flagSvg(c){return FLAG_SVG[c]||FLAG_SVG.en;}
+
+// ---- state
+let V=null, preview=false, team=null, person=null, amt=null, shares=null, sharesTouched=false, thanks=null, evs=null;
+const money=(c,cur)=>{cur=cur||(V&&V.online&&V.online.currency)||'EUR';try{return new Intl.NumberFormat(LOCMAP[lang],{style:'currency',currency:cur}).format(c/100);}catch(e){return (c/100).toFixed(2)+' '+cur;}};
+const teamName=k=>{const x=V.teams.find(y=>y.key===k);return (x&&x.label)||t(k)||k;};
+const peopleOf=()=>V.people||[];
+// A salon, a masseur, a guide: guests know the person, so names and photos come before the teams (tip-venues.js KIND_INFO).
+const peopleFirst=()=>!!V.peopleFirst&&peopleOf().length>0;
+const personOf=k=>peopleOf().find(p=>p.key===k);
+const keyName=k=>{const p=personOf(k);return p?p.name:teamName(k);};
+const httpsUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const mode=()=>V.split&&V.split.shares&&(V.split.mode==='fixed'||V.split.mode==='suggest')?V.split.mode:'guest';
+const ini=n=>'<span class="av" aria-hidden="true">'+esc((String(n).trim()[0]||'?').toUpperCase())+'</span>';
+const avatar=p=>httpsUrl(p.photo)?'<img class="av" src="'+esc(p.photo)+'" alt="" loading="lazy" data-ini="'+esc((String(p.name).trim()[0]||'?').toUpperCase())+'">':ini(p.name);
+document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&i.classList.contains('av')){const s=document.createElement('span');s.className='av';s.setAttribute('aria-hidden','true');s.textContent=i.getAttribute('data-ini');i.replaceWith(s);}else if(i&&i.tagName==='IMG')i.remove();},true);
+
+// Whole units summing exactly (largest remainder) — the same split as the backend's tip-allocation.js splitInt.
+function splitInt(total,w){const ks=Object.keys(w),sum=ks.reduce((a,k)=>a+w[k],0);if(!(sum>0))return null;
+  const raw=ks.map((k,i)=>({k,i,v:total*w[k]/sum})),out={};let given=0;
+  raw.forEach(r=>{out[r.k]=Math.floor(r.v);given+=out[r.k];});
+  raw.slice().sort((a,b)=>(b.v-Math.floor(b.v))-(a.v-Math.floor(a.v))||a.i-b.i).slice(0,total-given).forEach(r=>{out[r.k]++;});return out;}
+// One share moves by 5; the others keep their proportions, so the total stays 100 %.
+function moveShare(key,d){const v=Math.max(0,Math.min(100,shares[key]+d));if(v===shares[key])return;
+  const rest={};let sum=0;for(const k in shares)if(k!==key){rest[k]=shares[k];sum+=shares[k];}
+  if(!sum)for(const k in rest)rest[k]=1;
+  const r=splitInt(100-v,rest),out={};for(const k in shares)out[k]=k===key?v:(r?r[k]:0);
+  shares=out;sharesTouched=true;}
+const tipMin=()=>{const o=V.online,p=(o.presets||[]).filter(c=>c>0);return Math.max(Number(o.min)||0,p.length?Math.min.apply(null,p):0);};
+// The backend's quote (tip-core.js): the fee on top, or out of the tip when the venue pays it.
+function quote(tip){const o=V.online,pct=Number(o.feePct)||0,fee=pct?Math.max(1,Math.round(tip*pct/100)):0;
+  return o.feePayer&&o.feePayer!=='guest'?{tip:tip-fee,fee,total:tip}:{tip,fee,total:tip+fee};}
+
+// ---- the tip area
+function drawWho(){
+  const m=mode();$('pickBox').hidden=m!=='guest';$('shareBox').hidden=m==='guest';
+  if(m==='guest'){
+    $('whoH').textContent=t('who');const pf=peopleFirst();
+    $('teams').innerHTML=V.teams.map(x=>'<button type="button" data-k="'+esc(x.key)+'" aria-pressed="'+(x.key===team&&!(pf&&person))+'">'+esc(teamName(x.key))+'</button>').join('');
+    const ps=pf?peopleOf():peopleOf().filter(p=>p.team===team);
+    $('people').hidden=$('pplH').hidden=!ps.length;$('pplH').textContent=t(pf?'orTeam':'ppl');
+    $('people').innerHTML=ps.map(p=>'<button type="button" data-k="'+esc(p.key)+'" aria-pressed="'+(p.key===person)+'">'+avatar(p)+'<span>'+esc(p.name)+(pf&&V.teams.length>1?'<small>'+esc(teamName(p.team))+'</small>':'')+'</span></button>').join('');
+    return;
+  }
+  $('shareH').textContent=t(m==='fixed'?'shared':'shareQ');$('shareHint').hidden=m!=='suggest';$('shareHint').textContent=t('shareS',{v:V.name});
+  const cents=amt?splitInt(quote(amt).tip,shares):null;
+  $('shares').innerHTML=Object.keys(shares).map(k=>{const p=personOf(k),n=keyName(k),dis=m!=='suggest'||Object.keys(shares).length<2;
+    const b=(d,w,s)=>dis?'':'<button type="button" class="step" data-k="'+esc(k)+'" data-d="'+d+'" aria-label="'+esc(t(w,{x:n}))+'"'+((d<0?shares[k]<=0:shares[k]>=100)?' disabled':'')+'>'+s+'</button>';
+    return '<div class="share">'+(p?avatar(p):'')+'<span class="nm">'+esc(n)+(p||cents?'<small>'+esc([p?teamName(p.team):'',cents?money(cents[k]):''].filter(Boolean).join(' · '))+'</small>':'')+'</span>'+b(-5,'less','−')+'<span class="pc">'+shares[k]+' %</span>'+b(5,'more','+')+'</div>';}).join('');
+}
+function drawAmts(){
+  const o=V.online,v=$('other')?$('other').value:'';
+  $('amtH').textContent=t('pick');
+  $('amts').innerHTML=o.presets.map(c=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===amt&&!v)+'">'+esc(money(c))+'</button>').join('')
+    +'<input type="text" id="other" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('other'))+'" placeholder="'+esc(t('other'))+'">';
+  $('other').value=v;readOther(true);
+}
+function readOther(keep){
+  const raw=$('other').value.trim(),n=/^\d+([.,]\d{1,2})?$/.test(raw)?Math.round(parseFloat(raw.replace(',','.'))*100):NaN,mn=tipMin(),mx=Number(V.online.max)||Infinity;
+  let err='';
+  if(raw){amt=n>=mn&&n<=mx?n:null;if(n>mx)err=t('maxErr',{max:money(mx)});else if(!(n>=mn))err=t('minErr',{min:money(mn)});}
+  else if(!keep)amt=null;
+  $('min').className='min'+(err?' err':'');$('min').textContent=err||t('min',{min:money(mn)});
+}
+function drawPay(){
+  const chosen=mode()!=='guest'||!!team,q=amt?quote(amt):null;
+  $('sum').hidden=!q;if(q)$('sum').textContent=t(q.fee?'sum':'sum0',{tip:money(q.tip),fee:money(q.fee),total:money(q.total)});
+  $('pay').disabled=!(chosen&&q);$('pay').textContent=!chosen?t('need'):q?t('pay',{total:money(q.total)}):t('pick');
+}
+function count(){const n=$('msg').value.length;$('cnt').textContent=n>200?n+' / 280':'';}
+$('teams').onclick=e=>{const b=e.target.closest('button');if(!b)return;team=b.dataset.k;person=null;drawWho();drawPay();};
+$('people').onclick=e=>{const b=e.target.closest('button');if(!b)return;person=person===b.dataset.k?null:b.dataset.k;if(peopleFirst())team=person?personOf(person).team:null;drawWho();drawPay();};
+$('shares').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,d=b.dataset.d;moveShare(k,+d);drawWho();
+  const f=[...$('shares').querySelectorAll('button')].find(x=>x.dataset.k===k&&x.dataset.d===d&&!x.disabled);if(f)f.focus();};
+$('amts').onclick=e=>{const b=e.target.closest('button');if(!b)return;amt=+b.dataset.c;$('other').value='';readOther(true);
+  $('amts').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawWho();drawPay();};
+$('amts').addEventListener('input',e=>{if(e.target.id!=='other')return;$('amts').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));readOther();drawWho();drawPay();});
+$('msg').oninput=count;
+const post=b=>fetch(API+'/tip-venue',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},b.action==='venue'&&mgr()?{Authorization:'Bearer '+mgr()}:{}),body:JSON.stringify(b)});
+// The manager's own browser (tips/dashboard.html session): a page that isn't live yet opens for them, as a preview.
+function mgr(){try{return localStorage.getItem('shou_venue_sess')||'';}catch(e){return '';}}
+$('pay').onclick=async()=>{
+  const m=$('payMsg');if(!amt||(mode()==='guest'&&!team))return;
+  $('pay').disabled=true;m.className='msg';m.textContent=t('paying');
+  const b=Object.assign({action:'tip_pay',amount:amt,lang},PLACE);
+  if(mode()==='guest')b.pick=person||team;
+  if(mode()==='suggest'&&sharesTouched)b.shares=shares;
+  const from=$('from').value.trim(),msg=$('msg').value.trim();if(from)b.from=from;if(msg)b.message=msg;
+  try{
+    const r=await post(b),j=await r.json().catch(()=>({}));
+    if(r.ok&&/^https:\/\//.test(j.checkoutUrl||'')){try{sessionStorage.setItem('tips_lang',lang);}catch(e){}location.href=j.checkoutUrl;return;}
+    throw new Error('refused');
+  }catch(e){m.className='msg err';m.textContent=t('fail');drawPay();}
+};
+
+// ---- back from Mollie (?tip=<id>)
+async function tipReturn(){
+  const id=QS.get('tip');if(!id||!/^[0-9a-f-]{36}$/i.test(id))return;
+  const u=new URL(location.href);u.searchParams.delete('tip');history.replaceState({},'',u.pathname+u.search+u.hash);
+  for(let i=0;i<5;i++){
+    let j=null;try{const r=await post(Object.assign({action:'tip_status',id},PLACE));j=r.ok?await r.json():null;if(r.status===404)return;}catch(e){}
+    if(j&&j.ok){
+      thanks={s:j.status==='paid'?'paid':['failed','canceled','expired'].includes(j.status)?'not':'pend',amount:j.amount,currency:j.currency};draw();
+      if(thanks.s!=='pend')return;
+    }
+    await new Promise(r=>setTimeout(r,2000));
+  }
+}
+$('again').onclick=()=>{thanks=null;draw();$('tip').scrollIntoView({block:'start'});};
+
+// ---- what's on nearby: today and the next 3 days, up to a 20-minute walk, one card per venue (the hotel page's events and cards)
+function haversine(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));}
+function occursOn(e,iso){
+  if(!iso)return false;
+  const occ=Array.isArray(e.occurrenceDates)&&e.occurrenceDates.length?e.occurrenceDates:null;
+  if(occ)return occ.includes(iso);
+  if(e.eventType==='recurring'){
+    const start=e.date||'', end=e.recurrenceEndDate||e.endDate||e.date||'';
+    if(start&&iso<start)return false;
+    if(end&&iso>end)return false;
+    const sch=e.recurrenceSchedule&&e.recurrenceSchedule.days;
+    if(sch&&typeof sch==='object'&&!Array.isArray(sch)){
+      const wd=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][new Date(iso+'T12:00:00').getDay()];
+      const info=sch[wd];return !!(info&&info.is_open);
+    }
+    return true;                        // recurring, within range, no weekday detail → assume it covers the day
+  }
+  const start=e.date||'', end=e.endDate||e.date||'';   // single / multi-day
+  return (!start||iso>=start)&&(!end||iso<=end);
+}
+function cleanTitle(x){
+  let s=String(x||'').trim();
+  const p=s.indexOf(' | '); if(p>0)s=s.slice(0,p).trim();
+  s=s.replace(/\s*[-–]\s*(day\s*ticket|\d+\s*-?\s*day\s*pass|weekend\s*(pass|ticket)|combi\s*ticket|pass(es)?|vip|early\s*bird|terras?|parking\w*|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/i,'').trim();
+  return s||String(x||'').trim();
+}
+function fmtTimeRange(e){
+  const ok=v=>v&&v!=='TBA'&&v!=='null'&&v!=='00:00';
+  const s=ok(e.time)?e.time:'';
+  const en=(e.endTime&&e.endTime!=='TBA'&&e.endTime!=='null'&&e.endTime!=='23:59'&&e.endTime!=='00:00')?e.endTime:'';
+  const sameDay=!e.endDate||e.endDate===e.date;
+  if(s&&en&&en!==s&&sameDay)return s+'–'+en;
+  return s;
+}
+const NO_DESC_RE=/^(no description( available| provided)?|description not available|pas de description( disponible)?|geen beschrijving( beschikbaar)?|keine beschreibung( verfügbar)?|sin descripción|nessuna descrizione|n\/a|-|tba)[.!]?$/i;
+function calmCaps(t){const s=String(t||''); if(!/\p{Lu}{2}/u.test(s)||/\p{Ll}/u.test(s))return s;
+  return s.toLowerCase().replace(/(^|[\s\-–(\/"'«])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());}
+const SEG_COL={music:'var(--pink)',festival:'var(--orange)',carnival:'var(--orange)',exhibition:'var(--violet)',theatre:'var(--violet)',dance:'var(--violet)',comedy:'var(--violet)',family:'var(--cyan)',sports:'var(--cyan)',sport:'var(--cyan)'};
+
+const CATS=['music','exhibition','theatre','family','festival'];
+function dayIn(tz,n){const d=new Date(Date.now()+n*864e5);try{return new Intl.DateTimeFormat('en-CA',{timeZone:tz||'Europe/Brussels'}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
+async function loadNear(){
+  if(!Number.isFinite(V.lat)||!Number.isFinite(V.lng))return;
+  const cc=String(V.country||'').toUpperCase(),abroad=/^[A-Z]{2}$/.test(cc)&&cc!=='BE'?'&country='+cc+(V.tz?'&tz='+encodeURIComponent(V.tz):''):'',l=lang;
+  const parts=await Promise.all(CATS.map(c=>fetch(`${API}/events?lang=${lang}&category=${c}&sort=date&limit=100&lat=${V.lat}&lng=${V.lng}${abroad}`).then(r=>r.json()).then(d=>d.events||[]).catch(()=>[])));
+  if(l!==lang)return;                                   // the guest changed the language meanwhile
+  const days=[0,1,2,3].map(n=>dayIn(V.tz,n)),seen=new Set(),out=[];
+  const list=parts.flat().filter(e=>e&&e.name&&httpsOrHttp(e.url)&&(e.geoPrecision==='exact'||e.geoPrecision==='street')&&Number.isFinite(e.lat)&&Number.isFinite(e.lng))
+    .map(e=>({e,k:haversine(V.lat,V.lng,e.lat,e.lng),d:days.find(x=>occursOn(e,x))})).filter(x=>x.d&&x.k<=1.6)
+    .sort((a,b)=>a.d.localeCompare(b.d)||a.k-b.k);
+  for(const x of list){const v=String(x.e.venue||x.e.name).toLowerCase();if(seen.has(v)||seen.has(x.e.id))continue;seen.add(v);seen.add(x.e.id);out.push(x);if(out.length===6)break;}
+  evs=out;drawNear();
+}
+// Never a shou.be page from here (the events carry the venue's or ticket seller's own address).
+function httpsOrHttp(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&!/(^|\.)shou\.be$/.test(x.hostname);}catch(e){return false;}}
+function drawNear(){
+  $('near').hidden=!(evs&&evs.length);if(!evs)return;
+  $('nearH').textContent=t('near');const today=dayIn(V.tz,0);
+  $('evs').innerHTML=evs.map(({e,k,d})=>{
+    const day=d===today?t('tonight'):new Date(d+'T12:00:00').toLocaleDateString(LOCMAP[lang],{weekday:'short',day:'numeric',month:'short'}),time=fmtTimeRange(e);
+    const walk=e.geoPrecision==='exact'?t('walk',{n:Math.max(1,Math.round(k*12))}):'';
+    return '<a class="ev" href="'+esc(e.url)+'" target="_blank" rel="noopener"><span class="thumb">'+(httpsUrl(e.img)?'<img src="'+esc(e.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'')+'</span><span class="meta">'
+      +(e.seg?'<span class="qpill" style="background:'+(SEG_COL[String(e.categorySlug||'').toLowerCase()]||'var(--dim)')+'">'+esc(e.seg)+'</span>':'')
+      +'<span class="t">'+esc(calmCaps(cleanTitle(e.name)))+'</span><span class="date">'+esc(day+(time?' · '+time:''))+'</span><span class="venue">'+esc([e.venue,walk].filter(Boolean).join(' · '))+'</span></span></a>';}).join('');
+}
+
+// ---- the page
+function draw(){
+  document.documentElement.lang=lang;$('langSel').value=lang;$('langFlag').innerHTML=flagSvg(lang);$('priv').textContent=t('priv');
+  $('guide').hidden=!APT;if(APT){$('guide').style.display='inline-block';$('guide').textContent='‹ '+t('guide');$('guide').href=(APT==='shou-sample'?'/apartments/sample':'/apartments/u/'+encodeURIComponent(APT))+'?lang='+lang;}else $('guide').style.display='none';
+  if(!V)return;
+  document.title=t('tip')+' · '+V.name;
+  $('vname').textContent=V.name;$('area').hidden=!V.area;$('area').textContent=V.area||'';
+  $('sample').hidden=!V.sample&&!preview;$('sample').textContent=t(preview?'preview':'sample');
+  const on=!!V.online&&V.teams.length>0,rev=httpsUrl(V.review);
+  $('thanks').hidden=!thanks;
+  if(thanks){$('thanksIc').innerHTML=thanks.s==='not'?'':HEART;$('thanksT').textContent=t(thanks.s,{tip:money(thanks.amount,thanks.currency)});
+    $('thanksRev').hidden=!rev||thanks.s==='not';if(rev)$('thanksRev').href=rev;$('thanksRev').textContent=t('revGo');$('again').hidden=!on;$('again').textContent=t(thanks.s==='not'?'retry':'again');}
+  $('tip').hidden=!on||!!thanks;$('off').hidden=on||!!thanks;$('offT').textContent=t('off');
+  if(on){$('tipH').innerHTML=HEART+esc(t('tip'));drawAmts();drawWho();drawPay();
+    $('from').placeholder=t('from');$('from').setAttribute('aria-label',t('from'));$('msg').placeholder=t('msg');$('msg').setAttribute('aria-label',t('msg'));$('note').textContent=t('note',{v:V.name});$('payMsg').textContent='';}
+  $('review').hidden=!rev||!!(thanks&&thanks.s!=='not');if(rev)$('revGo').href=rev;
+  $('revH').textContent=t('revH');$('revS').textContent=t('revS',{v:V.name});$('revGo').textContent=t('revGo');
+  drawNear();
+}
+$('langSel').onchange=e=>{lang=e.target.value;try{sessionStorage.setItem('tips_lang',lang);}catch(x){}if(V){draw();loadNear().catch(()=>{});}else{draw();if(!$('gone').hidden)gone(goneKey);}};
+let goneKey='gone';
+function gone(k){goneKey=k;$('gone').hidden=false;$('goneT').textContent=t(k);$('retry').hidden=k!=='err';$('retry').textContent=t('retry');}
+$('retry').onclick=()=>location.reload();
+function setVenue(v){
+  V=v;shares=mode()==='guest'?null:Object.assign({},V.split.shares);sharesTouched=false;
+  if(peopleFirst())$('pickBox').append($('whoH'),$('people'),$('pplH'),$('teams'));
+  // A QR card of one team or person (?team= / ?p=) opens with it picked.
+  const p=personOf(QS.get('p')||'');if(p){team=p.team;person=p.key;}else if(V.teams.some(x=>x.key===QS.get('team')))team=QS.get('team');else if(V.teams.length===1&&!peopleFirst())team=V.teams[0].key;
+  draw();
+}
+async function start(){
+  draw();
+  try{
+    const r=await post(Object.assign({action:'venue'},PLACE));
+    if(r.status===404||r.status===400)return gone('gone');
+    const j=await r.json();if(!r.ok||!j.venue||!Array.isArray(j.venue.teams))return gone('err');
+    preview=!!j.preview;setVenue(j.venue);
+  }catch(e){return gone('err');}
+  tipReturn();loadNear().catch(()=>{});
+}
+start();
+</script>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,l:document.documentElement.lang,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+</body>
+</html>
