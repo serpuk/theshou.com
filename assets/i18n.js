@@ -49,7 +49,9 @@
   function note(k){ if(seen&&letters.test(k)) seen[k]=1; }
   function walk(el){
     if(el.nodeType!==1||/^(SCRIPT|STYLE|IFRAME|SVG|svg)$/.test(el.tagName)||el.hasAttribute('data-no-i18n')) return;
-    ATTRS.forEach(function(a){ var v=el.getAttribute(a); if(!v) return; v=squash(v); note(v); if(has(v)) el.setAttribute(a,D[v]); });
+    var keyed=el.hasAttribute('data-i');   // the apartments dashboard fills data-i / data-i-ph / data-i-title itself, from its own list
+    ATTRS.forEach(function(a){ var v=el.getAttribute(a); if(!v||el.hasAttribute(a==='placeholder'?'data-i-ph':'data-i-'+a)) return; v=squash(v); note(v); if(has(v)) el.setAttribute(a,D[v]); });
+    if(keyed) return;
     var own=false; for(var c=el.firstChild;c;c=c.nextSibling) if(c.nodeType===3&&letters.test(c.nodeValue)) own=true;
     // A sentence with only inline marks inside (bold, a link, a line break) is ONE text; anything with controls in it is taken piece by piece.
     if(own&&!el.querySelector('button,input,select,textarea,label,p,div,ul,li,[data-no-i18n],[id]')){ var h=squash(el.innerHTML); note(h); if(has(h)) el.innerHTML=D[h]; return; }

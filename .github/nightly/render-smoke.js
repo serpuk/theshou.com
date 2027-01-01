@@ -1252,7 +1252,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   await page(browser, 'apartment dashboard: emergency example follows the apartment\'s country', '/apartments/dashboard.html', async pg => {
     const ph = await pg.evaluate(() => { const out = {};
       for (const cc of ['BE', 'FR', 'GB']) { openEditor({ id: 'n-' + cc, name: 'Nightly', country: cc, content: { welcome: {} }, branding: {} }); out[cc] = $('w_emergency').placeholder; }
-      uiLang = 'fr'; reI18n(); out.frGB = $('w_emergency').placeholder; uiLang = 'en'; reI18n(); return out; });
+      return out; });
+    await pg.goto(pg.url().split('?')[0] + '?lang=fr', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+    ph.frGB = await pg.evaluate(() => { emgPh({ country: 'GB' }); return $('w_emergency').placeholder; });
     if (ph.BE !== 'Host: +32 … · EU emergency: 112') throw new Error('Belgium changed: ' + ph.BE);
     if (!ph.FR.includes('+33') || !ph.FR.includes('112')) throw new Error('Paris: ' + ph.FR);
     if (!ph.GB.includes('+44') || !ph.GB.includes('999') || ph.GB.includes('112')) throw new Error('London: ' + ph.GB);
@@ -2364,7 +2366,20 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   {
     const TR = require('./i18n/check'), base = `http://localhost:${PORT}`, list = {};
     const LANG_PAGES = [['/signin.html', async pg => { await signedIn(pg); await pg.click('[data-tab="account"]'); }], ['/tips/dashboard.html?s=nightly-fixture', async pg => { await pg.waitForSelector('#tipsCard .ts-kpis'); }], ['/start.html', async () => {}],
-      ['/hotels/dashboard.html', async pg => { await pg.waitForSelector('#invBody table'); await pg.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); }]];
+      ['/hotels/dashboard.html', async pg => { await pg.waitForSelector('#invBody table'); await pg.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); }],
+      ['/apartments/dashboard.html', async pg => { await pg.evaluate(() => localStorage.setItem('apt_sess', JSON.stringify({ token: 'nightly-fixture', owner: { email: 'ana@example.com' } }))); await pg.reload({ waitUntil: 'domcontentloaded' });
+        await pg.waitForSelector('.unit'); await pg.waitForTimeout(300); await pg.evaluate(() => { openEditor(lastUnits[0]); setIssFilter('all'); document.querySelectorAll('.u-menu').forEach((m, i) => { m.hidden = i > 0; }); }); await pg.waitForTimeout(250); }]];
+    // A host with three apartments (live, draft, live with edits), reports, arrivals, questions, an invoice; the first one filled in.
+    const APT_UNIT = (id, name, o) => ({ id, name, slug: 'nightly-' + id, address: 'Nightly street 1', lat: 51.05, lng: 3.72, branding: { theme: 'warm', tone: 'host' }, content: { welcome: { wifi: 'nightly' }, picks: { dinner: [{ n: 'Nightly Bistro', dist: '200 m' }] },
+      addons: [{ label: 'Nightly extra', price: '€25', pay: 'online' }], services: [{ label: 'Nightly service', url: 'https://nightly.example' }], videos: [{ title: 'Nightly video', url: 'https://youtu.be/x' }] }, ...o });
+    const APT_UNITS = { units: [APT_UNIT('a', 'Nightly Loft', { published: true, dirty: true }), APT_UNIT('b', 'Nightly Flat', { published: false }), APT_UNIT('c', 'Nightly Studio', { published: true })] };
+    const aptStub = b => ({
+      billing_status: { ok: true, configured: true, account_ok: true, door: 'account', account_url: '/signin#account' }, connect_status: { ok: true, available: true, connected: true, ready: true, testmode: true, org: 'Nightly BV' },
+      invoices: { ok: true, invoices: [{ id: 1, invoice_no: 'INV-1', paid_at: '2026-12-28T10:00:00Z', gross_cents: 2900 }] },
+      list_issues: { ok: true, issues: ['open', 'in_progress', 'resolved'].map((status, i) => ({ id: i + 1, status, category: ['heating', 'noise', 'other'][i], urgency: i ? 'normal' : 'urgent', description: 'Nightly', guest_name: 'Mia', contact: i ? 'mia@example.com' : '', unit_name: 'Nightly Loft', created_at: '2026-12-28T10:00:00Z' })) },
+      prearr_list: { ok: true, items: [{ id: 'p', unit_name: 'Nightly Loft', guest_name: 'Mia', guest_email: 'mia@example.com', guest_lang: 'en', status: 'sent', arrival_date: '2027-01-03', departure_date: '2027-01-05', details: { arrival_time: '15:00', guests: 2 }, feedback: { rating: 4 }, after_status: 'sent', review_clicked_at: 'x' }, { id: 'q', unit_name: 'Nightly Flat', guest_email: 'noah@example.com', guest_lang: 'fr', status: 'scheduled', send_on: '2027-01-08', arrival_date: '2027-01-09' }] },
+      questions: { ok: true, units: [{ total: 9, intents: [{ intent: 'wifi', count: 5 }, { intent: 'events', count: 4 }], gaps: [{ intent: 'parking', count: 2 }], langs: [{ lang: 'en', count: 6 }, { lang: 'fr', count: 3 }] }] },
+      usage: USAGE }[b.action] || null);
     // A hotel whose every card has something to show (tips, requests, thanks, arrivals, hotel system, questions, invoices).
     const AT = '2026-12-28T10:00:00Z', HD = { thanks: { on: true, tipOnly: true, online: true, teams: { reception: { tipUrl: 'https://tips.example/r' } }, people: [{ name: 'Ana', team: 'reception', photo: 'https://theshou.com/img/hero.jpg' }, { name: 'Mia', team: 'team' }] },
       services: { items: { late_checkout: { on: true, note: '€25' } } }, addons: [{ label: 'Nightly extra', price: '€35' }], info: { wifi: { network: 'Nightly' } }, rooms: [{ name: 'Nightly room' }], webhook: { url: 'https://nightly.example/h', secret: 'nightly' },
@@ -2385,7 +2400,8 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       usage: USAGE }[b.action] || null);
     const HD_DOOR = hdStub({ door: 'account', account_url: '/signin#account' }), HD_TRIAL = hdStub({ status: 'none', trial_days: 14 }), HD_RUN = hdStub({ status: 'trialing', page_live: true, trial_ends_at: AT, interval: 'year', vat_rate: 0, vat_code: 'outside_eu_b2b' });
     let hdNow = HD_DOOR;
-    const langStub = (b, u) => /hotel-portal/.test(u) ? hdNow(b) : vdStub(vdMe({}, { online: true }))(b) || (b.action === 'service_fees' ? FEES : billStub(b));
+    const langGet = u => /\/apt\?mine=1/.test(u) ? APT_UNITS : null;
+    const langStub = (b, u) => /hotel-portal/.test(u) ? hdNow(b) : /\/api\/apt$/.test(u) ? aptStub(b) : vdStub(vdMe({}, { online: true }))(b) || (b.action === 'service_fees' ? FEES : billStub(b));
     await page(browser, 'languages: every text of the service pages in all 15 translations', '/start.html', async () => {
       for (const d of Object.keys(TR.DICTS)) list[d] = await TR.keys(d, TR.pageTexts(browser, base));
       const bad = Object.keys(list).flatMap(d => TR.LANGS.flatMap(l => TR.problems(d, l, list[d])));
@@ -2394,28 +2410,29 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     });
     for (const part of [0, 1, 2]) {
       const langs = TR.LANGS.slice(part * 5, part * 5 + 5);
-      await page(browser, `languages: ${langs.join(' ')} — sign-in, tips and hotel dashboard, start on a phone: translated, nothing too wide (stubbed)`, '/start.html', async pg => {
+      await page(browser, `languages: ${langs.join(' ')} — sign-in, tips, hotel and apartment dashboards, start on a phone: translated, nothing too wide (stubbed)`, '/start.html', async pg => {
         const wrong = [];
         for (const l of langs) for (const [url, ready] of LANG_PAGES) {
           await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=' + l, { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(250);
           const r = await pg.evaluate(() => ({ w: document.documentElement.scrollWidth, lang: document.documentElement.lang, dir: document.documentElement.dir, menu: (document.getElementById('langMenu') || {}).value, wait: getComputedStyle(document.body).visibility }));
           if (r.w > 380) wrong.push(`${l} ${url.slice(0, 12)} ${r.w}px wide`);
+          if (await pg.evaluate(() => { const b = document.querySelector('#shou-consent .no'); return !!b && b.textContent === 'Decline'; })) wrong.push(`${l} cookie notice in English`);
           if (r.lang !== l || r.menu !== l || r.wait !== 'visible' || (r.dir === 'rtl') !== (l === 'ar')) wrong.push(`${l} ${url.slice(0, 12)} ${JSON.stringify(r)}`);
         }
         if (wrong.length) throw new Error(wrong.join(' · '));
-      }, { apiStub: langStub, session: true });
+      }, { apiStub: langStub, getStub: langGet, session: true });
     }
     await page(browser, 'languages: no English left outside the translations (made-up language, stubbed)', '/start.html', async pg => {
       await pg.route(/\/i18n\/\w+\.fr\.js/, r => r.fulfill({ contentType: 'text/javascript', body: TR.pseudo(list[r.request().url().match(/(\w+)\.fr\.js/)[1]] || []) }));
       const country = new Intl.DisplayNames(['fr'], { type: 'region' }), lands = new Set(['BE', 'NL', 'FR', 'DE', 'LU', 'GB', 'AT', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'MT', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'].map(c => country.of(c)));
-      const data = /^[A-Z]{2}$|^(décembre|novembre)|^· \d+ \S+|X-Shou-Signature|guest_request|^(English|Français)$|^\S+ \d+ \S+$|^https?:|^\S+@\S+$|nightly|Canal Loft|Quiet Hotel|Nightly|Tip & Shou|Ghent|Bruges|Brussels|Ana|Mia|Noah|Sofia|Dining room|Draft Hotel|Paying Hotel|Managed Hotel|Closing Loft|Canal Loft|Quiet Hotel|Bistro|Merci|Noah|Ana|@example\.com|INV-|^PDF$|^\W*\d+ \S+ \d{4}/, left = [];
+      const data = /^[A-Z]{2}$|cookies pour|^(Refuser|Accepter|Loft|Cookie consent)$|PDF ↓|^200 m$|^→?\\s*$|^(décembre|novembre)|^· \d+ \S+|X-Shou-Signature|guest_request|^(English|Français)$|^\S+ \d+ \S+$|^https?:|^\S+@\S+$|nightly|Canal Loft|Quiet Hotel|Nightly|Tip & Shou|Ghent|Bruges|Brussels|Ana|Mia|Noah|Sofia|Dining room|Draft Hotel|Paying Hotel|Managed Hotel|Closing Loft|Canal Loft|Quiet Hotel|Bistro|Merci|Noah|Ana|@example\.com|INV-|^PDF$|^\W*\d+ \S+ \d{4}/, left = [];
       for (const [url, ready, hd] of [...LANG_PAGES, [...LANG_PAGES[3], HD_TRIAL], [...LANG_PAGES[3], HD_RUN]]) {
         hdNow = hd || HD_DOOR;
         await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=fr', { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(300);
         left.push(...(await pg.evaluate(TR.leaks)).filter(x => !data.test(x) && !lands.has(x)));
       }
       if (left.length) throw new Error('English: ' + [...new Set(left)].slice(0, 40).join(' · '));
-    }, { apiStub: langStub, session: true });
+    }, { apiStub: langStub, getStub: langGet, session: true });
     let kept = 'en';
     await page(browser, 'languages: a choice in the menu is kept and goes to the account (stubbed)', '/signin.html', async pg => {
       await signedIn(pg); const n0 = posted.length;

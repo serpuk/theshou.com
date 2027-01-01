@@ -68,4 +68,18 @@ module.exports = {
     'A UK VAT number is GB followed by 9 digits (e.g. GB123456789). Leave it blank if your company is not VAT-registered.', 'Outside Belgium shou is for businesses: please add your company\'s VAT number.',
     'That does not look like an EU VAT number.', 'Heating / AC', 'Water / plumbing', 'Electricity', 'TV / appliance', 'Bathroom', 'Lock / keys', 'Cleanliness', 'Noise', 'Other', 'Wi-Fi',
   ],
+  // apt.js (the host's own actions)
+  apartments: [
+    'Choose an arrival date from today up to a year ahead.', 'Confirm that your guest agreed to receive this email.', 'Could not check this apartment’s invoices. Please try again.',
+    'Could not copy the preview.', 'Could not read enough from that link. Paste the listing description text instead.', 'Could not read that listing just now. Try pasting the description text.',
+    'Could not reset.', 'Could not save — please try again.', 'Could not store that image.', 'Could not understand that listing. Paste the description text instead.',
+    'Daily limit reached — please try again tomorrow or paste the message yourself.', 'Departure dates aren’t switched on yet — leave the departure empty for now.', 'Enter the guest’s email address.',
+    'Import is not switched on yet.', 'Paste the link to your Airbnb or Booking.com listing.', 'Please choose a JPEG, PNG or WebP image.',
+    'Publish this apartment first — guests can only open a live guide.', 'Start your free trial in your account to publish — theshou.com/signin, then Account. Your first 14 days are free.',
+    'That image is still too large — please try a smaller one.', 'That link is not a public web address.', 'The billing account could not be updated. Please try again.',
+    'This apartment has invoices, so it can’t be deleted. Unpublish it to take it offline and stop paying.', 'This preview has expired.', 'This preview is no longer available.',
+    'This sign-in link has already been used. Please request a new one.', 'This sign-in link is no longer valid. Please request a new one.', 'Tips aren’t switched on for apartments yet.',
+    'Too many imports — please try again shortly.', 'Too many in a minute — please try again shortly.', 'Too many requests — please try again shortly.',
+    'Too many sign-in emails. Please try again shortly.', 'Choose a departure date after the arrival, at most {n} nights later.',
+  ],
 };
