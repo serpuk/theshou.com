@@ -408,7 +408,10 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
 
 ## 16 languages for the service pages (2027-01-01, owner; `assets/i18n.js`)
 - en, fr, nl, de, es, it, pt, pl, ro, el, tr, uk, ar (right to left), zh, ja, th. Step 1 = signin, start, tips/dashboard, tips/cards + tips-section.js.
-  Next: hotel dashboard (its tips section stays English until then), apartments dashboard / prices / invoices, emails, guest pages. Terms, privacy, DPA,
+  Step 2 (2 Jan 2027) = hotels/dashboard.html (`data-dict="places hotel"`: a dictionary's `base` in check.js = texts it shares, never translated twice).
+  Next: apartments dashboard (has its own en / fr / nl `t(key)`), prices / invoices, emails, guest pages. Texts a manager copies for GUESTS (`SH_TX`) keep their own 7
+  languages. The dashboard quotes guest-page names (“Plan my stay”, “At the hotel”, “Leave a tip”…): when the guest pages get more languages, use the SAME words
+  as in `assets/i18n/hotel.<lang>.js`. Terms, privacy, DPA,
   the admin tabs of /signin and the sales pages stay English.
 - **The English text IS the key**: `T('Hello {name}',{name:esc(x)})`, `T.n('{n} tip|{n} tips',n)`, `T.s(server sentence)`, `T.date`, `T.money`, `T.country`;
   static HTML is translated by `I18N.page()` (called before the page's script; `data-no-i18n` = leave alone). Dictionaries: `assets/i18n/places.<lang>.js`.

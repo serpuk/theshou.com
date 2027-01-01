@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — shou for hotels</title>
+<script src="/assets/i18n.js" data-dict="places hotel"></script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,15 +25,16 @@
   .allp{font-size:13px;font-weight:600;color:var(--soft);text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;flex:none}
   .allp:hover{color:var(--pink);border-color:rgba(255,61,139,.45)}
   .allp[hidden]{display:none}
-  @media(max-width:520px){.allp{padding:6px 9px;font-size:12px}.allp-w{display:none}}
+  @media(max-width:520px){.allp{padding:6px 9px;font-size:12px;white-space:normal;line-height:1.2}}
   .brand{font-family:'Fraunces';font-weight:700;font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
   .brand small{font-family:'Inter';font-weight:600;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);-webkit-text-fill-color:var(--dim);margin-left:8px}
-  .who{margin-left:auto;font-size:13px;color:var(--soft)}
-  .signout{font-size:13px;font-weight:600;color:var(--soft);background:none;border:none;cursor:pointer;font-family:inherit;margin-left:14px}
+  .who{margin-inline-start:auto;font-size:13px;color:var(--soft)}
+  .signout{font-size:13px;font-weight:600;color:var(--soft);background:none;border:none;cursor:pointer;font-family:inherit;margin-inline-start:14px}
   .signout:hover{color:var(--pink)}
   /* phones: the header (name, Save, Preview, Sign out) fits 375 px — Sign out stuck out 7 px */
   .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media(max-width:520px){ .bar{padding:12px 14px;gap:8px} .brand small{display:none} .signout{margin-left:0;flex:none} }
+  /* … in two rows since the language menu (2027-01-01): the page's buttons first, then places, language, sign out. */
+  @media(max-width:520px){ .bar{padding:10px 14px;gap:8px;flex-wrap:wrap} .brand small{display:none} .who{flex:1 1 40px} #hdrSave{order:1} #hdrPreview{order:2} .allp{order:3} [data-lang-menu]{order:4} .signout{order:5;margin-inline-start:auto;flex:none} }
 
   .btn{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-weight:700;font-size:14px;padding:10px 18px;border-radius:11px;border:none;cursor:pointer;text-decoration:none;transition:filter .15s}
   .btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 20px -10px rgba(255,61,139,.55)}
@@ -58,7 +60,7 @@
   .card h2{font-size:19px;margin-bottom:2px}
   .card .sub{color:var(--soft);font-size:13.5px}
   .sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-  .sec-head .sub{margin-left:auto}
+  .sec-head .sub{margin-inline-start:auto}
   .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
   /* legal / billing details form */
   .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -81,10 +83,16 @@
   .pill.trial{color:#a06a00;background:rgba(255,155,61,.16)}
   .pill.none{color:var(--dim);background:rgba(20,16,30,.06)}
   .pill.bad{color:#c81e5b;background:rgba(200,30,91,.1)}
+  .kv dd{min-width:0;overflow-wrap:anywhere}
+  label.row{flex-wrap:nowrap;align-items:flex-start} label.row input[type=checkbox]{margin-top:3px;flex:none}
+  #invBody table{min-width:560px} #pmsWanted{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+  @media(max-width:520px){ header [data-lang-menu] select{max-width:100px!important} }
+  [dir=rtl] .wh-box,[dir=rtl] code{direction:ltr;unicode-bidi:isolate;text-align:left} [dir=rtl] .kv dd{unicode-bidi:plaintext;text-align:right}
+  #invBody{overflow-x:auto}   /* phones: the invoice table scrolls in its card, never the page */
   table{width:100%;border-collapse:collapse;font-size:14px}
-  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+  th{text-align:start;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
   td{padding:9px 10px 9px 0;border-bottom:1px solid rgba(20,16,30,.06)}
-  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .num{text-align:end;font-variant-numeric:tabular-nums}
   .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
   .plan{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
   .plan.cur{border-color:rgba(14,154,141,.5);background:rgba(14,154,141,.05)}
@@ -143,7 +151,7 @@
   .rq-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
   .rq-k{font-weight:700;color:var(--ink);font-size:15px}
   .rq-room{font-size:12px;font-weight:700;background:var(--panel-soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--soft)}
-  .rq-when{margin-left:auto;font-size:12px;color:var(--dim)}
+  .rq-when{margin-inline-start:auto;font-size:12px;color:var(--dim)}
   .rq-b{font-size:13.5px;color:var(--text);white-space:pre-wrap;word-break:break-word}
   .rq-f{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
   .rq-st{font-size:11px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:999px}
@@ -179,13 +187,13 @@
   .pk-n:focus,.pk-note:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,61,139,.12)}
   .pk-list{position:absolute;left:0;right:33%;top:100%;z-index:25;background:#fff;border:1px solid var(--line);
     border-radius:11px;box-shadow:var(--shadow-lift);margin-top:3px;overflow:hidden;display:none}
-  .pk-list button{display:block;width:100%;text-align:left;font:inherit;font-size:13px;background:none;border:none;
+  .pk-list button{display:block;width:100%;text-align:start;font:inherit;font-size:13px;background:none;border:none;
     border-bottom:1px solid var(--line);padding:8px 11px;cursor:pointer;color:var(--ink)}
   .pk-list button:last-child{border-bottom:none}
   .pk-list button:hover{background:var(--bg);color:var(--pink)}
   .pk-list .w{color:var(--soft);font-size:11.5px}
   .pk-dist{font-size:12.5px;font-weight:700;color:var(--soft);white-space:nowrap;
-    min-width:54px;text-align:right}
+    min-width:54px;text-align:end}
   .pk-thumb{width:38px;height:38px;flex:none;border-radius:9px;border:1px solid var(--line);
     background-size:cover;background-position:center;cursor:pointer;padding:0;position:relative}
   .pk-thumb::after{content:'×';position:absolute;inset:0;display:none;align-items:center;justify-content:center;
@@ -212,7 +220,7 @@
   .tones{display:flex;gap:9px;flex-wrap:wrap}
   .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px}
   .th{border:2px solid var(--line);border-radius:18px;padding:0;cursor:pointer;background:#fff;
-    overflow:hidden;font:inherit;text-align:left;display:flex;flex-direction:column;position:relative;
+    overflow:hidden;font:inherit;text-align:start;display:flex;flex-direction:column;position:relative;
     transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .15s ease}
   .th:hover{transform:translateY(-4px);box-shadow:0 16px 34px -14px rgba(20,16,30,.34)}
   .th.on{border-color:var(--pink);border-width:3px;transform:translateY(-8px);
@@ -257,7 +265,7 @@
   .th .chips i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--soft);
     background:rgba(20,16,30,.05);border-radius:999px;padding:3px 8px}
   .th .acts{display:flex;align-items:center;gap:8px;margin-top:10px}
-  .th .acts .state{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--dim)}
+  .th .acts .state{margin-inline-start:auto;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--dim)}
   .th.on .acts .state{color:var(--pink)}
   .th .badge{position:absolute;top:8px;left:8px;z-index:2;font-size:9.5px;font-weight:800;letter-spacing:.02em;
     padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.94);color:#15101b;box-shadow:0 2px 8px rgba(20,16,30,.22);
@@ -308,13 +316,17 @@
   /* Tip links of a tipping service: shown only with "I already use a tipping service" (2026-12-24, online tips first). */
   #thxCard:not(.links-on) [data-thu], #thxCard:not(.links-on) [data-pu], #thxCard:not(.links-on) .th-links-note{display:none}
   .need-det{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 12px;font-size:13px;margin:0 0 10px}
+  /* phones: every field gets room to type (requests' notes, recommendations) — last, so nothing above overrides it */
+  @media(max-width:520px){ .sv-item{grid-template-columns:1fr} .sv-item input[type=text]{grid-column:1} .kv{grid-template-columns:110px 1fr}
+    .pick-row{grid-template-columns:auto 1fr auto auto!important} .pick-row .pk-note{order:1;grid-column:1/-1} }
 </style>
 </head>
 <body>
 <header><div class="bar">
-  <a class="brand" href="/hotels">shou<small>Hotels</small></a>
-  <a class="allp" id="allPlaces" href="/signin" title="All my places" hidden>‹ <span class="allp-w">All my </span>places</a>
-  <span class="who" id="who"></span>
+  <a class="brand" href="/hotels"><span data-no-i18n>shou</span><small>Hotels</small></a>
+  <a class="allp" id="allPlaces" href="/signin" hidden>‹ Your places</a>
+  <span class="who" id="who" data-no-i18n></span>
+  <span data-lang-menu></span>
   <button class="btn btn-primary btn-sm" id="hdrSave" style="display:none">Save</button>
   <button class="btn btn-ghost btn-sm" id="hdrPreview" style="display:none">Preview ↗</button>
   <button class="signout" id="signout" style="display:none">Sign out</button>
@@ -360,7 +372,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
     </div>
     <!-- HOTEL -->
     <div class="card">
-      <div class="sec-head"><h2 id="hName">—</h2><span class="sub" id="hSub"></span></div>
+      <div class="sec-head"><h2 id="hName" data-no-i18n>—</h2><span class="sub" id="hSub"></span></div>
       <dl class="kv" id="hInfo"></dl>
     </div>
 
@@ -390,7 +402,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <!-- 2026-12-21 (owner: "how can this be practical for hotels with hundreds of guests daily?"): the page goes into the hotel's
            OWN emails; sending to one guest by hand is folded away below. -->
       <div class="lgrid">
-        <label class="lfield"><span>Text language</span><select id="shLang"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select></label>
+        <label class="lfield"><span>Text language</span><select id="shLang" data-no-i18n><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select></label>
         <label class="lfield"><span>Your guest page</span><input id="shUrl" readonly></label>
       </div>
       <div class="grp">For your pre-arrival email</div>
@@ -403,7 +415,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <details class="pa-one" id="paOne"><summary>Send to one guest yourself <span class="muted">(only if you have no email system)</span></summary>
       <div class="lgrid">
         <label class="lfield"><span>Guest first name (optional)</span><input id="paName" maxlength="80" autocomplete="off"></label>
-        <label class="lfield"><span>Guest’s language</span><select id="paLang"><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select></label>
+        <label class="lfield"><span>Guest’s language</span><select id="paLang" data-no-i18n><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option></select></label>
         <label class="lfield"><span>Arrival date</span><input id="paArrival" type="date"></label>
         <label class="lfield"><span>Departure date (optional)</span><input id="paDeparture" type="date"></label>
       </div>
@@ -419,7 +431,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <div class="msg" id="paMsg"></div>
       <p class="muted" style="font-size:13px;margin:12px 0 8px">The day after departure, guests emailed this way (with a departure date) get a thank-you with your review link, a private feedback form only you see, and Book direct.</p>
       <label class="row" style="font-size:13.5px;gap:8px;cursor:pointer"><input type="checkbox" id="afOn" checked> Send the thank-you email</label>
-      <div class="grp">Guests</div>
+      <div class="grp">Guests you emailed</div>
       <div id="paList"><p class="muted" style="font-size:13px">No guests yet.</p></div>
       </details>
       <div class="grp">After the stay</div>
@@ -465,7 +477,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
       <div id="pmsBody"><p class="muted" style="font-size:13px">Loading…</p></div>
       <p class="muted" id="pmsComing" style="font-size:12.5px;margin:12px 0 0">More systems are coming: Cloudbeds, Apaleo, Oracle Opera and protel. Tell us which one you use and we’ll let you know when it’s ready.</p>
       <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
-        <select id="pmsWanted" style="max-width:220px"><option value="">Which system do you use?</option><option value="mews">Mews</option><option value="cloudbeds">Cloudbeds</option><option value="apaleo">Apaleo</option><option value="opera">Oracle Opera</option><option value="protel">protel</option><option value="other">Another system</option></select>
+        <select id="pmsWanted" style="max-width:220px"><option value="">Which system do you use?</option><option value="mews" data-no-i18n>Mews</option><option value="cloudbeds" data-no-i18n>Cloudbeds</option><option value="apaleo" data-no-i18n>Apaleo</option><option value="opera" data-no-i18n>Oracle Opera</option><option value="protel" data-no-i18n>protel</option><option value="other">Another system</option></select>
         <button type="button" class="btn btn-ghost btn-sm" id="pmsWantedBtn">Save</button>
         <span class="muted" id="pmsWantedMsg" style="font-size:12.5px"></span>
       </div>
@@ -643,11 +655,11 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
         <label class="lfield full"><span>Legal company name <b class="req">*</b></span>
           <input id="lg-name" maxlength="200" placeholder="e.g. Hotel Louise SA" autocomplete="organization"></label>
         <label class="lfield full"><span>Registered address <b class="req">*</b></span>
-          <textarea id="lg-addr" maxlength="300" rows="3" placeholder="Rue Veydt 40&#10;1050 Ixelles&#10;Belgium"></textarea></label>
+          <textarea id="lg-addr" data-no-i18n maxlength="300" rows="3" placeholder="Rue Veydt 40&#10;1050 Ixelles&#10;Belgium"></textarea></label>
         <label class="lfield"><span>Country of the company <b class="req">*</b></span>
-          <select id="lg-country"><option value="BE">Belgium</option><option value="AT">Austria</option><option value="BG">Bulgaria</option><option value="HR">Croatia</option><option value="CY">Cyprus</option><option value="CZ">Czechia</option><option value="DK">Denmark</option><option value="EE">Estonia</option><option value="FI">Finland</option><option value="FR">France</option><option value="DE">Germany</option><option value="GR">Greece</option><option value="HU">Hungary</option><option value="IE">Ireland</option><option value="IT">Italy</option><option value="LV">Latvia</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MT">Malta</option><option value="NL">Netherlands</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="RO">Romania</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="ES">Spain</option><option value="SE">Sweden</option><option value="GB">United Kingdom</option></select></label>
+          <select id="lg-country" data-no-i18n><option value="BE">Belgium</option><option value="AT">Austria</option><option value="BG">Bulgaria</option><option value="HR">Croatia</option><option value="CY">Cyprus</option><option value="CZ">Czechia</option><option value="DK">Denmark</option><option value="EE">Estonia</option><option value="FI">Finland</option><option value="FR">France</option><option value="DE">Germany</option><option value="GR">Greece</option><option value="HU">Hungary</option><option value="IE">Ireland</option><option value="IT">Italy</option><option value="LV">Latvia</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MT">Malta</option><option value="NL">Netherlands</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="RO">Romania</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="ES">Spain</option><option value="SE">Sweden</option><option value="GB">United Kingdom</option></select></label>
         <label class="lfield"><span>VAT number <b class="req">*</b></span>
-          <input id="lg-vat" maxlength="20" placeholder="BE0123456789" autocomplete="off" spellcheck="false">
+          <input id="lg-vat" data-no-i18n maxlength="20" placeholder="BE0123456789" autocomplete="off" spellcheck="false">
           <span class="muted" id="lg-vatnote" style="font-size:12px;font-weight:400"></span></label>
         <label class="lfield"><span>Invoice email <span class="muted" style="font-weight:400">— optional</span></span>
           <input id="lg-email" maxlength="160" type="email" placeholder="accounting@…" autocomplete="off"></label>
@@ -687,10 +699,11 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
 
 <script src="/assets/tips-section.js"></script>
 <script>
+I18N.page();   // 16 languages (assets/i18n.js): every text here goes through T(); what guests read keeps its own language menus
 const API='https://shou-backend.vercel.app/api/hotel-portal';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const eur=c=>(((c||0)/100).toFixed(2)).replace('.',',');
+const eur=c=>T.money(c,'EUR');
 let token=localStorage.getItem('shou_hotel_sess')||'';
 let DATA=null;
 
@@ -710,24 +723,30 @@ async function api(action,body,auth){
   if(auth&&token)h['Authorization']='Bearer '+token;
   const r=await fetch(API,{method:'POST',headers:h,body:JSON.stringify(Object.assign({action:action},body||{}))});
   const j=await r.json().catch(()=>({}));
+  if(j&&j.error)j.error=T.s(j.error); if(j&&j.message)j.message=T.s(j.message);   // the backend answers in English
   return {ok:r.ok,status:r.status,j:j};
 }
+
+// The company's country in the reader's language, sorted there (Belgium first).
+(function(){var s=$('lg-country'),o=[].slice.call(s.options); o.forEach(function(x){x.textContent=T.country(x.value);});
+  o.slice(1).sort(function(a,b){return a.textContent.localeCompare(b.textContent,T.lang);}).forEach(function(x){s.appendChild(x);});
+  if($('shLang').querySelector('option[value="'+T.lang+'"]'))$('shLang').value=T.lang;})();
 
 /* ---------- auth ---------- */
 $('loginBtn').onclick=async function(){
   const email=$('email').value.trim();
   clearMsg($('authMsg'));
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){return msg($('authMsg'),'Please enter a valid email address.','err');}
-  $('loginBtn').disabled=true;$('loginBtn').textContent='Sending…';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){return msg($('authMsg'),T('Please enter a valid email address.'),'err');}
+  $('loginBtn').disabled=true;$('loginBtn').textContent=T('Sending…');
   const r=await api('login',{email:email});
-  $('loginBtn').disabled=false;$('loginBtn').textContent='Email me a link →';
-  if(!r.ok){return msg($('authMsg'),(r.j&&r.j.error)||'Something went wrong.','err');}
+  $('loginBtn').disabled=false;$('loginBtn').textContent=T('Email me a link →');
+  if(!r.ok){return msg($('authMsg'),(r.j&&r.j.error)||T('Something went wrong.'),'err');}
   if(r.j&&r.j.emailed===false){
     // Deliberately identical wording whether or not the address is on file,
     // so this page can't be used to discover who our customers are.
-    return msg($('authMsg'),'If that address is on a shou account, a sign-in link is on its way to '+email+'.','ok');
+    return msg($('authMsg'),T('If that address is on a shou account, a sign-in link is on its way to {email}.',{email:email}),'ok');
   }
-  msg($('authMsg'),'Check your inbox — we sent a sign-in link to '+email+'.','ok');
+  msg($('authMsg'),T('Check your inbox — we sent a sign-in link to {email}.',{email:email}),'ok');
 };
 $('email').addEventListener('keydown',function(e){if(e.key==='Enter')$('loginBtn').click();});
 $('signout').onclick=function(){try{localStorage.removeItem('shou_hotel_sess');}catch(e){}location.href='/hotels/dashboard';};
@@ -738,22 +757,22 @@ $('signout').onclick=function(){try{localStorage.removeItem('shou_hotel_sess');}
 function saveAll(){
   if(!DATA||DATA.ro)return;                          // content read-only (admin viewing a real customer)
   var btn=$('hdrSave'); var old=btn?btn.textContent:'';
-  if(btn){btn.disabled=true;btn.textContent='Saving…';}
+  if(btn){btn.disabled=true;btn.textContent=T('Saving…');}
   // savePicks()/saveBranding() with no button return a promise and throw on failure.
   // Picks, request settings, extras and the "At the hotel" card all write the hotel's content: run them one after
   // another, or a later write can put back an older copy of what the first one saved.
   Promise.all([savePicks().then(saveServices).then(saveExtras).then(saveThanks).then(savePlanner).then(saveTabs).then(saveDeparture).then(saveMedia).then(saveInfo).then(saveRooms).then(saveAfter),saveBranding()]).then(function(){
     if(btn){btn.disabled=false;btn.textContent=old;}
-    toast('Saved — live now','ok');
+    toast(T('Saved — live now'),'ok');
     renderGoLive();
   }).catch(function(err){
     if(btn){btn.disabled=false;btn.textContent=old;}
-    toast((err&&err.message)||'Could not save. Please try again.','err');
+    toast((err&&err.message)||T('Could not save. Please try again.'),'err');
   });
 }
 function hdrPreview(){
   var slug=(DATA&&DATA.hotel&&DATA.hotel.portal_slug)||'';
-  if(!slug){ toast('No guest-page link yet — ask us to enable it.','err'); return; }
+  if(!slug){ toast(T('No guest-page link yet — ask us to enable it.'),'err'); return; }
   window.open('/hotels/sample?slug='+encodeURIComponent(slug),'_blank','noopener');
 }
 $('hdrSave').onclick=saveAll;
@@ -769,12 +788,12 @@ function wireCollapse(){
     var head=card.querySelector('.sec-head');
     if(!head||head.getAttribute('data-collapse'))return;
     head.setAttribute('data-collapse','1');
-    var h2=head.querySelector('h2'), key=h2?h2.textContent.trim():'';
+    var key=card.id||Array.prototype.indexOf.call(card.parentNode.children,card)+'';   // never the title: it changes with the language
     var chev=document.createElement('span');
     chev.className='chev'; chev.setAttribute('aria-hidden','true');
     head.insertBefore(chev,head.firstChild);
     head.setAttribute('role','button'); head.setAttribute('tabindex','0');
-    var sync=function(){ var c=card.classList.contains('collapsed'); head.setAttribute('aria-expanded',c?'false':'true'); head.title=c?'Show this section':'Hide this section'; };
+    var sync=function(){ var c=card.classList.contains('collapsed'); head.setAttribute('aria-expanded',c?'false':'true'); head.title=c?T('Show this section'):T('Hide this section'); };
     if(key&&(key in saved)) card.classList.toggle('collapsed',!!saved[key]);
     sync();
     var toggle=function(){
@@ -807,14 +826,14 @@ async function enterApp(){
   if(!r.ok){
     try{localStorage.removeItem('shou_hotel_sess');}catch(e){}
     token='';
-    if(r.status===403)msg($('authMsg'),'Your access to this account has been removed.','err');
+    if(r.status===403)msg($('authMsg'),T('Your access to this account has been removed.'),'err');
     return;
   }
   DATA=r.j;
   // Back from Mollie's checkout: the webhook starts the trial within seconds.
   if(/[?&]billing=return/.test(location.search)){
     try{history.replaceState({},'',location.pathname);}catch(e){}
-    setTimeout(function(){msg($('billMsg'),'Payment setup received — your plan appears here in a moment.','ok');},300);
+    setTimeout(function(){msg($('billMsg'),T('Payment setup received — your plan appears here in a moment.'),'ok');},300);
     let tries=0; const poll=setInterval(async function(){
       tries++; await reloadBilling();
       if(['trialing','active'].indexOf((DATA.billing||{}).status)>=0||tries>=6)clearInterval(poll);
@@ -852,33 +871,33 @@ async function enterApp(){
 }
 
 /* ---------- guest service requests (theshou P3.3) ---------- */
-var SV_KINDS=[['late_checkout','Late check-out'],['early_checkin','Early check-in'],['breakfast','Breakfast'],['housekeeping','Housekeeping / cleaning'],
-  ['towels','Extra towels or pillows'],['transfer','Airport transfer'],['luggage','Luggage storage'],['taxi','Taxi'],['other','Something else']];
-var SV_LBL={extras:'Extras',issue:'Problem reported'}; SV_KINDS.forEach(function(k){SV_LBL[k[0]]=k[1];});
+var SV_KINDS=[['late_checkout',T('Late check-out')],['early_checkin',T('Early check-in')],['breakfast',T('Breakfast')],['housekeeping',T('Housekeeping / cleaning')],
+  ['towels',T('Extra towels or pillows')],['transfer',T('Airport transfer')],['luggage',T('Luggage storage')],['taxi',T('Taxi')],['other',T('Something else')]];
+var SV_LBL={extras:T('Extras'),issue:T('Problem reported')}; SV_KINDS.forEach(function(k){SV_LBL[k[0]]=k[1];});
 // "Report a problem" (kind 'issue', 2026-12-24): category + urgency ride at the top of the note — a copy of shou-backend
 // api/_shared/hotel-requests.js ISSUE_HEAD_RE ("Problem: Heating / AC · URGENT\n<description>").
 var RQ_ISSUE_RE=/^Problem: ([^\n·]+?)( · URGENT)?(?:\n|$)/;
 function rqIssue(r){if(!r||r.kind!=='issue')return null;var m=RQ_ISSUE_RE.exec(String(r.note||''));return m?{label:m[1],urgent:!!m[2],text:String(r.note).slice(m[0].length)}:{label:'',urgent:false,text:r.note||''};}
-var _rq=[];
+var _rq=[], RQ_ST={new:T('new'),confirmed:T('confirmed'),declined:T('declined'),done:T('done')};
 function renderServicesCard(){
   var s=((DATA.hotel&&DATA.hotel.content)||{}).services||{}, items=s.items||{};
   $('svItems').innerHTML=SV_KINDS.map(function(k){var it=items[k[0]]||{};
     return '<div class="sv-item"><label><input type="checkbox" data-sv="'+k[0]+'"'+(it.on?' checked':'')+(DATA.ro?' disabled':'')+'>'+esc(k[1])+'</label>'
-      +'<input type="text" data-svn="'+k[0]+'" maxlength="140" placeholder="Note for guests (optional)" value="'+esc(it.note||'')+'"'+(DATA.ro?' disabled':'')+'></div>';}).join('');
+      +'<input type="text" data-svn="'+k[0]+'" maxlength="140" placeholder="'+T('Note for guests (optional)')+'" value="'+esc(it.note||'')+'"'+(DATA.ro?' disabled':'')+'></div>';}).join('');
   var first=((DATA.hotel&&DATA.hotel.contacts)||[]).map(function(c){return c&&c.email;}).filter(Boolean)[0]||'';
   $('svEmail').value=s.email||''; $('svEmail').placeholder=first||'reception@yourhotel.com'; $('svEmail').disabled=!!DATA.ro;
 }
 function xtRowHtml(o){o=o||{};var d=DATA.ro?' disabled':'';
-  return '<div class="xt-row"><input class="xt-l" maxlength="80" placeholder="Extra (e.g. Champagne on arrival)" value="'+esc(o.label||'')+'"'+d+'>'
-    +'<input class="xt-p" maxlength="40" placeholder="Price (e.g. €35)" value="'+esc(o.price||'')+'"'+d+'>'
-    +'<input class="xt-n" maxlength="140" placeholder="Note for guests (optional)" value="'+esc(o.note||'')+'"'+d+'>'
-    +(DATA.ro?'':'<button type="button" class="xt-x" aria-label="Remove" title="Remove">✕</button>')+'</div>';}
+  return '<div class="xt-row"><input class="xt-l" maxlength="80" placeholder="'+T('Extra (e.g. Champagne on arrival)')+'" value="'+esc(o.label||'')+'"'+d+'>'
+    +'<input class="xt-p" maxlength="40" placeholder="'+T('Price (e.g. €35)')+'" value="'+esc(o.price||'')+'"'+d+'>'
+    +'<input class="xt-n" maxlength="140" placeholder="'+T('Note for guests (optional)')+'" value="'+esc(o.note||'')+'"'+d+'>'
+    +(DATA.ro?'':'<button type="button" class="xt-x" aria-label="'+T('Remove')+'" title="'+T('Remove')+'">✕</button>')+'</div>';}
 function renderExtras(){
   var list=((DATA.hotel&&DATA.hotel.content)||{}).addons||[];
   $('xtList').innerHTML=list.map(xtRowHtml).join('');
   $('xtAdd').style.display=DATA.ro?'none':'';
 }
-$('xtAdd').onclick=function(){ if($('xtList').querySelectorAll('.xt-row').length>=20){toast('Up to 20 extras.','err');return;}
+$('xtAdd').onclick=function(){ if($('xtList').querySelectorAll('.xt-row').length>=20){toast(T('Up to 20 extras.'),'err');return;}
   $('xtList').insertAdjacentHTML('beforeend',xtRowHtml({})); var ins=$('xtList').querySelectorAll('.xt-l'); ins[ins.length-1].focus(); };
 $('xtList').addEventListener('click',function(e){var x=e.target.closest('.xt-x'); if(x)x.closest('.xt-row').remove();});
 function collectExtras(){var out=[];$('xtList').querySelectorAll('.xt-row').forEach(function(r){
@@ -886,7 +905,7 @@ function collectExtras(){var out=[];$('xtList').querySelectorAll('.xt-row').forE
   var p=r.querySelector('.xt-p').value.trim(), n=r.querySelector('.xt-n').value.trim(); if(p)o.price=p; if(n)o.note=n; out.push(o);});return out;}
 function saveExtras(){
   return api('save_extras',{extras:collectExtras()},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save extras.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save extras.'));
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{addons:r.j.extras});
   });
 }
@@ -899,52 +918,52 @@ function collectServices(){
 }
 function saveServices(){
   var sv=collectServices();
-  if(sv.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(sv.email))return Promise.reject(new Error('Reception email looks wrong — please check it.'));
+  if(sv.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(sv.email))return Promise.reject(new Error(T('Reception email looks wrong — please check it.')));
   return api('save_services',{services:sv},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save guest requests.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save guest requests.'));
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{services:r.j.services});
   });
 }
-function rqAgo(x){try{return new Date(x).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function rqAgo(x){return T.date(new Date(x),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
 function renderRequests(){
   var open=_rq.filter(function(r){return r.status==='new'||r.status==='confirmed';}).length;
-  $('rqSub').textContent=_rq.length?(open+' open · '+_rq.length+' in the last 90 days'):'Late check-out, breakfast, housekeeping…';
-  if(!_rq.length){$('rqList').innerHTML='<p class="muted" style="font-size:13px">No requests yet. Tick what you offer below, save, and guests will see “Ask reception” on your page.</p>';return;}
+  $('rqSub').textContent=_rq.length?T('{open} open · {n} in the last 90 days',{open:open,n:_rq.length}):T('Late check-out, breakfast, housekeeping…');
+  if(!_rq.length){$('rqList').innerHTML='<p class="muted" style="font-size:13px">'+T('No requests yet. Tick what you offer below, save, and guests will see “Ask reception” on your page.')+'</p>';return;}
   $('rqList').innerHTML=_rq.map(function(r){
     var st=r.status||'new', acts='';
     if(!DATA.ro){
-      if(st==='new')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'confirmed\')">Confirm</button><button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'declined\')">Decline</button>';
-      if(st==='new'||st==='confirmed')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'done\')">Done</button>';
-      if(st==='done'||st==='declined')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'new\')">Reopen</button>';
+      if(st==='new')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'confirmed\')">'+T('Confirm')+'</button><button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'declined\')">'+T('Decline')+'</button>';
+      if(st==='new'||st==='confirmed')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'done\')">'+T('Done')+'</button>';
+      if(st==='done'||st==='declined')acts+='<button class="rq-a" onclick="setRq(\''+esc(r.id)+'\',\'new\')">'+T('Reopen')+'</button>';
     }
     var iss=rqIssue(r);
-    var b=[r.wanted?'When: '+r.wanted:'',iss?iss.text:(r.note||''),r.guest_name?'Guest: '+r.guest_name:'',r.contact?'Contact: '+r.contact:''].filter(Boolean).join('\n');
-    return '<div class="rq-card'+(st==='done'||st==='declined'?' rq-done':'')+'"><div class="rq-h"><span class="rq-k">'+esc(iss&&iss.label?'Problem: '+iss.label:(SV_LBL[r.kind]||r.kind))+'</span>'
-      +(iss&&iss.urgent?'<span class="rq-urg">URGENT</span>':'')
-      +(r.room?'<span class="rq-room">Room '+esc(r.room)+'</span>':'')+(r.lang?'<span class="rq-room">'+esc(String(r.lang).toUpperCase())+'</span>':'')
+    var b=[r.wanted?T('When: {x}',{x:r.wanted}):'',iss?iss.text:(r.note||''),r.guest_name?T('Guest: {x}',{x:r.guest_name}):'',r.contact?T('Contact: {x}',{x:r.contact}):''].filter(Boolean).join('\n');
+    return '<div class="rq-card'+(st==='done'||st==='declined'?' rq-done':'')+'"><div class="rq-h"><span class="rq-k">'+esc(iss&&iss.label?T('Problem: {x}',{x:T.s(iss.label)}):(SV_LBL[r.kind]||r.kind))+'</span>'
+      +(iss&&iss.urgent?'<span class="rq-urg">'+T('URGENT')+'</span>':'')
+      +(r.room?'<span class="rq-room">'+T('Room {n}',{n:esc(r.room)})+'</span>':'')+(r.lang?'<span class="rq-room">'+esc(String(r.lang).toUpperCase())+'</span>':'')
       +'<span class="rq-when">'+esc(rqAgo(r.created_at))+'</span></div>'
       +(b?'<div class="rq-b">'+esc(b)+'</div>':'')
-      +'<div class="rq-f"><span class="rq-st '+esc(st)+'">'+esc(st)+'</span>'+acts+'</div></div>';
+      +'<div class="rq-f"><span class="rq-st '+esc(st)+'">'+(RQ_ST[st]||esc(st))+'</span>'+acts+'</div></div>';
   }).join('');
 }
 function loadRequests(){ api('requests_list',{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){_rq=r.j.requests||[];renderRequests();} }); }
 function setRq(id,st){
   api('request_status',{id:id,status:st},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok){toast((r.j&&r.j.error)||'Could not update.','err');return;}
+    if(!r.ok||!r.j||!r.j.ok){toast((r.j&&r.j.error)||T('Could not update.'),'err');return;}
     _rq=_rq.map(function(x){return x.id===id?Object.assign({},x,{status:st}):x;}); renderRequests();
   });
 }
 
 /* ---------- Team thanks (hotel-thank-team; backend api/_shared/hotel-thanks.js) ---------- */
-var TH_TEAMS=[['reception','Reception'],['housekeeping','Housekeeping'],['restaurant','Restaurant & bar'],['team','The whole team']];
+var TH_TEAMS=[['reception',T('Reception')],['housekeeping',T('Housekeeping')],['restaurant',T('Restaurant & bar')],['team',T('The whole team')]];
 var _th=null;
 function renderThanksCard(){
   var t=((DATA.hotel&&DATA.hotel.content)||{}).thanks||{}, teams=t.teams||{}, d=DATA.ro?' disabled':'';
   $('thOn').checked=t.on===true; $('thOn').disabled=!!DATA.ro;
   $('thTeams').innerHTML=TH_TEAMS.map(function(k){var it=teams[k[0]]||{};
     return '<div class="th-team"><input type="text" data-th="'+k[0]+'" maxlength="40" placeholder="'+esc(k[1])+'" value="'+esc(it.label||'')+'"'+d+'>'
-      +'<label><input type="checkbox" data-thh="'+k[0]+'"'+(it.hidden?' checked':'')+d+'> Hide</label>'
-      +'<input type="url" data-thu="'+k[0]+'" maxlength="300" placeholder="Tip link (optional), https://…" value="'+esc(it.tipUrl||'')+'"'+d+' ></div>';}).join('');
+      +'<label><input type="checkbox" data-thh="'+k[0]+'"'+(it.hidden?' checked':'')+d+'> '+T('Hide')+'</label>'
+      +'<input type="url" data-thu="'+k[0]+'" maxlength="300" placeholder="'+T('Tip link (optional), https://…')+'" value="'+esc(it.tipUrl||'')+'"'+d+' ></div>';}).join('');
   thPeopleRender(Array.isArray(t.people)?t.people:[]);
   // A tipping service's links: only a hotel that already saved one keeps the fields (31 Dec 2026; the server refuses a new one).
   var hasLinks=TH_TEAMS.some(function(k){return !!((teams[k[0]]||{}).tipUrl);})||(Array.isArray(t.people)&&t.people.some(function(p){return p&&p.tipUrl;}));
@@ -961,23 +980,23 @@ function thTipOnlyState(){
   var links=Array.prototype.some.call(document.querySelectorAll('#thxCard [data-thu],#thxCard [data-pu]'),function(i){return /^https:\/\/\S+\.\S+/.test((i.value||'').trim());});
   var online=!!(_tp&&_tp.online&&_tp.connection);
   cb.disabled=!!DATA.ro||!(links||online);
-  note.textContent=!(links||online)?'Needs tips paid on your page. Until then guests can always send a free thank-you.'
-    :online?'Guests write their message (and a first name) when they tip; the free “Send my thanks” without a tip is switched off. The message reaches you once the tip is paid.'
-    :'Your tipping service takes the payment, so a message can’t travel with it: free messages are switched off and guests only see “Leave a tip”.';
+  note.textContent=!(links||online)?T('Needs tips paid on your page. Until then guests can always send a free thank-you.')
+    :online?T('Guests write their message (and a first name) when they tip; the free “Send my thanks” without a tip is switched off. The message reaches you once the tip is paid.')
+    :T('Your tipping service takes the payment, so a message can’t travel with it: free messages are switched off and guests only see “Leave a tip”.');
 }
 function thPeopleRender(list){
   var d=DATA.ro?' disabled':'';
   $('thPeople').innerHTML=list.map(function(p,i){
-    return '<div class="th-team th-person" data-pi="'+i+'"><input type="text" data-pn maxlength="40" placeholder="First name" value="'+esc(p.name||'')+'"'+d+'>'
+    return '<div class="th-team th-person" data-pi="'+i+'"><input type="text" data-pn maxlength="40" placeholder="'+T('First name')+'" value="'+esc(p.name||'')+'"'+d+'>'
       +'<select data-pt'+d+'>'+TH_TEAMS.map(function(k){return '<option value="'+k[0]+'"'+(p.team===k[0]?' selected':'')+'>'+esc(thLabel(k[0]))+'</option>';}).join('')+'</select>'
-      +'<label><input type="checkbox" data-ph'+(p.hidden?' checked':'')+d+'> Hide</label>'
-      +(DATA.ro?'':'<button type="button" class="btn btn-ghost btn-sm" data-px aria-label="Remove">✕</button>')
-      +'<input type="url" data-pu maxlength="300" placeholder="Own tip link (optional), https://…" value="'+esc(p.tipUrl||'')+'"'+d+' >'
+      +'<label><input type="checkbox" data-ph'+(p.hidden?' checked':'')+d+'> '+T('Hide')+'</label>'
+      +(DATA.ro?'':'<button type="button" class="btn btn-ghost btn-sm" data-px aria-label="'+T('Remove')+'">✕</button>')
+      +'<input type="url" data-pu maxlength="300" placeholder="'+T('Own tip link (optional), https://…')+'" value="'+esc(p.tipUrl||'')+'"'+d+' >'
       +'<div class="th-photo" data-pp="'+esc(p.photo||'')+'">'
         +(p.photo?'<img class="th-av" src="'+esc(p.photo)+'" alt="">':'<span class="th-av" aria-hidden="true">'+esc(((p.name||'?').trim()[0]||'?').toUpperCase())+'</span>')
-        +(DATA.ro?'':'<button type="button" class="btn btn-ghost btn-sm" data-pup>'+(p.photo?'Change photo':'+ Photo (optional)')+'</button>'
-          +(p.photo?'<button type="button" class="btn btn-ghost btn-sm" data-pdel>Remove photo</button>':''))
-        +(p.photo?'<label><input type="checkbox" data-pok'+(p.photoOk?' checked':'')+d+'> This person agreed to show their photo to guests</label>':'')
+        +(DATA.ro?'':'<button type="button" class="btn btn-ghost btn-sm" data-pup>'+(p.photo?T('Change photo'):T('+ Photo (optional)'))+'</button>'
+          +(p.photo?'<button type="button" class="btn btn-ghost btn-sm" data-pdel>'+T('Remove photo')+'</button>':''))
+        +(p.photo?'<label><input type="checkbox" data-pok'+(p.photoOk?' checked':'')+d+'> '+T('This person agreed to show their photo to guests')+'</label>':'')
         +'<span class="th-pmsg" data-pmsg></span>'
       +'</div></div>';}).join('');
   $('thPeople').querySelectorAll('[data-px]').forEach(function(b){b.onclick=function(){var l=thPeopleRead();l.splice(+b.closest('[data-pi]').getAttribute('data-pi'),1);thPeopleRender(l);};});
@@ -988,8 +1007,8 @@ function thPeopleRender(list){
       thSquare(file,400).then(function(u){return api('upload_photo',{data:u},true);}).then(function(r){
         b.disabled=false;
         if(r.ok&&r.j&&r.j.url){var l=thPeopleRead();l[i].photo=r.j.url;l[i].photoOk=false;thPeopleRender(l);}
-        else msg.textContent=(r.j&&r.j.error)||'Could not upload that image.';
-      }).catch(function(){b.disabled=false;msg.textContent='Could not upload that image.';});};
+        else msg.textContent=(r.j&&r.j.error)||T('Could not upload that image.');
+      }).catch(function(){b.disabled=false;msg.textContent=T('Could not upload that image.');});};
     f.click();};});
 }
 // A staff photo: centre-cropped to a square in the browser (the guest page shows it in a circle).
@@ -1012,65 +1031,65 @@ function thPeopleRead(){
 function thLabel(k){var it=((((DATA.hotel||{}).content||{}).thanks||{}).teams||{})[k]||{};var d=TH_TEAMS.filter(function(x){return x[0]===k;})[0];return it.label||(d?d[1]:k);}
 function renderThanks(){
   var s=_th||{total:0,months:[],latest:[]}, m=s.months[0], cur=new Date().toISOString().slice(0,7);
-  $('thSub').textContent=s.total?(s.total+' in the last 90 days'):'Guests thank your team from your page';
-  if(!s.total&&!s.taps){$('thBody').innerHTML='<p class="muted" style="font-size:13px">No thanks yet. Switch it on above and save: guests will see “Thank the team” on your page.</p>';return;}
+  $('thSub').textContent=s.total?T('{n} in the last 90 days',{n:s.total}):T('Guests thank your team from your page');
+  if(!s.total&&!s.taps){$('thBody').innerHTML='<p class="muted" style="font-size:13px">'+T('No thanks yet. Switch it on above and save: guests will see “Thank the team” on your page.')+'</p>';return;}
   var h='';
   if(m&&m.month===cur){
     h+='<div class="th-month">'+Object.keys(m.byTeam).map(function(k){return '<span class="th-pill">'+esc(thLabel(k))+' <b>'+m.byTeam[k]+'</b></span>';}).join('')
       +Object.keys(m.byName).sort(function(a,b){return m.byName[b]-m.byName[a];}).slice(0,10).map(function(n){return '<span class="th-pill">'+esc(n)+' <b>'+m.byName[n]+'</b></span>';}).join('')+'</div>';
-  } else h+='<p class="muted" style="font-size:13px">None yet this month.</p>';
-  if(m&&m.month===cur&&m.taps)h+='<div class="grp" style="margin-top:6px">Taps on “Leave a tip” this month: '+m.taps+'</div><div class="th-month">'
+  } else h+='<p class="muted" style="font-size:13px">'+T('None yet this month.')+'</p>';
+  if(m&&m.month===cur&&m.taps)h+='<div class="grp" style="margin-top:6px">'+T('Taps on “Leave a tip” this month: {n}',{n:m.taps})+'</div><div class="th-month">'
     +Object.keys(m.tapsByTeam||{}).map(function(k){return '<span class="th-pill">'+esc(thLabel(k))+' <b>'+m.tapsByTeam[k]+'</b></span>';}).join('')
     +Object.keys(m.tapsByName||{}).sort(function(a,b){return m.tapsByName[b]-m.tapsByName[a];}).slice(0,10).map(function(n){return '<span class="th-pill">'+esc(n)+' <b>'+m.tapsByName[n]+'</b></span>';}).join('')
-    +'</div><p class="muted" style="font-size:12px;margin:0 0 10px">A tap opens your tipping service; the amount (if any) is only in that service.</p>';
+    +'</div><p class="muted" style="font-size:12px;margin:0 0 10px">'+T('A tap opens your tipping service; the amount (if any) is only in that service.')+'</p>';
   if(s.months.length>1)h+='<p class="muted" style="font-size:12.5px;margin:0 0 10px">'+s.months.slice(m&&m.month===cur?1:0,4).map(function(x){
-    var dt=new Date(x.month+'-15T12:00:00Z');return esc(dt.toLocaleDateString('en-GB',{month:'long'}))+': '+x.total;}).join(' · ')+'</p>';
-  h+='<div class="grp" style="margin-top:6px">Latest messages</div>'+s.latest.slice(0,10).map(function(r){
+    return esc(T.date(x.month+'-15',{month:'long'}))+': '+x.total;}).join(' · ')+'</p>';
+  h+='<div class="grp" style="margin-top:6px">'+T('Latest messages')+'</div>'+s.latest.slice(0,10).map(function(r){
     return '<div class="rq-card"><div class="rq-h"><span class="rq-k">'+esc(r.teamLabel||thLabel(r.team))+'</span>'+(r.name?'<span class="rq-room">'+esc(r.name)+'</span>':'')
       +(r.lang?'<span class="rq-room">'+esc(String(r.lang).toUpperCase())+'</span>':'')+'<span class="rq-when">'+esc(rqAgo(r.at))+'</span></div>'
-      +(r.message?'<div class="rq-b">'+esc(r.message)+'</div>':'<div class="rq-b muted">(no message)</div>')+'</div>';}).join('');
+      +(r.message?'<div class="rq-b">'+esc(r.message)+'</div>':'<div class="rq-b muted">'+T('(no message)')+'</div>')+'</div>';}).join('');
   $('thBody').innerHTML=h;
 }
 /* ---------- Hotel system (PMS): Mews first, others coming (2026-12-18) ---------- */
 let _pms=null;
-function pmsDate(d){try{return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});}catch(e){return d;}}
+function pmsDate(d){return T.date(d,{weekday:'short',day:'numeric',month:'short'})||d;}
 function pmsRows(list,kind,max){
-  if(!list||!list.length)return '<p class="muted" style="font-size:13px;margin:4px 0">'+(kind==='a'?'No arrivals in the next 7 days.':'No departures today or tomorrow.')+'</p>';
+  if(!list||!list.length)return '<p class="muted" style="font-size:13px;margin:4px 0">'+(kind==='a'?T('No arrivals in the next 7 days.'):T('No departures today or tomorrow.'))+'</p>';
   const rows=list.slice(0,max).map(function(x){
     const when=kind==='a'?pmsDate(x.arrival)+(x.arrival_time&&x.arrival_time!=='00:00'?' · '+x.arrival_time:''):pmsDate(x.departure)+(x.departure_time&&x.departure_time!=='00:00'?' · '+x.departure_time:'');
-    const bits=[x.nights!=null?x.nights+(x.nights===1?' night':' nights'):'',x.guests?x.guests+(x.guests===1?' guest':' guests'):'',x.lang?x.lang.toUpperCase():''].filter(Boolean).join(' · ');
-    return '<div style="display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px"><span><b>'+esc(x.first_name||'Guest')+'</b> <span class="muted">'+esc(bits)+'</span></span><span class="muted" style="white-space:nowrap">'+esc(when)+'</span></div>';
+    const bits=[x.nights!=null?T.n('{n} night|{n} nights',x.nights):'',x.guests?T.n('{n} guest|{n} guests',x.guests):'',x.lang?x.lang.toUpperCase():''].filter(Boolean).join(' · ');
+    return '<div style="display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px"><span><b>'+esc(x.first_name||T('Guest'))+'</b> <span class="muted">'+esc(bits)+'</span></span><span class="muted" style="white-space:nowrap">'+esc(when)+'</span></div>';
   }).join('');
-  return rows+(list.length>max?'<p class="muted" style="font-size:12.5px;margin:6px 0 0">and '+(list.length-max)+' more</p>':'');
+  return rows+(list.length>max?'<p class="muted" style="font-size:12.5px;margin:6px 0 0">'+T('and {n} more',{n:list.length-max})+'</p>':'');
 }
 function renderPms(stays){
   const b=$('pmsBody'); if(!b||!_pms)return;
-  if(_pms.missing){b.innerHTML='<p class="muted" style="font-size:13px">Connecting your hotel system is coming soon.</p>';$('pmsSub').textContent='Coming soon';return;}
+  if(_pms.missing){b.innerHTML='<p class="muted" style="font-size:13px">'+T('Connecting your hotel system is coming soon.')+'</p>';$('pmsSub').textContent=T('Coming soon');return;}
   const c=_pms.connection;
   if(c){
-    $('pmsSub').textContent='Connected to Mews';
-    let h='<p style="font-size:13.5px;margin:0 0 6px">✅ Connected to <b>Mews</b>'+(c.enterprise_name?' · '+esc(c.enterprise_name):'')+'</p>'
-      +'<p class="muted" style="font-size:12.5px;margin:0 0 8px">Read-only: Shou reads your next arrivals when you open this page and never stores your guests’ details.</p>';
-    if(DATA.ro)h+='<p class="muted" style="font-size:13px">Guest arrivals are visible to the hotel only.</p>';
+    $('pmsSub').textContent=T('Connected to Mews');
+    let h='<p style="font-size:13.5px;margin:0 0 6px">✅ '+T('Connected to Mews')+(c.enterprise_name?' · '+esc(c.enterprise_name):'')+'</p>'
+      +'<p class="muted" style="font-size:12.5px;margin:0 0 8px">'+T('Read-only: Shou reads your next arrivals when you open this page and never stores your guests’ details.')+'</p>';
+    if(DATA.ro)h+='<p class="muted" style="font-size:13px">'+T('Guest arrivals are visible to the hotel only.')+'</p>';
     else if(stays&&stays.error)h+='<p class="muted" style="font-size:13px">'+esc(stays.error)+'</p>';
-    else if(stays){h+='<div class="grp">Arriving in the next 7 days</div>'+pmsRows(stays.arrivals,'a',15)+'<div class="grp">Leaving today or tomorrow</div>'+pmsRows(stays.departures,'d',10);}
-    else h+='<p class="muted" style="font-size:13px">Reading your arrivals…</p>';
-    if(!DATA.ro)h+='<div style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="pmsDisc">Disconnect</button></div>';
+    else if(stays){h+='<div class="grp">'+T('Arriving in the next 7 days')+'</div>'+pmsRows(stays.arrivals,'a',15)+'<div class="grp">'+T('Leaving today or tomorrow')+'</div>'+pmsRows(stays.departures,'d',10);}
+    else h+='<p class="muted" style="font-size:13px">'+T('Reading your arrivals…')+'</p>';
+    if(!DATA.ro)h+='<div style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="pmsDisc">'+T('Disconnect')+'</button></div>';
     b.innerHTML=h;
-    const d=$('pmsDisc'); if(d)d.onclick=function(){ if(!confirm('Disconnect Mews from Shou?'))return; api('pms_disconnect',{},true).then(function(){loadPms();}); };
+    const d=$('pmsDisc'); if(d)d.onclick=function(){ if(!confirm(T('Disconnect Mews from Shou?')))return; api('pms_disconnect',{},true).then(function(){loadPms();}); };
     return;
   }
-  if(!_pms.enabled){$('pmsSub').textContent='Coming soon';b.innerHTML='<p style="font-size:13.5px;margin:0">Connect <b>Mews</b> to see who’s arriving, in their language, right here — <span class="muted">coming soon.</span></p>';return;}
-  $('pmsSub').textContent='Connect your PMS';
-  b.innerHTML='<p style="font-size:13.5px;margin:0 0 6px">Use <b>Mews</b>? Connect it and see who arrives in the next 7 days, in their language. Read-only: Shou never changes anything in Mews.</p>'
-    +'<ol class="muted" style="font-size:12.5px;margin:0 0 8px;padding-left:18px"><li>In Mews, open the Marketplace, find Shou and connect it.</li><li>Copy the access token Mews shows and paste it here.</li></ol>'
-    +(DATA.ro?'<p class="muted" style="font-size:13px">Admin view is read-only.</p>':'<div class="row" style="gap:8px;flex-wrap:wrap"><input id="pmsToken" placeholder="Mews access token" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px;font-family:monospace;font-size:12.5px"><button type="button" class="btn btn-primary btn-sm" id="pmsConnect">Connect Mews</button></div><div class="msg" id="pmsMsg"></div>');
+  if(!_pms.enabled){$('pmsSub').textContent=T('Coming soon');b.innerHTML='<p style="font-size:13.5px;margin:0">'+T('Connect <b>Mews</b> to see who’s arriving, in their language, right here — coming soon.')+'</p>';return;}
+  $('pmsSub').textContent=T('Connect your PMS');
+  b.innerHTML='<p style="font-size:13.5px;margin:0 0 6px">'+T('Use <b>Mews</b>? Connect it and see who arrives in the next 7 days, in their language. Read-only: Shou never changes anything in Mews.')+'</p>'
+    +'<ol class="muted" style="font-size:12.5px;margin:0 0 8px;padding-inline-start:18px"><li>'+T('In Mews, open the Marketplace, find Shou and connect it.')+'</li><li>'+T('Copy the access token Mews shows and paste it here.')+'</li></ol>'
+    +(DATA.ro?'<p class="muted" style="font-size:13px">Admin view is read-only.</p>':'<div class="row" style="gap:8px;flex-wrap:wrap"><input id="pmsToken" placeholder="'+T('Mews access token')+'" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px;font-family:monospace;font-size:12.5px"><button type="button" class="btn btn-primary btn-sm" id="pmsConnect">'+T('Connect Mews')+'</button></div><div class="msg" id="pmsMsg"></div>');
   const btn=$('pmsConnect'); if(btn)btn.onclick=async function(){
     const t=$('pmsToken').value.trim(); if(!t)return;
-    btn.disabled=true;btn.textContent='Checking…';
+    btn.disabled=true;btn.textContent=T('Checking…');
     const r=await api('pms_connect',{provider:'mews',token:t},true);
-    btn.disabled=false;btn.textContent='Connect Mews';
-    if(r.ok&&r.j&&r.j.ok){loadPms();}else msg($('pmsMsg'),(r.j&&r.j.error)||'Could not connect.','err');
+    btn.disabled=false;btn.textContent=T('Connect Mews');
+    if(r.ok&&r.j&&r.j.ok){loadPms();}else msg($('pmsMsg'),(r.j&&r.j.error)||T('Could not connect.'),'err');
   };
 }
 function loadPms(){
@@ -1079,12 +1098,12 @@ function loadPms(){
     if(!(r.ok&&r.j&&r.j.ok)){$('pmsCard').style.display='none';return;}
     _pms=r.j; if(_pms.wanted&&$('pmsWanted'))$('pmsWanted').value=_pms.wanted;
     renderPms(null);
-    if(_pms.connection&&!DATA.ro)api('pms_stays',{},true).then(function(s){renderPms(s.ok&&s.j&&s.j.ok?s.j:{error:(s.j&&s.j.error)||'Could not read your arrivals.'});});
+    if(_pms.connection&&!DATA.ro)api('pms_stays',{},true).then(function(s){renderPms(s.ok&&s.j&&s.j.ok?s.j:{error:(s.j&&s.j.error)||T('Could not read your arrivals.')});});
   });
 }
 if($('pmsWantedBtn'))$('pmsWantedBtn').onclick=function(){
   const v=$('pmsWanted').value; if(!v)return;
-  api('pms_wanted',{system:v},true).then(function(r){$('pmsWantedMsg').textContent=r.ok&&r.j&&r.j.ok?'Saved — thank you.':((r.j&&r.j.error)||'Could not save.');});
+  api('pms_wanted',{system:v},true).then(function(r){$('pmsWantedMsg').textContent=r.ok&&r.j&&r.j.ok?T('Saved — thank you.'):((r.j&&r.j.error)||T('Could not save.'));});
 };
 function loadThanks(){ api('thanks_summary',{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){_th=r.j.summary||null;renderThanks();} }); }
 /* ---------- Tips PAID on the guest page (hotel-tips; backend api/_shared/hotel-tips.js) ---------- */
@@ -1096,23 +1115,23 @@ function loadTips(){
   });
 }
 function loadTipList(month){ api('tips_list',month?{month:month}:{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){_tpList=r.j;_tpMonth=r.j.month;renderTips();} }); }
-function monthName(m){return new Date(m+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});}
+function monthName(m){return T.date(m+'-15',{month:'long',year:'numeric'});}
 // This hotel's answer in the shared section's words (/assets/tips-section.js).
 function tipsRep(){
   var L=_tpList; if(!L||L.missing)return null;
   var S=L.summary||{}, months=(L.months||[]).slice(), teams=S.byTeam||{}; if(months.indexOf(L.month)<0)months.unshift(L.month);
-  return {periodWord:'Month',month:true,period:L.month,periods:months.map(function(m){return {v:m,label:monthName(m)};}),currency:S.currency||_tp.currency,tips:S.tips,count:S.count,fees:S.fees,testmode:S.testmode,
-    extra:L.year?[L.year.tips,L.year.year+' so far · '+(L.year.count||0)+' tip'+(L.year.count===1?'':'s')]:null,
+  return {periodWord:T('Month'),month:true,period:L.month,periods:months.map(function(m){return {v:m,label:monthName(m)};}),currency:S.currency||_tp.currency,tips:S.tips,count:S.count,fees:S.fees,testmode:S.testmode,
+    extra:L.year?[L.year.tips,T.n('{year} so far · {n} tip|{year} so far · {n} tips',L.year.count||0,{year:L.year.year})]:null,
     lines:(S.byPerson||[]).map(function(x){return {person:x.name,label:thLabel(x.team),count:x.count,cents:x.tips};}).concat(Object.keys(teams).map(function(k){return {label:thLabel(k),total:true,count:teams[k].count,cents:teams[k].tips};})),
     statement:L.statement,csv:L.csv,tipsCsv:L.tipsCsv,file:'tips-'+(L.month||'month')};
 }
 function renderTips(){
   var t=_tp; if(!t)return; $('tipsCard').hidden=false;
-  var c=t.connection, connect=function(signup){return api('tips_connect',{signup:signup,lang:'en'},true).then(function(r){ if(r.ok&&r.j&&ShouTips.mollieUrl(r.j.url)){location.href=r.j.url;return '';} return (r.j&&r.j.error)||'Could not open Mollie.'; });};
+  var c=t.connection, connect=function(signup){return api('tips_connect',{signup:signup,lang:'en'},true).then(function(r){ if(r.ok&&r.j&&ShouTips.mollieUrl(r.j.url)){location.href=r.j.url;return '';} return (r.j&&r.j.error)||T('Could not open Mollie.'); });};
   ShouTips.render($('tpDash'),{allowed:t.allowed,enabled:t.enabled&&!t.missing&&!!t.currency,testmode:t.testmode,feePct:(t.fee||{pct:2}).pct,online:t.online,uk:t.country==='GB',ro:!!DATA.ro,details:t.details||null,connection:c?{org:c.org,ready:c.ready}:null},tipsRep(),{
     connect:connect, period:loadTipList,
-    disconnect:function(){return api('tips_disconnect',{},true).then(function(r){ if(!r.ok)return (r.j&&r.j.error)||'Could not disconnect. Please try again.'; _tpList=null;_tp.connection=null;renderTips();return ''; });},
-    online:function(on){return api('tips_online',{on:on},true).then(function(r){ if(!r.ok||!r.j||!r.j.ok)return (r.j&&r.j.error)||'Could not save. Please try again.';
+    disconnect:function(){return api('tips_disconnect',{},true).then(function(r){ if(!r.ok)return (r.j&&r.j.error)||T('Could not disconnect. Please try again.'); _tpList=null;_tp.connection=null;renderTips();return ''; });},
+    online:function(on){return api('tips_online',{on:on},true).then(function(r){ if(!r.ok||!r.j||!r.j.ok)return (r.j&&r.j.error)||T('Could not save. Please try again.');
       _tp.online=on; DATA.hotel.content=Object.assign({},DATA.hotel.content||{}); var th=Object.assign({},DATA.hotel.content.thanks||{}); delete th.online; if(on){th.online=true;th.on=true;$('thOn').checked=true;} DATA.hotel.content.thanks=th;
       renderTips(); return ''; });}
   });
@@ -1130,9 +1149,9 @@ function collectThanks(){
 }
 function saveThanks(){
   var noOk=thPeopleRead().filter(function(p){return p.name&&p.photo&&!p.photoOk;})[0];
-  if(noOk)return Promise.reject(new Error('Tick that '+noOk.name+' agreed to show their photo, or remove the photo.'));
+  if(noOk)return Promise.reject(new Error(T('Tick that {name} agreed to show their photo, or remove the photo.',{name:noOk.name})));
   return api('save_thanks',{thanks:collectThanks()},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save team thanks.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save team thanks.'));
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{thanks:r.j.thanks});
   });
 }
@@ -1147,7 +1166,7 @@ function savePlanner(){
   var off=!$('plOn').checked, was=((((DATA.hotel&&DATA.hotel.content)||{}).planner)||{}).off===true;
   if(off===was)return Promise.resolve();
   return api('save_planner',{planner:{off:off}},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save “Plan my stay”.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save “Plan my stay”.'));
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{planner:r.j.planner});
   });
 }
@@ -1160,7 +1179,7 @@ function saveTabs(){
   var on=$('tbWeek').checked;
   if(on===tabsWeekOn())return Promise.resolve();
   return api('save_tabs',{tabs:on?['week']:[]},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the guest page tabs.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save the guest page tabs.'));
     var c=Object.assign({},DATA.hotel.content||{}); if(r.j.tabs)c.tabs=r.j.tabs; else delete c.tabs; DATA.hotel.content=c;
   });
 }
@@ -1175,7 +1194,7 @@ function saveDeparture(){
   var v=$('f_departure').value.trim(), was=String(((DATA.hotel&&DATA.hotel.content)||{}).departure||'').trim();
   if(v===was)return Promise.resolve();
   return api('save_departure',{departure:v},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save “Before you leave”.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save “Before you leave”.'));
     var c=Object.assign({},DATA.hotel.content||{}); if(r.j.departure)c.departure=r.j.departure; else delete c.departure; DATA.hotel.content=c;
   });
 }
@@ -1183,16 +1202,16 @@ function saveDeparture(){
 /* ---------- Video guide + playlist (content.videos / content.playlist; backend api/_shared/hotel-media.js) ---------- */
 // The apartment dashboard's vidRow / collectVideos, rebound to the rooms' row style. Saved only when something changed.
 function vidRowHtml(v){v=v||{};var d=DATA.ro?' disabled':'';
-  return '<div class="rm-row vid-row"><input class="vd-t" maxlength="80" placeholder="Welcome to the hotel" value="'+esc(v.title||'')+'"'+d+'>'
+  return '<div class="rm-row vid-row"><input class="vd-t" maxlength="80" placeholder="'+T('Welcome to the hotel')+'" value="'+esc(v.title||'')+'"'+d+'>'
     +'<input class="vd-u" maxlength="300" placeholder="https://youtube.com/watch?v=..." value="'+esc(v.url||'')+'"'+d+'>'
-    +(DATA.ro?'':'<button type="button" class="xt-x" title="Remove">&times;</button>')+'</div>';}
+    +(DATA.ro?'':'<button type="button" class="xt-x" title="'+T('Remove')+'">&times;</button>')+'</div>';}
 function renderMediaCard(){
   var c=(DATA.hotel&&DATA.hotel.content)||{};
   $('vidList').innerHTML=(Array.isArray(c.videos)?c.videos:[]).map(vidRowHtml).join('');
   $('vidAdd').style.display=DATA.ro?'none':'';
   $('f_playlist').value=c.playlist||''; $('f_playlist').disabled=!!DATA.ro;
 }
-$('vidAdd').onclick=function(){ if($('vidList').querySelectorAll('.vid-row').length>=8){toast('Up to 8 videos.','err');return;}
+$('vidAdd').onclick=function(){ if($('vidList').querySelectorAll('.vid-row').length>=8){toast(T('Up to 8 videos.'),'err');return;}
   $('vidList').insertAdjacentHTML('beforeend',vidRowHtml(null)); };
 $('vidList').addEventListener('click',function(e){var x=e.target.closest('.xt-x'); if(x)x.closest('.vid-row').remove();});
 function collectVideos(){var out=[];$('vidList').querySelectorAll('.vid-row').forEach(function(r){var u=r.querySelector('.vd-u').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u.replace(/^\/+/,'');var o={url:u};var t=r.querySelector('.vd-t').value.trim();if(t)o.title=t;out.push(o);});return out.slice(0,8);}
@@ -1201,40 +1220,40 @@ function saveMedia(){
   var vids=collectVideos(), pl=$('f_playlist').value.trim();
   if(JSON.stringify(vids)===JSON.stringify(Array.isArray(c.videos)?c.videos:[])&&pl===String(c.playlist||''))return Promise.resolve();
   return api('save_media',{videos:vids,playlist:pl},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the video guide.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save the video guide.'));
     var n=Object.assign({},DATA.hotel.content||{});
     if(r.j.videos)n.videos=r.j.videos; else delete n.videos;
     if(r.j.playlist)n.playlist=r.j.playlist; else delete n.playlist;
     DATA.hotel.content=n;
     // A link the guest page can't play is dropped by the server: say so instead of losing it silently.
-    if(vids.length>(r.j.videos||[]).length||(pl&&!r.j.playlist))toast('Some links were not saved — use YouTube, Vimeo, a video file or a Spotify link.','err');
+    if(vids.length>(r.j.videos||[]).length||(pl&&!r.j.playlist))toast(T('Some links were not saved — use YouTube, Vimeo, a video file or a Spotify link.'),'err');
     renderMediaCard();
   });
 }
 
 /* ---------- At the hotel (content.info; backend api/_shared/hotel-info.js) ---------- */
-var IN_FIELDS=[['checkin','Check-in','From 15:00 · ID at reception'],['checkout','Check-out','By 11:00 · late check-out on request'],
-  ['breakfast','Breakfast','7:00–10:30 in the lobby restaurant · €18'],['reception','Reception','Open 24/7 · dial 9 from your room'],
-  ['restaurant','Restaurant','Dinner Tue–Sat 18:30–22:00'],['bar','Bar','Open daily until 23:00'],['roomservice','Room service','7:00–22:00, menu in your room'],
-  ['parking','Parking','Public garage at 200 m, €25 / 24 h'],['transport','Getting here','10 min walk from Central Station · tram 3'],
-  ['luggage','Luggage','Free luggage room before check-in and after check-out'],['spa','Spa / wellness','Sauna 7:00–21:00, book at reception'],
-  ['pool','Pool',''],['gym','Gym','Open 24/7 with your room key'],['pets','Pets','Dogs welcome, €15 / night'],
-  ['accessibility','Accessibility','Step-free entrance, lift to all floors'],['rules','House rules','Quiet after 22:00 · no smoking'],
-  ['emergency','Emergency','112 · nearest pharmacy …'],['other','Good to know','']];
-var IN_LBL={}; IN_FIELDS.forEach(function(f){IN_LBL[f[0]]=f[1];}); IN_LBL.wifi='Wi-Fi';
+var IN_FIELDS=[['checkin',T('Check-in'),T('From 15:00 · ID at reception')],['checkout',T('Check-out'),T('By 11:00 · late check-out on request')],
+  ['breakfast',T('Breakfast'),T('7:00–10:30 in the lobby restaurant · €18')],['reception',T('Reception'),T('Open 24/7 · dial 9 from your room')],
+  ['restaurant',T('Restaurant'),T('Dinner Tue–Sat 18:30–22:00')],['bar',T('Bar'),T('Open daily until 23:00')],['roomservice',T('Room service'),T('7:00–22:00, menu in your room')],
+  ['parking',T('Parking'),T('Public garage at 200 m, €25 / 24 h')],['transport',T('Getting here'),T('10 min walk from Central Station · tram 3')],
+  ['luggage',T('Luggage'),T('Free luggage room before check-in and after check-out')],['spa',T('Spa / wellness'),T('Sauna 7:00–21:00, book at reception')],
+  ['pool',T('Pool'),''],['gym',T('Gym'),T('Open 24/7 with your room key')],['pets',T('Pets'),T('Dogs welcome, €15 / night')],
+  ['accessibility',T('Accessibility'),T('Step-free entrance, lift to all floors')],['rules',T('House rules'),T('Quiet after 22:00 · no smoking')],
+  ['emergency',T('Emergency'),T('112 · nearest pharmacy …')],['other',T('Good to know'),'']];
+var IN_LBL={}; IN_FIELDS.forEach(function(f){IN_LBL[f[0]]=f[1];}); IN_LBL.wifi=T('Wi-Fi');
 function renderInfoCard(){
   var info=((DATA.hotel&&DATA.hotel.content)||{}).info||{}, w=info.wifi||{}, d=DATA.ro?' disabled':'';
-  var h='<label class="lfield"><span>Wi-Fi network</span><input id="in_wifi_n" maxlength="80" value="'+esc(w.network||'')+'"'+d+'></label>'
-    +'<label class="lfield"><span>Wi-Fi password</span><input id="in_wifi_p" maxlength="80" value="'+esc(w.password||'')+'" autocomplete="off"'+d+'></label>'
-    +'<label class="lfield full"><span>Wi-Fi note (optional)</span><input id="in_wifi_x" maxlength="140" placeholder="e.g. Separate network in the meeting rooms" value="'+esc(w.note||'')+'"'+d+'></label>';
+  var h='<label class="lfield"><span>'+T('Wi-Fi network')+'</span><input id="in_wifi_n" maxlength="80" value="'+esc(w.network||'')+'"'+d+'></label>'
+    +'<label class="lfield"><span>'+T('Wi-Fi password')+'</span><input id="in_wifi_p" maxlength="80" value="'+esc(w.password||'')+'" autocomplete="off"'+d+'></label>'
+    +'<label class="lfield full"><span>'+T('Wi-Fi note (optional)')+'</span><input id="in_wifi_x" maxlength="140" placeholder="'+T('e.g. Separate network in the meeting rooms')+'" value="'+esc(w.note||'')+'"'+d+'></label>';
   IN_FIELDS.forEach(function(f){
-    h+='<label class="lfield"><span>'+esc(f[1])+'</span><textarea data-in="'+f[0]+'" maxlength="400" rows="2" placeholder="'+esc(f[2]?'e.g. '+f[2]:'')+'"'+d+'>'+esc(info[f[0]]||'')+'</textarea></label>';
+    h+='<label class="lfield"><span>'+esc(f[1])+'</span><textarea data-in="'+f[0]+'" maxlength="400" rows="2" placeholder="'+esc(f[2]?T('e.g. {example}',{example:f[2]}):'')+'"'+d+'>'+esc(info[f[0]]||'')+'</textarea></label>';
   });
   $('inFields').innerHTML=h;
-  var n=Object.keys(info).length; $('inSub').textContent=n?(n+' item'+(n===1?'':'s')+' on your page'):'Wi-Fi, breakfast, check-out, parking…';
+  var n=Object.keys(info).length; $('inSub').textContent=n?T.n('{n} item on your page|{n} items on your page',n):T('Wi-Fi, breakfast, check-out, parking…');
   var miss=DATA.info_missing||[];
-  $('inGap').innerHTML=miss.length?'<div class="gap" style="margin:0 0 12px"><b>Guests asked about these, and the card doesn’t say yet</b><div style="margin-top:3px">'
-    +miss.slice(0,6).map(function(m){return esc(IN_LBL[m.key]||m.label)+' <span class="muted">('+m.count+'×)</span>';}).join(' · ')+'</div></div>':'';
+  $('inGap').innerHTML=miss.length?'<div class="gap" style="margin:0 0 12px"><b>'+T('Guests asked about these, and the card doesn’t say yet')+'</b><div style="margin-top:3px">'
+    +miss.slice(0,6).map(function(m){return esc(IN_LBL[m.key]||T.s(m.label))+' <span class="muted">('+m.count+'×)</span>';}).join(' · ')+'</div></div>':'';
 }
 function collectInfo(){
   var o={}, wn=$('in_wifi_n').value.trim(), wp=$('in_wifi_p').value.trim(), wx=$('in_wifi_x').value.trim();
@@ -1244,14 +1263,14 @@ function collectInfo(){
 }
 /* ---------- room types (content.rooms) ---------- */
 function rmRowHtml(r){r=r||{};var d=DATA.ro?' disabled':'';
-  return '<div class="rm-row"><input class="rm-name" maxlength="80" placeholder="Room type (e.g. Family room)" value="'+esc(r.name||'')+'"'+d+'>'
-    +'<input class="rm-b" maxlength="80" placeholder="Beds (e.g. 1 double + 2 single)" value="'+esc(r.beds||'')+'"'+d+'>'
-    +'<input class="rm-g" type="number" min="1" max="12" placeholder="Guests" value="'+esc(r.guests||'')+'"'+d+'>'
-    +'<input class="rm-z" maxlength="40" placeholder="Size (e.g. 32 m²)" value="'+esc(r.size||'')+'"'+d+'>'
-    +'<input class="rm-n" maxlength="200" placeholder="Note for guests (view, balcony, accessible…)" value="'+esc(r.note||'')+'"'+d+'>'
-    +(DATA.ro?'':'<button type="button" class="xt-x" aria-label="Remove" title="Remove">✕</button>')+'</div>';}
+  return '<div class="rm-row"><input class="rm-name" maxlength="80" placeholder="'+T('Room type (e.g. Family room)')+'" value="'+esc(r.name||'')+'"'+d+'>'
+    +'<input class="rm-b" maxlength="80" placeholder="'+T('Beds (e.g. 1 double + 2 single)')+'" value="'+esc(r.beds||'')+'"'+d+'>'
+    +'<input class="rm-g" type="number" min="1" max="12" placeholder="'+T('Guests')+'" value="'+esc(r.guests||'')+'"'+d+'>'
+    +'<input class="rm-z" maxlength="40" placeholder="'+T('Size (e.g. 32 m²)')+'" value="'+esc(r.size||'')+'"'+d+'>'
+    +'<input class="rm-n" maxlength="200" placeholder="'+T('Note for guests (view, balcony, accessible…)')+'" value="'+esc(r.note||'')+'"'+d+'>'
+    +(DATA.ro?'':'<button type="button" class="xt-x" aria-label="'+T('Remove')+'" title="'+T('Remove')+'">✕</button>')+'</div>';}
 function renderRooms(){ var list=((DATA.hotel&&DATA.hotel.content)||{}).rooms||[]; $('rmList').innerHTML=list.map(rmRowHtml).join(''); $('rmAdd').style.display=DATA.ro?'none':''; }
-$('rmAdd').onclick=function(){ if($('rmList').querySelectorAll('.rm-row').length>=20){toast('Up to 20 room types.','err');return;}
+$('rmAdd').onclick=function(){ if($('rmList').querySelectorAll('.rm-row').length>=20){toast(T('Up to 20 room types.'),'err');return;}
   $('rmList').insertAdjacentHTML('beforeend',rmRowHtml({})); var ins=$('rmList').querySelectorAll('.rm-name'); ins[ins.length-1].focus(); };
 $('rmList').addEventListener('click',function(e){var x=e.target.closest('.xt-x'); if(x)x.closest('.rm-row').remove();});
 function collectRooms(){ var out=[]; $('rmList').querySelectorAll('.rm-row').forEach(function(r){
@@ -1260,7 +1279,7 @@ function collectRooms(){ var out=[]; $('rmList').querySelectorAll('.rm-row').for
   if(b)o.beds=b; if(g>=1&&g<=12)o.guests=g; if(z)o.size=z; if(t)o.note=t; out.push(o); }); return out; }
 function saveRooms(){
   return api('save_rooms',{rooms:collectRooms()},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the room types.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save the room types.'));
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{rooms:r.j.rooms});
   });
 }
@@ -1270,63 +1289,63 @@ function renderWebhook(){
   var w=((DATA.hotel&&DATA.hotel.content)||{}).webhook||null;
   $('whUrl').value=(w&&w.url)||''; ['whUrl','whSave','whTest'].forEach(function(id){ $(id).disabled=!!DATA.ro; });
   $('whTest').style.display=w&&w.url?'':'none';
-  $('whInfo').innerHTML=w&&w.secret?('<p class="muted" style="font-size:12.5px;margin:10px 0 0">Signing secret — check <code>X-Shou-Signature</code> = <code>sha256=</code>HMAC-SHA256 of <code>&lt;X-Shou-Timestamp&gt;.&lt;raw body&gt;</code> with it:</p><div class="wh-box">'+esc(w.secret)+'</div>'
-    +'<p class="muted" style="font-size:12.5px;margin:10px 0 0">Body (events <code>guest_request.created</code>, <code>arrival.details</code>, <code>test</code>):</p><div class="wh-box">{"event":"guest_request.created","sent_at":"…","hotel":{"id":…,"name":"…","slug":"…"},\n "data":{"id":"…","kind":"late_checkout","room":"101","guest_name":"…","contact":"…","wanted":"14:00","note":"…","lang":"en","created_at":"…"}}</div>'):'';
+  $('whInfo').innerHTML=w&&w.secret?('<p class="muted" style="font-size:12.5px;margin:10px 0 0">'+T('Signing secret: check every message with it.')+' <code>X-Shou-Signature</code> = <code>sha256=</code> HMAC-SHA256(<code>&lt;X-Shou-Timestamp&gt;.&lt;raw body&gt;</code>)</p><div class="wh-box">'+esc(w.secret)+'</div>'
+    +'<p class="muted" style="font-size:12.5px;margin:10px 0 0">'+T('What we send (events {list}):',{list:'<code>guest_request.created</code>, <code>arrival.details</code>, <code>test</code>'})+'</p><div class="wh-box">{"event":"guest_request.created","sent_at":"…","hotel":{"id":…,"name":"…","slug":"…"},\n "data":{"id":"…","kind":"late_checkout","room":"101","guest_name":"…","contact":"…","wanted":"14:00","note":"…","lang":"en","created_at":"…"}}</div>'):'';
 }
 $('whSave').onclick=function(){
   var b=$('whSave'); b.disabled=true; clearMsg($('whMsg'));
   api('save_webhook',{url:$('whUrl').value.trim()},true).then(function(r){
     b.disabled=false;
-    if(!r.ok||!r.j||!r.j.ok)return msg($('whMsg'),(r.j&&r.j.error)||'Could not save the webhook.','err');
+    if(!r.ok||!r.j||!r.j.ok)return msg($('whMsg'),(r.j&&r.j.error)||T('Could not save the webhook.'),'err');
     var c=Object.assign({},DATA.hotel.content||{}); if(r.j.webhook)c.webhook=r.j.webhook; else delete c.webhook; DATA.hotel.content=c;
-    renderWebhook(); msg($('whMsg'),r.j.webhook?'Saved — new requests are sent there too.':'Webhook removed.','ok');
+    renderWebhook(); msg($('whMsg'),r.j.webhook?T('Saved — new requests are sent there too.'):T('Webhook removed.'),'ok');
   });
 };
 $('whTest').onclick=function(){
   var b=$('whTest'); b.disabled=true; clearMsg($('whMsg'));
   api('webhook_test',{},true).then(function(r){
     b.disabled=false;
-    if(!r.ok||!r.j||!r.j.ok)return msg($('whMsg'),(r.j&&r.j.error)||'Could not send the test.','err');
-    if(r.j.sent)msg($('whMsg'),'Test delivered (HTTP '+r.j.status+').','ok');
-    else msg($('whMsg'),'Not delivered'+(r.j.status?' (HTTP '+r.j.status+')':'')+(r.j.error?': '+r.j.error:'')+'.','err');
+    if(!r.ok||!r.j||!r.j.ok)return msg($('whMsg'),(r.j&&r.j.error)||T('Could not send the test.'),'err');
+    if(r.j.sent)msg($('whMsg'),T('Test delivered (HTTP {code}).',{code:r.j.status}),'ok');
+    else msg($('whMsg'),T('Not delivered')+(r.j.status?' (HTTP '+r.j.status+')':'')+(r.j.error?': '+r.j.error:'')+'.','err');
   });
 };
 
 function saveInfo(){
   return api('save_info',{info:collectInfo()},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the “At the hotel” card.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save the “At the hotel” card.'));
     DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{info:r.j.info});
-    var n=Object.keys(r.j.info||{}).length; $('inSub').textContent=n?(n+' item'+(n===1?'':'s')+' on your page'):'Wi-Fi, breakfast, check-out, parking…';
+    var n=Object.keys(r.j.info||{}).length; $('inSub').textContent=n?T.n('{n} item on your page|{n} items on your page',n):T('Wi-Fi, breakfast, check-out, parking…');
   });
 }
 
 /* ---------- guest page usage (hotel_events + apt_questions; counts only) ---------- */
 var _usDays=7;
-function usDelta(v){ if(v==null)return ''; return '<div class="us-d '+(v>=0?'up':'down')+'">'+(v>=0?'+':'')+v+'% vs before</div>'; }
+function usDelta(v){ if(v==null)return ''; return '<div class="us-d '+(v>=0?'up':'down')+'">'+T('{pct}% vs before',{pct:(v>=0?'+':'')+v})+'</div>'; }
 function renderUsage(j){
-  if(j.missing){ $('usBody').innerHTML='<div class="empty">Usage numbers start once we switch them on for your page.</div>'; return; }
+  if(j.missing){ $('usBody').innerHTML='<div class="empty">'+T('Usage numbers start once we switch them on for your page.')+'</div>'; return; }
   var u=j.usage||{}, t=u.taps||{}, ch=j.change||{};
   var tile=function(n,l,dl){return '<div class="us-tile"><div class="us-n">'+(n||0)+'</div><div class="us-l">'+esc(l)+'</div>'+(dl||'')+'</div>';};
   var max=Math.max.apply(null,(u.byDay||[]).map(function(d){return d.opens;}).concat([1]));
   var bars=(u.byDay||[]).map(function(d){return '<span title="'+esc(d.date)+': '+d.opens+'" style="height:'+Math.max(2,Math.round(d.opens/max*100))+'%"></span>';}).join('');
-  $('usSub').textContent='Last '+(u.days||_usDays)+' days · counts only, never who your guests are';
+  $('usSub').textContent=T('Last {n} days · counts only, never who your guests are',{n:u.days||_usDays});
   $('usBody').innerHTML='<div class="us-tiles">'
-    +tile(u.opens,'page opens',usDelta(ch.opens))+tile(u.questions,'questions asked',usDelta(ch.questions))
-    +tile((t.picks||0)+(t.events||0),'taps on picks & events')+tile(t.book,'“Book a room” taps')+tile(u.requests,'requests to reception')
-    +'</div>'+(u.opens?'<div class="muted" style="font-size:12px">Page opens per day</div><div class="us-bars">'+bars+'</div>'
-      :'<div class="empty">No page opens yet in this period. Print the QR card and leave it in the rooms.</div>');
+    +tile(u.opens,T('page opens'),usDelta(ch.opens))+tile(u.questions,T('questions asked'),usDelta(ch.questions))
+    +tile((t.picks||0)+(t.events||0),T('taps on picks & events'))+tile(t.book,T('“Book a room” taps'))+tile(u.requests,T('requests to reception'))
+    +'</div>'+(u.opens?'<div class="muted" style="font-size:12px">'+T('Page opens per day')+'</div><div class="us-bars">'+bars+'</div>'
+      :'<div class="empty">'+T('No page opens yet in this period. Print the QR card and leave it in the rooms.')+'</div>');
   $('usDigest').checked=j.weekly_digest!==false;
   $('usDigest').disabled=!!DATA.ro;
 }
 function loadUsage(){
   api('usage',{days:_usDays},true).then(function(r){
-    if(r.ok&&r.j&&r.j.ok)renderUsage(r.j); else $('usBody').innerHTML='<div class="empty">Could not load usage numbers.</div>';
+    if(r.ok&&r.j&&r.j.ok)renderUsage(r.j); else $('usBody').innerHTML='<div class="empty">'+T('Could not load usage numbers.')+'</div>';
   });
 }
 $('usSeg').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return;
   _usDays=+b.getAttribute('data-d'); document.querySelectorAll('#usSeg button').forEach(function(x){x.classList.toggle('on',x===b);}); loadUsage();});
 $('usDigest').onchange=function(){ var on=this.checked;
-  api('save_digest',{on:on},true).then(function(r){ if(r.ok&&r.j&&r.j.ok)toast(on?'Weekly email on':'Weekly email off','ok'); else { $('usDigest').checked=!on; toast((r.j&&r.j.error)||'Could not save.','err'); } }); };
+  api('save_digest',{on:on},true).then(function(r){ if(r.ok&&r.j&&r.j.ok)toast(on?T('Weekly email on'):T('Weekly email off'),'ok'); else { $('usDigest').checked=!on; toast((r.j&&r.j.error)||T('Could not save.'),'err'); } }); };
 
 /* ---------- BEFORE ARRIVAL (theshou P3.4): send the guest page to a guest ---------- */
 var _pa=[];
@@ -1346,11 +1365,11 @@ function collectBookDirect(){
 }
 function saveAfter(){
   var url=$('afReview').value.trim();
-  if(url&&!/^https?:\/\//i.test(url))return Promise.reject(new Error('The review link must start with https://'));
+  if(url&&!/^https?:\/\//i.test(url))return Promise.reject(new Error(T('The review link must start with https://')));
   var bd=collectBookDirect();
-  if(bd&&!/^https:\/\/\S+\.\S+/i.test(bd.url))return Promise.reject(new Error('Your booking link must be a full https:// address.'));
+  if(bd&&!/^https:\/\/\S+\.\S+/i.test(bd.url))return Promise.reject(new Error(T('Your booking link must be a full https:// address.')));
   return api('save_after',{on:$('afOn').checked,reviewUrl:url,bookDirect:bd},true).then(function(r){
-    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||'Could not save the after-stay settings.');
+    if(!r.ok||!r.j||!r.j.ok)throw new Error((r.j&&r.j.error)||T('Could not save the after-stay settings.'));
     var c=Object.assign({},DATA.hotel.content||{},{after:r.j.after});
     if(r.j.bookDirect)c.bookDirect=r.j.bookDirect; else delete c.bookDirect;
     DATA.hotel.content=c;
@@ -1384,7 +1403,7 @@ function shTexts(lang,h){
 }
 function shRender(){var h=DATA&&DATA.hotel; if(!h||!$('shPre'))return; var x=shTexts($('shLang').value,h);
   $('shUrl').value=x.url; $('shPre').value=x.pre; $('shAfter').value=x.after;}
-function shCopy(id){var ta=$(id); var done=function(){msg($('shMsg'),'Copied — paste it into your email template.','ok');};
+function shCopy(id){var ta=$(id); var done=function(){msg($('shMsg'),T('Copied — paste it into your email template.'),'ok');};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();});
   else{ta.select();try{document.execCommand('copy');done();}catch(e){}}}
 $('shLang').onchange=shRender; $('shPreCopy').onclick=function(){shCopy('shPre');}; $('shAfterCopy').onclick=function(){shCopy('shAfter');};
@@ -1398,62 +1417,62 @@ function paInit(){
   var ro=!!DATA.ro; ['paName','paLang','paArrival','paDeparture','paEmail','paWhen','paConsent','paSend','paCopy'].forEach(function(id){ $(id).disabled=ro; });
   paWhenLabel(); loadPrearr();
 }
-function paWhenLabel(){ $('paSend').textContent=$('paWhen').value==='now'?'Send now':'Schedule email'; }
+function paWhenLabel(){ $('paSend').textContent=$('paWhen').value==='now'?T('Send now'):T('Schedule email'); }
 $('paWhen').onchange=paWhenLabel;
 $('paArrival').onchange=function(){ var a=$('paArrival').value; $('paDeparture').min=a||''; if(a&&$('paDeparture').value&&$('paDeparture').value<=a)$('paDeparture').value=''; };
 $('paCopy').onclick=function(){
   var b=$('paCopy'); b.disabled=true; clearMsg($('paMsg'));
   api('prearr_text',{lang:$('paLang').value,guestName:$('paName').value.trim(),arrival:$('paArrival').value},true).then(function(r){
     b.disabled=false;
-    if(!r.ok||!r.j||!r.j.ok)return msg($('paMsg'),(r.j&&r.j.error)||'Could not build the message.','err');
+    if(!r.ok||!r.j||!r.j.ok)return msg($('paMsg'),(r.j&&r.j.error)||T('Could not build the message.'),'err');
     var ta=$('paText'); ta.value=r.j.text; ta.hidden=false;
-    var done=function(){ msg($('paMsg'),'Copied — paste it into your message to the guest.','ok'); };
+    var done=function(){ msg($('paMsg'),T('Copied — paste it into your message to the guest.'),'ok'); };
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(r.j.text).then(done,function(){ ta.select(); });
     else { ta.select(); try{document.execCommand('copy');done();}catch(e){} }
   });
 };
 $('paSend').onclick=function(){
   var email=$('paEmail').value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return msg($('paMsg'),'Enter the guest’s email address.','err');
-  if(!$('paArrival').value)return msg($('paMsg'),'Choose the arrival date.','err');
-  if($('paDeparture').value&&$('paDeparture').value<=$('paArrival').value)return msg($('paMsg'),'The departure must be after the arrival.','err');
-  if(!$('paConsent').checked)return msg($('paMsg'),'Confirm that your guest agreed to receive this email.','err');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return msg($('paMsg'),T('Enter the guest’s email address.'),'err');
+  if(!$('paArrival').value)return msg($('paMsg'),T('Choose the arrival date.'),'err');
+  if($('paDeparture').value&&$('paDeparture').value<=$('paArrival').value)return msg($('paMsg'),T('The departure must be after the arrival.'),'err');
+  if(!$('paConsent').checked)return msg($('paMsg'),T('Confirm that your guest agreed to receive this email.'),'err');
   var b=$('paSend'); b.disabled=true; clearMsg($('paMsg'));
   api('prearr_create',{lang:$('paLang').value,guestName:$('paName').value.trim(),guestEmail:email,arrival:$('paArrival').value,
     departure:$('paDeparture').value||undefined,when:$('paWhen').value,consent:true},true).then(function(r){
     b.disabled=false;
-    if(!r.ok||!r.j||!r.j.ok)return msg($('paMsg'),(r.j&&r.j.error)||'Could not save — please try again.','err');
-    if(r.j.sent===false)msg($('paMsg'),'Saved, but the email could not be sent — please try again later.','err');
-    else msg($('paMsg'),r.j.sent?'Sent.':'Scheduled for '+rqDay(r.j.sendOn)+'.','ok');
+    if(!r.ok||!r.j||!r.j.ok)return msg($('paMsg'),(r.j&&r.j.error)||T('Could not save — please try again.'),'err');
+    if(r.j.sent===false)msg($('paMsg'),T('Saved, but the email could not be sent — please try again later.'),'err');
+    else msg($('paMsg'),r.j.sent?T('Sent.'):T('Scheduled for {date}.',{date:rqDay(r.j.sendOn)}),'ok');
     $('paEmail').value=''; $('paName').value=''; $('paDeparture').value=''; $('paConsent').checked=false; $('paText').hidden=true;
     loadPrearr();
   });
 };
-function rqDay(d){ try{return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}catch(e){return d;} }
+function rqDay(d){ return T.date(d,{weekday:'short',day:'numeric',month:'short'})||d; }
 function loadPrearr(){ api('prearr_list',{},true).then(function(r){ if(r.ok&&r.j&&r.j.ok){ _pa=r.j.items||[]; renderPrearr(r.j.missing); } }); }
 function renderPrearr(missing){
-  if(missing){ $('paList').innerHTML='<p class="muted" style="font-size:13px">Not switched on yet — we’re enabling it for your hotel.</p>'; return; }
+  if(missing){ $('paList').innerHTML='<p class="muted" style="font-size:13px">'+T('Not switched on yet — we’re enabling it for your hotel.')+'</p>'; return; }
   var up=_pa.filter(function(p){return p.status!=='canceled';});
-  $('paSub').textContent=up.length?(up.length+' upcoming guest'+(up.length===1?'':'s')):'Send your guest page before they arrive';
-  if(!_pa.length){ $('paList').innerHTML='<p class="muted" style="font-size:13px">No guests yet.</p>'; return; }
+  $('paSub').textContent=up.length?T.n('{n} upcoming guest|{n} upcoming guests',up.length):T('Send your guest page before they arrive');
+  if(!_pa.length){ $('paList').innerHTML='<p class="muted" style="font-size:13px">'+T('No guests yet.')+'</p>'; return; }
   $('paList').innerHTML=_pa.map(function(p){
-    var st=p.status||'scheduled', stTxt=st==='scheduled'?'Email on '+rqDay(p.send_on):st==='sent'?'Email sent':st==='failed'?'Not delivered':'Canceled';
+    var st=p.status||'scheduled', stTxt=st==='scheduled'?T('Email on {date}',{date:rqDay(p.send_on)}):st==='sent'?T('Email sent'):st==='failed'?T('Not delivered'):T('Canceled');
     var d=p.details||null;
     var fb=p.feedback||null, after=[];
-    if(p.after_status==='sent')after.push('Thank-you sent'); else if(st==='sent'&&!p.departure_date&&('after_status' in p))after.push('No departure date — no thank-you email');
-    if(p.review_clicked_at)after.push('Review link opened');
+    if(p.after_status==='sent')after.push(T('Thank-you sent')); else if(st==='sent'&&!p.departure_date&&('after_status' in p))after.push(T('No departure date — no thank-you email'));
+    if(p.review_clicked_at)after.push(T('Review link opened'));
     var fbTxt=fb?('💬 '+(fb.rating?'★'.repeat(fb.rating)+'☆'.repeat(5-fb.rating)+' ':'')+(fb.text||'')):'';
-    var det=d?('🕓 Arrives at '+(d.arrival_time||'')+(d.guests?' · '+d.guests+' guests':'')+(d.departure?' · leaves '+rqDay(d.departure):'')+(d.requests?'\n'+d.requests:'')+(d.contact?'\n'+d.contact:'')):(st==='sent'?'No arrival time yet.':'');
+    var det=d?('🕓 '+T('Arrives at {time}',{time:d.arrival_time||''})+(d.guests?' · '+T.n('{n} guest|{n} guests',+d.guests||0):'')+(d.departure?' · '+T('leaves {date}',{date:rqDay(d.departure)}):'')+(d.requests?'\n'+d.requests:'')+(d.contact?'\n'+d.contact:'')):(st==='sent'?T('No arrival time yet.'):'');
     return '<div class="rq-card'+(st==='canceled'?' rq-done':'')+'"><div class="rq-h"><span class="rq-k">'+esc(p.guest_name||p.guest_email)+'</span>'
       +'<span class="rq-room">'+esc(String(p.guest_lang||'').toUpperCase())+'</span>'
       +'<span class="rq-when">'+esc(rqDay(p.arrival_date))+(p.departure_date?' → '+esc(rqDay(p.departure_date)):'')+'</span></div>'
       +'<div class="rq-b">'+esc(p.guest_email)+(det?'\n'+esc(det):'')+(fbTxt?'\n'+esc(fbTxt):'')+'</div>'
       +'<div class="rq-f"><span class="rq-st '+(st==='sent'?'done':st==='scheduled'?'confirmed':st==='failed'?'new':'declined')+'">'+esc(stTxt)+'</span>'
       +(after.length?'<span class="muted" style="font-size:12.5px">'+esc(after.join(' · '))+'</span>':'')
-      +(st==='scheduled'&&!DATA.ro?'<button class="rq-a" onclick="cancelPrearr(\''+esc(p.id)+'\')">Cancel</button>':'')+'</div></div>';
+      +(st==='scheduled'&&!DATA.ro?'<button class="rq-a" onclick="cancelPrearr(\''+esc(p.id)+'\')">'+T('Cancel')+'</button>':'')+'</div></div>';
   }).join('');
 }
-function cancelPrearr(id){ if(!confirm('Cancel this email?'))return; api('prearr_cancel',{id:id},true).then(function(){ loadPrearr(); }); }
+function cancelPrearr(id){ if(!confirm(T('Cancel this email?')))return; api('prearr_cancel',{id:id},true).then(function(){ loadPrearr(); }); }
 
 /* ---------- hotel ---------- */
 function renderHotel(){
@@ -1461,11 +1480,11 @@ function renderHotel(){
   $('hName').textContent=h.name||'—';
   $('hSub').textContent=h.city||'';
   const rows=[];
-  if(h.city)rows.push(['City',esc(h.city)]);
-  if(h.website)rows.push(['Website','<a href="'+esc(h.website)+'" target="_blank" rel="noopener" style="color:var(--cyan)">'+esc(h.website)+'</a>']);
-  if(h.portal_slug)rows.push(['Guest page','<a href="/hotels/'+esc(h.portal_slug)+'" target="_blank" rel="noopener" style="color:var(--cyan);word-break:break-all">theshou.com/hotels/'+esc(h.portal_slug)+' ↗</a>']);
+  if(h.city)rows.push([T('City'),esc(h.city)]);
+  if(h.website)rows.push([T('Website'),'<a href="'+esc(h.website)+'" target="_blank" rel="noopener" style="color:var(--cyan)">'+esc(h.website)+'</a>']);
+  if(h.portal_slug)rows.push([T('Guest page'),'<a href="/hotels/'+esc(h.portal_slug)+'" target="_blank" rel="noopener" style="color:var(--cyan);word-break:break-all">theshou.com/hotels/'+esc(h.portal_slug)+' ↗</a>']);
   const cs=(h.contacts||[]).filter(function(c){return c&&(c.name||c.email);});
-  if(cs.length)rows.push(['Contacts',cs.map(function(c){return esc(c.name||'')+(c.email?' <span class="muted">&lt;'+esc(c.email)+'&gt;</span>':'');}).join('<br>')]);
+  if(cs.length)rows.push([T('Contacts'),cs.map(function(c){return esc(c.name||'')+(c.email?' <span class="muted">&lt;'+esc(c.email)+'&gt;</span>':'');}).join('<br>')]);
   $('hInfo').innerHTML=rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join('');
 }
 
@@ -1504,19 +1523,19 @@ function goLiveSteps(){
   if(b.door==='account'){
     const AU=b.account_url||'/signin#account';
     return [
-      { k:'page', done:!pageIsEmpty(), label:'Check your page', hint:'Photo, places nearby and “At the hotel” facts', to:pageIsEmpty()&&$('setupCard')&&$('setupCard').style.display!=='none'?'setupCard':'picksCard' },
-      { k:'theme', done:!!br.theme, label:'Choose your theme', hint:'Colours and the voice your concierge answers in', to:'brandCard' },
-      { k:'billing', done:live, label:'Add your billing details in your account', hint:'One bill for all your places, at theshou.com/signin → Account', url:AU },
-      { k:'live', done:live, label:'Go live: start your 14-day free trial', hint:'In your account — nothing to pay today, cancel before the trial ends and you pay nothing', url:AU },
-      { k:'qr', done:qrDone(false), label:'Print your QR code', hint:'For reception and the rooms', to:'qrCard' },
+      { k:'page', done:!pageIsEmpty(), label:T('Check your page'), hint:T('Photo, places nearby and “At the hotel” facts'), to:pageIsEmpty()&&$('setupCard')&&$('setupCard').style.display!=='none'?'setupCard':'picksCard' },
+      { k:'theme', done:!!br.theme, label:T('Choose your theme'), hint:T('Colours and the voice your concierge answers in'), to:'brandCard' },
+      { k:'billing', done:live, label:T('Add your billing details in your account'), hint:T('One bill for all your places, at theshou.com/signin → Account'), url:AU },
+      { k:'live', done:live, label:T('Go live: start your 14-day free trial'), hint:T('In your account — nothing to pay today, cancel before the trial ends and you pay nothing'), url:AU },
+      { k:'qr', done:qrDone(false), label:T('Print your QR code'), hint:T('For reception and the rooms'), to:'qrCard' },
     ];
   }
   return [
-    { k:'page', done:!pageIsEmpty(), label:'Check your page', hint:'Photo, places nearby and “At the hotel” facts', to:pageIsEmpty()&&$('setupCard')&&$('setupCard').style.display!=='none'?'setupCard':'picksCard' },
-    { k:'theme', done:!!br.theme, label:'Choose your theme', hint:'Colours and the voice your concierge answers in', to:'brandCard' },
-    { k:'billing', done:live||!!(DATA.legal&&DATA.legal.complete), label:'Add your billing details', hint:'Company name and address for your invoices', to:'legalCard' },
-    { k:'live', done:live, label:'Go live: start your 14-day free trial', hint:'Nothing to pay today — cancel before the trial ends and you pay nothing', to:'billCard' },
-    { k:'qr', done:qrDone(false), label:'Print your QR code', hint:'For reception and the rooms', to:'qrCard' },
+    { k:'page', done:!pageIsEmpty(), label:T('Check your page'), hint:T('Photo, places nearby and “At the hotel” facts'), to:pageIsEmpty()&&$('setupCard')&&$('setupCard').style.display!=='none'?'setupCard':'picksCard' },
+    { k:'theme', done:!!br.theme, label:T('Choose your theme'), hint:T('Colours and the voice your concierge answers in'), to:'brandCard' },
+    { k:'billing', done:live||!!(DATA.legal&&DATA.legal.complete), label:T('Add your billing details'), hint:T('Company name and address for your invoices'), to:'legalCard' },
+    { k:'live', done:live, label:T('Go live: start your 14-day free trial'), hint:T('Nothing to pay today — cancel before the trial ends and you pay nothing'), to:'billCard' },
+    { k:'qr', done:qrDone(false), label:T('Print your QR code'), hint:T('For reception and the rooms'), to:'qrCard' },
   ];
 }
 function renderGoLive(){
@@ -1524,14 +1543,14 @@ function renderGoLive(){
   const b=DATA.billing||{};
   const steps=goLiveSteps(), n=steps.filter(function(x){return x.done;}).length;
   if(DATA.ro||!b.self_signup||n===steps.length){ card.style.display='none'; return; }
-  $('glCount').textContent=n+' of '+steps.length+' done';
+  $('glCount').textContent=T('{n} of {total} done',{n:n,total:steps.length});
   const next=steps.findIndex(function(x){return !x.done;});
   $('glSteps').innerHTML=steps.map(function(x,i){
     return '<li data-step="'+x.k+'" data-done="'+(x.done?'1':'0')+'" style="display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:'+(i?'1px solid var(--line)':'0')+'">'
       +'<span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;'
       +(x.done?'background:var(--cyan,#0e9a8d);color:#fff">✓':'border:1.5px solid var(--line);color:var(--muted,#8a8494)">'+(i+1))+'</span>'
       +'<span style="flex:1;min-width:0"><a '+(x.url?'href="'+esc(x.url)+'"':'href="#'+x.to+'" data-to="'+x.to+'"')+' style="font-weight:'+(i===next?'700':'600')+';text-decoration:none;color:'+(x.done?'var(--muted,#8a8494)':'inherit')+'">'
-      +esc(x.label)+(i===next?' →':'')+'</a>'+(x.done?' <span class="muted" style="font-size:12.5px">done</span>':'')
+      +esc(x.label)+(i===next?' →':'')+'</a>'+(x.done?' <span class="muted" style="font-size:12.5px">'+T('done')+'</span>':'')
       +'<br><span class="muted" style="font-size:12.5px">'+esc(x.hint)+'</span></span></li>';
   }).join('');
   $('glSteps').querySelectorAll('a[data-to]').forEach(function(a){
@@ -1548,21 +1567,21 @@ function renderGoLive(){
 
 /* ---------- your hotels (groups) ---------- */
 let GROUP=[];
-const GRP_PARTS=[['look','Look, voice & logo'],['services','Guest requests'],['extras','Extras'],['info','“At the hotel” facts'],['afterstay','After-stay email on/off'],['bookdirect','Book-direct link']];
+const GRP_PARTS=[['look',T('Look, voice & logo')],['services',T('Guest requests')],['extras',T('Extras')],['info',T('“At the hotel” facts')],['afterstay',T('After-stay email on/off')],['bookdirect',T('Book-direct link')]];
 async function loadGroup(){
   const card=$('groupCard'); if(!card)return;
   if(DATA.admin){card.style.display='none';return;}
   const r=await api('my_hotels',{},true);
   GROUP=(r.ok&&r.j&&r.j.hotels)||[];
   card.style.display='';
-  $('grpSub').textContent=GROUP.length>1?(GROUP.length+' hotels'):'';
-  const ST={trialing:'Free trial',active:'Active',past_due:'Payment due',canceled:'Cancelled',mandate_pending:'Setup pending',none:'Not started'};
+  $('grpSub').textContent=GROUP.length>1?T.n('{n} hotel|{n} hotels',GROUP.length):'';
+  const ST={trialing:T('Free trial'),active:T('Active'),past_due:T('Payment due'),canceled:T('Cancelled'),mandate_pending:T('Setup pending'),none:T('Not started')};
   $('grpList').innerHTML=GROUP.length>1?GROUP.map(function(h){
     return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)">'
-      +'<div style="flex:1;min-width:0"><b>'+esc(h.name)+'</b>'+(h.current?' <span class="muted" style="font-size:12px">· open now</span>':'')
+      +'<div style="flex:1;min-width:0"><b>'+esc(h.name)+'</b>'+(h.current?' <span class="muted" style="font-size:12px">· '+T('open now')+'</span>':'')
       +'<div class="muted" style="font-size:12.5px">'+esc([h.city,ST[h.billing_status]||h.billing_status].filter(Boolean).join(' · '))+'</div></div>'
-      +(h.current?'':'<button class="btn btn-ghost btn-sm" data-open="'+h.id+'">Open</button>')+'</div>';
-  }).join(''):'<p class="muted" style="font-size:13.5px;margin:0">Run more than one hotel? Add them here and switch between them in one click.</p>';
+      +(h.current?'':'<button class="btn btn-ghost btn-sm" data-open="'+h.id+'">'+T('Open')+'</button>')+'</div>';
+  }).join(''):'<p class="muted" style="font-size:13.5px;margin:0">'+T('Run more than one hotel? Add them here and switch between them in one click.')+'</p>';
   document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){openHotel(parseInt(b.getAttribute('data-open'),10));};});
   const others=GROUP.filter(function(h){return !h.current;});
   $('grpCopy').style.display=others.length?'':'none';
@@ -1571,27 +1590,27 @@ async function loadGroup(){
 }
 async function openHotel(id){
   const r=await api('switch_hotel',{hotelId:id},true);
-  if(!r.ok||!r.j||!r.j.token)return msg($('grpMsg'),(r.j&&r.j.error)||'Could not open that hotel.','err');
+  if(!r.ok||!r.j||!r.j.token)return msg($('grpMsg'),(r.j&&r.j.error)||T('Could not open that hotel.'),'err');
   token=r.j.token; try{localStorage.setItem('shou_hotel_sess',token);}catch(e){}
   location.href=location.pathname;
 }
 $('grpCopyBtn').onclick=async function(){
   const parts=[].map.call(document.querySelectorAll('#grpParts input:checked'),function(x){return x.value;});
   const ids=[].map.call(document.querySelectorAll('#grpTargets input:checked'),function(x){return parseInt(x.value,10);});
-  if(!parts.length||!ids.length)return msg($('grpMsg'),'Choose what to copy and to which hotels.','err');
+  if(!parts.length||!ids.length)return msg($('grpMsg'),T('Choose what to copy and to which hotels.'),'err');
   const names=GROUP.filter(function(h){return ids.indexOf(h.id)>=0;}).map(function(h){return h.name;}).join(', ');
-  if(!confirm('Copy '+parts.length+' setting'+(parts.length>1?'s':'')+' to '+names+'? Their pages change straight away.'))return;
+  if(!confirm(T.n('Copy {n} setting to {names}? Their pages change straight away.|Copy {n} settings to {names}? Their pages change straight away.',parts.length,{names:names})))return;
   const b=this; b.disabled=true;
   const r=await api('copy_to',{parts:parts,targetIds:ids},true);
   b.disabled=false;
-  if(!r.ok||!r.j||!r.j.ok)return msg($('grpMsg'),(r.j&&r.j.error)||'Could not copy.','err');
-  msg($('grpMsg'),r.j.updated.length?('Copied to '+r.j.updated.length+' hotel'+(r.j.updated.length>1?'s':'')+'.'):'Nothing to change — they already match.','ok');
+  if(!r.ok||!r.j||!r.j.ok)return msg($('grpMsg'),(r.j&&r.j.error)||T('Could not copy.'),'err');
+  msg($('grpMsg'),r.j.updated.length?T.n('Copied to {n} hotel.|Copied to {n} hotels.',r.j.updated.length):T('Nothing to change — they already match.'),'ok');
 };
 $('ga_go').onclick=async function(){
   const b=this; b.disabled=true;
   const r=await api('add_hotel',{hotelName:$('ga_name').value.trim(),city:$('ga_city').value.trim(),rooms:$('ga_rooms').value.trim(),website:$('ga_web').value.trim()},true);
   b.disabled=false;
-  if(!r.ok||!r.j||!r.j.token)return msg($('grpMsg'),(r.j&&r.j.error)||'Could not add the hotel.','err');
+  if(!r.ok||!r.j||!r.j.token)return msg($('grpMsg'),(r.j&&r.j.error)||T('Could not add the hotel.'),'err');
   token=r.j.token; try{localStorage.setItem('shou_hotel_sess',token);}catch(e){}
   location.href=location.pathname;     // opens the new hotel's (empty) dashboard with the quick setup
 };
@@ -1611,54 +1630,54 @@ function renderSetupCard(){
   $('su_web').value=(DATA.hotel&&DATA.hotel.website)||'';
 }
 $('su_go').onclick=async function(){
-  const b=this; b.disabled=true; const old=b.textContent; b.textContent='Reading…';
+  const b=this; b.disabled=true; const old=b.textContent; b.textContent=T('Reading…');
   clearMsg($('su_msg')); $('su_out').innerHTML='';
   const r=await api('site_setup',{website:$('su_web').value.trim()},true);
   b.disabled=false; b.textContent=old;
-  if(!r.ok||!r.j)return msg($('su_msg'),(r.j&&r.j.error)||'Could not read your website.','err');
-  if(!r.j.ok)return msg($('su_msg'),r.j.message||'Could not read your website.','err');
+  if(!r.ok||!r.j)return msg($('su_msg'),(r.j&&r.j.error)||T('Could not read your website.'),'err');
+  if(!r.j.ok)return msg($('su_msg'),r.j.message||T('Could not read your website.'),'err');
   SU_DRAFT=r.j.draft||{};
   const d=SU_DRAFT, site=r.j.site||{}, info=d.info||{};
   const infoKeys=Object.keys(info);
-  const IL={thanks:'Tip / thank the team',wifi:'Wi-Fi',checkin:'Check-in',checkout:'Check-out',breakfast:'Breakfast',reception:'Reception',restaurant:'Restaurant',bar:'Bar',roomservice:'Room service',parking:'Parking',luggage:'Luggage',spa:'Spa / wellness',pool:'Pool',gym:'Gym',pets:'Pets',accessibility:'Accessibility'};
+  const IL={thanks:T('Tip / thank the team'),wifi:T('Wi-Fi'),checkin:T('Check-in'),checkout:T('Check-out'),breakfast:T('Breakfast'),reception:T('Reception'),restaurant:T('Restaurant'),bar:T('Bar'),roomservice:T('Room service'),parking:T('Parking'),luggage:T('Luggage'),spa:T('Spa / wellness'),pool:T('Pool'),gym:T('Gym'),pets:T('Pets'),accessibility:T('Accessibility')};
   const row=function(id,label,detail,on){return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)">'
     +'<input type="checkbox" id="'+id+'"'+(on?' checked':'')+' style="margin-top:3px"><span><b>'+esc(label)+'</b><br><span class="muted" style="font-size:13px">'+detail+'</span></span></label>';};
   let h='';
-  if(d.photos&&d.photos.length) h+=row('su_photo','Cover photo','<img src="'+esc(d.photos[0])+'" alt="" style="margin-top:6px;max-width:220px;max-height:120px;border-radius:8px;object-fit:cover;display:block">',true);
-  if(d.logos&&d.logos.length) h+=row('su_logo','Logo','<img src="'+esc(d.logos[0])+'" alt="" style="margin-top:6px;max-width:90px;max-height:60px;object-fit:contain;display:block;background:#fff">',true);
-  if(infoKeys.length) h+=row('su_info','“At the hotel” facts',esc(infoKeys.map(function(k){var v=info[k];return (IL[k]||k)+': '+(typeof v==='object'?(v.note||''):v);}).join(' · ')),true);
-  if(d.lat!=null&&d.lng!=null) h+=row('su_pin','Address and map pin',esc(d.address||'Location found on your website')+' — and we suggest places nearby',true);
+  if(d.photos&&d.photos.length) h+=row('su_photo',T('Cover photo'),'<img src="'+esc(d.photos[0])+'" alt="" style="margin-top:6px;max-width:220px;max-height:120px;border-radius:8px;object-fit:cover;display:block">',true);
+  if(d.logos&&d.logos.length) h+=row('su_logo',T('Logo'),'<img src="'+esc(d.logos[0])+'" alt="" style="margin-top:6px;max-width:90px;max-height:60px;object-fit:contain;display:block;background:#fff">',true);
+  if(infoKeys.length) h+=row('su_info',T('“At the hotel” facts'),esc(infoKeys.map(function(k){var v=info[k];return (IL[k]||k)+': '+(typeof v==='object'?(v.note||''):v);}).join(' · ')),true);
+  if(d.lat!=null&&d.lng!=null) h+=row('su_pin',T('Address and map pin'),T('{address} — and we suggest places nearby',{address:esc(d.address||T('Location found on your website'))}),true);
   if(site.rooms&&DATA.billing&&DATA.billing.rooms&&site.rooms!==DATA.billing.rooms)
-    h+='<p class="muted" style="font-size:12.5px;margin:8px 0 0">Your website mentions '+esc(String(site.rooms))+' rooms; your account says '+esc(String(DATA.billing.rooms))+'. Change it under Subscription if needed.</p>';
-  if(!h){ return msg($('su_msg'),'We read your website but found nothing we could use automatically — please fill in the sections below.','err'); }
-  $('su_out').innerHTML=h+'<button class="btn btn-primary btn-sm" id="su_apply" style="margin-top:12px">Put these on my page</button>';
+    h+='<p class="muted" style="font-size:12.5px;margin:8px 0 0">'+T('Your website mentions {a} rooms; your account says {b}. Change it under Subscription if needed.',{a:esc(String(site.rooms)),b:esc(String(DATA.billing.rooms))})+'</p>';
+  if(!h){ return msg($('su_msg'),T('We read your website but found nothing we could use automatically — please fill in the sections below.'),'err'); }
+  $('su_out').innerHTML=h+'<button class="btn btn-primary btn-sm" id="su_apply" style="margin-top:12px">'+T('Put these on my page')+'</button>';
   $('su_apply').onclick=applySiteDraft;
 };
 function applySiteDraft(){
   const d=SU_DRAFT||{}, on=function(id){const x=$(id);return !!(x&&x.checked);};
   const done=[];
-  if(on('su_photo')&&d.photos&&d.photos[0]){ $('f_photo').value=d.photos[0]; done.push('photo'); }
-  if(on('su_logo')&&d.logos&&d.logos[0]){ logoSel=d.logos[0]; if(logoUploaded.indexOf(logoSel)<0)logoUploaded.unshift(logoSel); renderLogo(); done.push('logo'); }
+  if(on('su_photo')&&d.photos&&d.photos[0]){ $('f_photo').value=d.photos[0]; done.push(T('photo')); }
+  if(on('su_logo')&&d.logos&&d.logos[0]){ logoSel=d.logos[0]; if(logoUploaded.indexOf(logoSel)<0)logoUploaded.unshift(logoSel); renderLogo(); done.push(T('logo')); }
   if(on('su_info')&&d.info){
     // Fill only fields that are empty in the editor — never overwrite what's typed.
     const cur=collectInfo(), merged=Object.assign({},d.info,cur);
     if(d.info.wifi&&cur.wifi)merged.wifi=Object.assign({},d.info.wifi,cur.wifi);
-    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{info:merged}); renderInfoCard(); done.push('hotel facts');
+    DATA.hotel.content=Object.assign({},DATA.hotel.content||{},{info:merged}); renderInfoCard(); done.push(T('hotel facts'));
   }
   if(on('su_pin')&&d.lat!=null&&d.lng!=null){
-    addrLat=d.lat; addrLng=d.lng; if(d.address)$('p_address').value=d.address; renderMap(); done.push('map pin');
+    addrLat=d.lat; addrLng=d.lng; if(d.address)$('p_address').value=d.address; renderMap(); done.push(T('map pin'));
     $('suggestBtn').click();     // nearby suggestions, merged like the button does
   }
   $('su_out').innerHTML='';
-  msg($('su_msg'),done.length?('Added: '+done.join(', ')+'. Check each section below, then press Save at the top.'):'Nothing selected.',done.length?'ok':'err');
+  msg($('su_msg'),done.length?T('Added: {list}. Check each section below, then press Save at the top.',{list:done.join(', ')}):T('Nothing selected.'),done.length?'ok':'err');
 }
 
 /* ---------- legal / billing details ---------- */
 // Mandatory before checkout: the first invoice is issued automatically on
 // payment, and an invoice made out to the wrong entity cannot be re-addressed.
 function vatNoteFor(cc,vat,verified){
-  $('lg-vatnote').textContent=cc==='GB'?'UK company: optional — leave blank if not VAT-registered. No Belgian VAT is charged.'
-    :(cc&&cc!=='BE'&&vat)?(verified?'✓ Confirmed in the EU VAT register (VIES)':'Checked in the EU VAT register (VIES) when you save'):'';
+  $('lg-vatnote').textContent=cc==='GB'?T('UK company: optional — leave blank if not VAT-registered. No Belgian VAT is charged.')
+    :(cc&&cc!=='BE'&&vat)?(verified?T('✓ Confirmed in the EU VAT register (VIES)'):T('Checked in the EU VAT register (VIES) when you save')):'';
 }
 function renderLegal(){
   const L=DATA.legal||{};
@@ -1674,10 +1693,10 @@ function renderLegal(){
   if(!L.complete){
     const w=document.createElement('div');
     w.className='legal-warn';
-    w.innerHTML='<b>Needed before you can activate.</b> We cannot issue a valid VAT invoice without your legal name, registered address and VAT number.';
+    w.innerHTML=T('<b>Needed before you can activate.</b> We cannot issue a valid VAT invoice without your legal name, registered address and VAT number.');
     card.querySelector('.sec-head').after(w);
   }
-  $('legalSub').textContent=L.complete?'On file':'Incomplete';
+  $('legalSub').textContent=L.complete?T('On file'):T('Incomplete');
   if(DATA.ro){   // content read-only for an admin viewing a real customer
     ['lg-name','lg-addr','lg-vat','lg-email','lg-country'].forEach(id=>$(id).disabled=true);
     $('lgSave').disabled=true;
@@ -1685,18 +1704,18 @@ function renderLegal(){
 }
 document.getElementById('lgSave').onclick=async function(){
   const btn=this, box=$('lgMsg');
-  btn.disabled=true; const old=btn.textContent; btn.textContent='Saving…';
+  btn.disabled=true; const old=btn.textContent; btn.textContent=T('Saving…');
   const r=await api('save_legal',{name:$('lg-name').value,address:$('lg-addr').value,
                                   vat:$('lg-vat').value,email:$('lg-email').value,country:$('lg-country').value},true);
   btn.disabled=false; btn.textContent=old;
-  if(!r.ok||!r.j||!r.j.ok) return msg(box,(r.j&&r.j.error)||'Could not save.','err');
+  if(!r.ok||!r.j||!r.j.ok) return msg(box,(r.j&&r.j.error)||T('Could not save.'),'err');
   DATA.legal=r.j.legal||DATA.legal;
   DATA.billing=DATA.billing||{};
   renderGoLive();
   if(r.j.vat){DATA.billing.vat_rate=r.j.vat.rate;DATA.billing.reverse_charge=r.j.vat.reverse_charge;DATA.billing.vat_code=r.j.vat.code;}
   if(r.j.checkout_method)DATA.billing.checkout_method=r.j.checkout_method;
   DATA.billing.vat=DATA.legal.vat; DATA.billing.address=DATA.legal.address;
-  msg(box,'Saved. Your invoices will use these details.','ok');
+  msg(box,T('Saved. Your invoices will use these details.'),'ok');
   renderLegal(); renderBilling();            // may unlock the activation button
 };
 
@@ -1706,14 +1725,14 @@ document.getElementById('lgSave').onclick=async function(){
 let HP_BANDS=[{key:'r20',label:'Up to 20 rooms',price_cents:4900,fair_use_max:500},{key:'r60',label:'21–60 rooms',price_cents:7900,fair_use_max:1200},
   {key:'r150',label:'61–150 rooms',price_cents:9900,fair_use_max:3000},{key:'r300',label:'151–300 rooms',price_cents:14900,fair_use_max:6000}];
 fetch(API+'?pricing=1').then(r=>r.json()).then(j=>{if(j&&j.pricing&&Array.isArray(j.pricing.bands)&&j.pricing.bands.length){HP_BANDS=j.pricing.bands;if(DATA&&DATA.billing)renderBilling();}}).catch(()=>{});
-function bandLabel(b){return b.band_label||((HP_BANDS.find(x=>x.key===b.plan)||{}).label)||'';}
+function bandLabel(b){return T.s(b.band_label||((HP_BANDS.find(x=>x.key===b.plan)||{}).label)||'');}
 function statusPill(s){
-  const map={active:['active','Active'],trialing:['trial','Trial'],past_due:['bad','Payment due'],
-             canceled:['bad','Canceled'],mandate_pending:['trial','Setup pending'],none:['none','Not set up']};
+  const map={active:['active',T('Active')],trialing:['trial',T('Trial')],past_due:['bad',T('Payment due')],
+             canceled:['bad',T('Cancelled')],mandate_pending:['trial',T('Setup pending')],none:['none',T('Not set up')]};
   const m=map[s]||map.none;
   return '<span class="pill '+m[0]+'">'+m[1]+'</span>';
 }
-function fmtDate(d){if(!d)return '—';try{return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){return d;}}
+function fmtDate(d){return d?T.date(d,{day:'numeric',month:'long',year:'numeric'})||d:'—';}
 // Subscription — fully self-service (2026-11-24): start the 14-day free trial
 // (monthly or yearly), see its dates, change the room count, cancel. Figures come
 // from the account (DATA.billing.terms = our CRM terms or the room band's price).
@@ -1727,54 +1746,54 @@ function renderBilling(){
   // 0% = reverse charge (EU business outside Belgium) or a UK business (vat_code
   // 'outside_eu_b2b': no Belgian VAT, never "reverse charge"): amounts are excl. VAT.
   const UK=b.vat_code==='outside_eu_b2b';
-  const VATW=vat===0?(UK?'excl. VAT (no Belgian VAT — outside Belgium)':'excl. VAT (reverse charge)'):'incl. VAT';
+  const VATW=vat===0?(UK?T('excl. VAT (no Belgian VAT — outside Belgium)'):T('excl. VAT (reverse charge)')):T('incl. VAT');
   // Outside Belgium the €1 setup is paid by card in EUR (backend checkout-payment.js).
   const CARD=b.checkout_method==='creditcard';
-  const gross=c=>((c*(1+vat/100))/100).toFixed(2).replace('.',',');
+  const gross=c=>eur(Math.round(c*(1+vat/100)));
   const terms=b.terms||null;
   const iv=(b.status&&['trialing','active','past_due','mandate_pending'].indexOf(b.status)>=0)?(b.interval||'month'):BILL_IV;
-  const per=iv==='year'?'year':'month';
+  const per=(x,y)=>y==='year'?T('{price} / year',{price:x}):T('{price} / month',{price:x});
   const periodNet=terms?(iv==='year'?terms.monthly_cents*YM:terms.monthly_cents):0;
   const running=['trialing','active','past_due'].indexOf(b.status)>=0;
   $('billStatus').innerHTML=statusPill(b.status);
   const rows=[];
-  rows.push(['Plan',bandLabel(b)?esc(bandLabel(b)):'—']);
-  rows.push(['Rooms',(b.rooms?String(b.rooms):'—')+' <a href="#" id="roomsEdit" style="color:var(--pink);font-weight:600;text-decoration:none;margin-left:6px">Change</a>']);
-  if(terms)rows.push(['Price','€ '+eur(periodNet)+' / '+per+' <span class="muted">'+(vat===0?(UK?'excl. VAT — no Belgian VAT (outside Belgium)':'excl. VAT — reverse charge'):'+ VAT '+vat+'%')+'</span>']);
+  rows.push([T('Plan'),bandLabel(b)?esc(bandLabel(b)):'—']);
+  rows.push([T('Rooms'),(b.rooms?String(b.rooms):'—')+' <a href="#" id="roomsEdit" style="color:var(--pink);font-weight:600;text-decoration:none;margin-left:6px">'+T('Change')+'</a>']);
+  if(terms)rows.push([T('Price'),per(eur(periodNet),iv)+' <span class="muted">'+(vat===0?VATW:T('+ VAT {rate}%',{rate:vat}))+'</span>']);
   if(b.fair_use&&b.rooms){
     // This month's AI answers vs the band's fair use (backend hotel-fair-use.js). Past it the
     // concierge keeps answering; we contact the hotel before anything is charged.
-    const fu=Number(b.fair_use).toLocaleString('en-GB');
+    const fu=Number(b.fair_use).toLocaleString(T.locale);
     if(b.answers_month!=null){
       const over=b.answers_month>b.fair_use;
-      rows.push(['AI answers this month',Number(b.answers_month).toLocaleString('en-GB')+' of '+fu+' included'
-        +(over?' <span class="muted">— over: we will contact you before anything is charged</span>':'')]);
-    } else rows.push(['AI answers included',fu+' a month']);
+      rows.push([T('AI answers this month'),T('{n} of {limit} included',{n:Number(b.answers_month).toLocaleString(T.locale),limit:fu})
+        +(over?' <span class="muted">— '+T('over: we will contact you before anything is charged')+'</span>':'')]);
+    } else rows.push([T('AI answers included'),T('{n} a month',{n:fu})]);
   }
-  if(b.status==='trialing'&&b.trial_ends_at)rows.push(['Free trial until',fmtDate(b.trial_ends_at)]);
-  if(b.current_period_end&&b.status!=='trialing')rows.push([b.status==='canceled'?'Page live until':'Next charge',fmtDate(b.current_period_end)]);
-  if(b.vat)rows.push(['VAT number',esc(b.vat)]);
-  if(b.address)rows.push(['Billing address',esc(b.address)]);
+  if(b.status==='trialing'&&b.trial_ends_at)rows.push([T('Free trial until'),fmtDate(b.trial_ends_at)]);
+  if(b.current_period_end&&b.status!=='trialing')rows.push([b.status==='canceled'?T('Page live until'):T('Next charge'),fmtDate(b.current_period_end)]);
+  if(b.vat)rows.push([T('VAT number'),esc(b.vat)]);
+  if(b.address)rows.push([T('Billing address'),esc(b.address)]);
   $('billInfo').innerHTML=rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join('');
   const re=$('roomsEdit'); if(re)re.onclick=function(e){e.preventDefault();changeRooms();};
   const pa=$('planActions'), pn=$('planNote');
   if(pa)pa.style.display=running?'':'none';
   if(pn)pn.style.display=running?'':'none';
   const banner=(b.self_signup&&!b.page_live)
-    ?'<div style="font-size:13.5px;margin-bottom:12px;background:#fff4e0;border:1px solid rgba(165,115,26,.25);border-radius:10px;padding:10px 12px;color:#7a5512">Your guest page is private until you start the free trial. You can already set it up and preview it.</div>':'';
+    ?'<div style="font-size:13.5px;margin-bottom:12px;background:#fff4e0;border:1px solid rgba(165,115,26,.25);border-radius:10px;padding:10px 12px;color:#7a5512">'+T('Your guest page is private until you start the free trial. You can already set it up and preview it.')+'</div>':'';
 
   // One place to subscribe (2026-12-27, unified billing step 5; backend billing-door.js): a hotel without its own subscription
   // starts its trial and pays in the billing account for all its places — no start / cancel / interval buttons here.
   if(b.door==='account'){
     const AU=b.account_url||'/signin#account';
-    const st=b.account==='live'?'Live — billed in your account':(b.account==='paused'?'Paused in your account':'Not live yet');
+    const st=b.account==='live'?T('Live — billed in your account'):(b.account==='paused'?T('Paused in your account'):T('Not live yet'));
     $('billStatus').textContent=st;
     $('plans').innerHTML=(b.account==='live'?'':'<div style="font-size:13.5px;margin-bottom:12px;background:#fff4e0;border:1px solid rgba(165,115,26,.25);border-radius:10px;padding:10px 12px;color:#7a5512">'
-        +(b.account==='paused'?'Your guest page is paused. Make it live again in your account.':'Your guest page is private until it goes live: start your 14-day free trial in your account. You can already set it up and preview it.')+'</div>')
+        +(b.account==='paused'?T('Your guest page is paused. Make it live again in your account.'):T('Your guest page is private until it goes live: start your 14-day free trial in your account. You can already set it up and preview it.'))+'</div>')
       +'<div id="acctBill" style="border:1px solid rgba(14,154,141,.45);background:rgba(14,154,141,.05);border-radius:14px;padding:16px 18px">'
-      +'<div style="font-family:Fraunces,serif;font-weight:600;font-size:17px">One bill for all your places</div>'
-      +'<div class="muted" style="font-size:13.5px;margin-top:4px">Your free trial, payment method, invoices and the plan of every hotel and apartment you run are in your account.</div>'
-      +'<a class="btn btn-primary" id="acctLink" href="'+esc(AU)+'" style="margin-top:12px;display:inline-block;text-decoration:none">Manage billing for all your places →</a>'
+      +'<div style="font-family:Fraunces,serif;font-weight:600;font-size:17px">'+T('One bill for all your places')+'</div>'
+      +'<div class="muted" style="font-size:13.5px;margin-top:4px">'+T('Your free trial, payment method, invoices and the plan of every hotel and apartment you run are in your account.')+'</div>'
+      +'<a class="btn btn-primary" id="acctLink" href="'+esc(AU)+'" style="margin-top:12px;display:inline-block;text-decoration:none">'+T('Manage billing for all your places →')+'</a>'
       +'</div>';
     if(pa)pa.style.display='none'; if(pn)pn.style.display='none';
     return;
@@ -1783,20 +1802,19 @@ function renderBilling(){
     const firstCharge=b.status==='trialing'?(b.trial_ends_at||b.current_period_end):b.current_period_end;
     $('plans').innerHTML=banner+'<div style="border:1px solid rgba(14,154,141,.45);background:rgba(14,154,141,.05);border-radius:14px;padding:16px 18px">'
       +'<div style="font-family:Fraunces,serif;font-weight:600;font-size:17px">'
-      +(b.status==='trialing'?'🎁 Free trial running':(b.status==='past_due'?'Payment due — Mollie will retry':'Subscription active'))+'</div>'
-      +'<div style="font-size:14px;margin-top:4px">'+esc(bandLabel(b)||'')+' · billed '+(iv==='year'?'yearly':'monthly')
-      +(terms?' · € '+gross(periodNet)+' / '+per+' '+VATW:'')+'</div>'
-      +(firstCharge?'<div class="muted" style="font-size:13px;margin-top:4px">'+(b.status==='trialing'?'First charge on ':'Next charge on ')+fmtDate(firstCharge)
-        +(b.status==='trialing'?' — cancel before then and you pay nothing.':'.')+'</div>':'')
+      +(b.status==='trialing'?T('🎁 Free trial running'):(b.status==='past_due'?T('Payment due — Mollie will retry'):T('Subscription active')))+'</div>'
+      +'<div style="font-size:14px;margin-top:4px">'+esc(bandLabel(b)||'')+' · '+(iv==='year'?T('billed yearly'):T('billed monthly'))
+      +(terms?' · '+per(gross(periodNet),iv)+' '+VATW:'')+'</div>'
+      +(firstCharge?'<div class="muted" style="font-size:13px;margin-top:4px">'+(b.status==='trialing'?T('First charge on {date} — cancel before then and you pay nothing.',{date:fmtDate(firstCharge)}):T('Next charge on {date}.',{date:fmtDate(firstCharge)}))+'</div>':'')
       +'</div>'
-      +'<div class="muted" id="moveLine" style="font-size:12.5px;margin-top:10px">Run more than one place? You can move to one bill for all of them at <a href="'+esc(b.account_url||'/signin#account')+'" style="color:var(--pink);font-weight:600;text-decoration:none">theshou.com/signin</a>.</div>';
+      +'<div class="muted" id="moveLine" style="font-size:12.5px;margin-top:10px">'+T('Run more than one place? You can move to one bill for all of them at {link}.',{link:'<a href="'+esc(b.account_url||'/signin#account')+'" style="color:var(--pink);font-weight:600;text-decoration:none">theshou.com/signin</a>'})+'</div>';
     return;
   }
   if(!terms){
     $('plans').innerHTML=banner+'<div class="muted" style="font-size:13.5px;line-height:1.6">'
       +(b.band==='quote'
-        ? 'For a hotel of more than 300 rooms we make you a quote — write to <a href="mailto:hotels@theshou.com">hotels@theshou.com</a>.'
-        : 'Set your number of rooms to see your price and start the free trial. <a href="#" id="roomsEdit2" style="color:var(--pink);font-weight:600">Set rooms →</a>')
+        ? T('For a hotel of more than 300 rooms we make you a quote — write to {email}.',{email:'<a href="mailto:hotels@theshou.com">hotels@theshou.com</a>'})
+        : T('Set your number of rooms to see your price and start the free trial.')+' <a href="#" id="roomsEdit2" style="color:var(--pink);font-weight:600">'+T('Set rooms →')+'</a>')
       +'</div>';
     const r2=$('roomsEdit2'); if(r2)r2.onclick=function(e){e.preventDefault();changeRooms();};
     return;
@@ -1806,21 +1824,21 @@ function renderBilling(){
   const mGross=gross(terms.monthly_cents), yGross=gross(terms.monthly_cents*YM);
   const freeTrial=!b.trialed;
   $('plans').innerHTML=banner+'<div style="border:1px solid rgba(14,154,141,.45);background:rgba(14,154,141,.05);border-radius:14px;padding:16px 18px">'
-    +'<div style="font-family:Fraunces,serif;font-weight:600;font-size:17px">'+(freeTrial?'Start your 14-day free trial':'Restart your subscription')+' — '+esc(bandLabel(b)||'')+'</div>'
+    +'<div style="font-family:Fraunces,serif;font-weight:600;font-size:17px">'+(freeTrial?T('Start your 14-day free trial'):T('Restart your subscription'))+' — '+esc(bandLabel(b)||'')+'</div>'
     +'<div class="ivpick" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
-    +'<label style="flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff"><input type="radio" name="billIv" value="month"'+(BILL_IV==='month'?' checked':'')+'> <b>Monthly</b><div class="muted" style="font-size:13px">€ '+mGross+' / month '+VATW+'</div></label>'
-    +'<label style="flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff"><input type="radio" name="billIv" value="year"'+(BILL_IV==='year'?' checked':'')+'> <b>Yearly</b> <span style="color:var(--pink);font-weight:700;font-size:12px">'+(12-YM)+' months free</span><div class="muted" style="font-size:13px">€ '+yGross+' / year '+VATW+'</div></label>'
+    +'<label style="flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff"><input type="radio" name="billIv" value="month"'+(BILL_IV==='month'?' checked':'')+'> <b>'+T('Monthly')+'</b><div class="muted" style="font-size:13px">'+per(mGross,'month')+' '+VATW+'</div></label>'
+    +'<label style="flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff"><input type="radio" name="billIv" value="year"'+(BILL_IV==='year'?' checked':'')+'> <b>'+T('Yearly')+'</b> <span style="color:var(--pink);font-weight:700;font-size:12px">'+T.n('{n} month free|{n} months free',12-YM)+'</span><div class="muted" style="font-size:13px">'+per(yGross,'year')+' '+VATW+'</div></label>'
     +'</div>'
     +'<div class="muted" style="font-size:13px;margin-top:8px">'+(freeTrial
-        ?(CARD?'Nothing to pay today: a €1 check payment by card, in euros (EUR), saves your card for the subscription and is refunded straight away. First charge on <b>'
-              :'Nothing to pay today: a €1 check payment (Bancontact) sets up the direct debit and is refunded straight away. First charge on <b>')+fmtDate(trialEnd.toISOString())+'</b>; cancel here before then and you pay nothing.'
-        :'Your free trial was used before, so the first charge is today. Cancel any time.')+'</div>'
-    +(b.status==='mandate_pending'?'<div class="muted" style="font-size:13px;margin-top:6px">A checkout was started. If you closed the payment window, just start again.</div>':'')
+        ?(CARD?T('Nothing to pay today: a €1 check payment by card, in euros (EUR), saves your card for the subscription and is refunded straight away.')
+              :T('Nothing to pay today: a €1 check payment (Bancontact) sets up the direct debit and is refunded straight away.'))+' '+T('First charge on <b>{date}</b>; cancel here before then and you pay nothing.',{date:fmtDate(trialEnd.toISOString())})
+        :T('Your free trial was used before, so the first charge is today. Cancel any time.'))+'</div>'
+    +(b.status==='mandate_pending'?'<div class="muted" style="font-size:13px;margin-top:6px">'+T('A checkout was started. If you closed the payment window, just start again.')+'</div>':'')
     +(legalOk
-      ? '<button class="btn btn-primary" id="startSub" style="margin-top:12px">'+(freeTrial?'Start free trial →':'Start subscription →')+'</button>'
-      : '<button class="btn btn-primary" id="startSub" style="margin-top:12px" disabled title="Complete your billing details first">'+(freeTrial?'Start free trial →':'Start subscription →')+'</button>'
-        +'<div style="font-size:13px;margin-top:8px"><a href="#legalCard" id="toLegal" style="color:var(--pink);font-weight:600;text-decoration:none">Complete your billing details first →</a></div>')
-    +'<div class="muted" style="font-size:12px;margin-top:8px" id="payNote">'+(CARD?'Secure payment via Mollie · card payments in euros (EUR) · cancel any time here.':'Secure payment via Mollie · SEPA direct debit after Bancontact · cancel any time here.')+'</div>'
+      ? '<button class="btn btn-primary" id="startSub" style="margin-top:12px">'+(freeTrial?T('Start free trial →'):T('Start subscription →'))+'</button>'
+      : '<button class="btn btn-primary" id="startSub" style="margin-top:12px" disabled title="'+T('Complete your billing details first')+'">'+(freeTrial?T('Start free trial →'):T('Start subscription →'))+'</button>'
+        +'<div style="font-size:13px;margin-top:8px"><a href="#legalCard" id="toLegal" style="color:var(--pink);font-weight:600;text-decoration:none">'+T('Complete your billing details first →')+'</a></div>')
+    +'<div class="muted" style="font-size:12px;margin-top:8px" id="payNote">'+(CARD?T('Secure payment via Mollie · card payments in euros (EUR) · cancel any time here.'):T('Secure payment via Mollie · SEPA direct debit after Bancontact · cancel any time here.'))+'</div>'
     +'</div>';
   document.querySelectorAll('input[name="billIv"]').forEach(function(x){x.onchange=function(){BILL_IV=x.value;};});
   const tl=$('toLegal');
@@ -1830,22 +1848,22 @@ function renderBilling(){
   const sb=$('startSub');
   if(sb && legalOk) sb.onclick=async function(){
     const label=sb.textContent;
-    sb.disabled=true;sb.textContent='Opening checkout…';
+    sb.disabled=true;sb.textContent=T('Opening checkout…');
     const r=await api('start_checkout',{interval:BILL_IV},true);
     if(!r.ok||!r.j||!r.j.checkoutUrl){
       sb.disabled=false;sb.textContent=label;
-      return msg($('billMsg'),(r.j&&r.j.error)||'Could not open checkout.','err');
+      return msg($('billMsg'),(r.j&&r.j.error)||T('Could not open checkout.'),'err');
     }
     location.href=r.j.checkoutUrl;
   };
 }
 async function changeRooms(){
   const b=DATA.billing||{};
-  const n=prompt('How many rooms does your hotel have?',b.rooms||''); if(n===null)return;
-  const v=parseInt(n,10); if(!(v>=1))return msg($('billMsg'),'Please enter a number of rooms.','err');
+  const n=prompt(T('How many rooms does your hotel have?'),b.rooms||''); if(n===null)return;
+  const v=parseInt(n,10); if(!(v>=1))return msg($('billMsg'),T('Please enter a number of rooms.'),'err');
   const r=await api('set_rooms',{rooms:v},true);
-  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||'Could not save the number of rooms.','err');
-  msg($('billMsg'),'Saved: '+v+' rooms'+(r.j.band_label?' ('+r.j.band_label+')':'')+'.','ok');
+  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||T('Could not save the number of rooms.'),'err');
+  msg($('billMsg'),T.n('Saved: {n} room.|Saved: {n} rooms.',v)+(r.j.band_label?' ('+T.s(r.j.band_label)+')':''),'ok');
   await reloadBilling();
 }
 async function reloadBilling(){
@@ -1857,65 +1875,66 @@ async function sendRequest(action,extra,btn,okText){
   if(btn){btn.disabled=true;}
   const r=await api(action,extra,true);
   if(btn){btn.disabled=false;}
-  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||'Could not send that request.','err');
+  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||T('Could not send that request.'),'err');
   msg($('billMsg'),okText,'ok');
 }
 $('reqDown').onclick=function(){changeRooms();};
 $('reqCancel').onclick=async function(){
   const b=DATA.billing||{};
   const end=b.status==='trialing'?(b.trial_ends_at||b.current_period_end):b.current_period_end;
-  if(!confirm('Cancel your subscription? There are no further charges'+(end?', and your guest page stays live until '+fmtDate(end):'')+'.'))return;
+  if(!confirm(end?T('Cancel your subscription? There are no further charges, and your guest page stays live until {date}.',{date:fmtDate(end)}):T('Cancel your subscription? There are no further charges.')))return;
   const r=await api('cancel_subscription',{},true);
-  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||'Could not cancel.','err');
-  msg($('billMsg'),'Cancelled. No further charges'+(r.j.until?' — your page stays live until '+fmtDate(r.j.until):'')+'.','ok');
+  if(!r.ok)return msg($('billMsg'),(r.j&&r.j.error)||T('Could not cancel.'),'err');
+  msg($('billMsg'),r.j.until?T('Cancelled. No further charges — your page stays live until {date}.',{date:fmtDate(r.j.until)}):T('Cancelled. No further charges.'),'ok');
   await reloadBilling();
 };
 
 /* ---------- invoices ---------- */
+const INV_ST={open:T('open'),pending:T('pending'),failed:T('failed'),canceled:T('cancelled'),expired:T('expired'),refunded:T('refunded')};
 function renderInvoices(){
   const inv=(DATA.invoices||[]).filter(function(c){return c.status==='paid'||c.invoice_no;});
-  $('invSub').textContent=inv.length?(inv.length+(inv.length===1?' invoice':' invoices')):'';
-  if(!inv.length){$('invBody').innerHTML='<div class="empty">No invoices yet. They appear here once your first payment is collected.</div>';return;}
-  $('invBody').innerHTML='<table><thead><tr><th>Invoice</th><th>Date</th><th>Description</th><th class="num">Net</th><th class="num">VAT</th><th class="num">Total</th><th></th></tr></thead><tbody>'
+  $('invSub').textContent=inv.length?T.n('{n} invoice|{n} invoices',inv.length):'';
+  if(!inv.length){$('invBody').innerHTML='<div class="empty">'+T('No invoices yet. They appear here once your first payment is collected.')+'</div>';return;}
+  $('invBody').innerHTML='<table><thead><tr><th>'+T('Invoice')+'</th><th>'+T('Date')+'</th><th>'+T('Description')+'</th><th class="num">'+T('Net')+'</th><th class="num">'+T('VAT')+'</th><th class="num">'+T('Total')+'</th><th></th></tr></thead><tbody>'
     +inv.map(function(c){
-      return '<tr><td>'+(c.invoice_no?esc(c.invoice_no):'<span class="muted">pending</span>')+'</td>'
+      return '<tr><td>'+(c.invoice_no?esc(c.invoice_no):'<span class="muted">'+T('pending')+'</span>')+'</td>'
         +'<td>'+fmtDate(c.paid_at||c.created_at)+'</td>'
-        +'<td>'+(c.kind==='setup'?'Setup':'Subscription')+(c.status!=='paid'?' <span class="muted">('+esc(c.status)+')</span>':'')+'</td>'
-        +'<td class="num">€ '+eur(c.net_cents)+'</td>'
-        +'<td class="num">€ '+eur(c.vat_cents)+'</td>'
-        +'<td class="num"><b>€ '+eur(c.gross_cents)+'</b></td>'
+        +'<td>'+(c.kind==='setup'?T('Setup'):T('Subscription'))+(c.status!=='paid'?' <span class="muted">('+(INV_ST[c.status]||esc(c.status))+')</span>':'')+'</td>'
+        +'<td class="num">'+eur(c.net_cents)+'</td>'
+        +'<td class="num">'+eur(c.vat_cents)+'</td>'
+        +'<td class="num"><b>'+eur(c.gross_cents)+'</b></td>'
         // A PDF only exists once the charge carries an invoice number.
         +'<td class="num">'+(c.invoice_no
             ?'<a class="btn btn-ghost btn-sm" href="/hotels/invoice?id='+c.id+'" target="_blank" rel="noopener">PDF</a>'
             :'<span class="muted" style="font-size:12.5px">—</span>')+'</td></tr>';
     }).join('')+'</tbody></table>'
-    +'<p class="muted" style="font-size:12.5px;margin-top:10px">Need a PDF or a change of billing details? Reply to any shou email and we will sort it.</p>';
+    +'<p class="muted" style="font-size:12.5px;margin-top:10px">'+T('Need a PDF or a change of billing details? Reply to any shou email and we will sort it.')+'</p>';
 }
 
 /* ---------- guest questions ---------- */
-const Q_LABEL={wifi:'Wi-Fi',checkin:'Check-in',checkout:'Check-out',heating:'Heating',laundry:'Laundry',
-  thanks:'Tip / thank the team',coffee:'Coffee',trash:'Trash',luggage:'Luggage',parking:'Parking',rules:'House rules',emergency:'Emergency',
-  supermarket:'Groceries',pharmacy:'Pharmacy',bakery:'Bakery',transport:'Transport',atm:'Cash / ATM',
-  attractions:'Things to do',taxi:'Taxi',dinner:'Dinner',breakfast:'Breakfast',bar:'Bars',events:'What is on',other:'Other',
-  reception:'Reception',roomservice:'Room service',spa:'Spa / wellness',pool:'Pool',gym:'Gym',pets:'Pets',accessibility:'Accessibility',restaurant:'Restaurant'};
+const Q_LABEL={wifi:T('Wi-Fi'),checkin:T('Check-in'),checkout:T('Check-out'),heating:T('Heating'),laundry:T('Laundry'),
+  thanks:T('Tip / thank the team'),coffee:T('Coffee'),trash:T('Trash'),luggage:T('Luggage'),parking:T('Parking'),rules:T('House rules'),emergency:T('Emergency'),
+  supermarket:T('Groceries'),pharmacy:T('Pharmacy'),bakery:T('Bakery'),transport:T('Transport'),atm:T('Cash / ATM'),
+  attractions:T('Things to do'),taxi:T('Taxi'),dinner:T('Dinner'),breakfast:T('Breakfast'),bar:T('Bars'),events:T('What is on'),other:T('Other'),
+  reception:T('Reception'),roomservice:T('Room service'),spa:T('Spa / wellness'),pool:T('Pool'),gym:T('Gym'),pets:T('Pets'),accessibility:T('Accessibility'),restaurant:T('Restaurant')};
 var LANG_L={en:'English',fr:'Français',nl:'Nederlands',de:'Deutsch',es:'Español',it:'Italiano',uk:'Українська'};
 var LANG_C={en:'#ff3d8b',fr:'#ff9b3d',nl:'#0e9a8d',de:'#9b5cff',es:'#3d7ea6',it:'#2f7d5b',uk:'#c9a227'};
 function renderQuestions(){
   const q=DATA.questions||{};
   const list=(q.intents||[]).slice(0,10);
   const reset=DATA.admin?'<div style="margin-top:16px"><button type="button" id="qReset" class="btn btn-ghost btn-sm">Reset question stats</button></div>':'';
-  if(!list.length){$('qBody').innerHTML='<div class="empty">No guest questions logged yet. They appear here as guests use your page.</div>'+reset;wireQReset();return;}
+  if(!list.length){$('qBody').innerHTML='<div class="empty">'+T('No guest questions logged yet. They appear here as guests use your page.')+'</div>'+reset;wireQReset();return;}
   const max=list[0].count||1;
   const gaps=(q.intents||[]).filter(function(e){return e.unanswered>0;}).slice(0,4);
-  const bars='<div class="muted" style="font-size:13px;margin-bottom:8px">'+q.total+' question'+(q.total===1?'':'s')+' in the last 30 days</div>'
+  const bars='<div class="muted" style="font-size:13px;margin-bottom:8px">'+T.n('{n} question in the last 30 days|{n} questions in the last 30 days',q.total||0)+'</div>'
     +list.map(function(e){
       return '<div class="qrow"><span class="lbl">'+esc(Q_LABEL[e.intent]||e.intent)+'</span>'
         +'<div class="qbar"><div class="qfill" style="width:'+Math.round(e.count/max*100)+'%"></div></div>'
         +'<span class="muted" style="font-size:12.5px">'+e.count+'</span></div>';
     }).join('')
-    +(gaps.length?'<div class="gap"><b>⚠️ Guests asked about things your page could not answer</b><div style="margin-top:3px">'
+    +(gaps.length?'<div class="gap"><b>'+T('⚠️ Guests asked about things your page could not answer')+'</b><div style="margin-top:3px">'
       +gaps.map(function(g){return esc(Q_LABEL[g.intent]||g.intent)+' <span class="muted">('+g.count+'×)</span>';}).join(' · ')
-      +'</div><div class="muted" style="font-size:12.5px;margin-top:5px">Add the answers to the “At the hotel” card above and the concierge will reply with them.</div></div>':'');
+      +'</div><div class="muted" style="font-size:12.5px;margin-top:5px">'+T('Add the answers to the “At the hotel” card above and the concierge will reply with them.')+'</div></div>':'');
   // Language pie (conic-gradient — no chart lib) + legend.
   const langs=(q.langs||[]).filter(function(l){return l.count;});
   let pie='';
@@ -1924,9 +1943,9 @@ function renderQuestions(){
     let acc=0; const stops=[];
     langs.forEach(function(l){ const pct=l.count/tot*100, c=LANG_C[l.lang]||'#c3bcd0'; stops.push(c+' '+acc.toFixed(2)+'% '+(acc+pct).toFixed(2)+'%'); acc+=pct; });
     const legend=langs.map(function(l){ const pct=Math.round(l.count/tot*100), c=LANG_C[l.lang]||'#c3bcd0';
-      return '<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:5px"><span style="width:11px;height:11px;border-radius:3px;background:'+c+';flex:none"></span>'+esc(LANG_L[l.lang]||l.lang)+' <span class="muted">'+pct+'%</span></div>';
+      return '<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:5px"><span style="width:11px;height:11px;border-radius:3px;background:'+c+';flex:none"></span>'+esc(LANG_L[l.lang]||I18N.names[l.lang]||l.lang)+' <span class="muted">'+pct+'%</span></div>';
     }).join('');
-    pie='<div style="flex:none"><div class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px">By language</div>'
+    pie='<div style="flex:none"><div class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px">'+T('By language')+'</div>'
       +'<div style="width:104px;height:104px;border-radius:50%;background:conic-gradient('+stops.join(',')+')"></div>'+legend+'</div>';
   }
   $('qBody').innerHTML='<div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:240px">'+bars+'</div>'+pie+'</div>'+reset;
@@ -1959,9 +1978,9 @@ function renderMap(){                             // apt dashboard L908-915
   var m=$('addrMap');
   if(addrLat==null||addrLng==null){ m.style.display='none'; m.innerHTML=''; return; }
   m.style.display='block';
-  m.innerHTML='<iframe title="map" loading="lazy" src="'+mapSrc(addrLat,addrLng)+'"></iframe>'
+  m.innerHTML='<iframe title="'+T('map')+'" loading="lazy" src="'+mapSrc(addrLat,addrLng)+'"></iframe>'
     +'<a class="maplink" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='
-    +addrLat+'&mlon='+addrLng+'#map=17/'+addrLat+'/'+addrLng+'">Open in OpenStreetMap ↗</a>';
+    +addrLat+'&mlon='+addrLng+'#map=17/'+addrLat+'/'+addrLng+'">'+T('Open in OpenStreetMap ↗')+'</a>';
 }
 // The hotel backend exposes a single-result `geocode` op (not the apartments
 // multi-result `address_search`), so this debounced field resolves straight to a
@@ -1976,13 +1995,13 @@ $('p_address').addEventListener('input',function(){
     api('geocode',{address:q},true).then(function(r){
       if(!(r.ok&&r.j&&r.j.ok&&r.j.lat!=null&&r.j.lng!=null)){
         $('geoNote').style.display='block';
-        $('geoNote').textContent='📍 We could not place that address yet. Try adding the city or postcode.';
+        $('geoNote').textContent=T('📍 We could not place that address yet. Try adding the city or postcode.');
         return;
       }
       addrLat=r.j.lat; addrLng=r.j.lng; addrPlace=r.j.label||'';
       renderMap();
       $('geoNote').style.display='block';
-      $('geoNote').textContent='📍 Located on the map'+(addrPlace?' — '+addrPlace:'')+'.';
+      $('geoNote').textContent=addrPlace?T('📍 Located on the map — {place}.',{place:addrPlace}):T('📍 Located on the map.');
     });
   },400);                                          // debounce: Nominatim asks for ≤1 req/s
 });
@@ -1992,9 +2011,9 @@ var PICK_KINDS=['dinner','coffee','bar','supermarket','bakery','pharmacy','trans
 // Fields the editor does not show but must not lose (Google facts + photo).
 var PICK_PASSTHROUGH=['cuisine','hours','phone','site','addr',
                       'gpid','gphoto','grating','gratings','gattr','gtype','gts'];
-var PK_LABEL={dinner:'Restaurants',coffee:'Coffee & breakfast',bar:'Bars',supermarket:'Supermarket',
-              bakery:'Bakery',pharmacy:'Pharmacy',transport:'Public transport',other:'Anything else'};
-var PK_OTHER_HINT='A park, a landmark, the taxi rank guests actually use';
+var PK_LABEL={dinner:T('Restaurants'),coffee:T('Coffee & breakfast'),bar:T('Bars'),supermarket:T('Supermarket'),
+              bakery:T('Bakery'),pharmacy:T('Pharmacy'),transport:T('Public transport'),other:T('Anything else')};
+var PK_OTHER_HINT=T('A park, a landmark, the taxi rank guests actually use');
 
 function pickRow(k,p){                            // apt dashboard L1267-1287
   p=p||{};
@@ -2006,12 +2025,12 @@ function pickRow(k,p){                            // apt dashboard L1267-1287
     +' data-lat="'+esc(p.lat!=null?p.lat:'')+'" data-lng="'+esc(p.lng!=null?p.lng:'')+'"'
     +' data-dist="'+esc(d)+'" data-img="'+esc(p.img||'')+'"'+facts
     +' style="display:grid;grid-template-columns:auto 1fr 1fr auto auto;gap:8px;margin-bottom:7px;align-items:center">'
-    +(p.img?'<button type="button" class="pk-thumb" title="Remove this photo"'
+    +(p.img?'<button type="button" class="pk-thumb" title="'+T('Remove this photo')+'"'
       +' style="background-image:url(\''+esc(p.img)+'\')"></button>':'<span class="pk-nothumb"></span>')
-    +'<input class="pk-n" maxlength="80" placeholder="Place name" value="'+esc(p.n||'')+'">'
-    +'<input class="pk-note" maxlength="120" placeholder="Short note (optional)" value="'+esc(note)+'">'
-    +'<span class="pk-dist" title="Distance from the hotel — measured for you">'+esc(d)+'</span>'
-    +'<button type="button" class="btn btn-ghost btn-sm pk-del" title="Remove">&times;</button></div>';
+    +'<input class="pk-n" maxlength="80" placeholder="'+T('Place name')+'" value="'+esc(p.n||'')+'">'
+    +'<input class="pk-note" maxlength="120" placeholder="'+T('Short note (optional)')+'" value="'+esc(note)+'">'
+    +'<span class="pk-dist" title="'+T('Distance from the hotel — measured for you')+'">'+esc(d)+'</span>'
+    +'<button type="button" class="btn btn-ghost btn-sm pk-del" title="'+T('Remove')+'">&times;</button></div>';
 }
 function renderPicks(picks){                      // apt dashboard L1288-1308
   picks=picks||{};
@@ -2021,7 +2040,7 @@ function renderPicks(picks){                      // apt dashboard L1288-1308
       +'<div style="font-size:13px;font-weight:700;margin-bottom:6px">'+esc(PK_LABEL[k]||k)+'</div>'
       +(k==='other'?'<div style="font-size:12px;color:var(--soft);margin:-4px 0 8px">'+esc(PK_OTHER_HINT)+'</div>':'')
       +'<div class="pk-rows">'+rows+'</div>'
-      +'<button type="button" class="btn btn-ghost btn-sm pk-add" data-k="'+k+'">+ Add</button></div>';
+      +'<button type="button" class="btn btn-ghost btn-sm pk-add" data-k="'+k+'">'+T('+ Add')+'</button></div>';
   }).join('');
   $('picksBody').querySelectorAll('.pk-add').forEach(function(b){
     b.onclick=function(){
@@ -2123,12 +2142,12 @@ $('picksBody').addEventListener('focusout',function(){ setTimeout(pkHide,150); }
 /* ---------- nearby suggestions ---------- */    // apt dashboard L1228-1258
 $('suggestBtn').onclick=function(){
   var c=pkCoords();
-  if(!c){ $('suggestMsg').textContent='Set your hotel location first.'; return; }
-  var b=$('suggestBtn'); b.disabled=true; $('suggestMsg').textContent='Looking around your hotel…';
+  if(!c){ $('suggestMsg').textContent=T('Set your hotel location first.'); return; }
+  var b=$('suggestBtn'); b.disabled=true; $('suggestMsg').textContent=T('Looking around your hotel…');
   api('suggest_nearby',{lat:c.lat,lng:c.lng,address:$('p_address').value.trim()},true).then(function(r){
     b.disabled=false;
     var s=(r.ok&&r.j&&r.j.suggestions)||null;
-    if(!s){ $('suggestMsg').textContent='Nothing found nearby. Add your own below.'; return; }
+    if(!s){ $('suggestMsg').textContent=T('Nothing found nearby. Add your own below.'); return; }
     // If the server resolved coords we did not yet have, keep them + show the pin.
     if(r.j.lat!=null&&r.j.lng!=null&&(addrLat==null||addrLng==null)){
       addrLat=r.j.lat; addrLng=r.j.lng; renderMap();
@@ -2150,7 +2169,7 @@ $('suggestBtn').onclick=function(){
       });
     });
     renderPicks(cur);
-    $('suggestMsg').textContent='Added as suggestions — edit or delete any you would not recommend.';
+    $('suggestMsg').textContent=T('Added as suggestions — edit or delete any you would not recommend.');
   });
 };
 
@@ -2160,19 +2179,19 @@ $('suggestBtn').onclick=function(){
 // header Save calls it with none.
 function savePicks(b){
   clearMsg($('picksMsg'));
-  var old; if(b){old=b.textContent; b.disabled=true; b.textContent='Saving…';}
+  var old; if(b){old=b.textContent; b.disabled=true; b.textContent=T('Saving…');}
   var c=pkCoords();
   return api('save_picks',{picks:collectPicks(),lat:(c?c.lat:''),lng:(c?c.lng:'')},true).then(function(r){
     if(b){b.disabled=false; b.textContent=old;}
     if(!r.ok||!r.j||!r.j.ok){
-      if(b)msg($('picksMsg'),(r.j&&r.j.error)||'Could not save.','err');
-      throw new Error((r.j&&r.j.error)||'Could not save your recommendations.');
+      if(b)msg($('picksMsg'),(r.j&&r.j.error)||T('Could not save.'),'err');
+      throw new Error((r.j&&r.j.error)||T('Could not save your recommendations.'));
     }
     DATA.hotel=DATA.hotel||{};
     DATA.hotel.content=r.j.content||DATA.hotel.content;
     if(r.j.lat!=null)DATA.hotel.lat=r.j.lat;
     if(r.j.lng!=null)DATA.hotel.lng=r.j.lng;
-    if(b)msg($('picksMsg'),'Saved your recommendations.','ok');
+    if(b)msg($('picksMsg'),T('Saved your recommendations.'),'ok');
     return r;
   });
 }
@@ -2184,7 +2203,7 @@ function renderPicksCard(){
   renderMap();
   if(addrLat!=null&&addrLng!=null){
     $('geoNote').style.display='block';
-    $('geoNote').textContent='📍 Located on the map from the address on file.';
+    $('geoNote').textContent=T('📍 Located on the map from the address on file.');
   }else{
     $('geoNote').style.display='none';
   }
@@ -2205,46 +2224,46 @@ var THEME_MOOD='https://theshou.com/img/';
 var THEME_OPTS=[
   // Classic (2026-12-21): the guest page's own default look — ivory, dark olive and bronze with serif headings. The guest
   // page knows no "classic" block, so it shows that default; the server already accepts the id (apt.js cleanBranding).
-  {id:'classic',      nm:'Classic',       e:'🕯', badge:'🏛 Every hotel',               font:"'Fraunces',Georgia,serif", mood:'brussels-weekend.jpg',
-   sample:'Welcome to Maison Lumière',  out:'Ivory, olive and champagne — calm, timeless and quietly luxurious. Shou’s house look.', chips:['Ivory','Olive','Timeless'],
+  {id:'classic',      nm:T('Classic'),       e:'🕯', badge:T('🏛 Every hotel'),               font:"'Fraunces',Georgia,serif", mood:'brussels-weekend.jpg',
+   sample:'Welcome to Maison Lumière',  out:T('Ivory, olive and champagne — calm, timeless and quietly luxurious. Shou’s house look.'), chips:[T('Ivory'),T('Olive'),T('Timeless')],
    bg:'#f6f2ea', card:'#fffdf8', ink:'#1d2420', soft:'#5d625c', line:'rgba(52,46,32,.12)',
    grad:'linear-gradient(105deg,#8c6d3f,#b8975f)', panel:'#efe9dd'},
-  {id:'warm',         nm:'Warm',          e:'☀️', badge:'🛎️ Cosy city hotel',          font:"'Lora',Georgia,serif", mood:'brussels-tonight.jpg',
-   sample:'Welcome to Maison Claire',  out:'Feels like a home, not a lobby — warm and personal for a cosy city hotel.', chips:['Terracotta','Homely','Inviting'],
+  {id:'warm',         nm:T('Warm'),          e:'☀️', badge:T('🛎️ Cosy city hotel'),          font:"'Lora',Georgia,serif", mood:'brussels-tonight.jpg',
+   sample:'Welcome to Maison Claire',  out:T('Feels like a home, not a lobby — warm and personal for a cosy city hotel.'), chips:[T('Terracotta'),T('Homely'),T('Inviting')],
    bg:'#fdf6ef', card:'#fffaf5', ink:'#2b1b13', soft:'#9a8577', line:'rgba(60,35,20,.13)',
    grad:'linear-gradient(105deg,#c2622f,#e0913f)', panel:'#f6ebe0'},
-  {id:'nordic',       nm:'Modern',        e:'🌊', badge:'💼 Business & city hotels',    font:"'Inter',system-ui,sans-serif", mood:'antwerp-tonight.jpg',
-   sample:'Welcome to Nordic Nest',    out:'Calm and uncluttered — ideal for business and city hotels.',             chips:['Airy','Crisp','Scandi'],
+  {id:'nordic',       nm:T('Modern'),        e:'🌊', badge:T('💼 Business & city hotels'),    font:"'Inter',system-ui,sans-serif", mood:'antwerp-tonight.jpg',
+   sample:'Welcome to Nordic Nest',    out:T('Calm and uncluttered — ideal for business and city hotels.'),             chips:[T('Airy'),T('Crisp'),T('Scandi')],
    bg:'#f4f7f9', card:'#ffffff', ink:'#1b2430', soft:'#64717f', line:'rgba(27,36,48,.12)',
    grad:'linear-gradient(105deg,#3d7ea6,#6aa3c0)', panel:'#e9eff4'},
-  {id:'botanical',    nm:'Garden',        e:'🌿', badge:'🌳 Garden & spa hotels',       font:"'Lora',Georgia,serif", mood:'ghent-tonight.jpg',
-   sample:'Welcome to Garden House',   out:'A calm, premium feel — perfect for garden or spa hotels.',               chips:['Green','Natural','Restful'],
+  {id:'botanical',    nm:T('Garden'),        e:'🌿', badge:T('🌳 Garden & spa hotels'),       font:"'Lora',Georgia,serif", mood:'ghent-tonight.jpg',
+   sample:'Welcome to Garden House',   out:T('A calm, premium feel — perfect for garden or spa hotels.'),               chips:[T('Green'),T('Natural'),T('Restful')],
    bg:'#f2f7f3', card:'#ffffff', ink:'#152a20', soft:'#5c7166', line:'rgba(21,42,32,.13)',
    grad:'linear-gradient(105deg,#2f7d5b,#6fae74)', panel:'#e6efe8'},
-  {id:'mediterranean',nm:'Riviera',       e:'🌍', badge:'🌞 Seaside & resort hotels',   font:"'Lora',Georgia,serif", mood:'brussels-weekend.jpg',
-   sample:'Welcome to Casa Oliva',     out:'Feels like a holiday the moment guests arrive — made for seaside and resort hotels.', chips:['Sand','Olive','Sunlit'],
+  {id:'mediterranean',nm:T('Riviera'),       e:'🌍', badge:T('🌞 Seaside & resort hotels'),   font:"'Lora',Georgia,serif", mood:'brussels-weekend.jpg',
+   sample:'Welcome to Casa Oliva',     out:T('Feels like a holiday the moment guests arrive — made for seaside and resort hotels.'), chips:[T('Sand'),T('Olive'),T('Sunlit')],
    bg:'#fdf8f0', card:'#fffdf8', ink:'#2e2418', soft:'#948871', line:'rgba(70,55,30,.14)',
    grad:'linear-gradient(105deg,#c1683f,#dda15e)', panel:'#f4ecdd'},
   // Dark themes (build#57 stage 3b): re-enabled now that the guest page themes
   // its chrome (header/inputs/tabs/dock are var-driven). Palette mirrors the
   // body[data-theme="bold"|"boutique"] blocks in sample.html.
-  {id:'bold',         nm:'Bold',          e:'🌃', badge:'🎇 Dark & dramatic',           font:"'Space Grotesk',system-ui,sans-serif", mood:'festivals.jpg',
-   sample:'Welcome to The Muse',       out:'A dark, high-contrast page with electric accents — for design and lifestyle hotels.', chips:['Dark','Vivid','Nightlife'],
+  {id:'bold',         nm:T('Bold'),          e:'🌃', badge:T('🎇 Dark & dramatic'),           font:"'Space Grotesk',system-ui,sans-serif", mood:'festivals.jpg',
+   sample:'Welcome to The Muse',       out:T('A dark, high-contrast page with electric accents — for design and lifestyle hotels.'), chips:[T('Dark'),T('Vivid'),T('Nightlife')],
    bg:'#17141d', card:'#211d2a', ink:'#f5f3f7', soft:'#a9a2b6', line:'rgba(255,255,255,.14)',
    grad:'linear-gradient(105deg,#ff4d8d,#ffb03d)', panel:'#1c1825'},
-  {id:'boutique',     nm:'Boutique',      e:'🥂', badge:'✨ Dark & upscale',            font:"'Lora',Georgia,serif", mood:'brussels-tonight.jpg',
-   sample:'Welcome to Hôtel Lumière',  out:'Charcoal and champagne — quiet luxury for boutique and five-star hotels.', chips:['Charcoal','Champagne','Luxe'],
+  {id:'boutique',     nm:T('Boutique'),      e:'🥂', badge:T('✨ Dark & upscale'),            font:"'Lora',Georgia,serif", mood:'brussels-tonight.jpg',
+   sample:'Welcome to Hôtel Lumière',  out:T('Charcoal and champagne — quiet luxury for boutique and five-star hotels.'), chips:[T('Charcoal'),T('Champagne'),T('Luxe')],
    bg:'#191713', card:'#221f1a', ink:'#f4efe6', soft:'#a89d8c', line:'rgba(232,214,178,.16)',
    grad:'linear-gradient(105deg,#c9a227,#e6c66b)', panel:'#1e1b17'}
 ];
-var TONE_OPTS=[{id:'host',label:'Host'},{id:'concierge',label:'Concierge'},{id:'brief',label:'Brief'},{id:'playful',label:'Playful'}];
+var TONE_OPTS=[{id:'host',label:T('Friendly host')},{id:'concierge',label:T('Concierge')},{id:'brief',label:T('Brief')},{id:'playful',label:T('Playful')}];
 // Pre-written, not generated: instant, free, and it shows each voice at its
 // best. English only — the manager UI is English. (apt dashboard L983-1005)
 var TONE_SAMPLE={
-  host:     {q:'What is on tonight?', a:'There is jazz at the Botanique tonight — it is where I send everyone — and a rooftop DJ set ten minutes away.'},
-  concierge:{q:'What is on tonight?', a:'Certainly — may I suggest the jazz programme at the Botanique this evening, with a rooftop DJ set also within walking distance.'},
-  brief:    {q:'What is on tonight?', a:'Six events within 10 minutes. Jazz at Botanique, rooftop DJ set.'},
-  playful:  {q:'What is on tonight?', a:'Six things on tonight and all of them walkable — jazz at the Botanique, or a rooftop DJ set if you would rather dance.'}
+  host:     {q:T('What is on tonight?'), a:T('There is jazz at the Botanique tonight — it is where I send everyone — and a rooftop DJ set ten minutes away.')},
+  concierge:{q:T('What is on tonight?'), a:T('Certainly — may I suggest the jazz programme at the Botanique this evening, with a rooftop DJ set also within walking distance.')},
+  brief:    {q:T('What is on tonight?'), a:T('Six events within 10 minutes. Jazz at Botanique, rooftop DJ set.')},
+  playful:  {q:T('What is on tonight?'), a:T('Six things on tonight and all of them walkable — jazz at the Botanique, or a rooftop DJ set if you would rather dance.')}
 };
 var themeSel='', toneSel='';
 
@@ -2279,22 +2298,22 @@ function renderTheme(){                                // apt dashboard L1007-10
           +'<span class="m-logo" style="background:'+o.grad+'">'+mono+'</span>'
           +'<span class="m-id">'
             +'<span class="m-nm" style="font-family:'+o.font+';color:'+o.ink+'">'+esc(nm)+'</span>'
-            +'<span class="m-sub" style="color:'+o.ink+'">Your guest companion</span>'
+            +'<span class="m-sub" style="color:'+o.ink+'">'+T('Your guest companion')+'</span>'
           +'</span>'
         +'</span>'
         +'<span class="m-body">'
           +'<span class="m-tabs">'
-            +'<i style="'+chipS+'">Wi-Fi</i>'
-            +'<i style="'+chipS+'">Check-out</i>'
-            +'<i style="'+chipS+'">What’s on</i>'
-            +'<i style="'+chipS+'">Plan my stay</i>'
+            +'<i style="'+chipS+'">'+T('Wi-Fi')+'</i>'
+            +'<i style="'+chipS+'">'+T('Check-out')+'</i>'
+            +'<i style="'+chipS+'">'+T('What’s on')+'</i>'
+            +'<i style="'+chipS+'">'+T('Plan my stay')+'</i>'
           +'</span>'
         +'</span>'
       +'</span>'
       +'<span class="body"><span class="nm">'+o.e+' '+esc(o.nm)+'</span>'
         +'<span class="out">'+esc(o.out)+'</span>'
         +'<span class="chips"><i>'+esc(o.chips[0])+'</i><i>'+esc(o.chips[1])+'</i><i>'+esc(o.chips[2])+'</i></span>'
-        +'<span class="acts"><span class="state">'+(o.id===themeSel?'ACTIVE':'Select')+'</span></span>'
+        +'<span class="acts"><span class="state">'+(o.id===themeSel?T('ACTIVE'):T('Select'))+'</span></span>'
       +'</span></button>';
   }).join('');
   var admin=!!(DATA&&DATA.ro);
@@ -2316,7 +2335,7 @@ function renderTone(){                                 // apt dashboard L1073-10
   var d=$('toneDemo');
   if(!sm){ d.style.display='none'; d.innerHTML=''; return; }
   d.style.display='block';
-  d.innerHTML='<div class="q">For example: “'+esc(sm.q)+'”</div><div class="a">'+esc(sm.a)+'</div>';
+  d.innerHTML='<div class="q">'+T('For example: “{x}”',{x:esc(sm.q)})+'</div><div class="a">'+esc(sm.a)+'</div>';
 }
 function renderPhoto(){                                 // apt dashboard L1091-1099
   var v=photoUrl(), pv=$('photoPrev');
@@ -2357,8 +2376,8 @@ function autoSaveLogo(){
   if(DATA&&DATA.ro)return;                        // admin viewing a real customer = read-only
   clearTimeout(_logoSaveT);
   _logoSaveT=setTimeout(function(){
-    saveBranding().then(function(){ $('logoMsg').textContent='Logo saved ✓'; setTimeout(function(){ if($('logoMsg').textContent==='Logo saved ✓')$('logoMsg').textContent=''; },2200); })
-                  .catch(function(){ $('logoMsg').textContent='Could not save the logo.'; });
+    saveBranding().then(function(){ $('logoMsg').textContent=T('Logo saved ✓'); setTimeout(function(){ if($('logoMsg').textContent===T('Logo saved ✓'))$('logoMsg').textContent=''; },2200); })
+                  .catch(function(){ $('logoMsg').textContent=T('Could not save the logo.'); });
   },600);
 }
 function renderLogo(){
@@ -2373,7 +2392,7 @@ function renderLogo(){
   var row=$('logoRow');
   row.innerHTML=list.map(function(u){
     return '<img class="'+(u===logoSel?'on':'')+'" data-src="'+u+'" src="'+u+'" alt="" loading="lazy">';
-  }).join('') + (list.length?'<button type="button" class="logo-none'+(logoSel?'':' on')+'" data-none="1">Use initial</button>':'');
+  }).join('') + (list.length?'<button type="button" class="logo-none'+(logoSel?'':' on')+'" data-none="1">'+T('Use initial')+'</button>':'');
   row.querySelectorAll('img').forEach(function(im){
     var u=im.getAttribute('data-src');
     im.onerror=function(){   // prune a dead FETCHED candidate — but never the user's own upload / current pick
@@ -2388,23 +2407,23 @@ function renderLogo(){
 }
 $('logoFetch').onclick=function(){
   if(DATA&&DATA.ro)return;
-  var b=$('logoFetch'); b.disabled=true; $('logoMsg').textContent='Looking on your website…';
+  var b=$('logoFetch'); b.disabled=true; $('logoMsg').textContent=T('Looking on your website…');
   api('logo_suggest',{},true).then(function(r){
     b.disabled=false;
     var logos=(r.ok&&r.j&&r.j.logos)||[];
-    if(!logos.length){ $('logoMsg').textContent=(r.j&&r.j.website)?'Nothing usable found — upload one instead.':'Add your website in the CRM first, or upload a logo.'; return; }
-    logoCands=logos; $('logoMsg').textContent='Pick the one that looks right.'; renderLogo();
-  }).catch(function(){ b.disabled=false; $('logoMsg').textContent='Could not reach your website.'; });
+    if(!logos.length){ $('logoMsg').textContent=(r.j&&r.j.website)?T('Nothing usable found — upload one instead.'):T('We don’t have your website yet: upload a logo instead.'); return; }
+    logoCands=logos; $('logoMsg').textContent=T('Pick the one that looks right.'); renderLogo();
+  }).catch(function(){ b.disabled=false; $('logoMsg').textContent=T('Could not reach your website.'); });
 };
 $('logoUpBtn').onclick=function(){ $('logoFile').click(); };
 $('logoFile').onchange=function(){
   var f=$('logoFile').files&&$('logoFile').files[0]; if(!f)return;
-  var b=$('logoUpBtn'); b.disabled=true; $('logoMsg').textContent='Uploading…';
+  var b=$('logoUpBtn'); b.disabled=true; $('logoMsg').textContent=T('Uploading…');
   shrink(f,512,0.9).then(function(dataUrl){ return api('upload_photo',{data:dataUrl},true); }).then(function(r){
     b.disabled=false; $('logoFile').value='';
     if(r.ok&&r.j&&r.j.url){ logoSel=r.j.url; if(logoUploaded.indexOf(logoSel)<0)logoUploaded.unshift(logoSel); $('logoMsg').textContent=''; renderLogo(); autoSaveLogo(); }
-    else $('logoMsg').textContent=(r.j&&r.j.error)||'Could not upload that image.';
-  }).catch(function(){ b.disabled=false; $('logoFile').value=''; $('logoMsg').textContent='Could not upload that image.'; });
+    else $('logoMsg').textContent=(r.j&&r.j.error)||T('Could not upload that image.');
+  }).catch(function(){ b.disabled=false; $('logoFile').value=''; $('logoMsg').textContent=T('Could not upload that image.'); });
 };
 
 /* ---------- photo upload ---------- */               // apt dashboard L853-888
@@ -2434,7 +2453,7 @@ $('upBtn').onclick=function(){ $('upFile').click(); };
 $('upFile').onchange=function(){
   var f=$('upFile').files&&$('upFile').files[0];
   if(!f)return;
-  var b=$('upBtn'); b.disabled=true; $('upMsg').textContent='Uploading…';
+  var b=$('upBtn'); b.disabled=true; $('upMsg').textContent=T('Uploading…');
   shrink(f,1600,0.82).then(function(dataUrl){
     // Second pass if the first is still heavy — better than failing at the API.
     if(dataUrl.length>2600000) return shrink(f,1100,0.7);
@@ -2444,8 +2463,8 @@ $('upFile').onchange=function(){
   }).then(function(r){
     b.disabled=false; $('upFile').value='';
     if(r.ok&&r.j&&r.j.url){ $('f_photo').value=r.j.url; renderPhoto(); renderTheme(); $('upMsg').textContent=''; }
-    else $('upMsg').textContent=(r.j&&r.j.error)||'Could not upload that image.';
-  }).catch(function(){ b.disabled=false; $('upFile').value=''; $('upMsg').textContent='Could not upload that image.'; });
+    else $('upMsg').textContent=(r.j&&r.j.error)||T('Could not upload that image.');
+  }).catch(function(){ b.disabled=false; $('upFile').value=''; $('upMsg').textContent=T('Could not upload that image.'); });
 };
 
 /* ---------- save branding ---------- */
@@ -2453,18 +2472,18 @@ $('upFile').onchange=function(){
 // Promise.all() it. Button is optional — the global header Save passes none.
 function saveBranding(b){
   clearMsg($('brandMsg'));
-  var old; if(b){old=b.textContent; b.disabled=true; b.textContent='Saving…';}
+  var old; if(b){old=b.textContent; b.disabled=true; b.textContent=T('Saving…');}
   // Only the three fields the whitelist keeps for a manual pick; the server
   // drops anything not on its list, so a stray id can never take.
   return api('save_branding',{branding:{photo:photoUrl(),logo:logoSel,theme:themeSel,tone:toneSel}},true).then(function(r){
     if(b){b.disabled=false; b.textContent=old;}
     if(!r.ok||!r.j||!r.j.ok){
-      if(b)msg($('brandMsg'),(r.j&&r.j.error)||'Could not save.','err');
-      throw new Error((r.j&&r.j.error)||'Could not save your page look.');
+      if(b)msg($('brandMsg'),(r.j&&r.j.error)||T('Could not save.'),'err');
+      throw new Error((r.j&&r.j.error)||T('Could not save your page look.'));
     }
     DATA.hotel=DATA.hotel||{};
     DATA.hotel.branding=r.j.branding||{photo:photoUrl(),logo:logoSel,theme:themeSel,tone:toneSel};
-    if(b)msg($('brandMsg'),'Saved your page look.','ok');
+    if(b)msg($('brandMsg'),T('Saved your page look.'),'ok');
     return r;
   });
 }
@@ -2503,7 +2522,7 @@ function renderBrandingCard(){
       // Show the server's reason: 'already been used' and 'expired' need the same
       // action but not the same explanation — someone who never clicked twice should
       // not be told their link timed out.
-      msg($('authMsg'),(r.j&&r.j.error)||'That sign-in link is no longer valid. Please request a new one.','err');
+      msg($('authMsg'),(r.j&&r.j.error)||T('That sign-in link is no longer valid. Please request a new one.'),'err');
     }
     u.searchParams.delete('t');
     history.replaceState({},'',u.pathname+(u.search||''));

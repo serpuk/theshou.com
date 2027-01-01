@@ -5,7 +5,9 @@
 //   node .github/nightly/i18n/check.js --keys    → the English keys as JSON (for translators)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..', '..');
-const DICTS = { places: { pages: ['signin.html', 'start.html', 'tips/dashboard.html', 'tips/cards.html'], scripts: ['assets/tips-section.js'] } };
+const DICTS = { places: { pages: ['signin.html', 'start.html', 'tips/dashboard.html', 'tips/cards.html'], scripts: ['assets/tips-section.js'] },
+  // base: loaded too on these pages — a text it already has isn't translated twice.
+  hotel: { base: 'places', pages: ['hotels/dashboard.html'], scripts: [] } };
 const LANGS = ['fr', 'nl', 'de', 'es', 'it', 'pt', 'pl', 'ro', 'el', 'tr', 'uk', 'ar', 'zh', 'ja', 'th'];
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const LIT = /\bT(?:\.n)?\(\s*('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")/g;
@@ -15,7 +17,8 @@ async function keys(dict, pageTexts) {
   const d = DICTS[dict], out = new Set(require('./server-messages')[dict] || []);
   for (const f of [...d.pages, ...d.scripts]) literals(read(f)).forEach(k => out.add(k));
   for (const f of d.pages) (await pageTexts(f)).forEach(k => out.add(k));
-  return [...out].filter(k => !/^(Tip (&|&amp;) Shou|https?:\S*|\S+@\S+)$/.test(k));
+  const had = d.base ? load(d.base, 'fr') || {} : {};
+  return [...out].filter(k => !(k in had) && !/^(Tip (&|&amp;) Shou|https?:\S*|\S+@\S+)$/.test(k));
 }
 function load(dict, lang) {
   const f = path.join(ROOT, 'assets/i18n', `${dict}.${lang}.js`), got = {};
@@ -54,10 +57,12 @@ const pseudo = list => `I18N.add(${JSON.stringify(Object.fromEntries(list.map(k 
 // Runs in the page: the visible texts outside ⟦ ⟧ (a pair may span several elements), block by block.
 const leaks = () => {
   const blocks = new Map(), w = document.createTreeWalker(document.body, 4); let n, depth = 0;
-  while ((n = w.nextNode())) { const e = n.parentElement; if (!e || e.closest('script,style,option,[data-no-i18n]')) continue;
+  while ((n = w.nextNode())) { const e = n.parentElement; if (!e || e.closest('script,style,[data-no-i18n]')) continue;
     let out = ''; for (const c of n.nodeValue) { if (c === '⟦') depth++; else if (c === '⟧') depth--; else if (!depth) out += c; }
-    if (!out || !e.getClientRects().length) continue;
+    if (!out || !(e.closest('select') || e).getClientRects().length) continue;
+    if (e.tagName === 'OPTION') { blocks.set(n, out); continue; }
     let b = e; while (b.parentElement && getComputedStyle(b).display.startsWith('inline')) b = b.parentElement; blocks.set(b, (blocks.get(b) || '') + out); }
+  document.querySelectorAll('[placeholder],[title],[aria-label],img[alt]').forEach(e => { if (!e.closest('[data-no-i18n]') && e.getClientRects().length) for (const k of ['placeholder', 'title', 'aria-label', 'alt']) { const v = e.getAttribute(k); if (v && !v.includes('⟦')) blocks.set(e.outerHTML + k, v); } });
   return [...blocks.values()].map(x => x.replace(/\s+/g, ' ').trim()).filter(x => /[A-Za-z]{2}/.test(x));
 };
 module.exports = { DICTS, LANGS, keys, problems, load, literals, pageTexts, pseudo, leaks };

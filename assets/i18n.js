@@ -45,7 +45,7 @@
   T.lang=lang; T.locale=LOC[lang];
 
   // ---- static text -----------------------------------------------------------------------------------------
-  var squash=function(s){ return String(s).replace(/\s+/g,' ').trim(); }, letters=/[A-Za-z]{2}/, ATTRS=['placeholder','title','aria-label'];
+  var squash=function(s){ return String(s).replace(/\s+/g,' ').trim(); }, letters=/[A-Za-z]{2}/, ATTRS=['placeholder','title','aria-label','alt'];
   function note(k){ if(seen&&letters.test(k)) seen[k]=1; }
   function walk(el){
     if(el.nodeType!==1||/^(SCRIPT|STYLE|IFRAME|SVG|svg)$/.test(el.tagName)||el.hasAttribute('data-no-i18n')) return;
