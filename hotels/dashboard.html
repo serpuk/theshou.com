@@ -1101,7 +1101,7 @@ function monthName(m){return new Date(m+'-15T12:00:00Z').toLocaleDateString('en-
 function tipsRep(){
   var L=_tpList; if(!L||L.missing)return null;
   var S=L.summary||{}, months=(L.months||[]).slice(), teams=S.byTeam||{}; if(months.indexOf(L.month)<0)months.unshift(L.month);
-  return {periodWord:'Month',period:L.month,periods:months.map(function(m){return {v:m,label:monthName(m)};}),currency:S.currency||_tp.currency,tips:S.tips,count:S.count,fees:S.fees,testmode:S.testmode,
+  return {periodWord:'Month',month:true,period:L.month,periods:months.map(function(m){return {v:m,label:monthName(m)};}),currency:S.currency||_tp.currency,tips:S.tips,count:S.count,fees:S.fees,testmode:S.testmode,
     extra:L.year?[L.year.tips,L.year.year+' so far · '+(L.year.count||0)+' tip'+(L.year.count===1?'':'s')]:null,
     lines:(S.byPerson||[]).map(function(x){return {person:x.name,label:thLabel(x.team),count:x.count,cents:x.tips};}).concat(Object.keys(teams).map(function(k){return {label:thLabel(k),total:true,count:teams[k].count,cents:teams[k].tips};})),
     statement:L.statement,csv:L.csv,tipsCsv:L.tipsCsv,file:'tips-'+(L.month||'month')};
@@ -1109,7 +1109,7 @@ function tipsRep(){
 function renderTips(){
   var t=_tp; if(!t)return; $('tipsCard').hidden=false;
   var c=t.connection, connect=function(signup){return api('tips_connect',{signup:signup,lang:'en'},true).then(function(r){ if(r.ok&&r.j&&ShouTips.mollieUrl(r.j.url)){location.href=r.j.url;return '';} return (r.j&&r.j.error)||'Could not open Mollie.'; });};
-  ShouTips.render($('tpDash'),{word:'hotel',allowed:t.allowed,enabled:t.enabled&&!t.missing&&!!t.currency,testmode:t.testmode,feePct:(t.fee||{pct:2}).pct,online:t.online,uk:t.country==='GB',ro:!!DATA.ro,details:t.details||null,connection:c?{org:c.org,ready:c.ready}:null},tipsRep(),{
+  ShouTips.render($('tpDash'),{allowed:t.allowed,enabled:t.enabled&&!t.missing&&!!t.currency,testmode:t.testmode,feePct:(t.fee||{pct:2}).pct,online:t.online,uk:t.country==='GB',ro:!!DATA.ro,details:t.details||null,connection:c?{org:c.org,ready:c.ready}:null},tipsRep(),{
     connect:connect, period:loadTipList,
     disconnect:function(){return api('tips_disconnect',{},true).then(function(r){ if(!r.ok)return (r.j&&r.j.error)||'Could not disconnect. Please try again.'; _tpList=null;_tp.connection=null;renderTips();return ''; });},
     online:function(on){return api('tips_online',{on:on},true).then(function(r){ if(!r.ok||!r.j||!r.j.ok)return (r.j&&r.j.error)||'Could not save. Please try again.';
