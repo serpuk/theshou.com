@@ -472,10 +472,10 @@
     var rows=list.filter(function(v){ return String(v.date||'').slice(0,4)===yr; }).map(function(v){
       var credit=v.kind==='credit_note';
       var pill=credit?'<span class="ip ip-cn">Credit note</span>':v.state==='issued'?'<span class="ip ip-ok">Paid</span>':v.state==='by_email'?'<span class="ip">Sent by email</span>':'<span class="ip">Being prepared</span>';
-      var title=credit?('Credit note'+(v.of&&v.of.number?' for '+v.of.number:'')):(v.kind==='prorata'?'Rest of the year (pro rata)':(v.period?longDay(v.period.start)+' – '+longDay(v.period.end):'Subscription'));
+      var title=credit?('Credit note'+(v.of&&v.of.number?' for '+v.of.number:'')):(v.kind==='service_fee'?'Service fees on tips and extras'+(v.period?', '+monthYear(v.period.start.slice(0,7)):''):v.kind==='prorata'?'Rest of the year (pro rata)':(v.period?longDay(v.period.start)+' – '+longDay(v.period.end):'Subscription'));
       var pdf=pdfOk(v.pdf)?'<a class="chip" href="'+esc(v.pdf)+'" target="_blank" rel="noopener">PDF</a>':'';
       return '<li class="ih'+(credit?' ih-cn':'')+'"><div class="ih-main"><b>'+esc(title)+'</b><span class="note">'+esc(v.date?longDay(v.date):'')+(v.number?' · '+esc(v.number):'')+'</span></div>'
-        +'<div class="ih-side">'+pill+'<span class="ih-amt">'+esc(money(v.gross_cents))+'</span>'+pdf+'</div></li>';
+        +'<div class="ih-side">'+pill+'<span class="ih-amt">'+esc(v.currency?cash(v.gross_cents,v.currency):money(v.gross_cents))+'</span>'+pdf+'</div></li>';
     });
     return bar+'<ul class="ihl" data-invoices>'+rows.join('')+'</ul><div id="invMsg" class="msg" role="status" hidden></div>';
   }
@@ -500,7 +500,7 @@
     h.push('<div class="box"><h3>Sign-in</h3>'+dl([['Email',j.email||'']])+'<p class="note">You sign in with a one-time link sent to this address.</p></div>');
     var cc=String(d.country||'BE').toUpperCase(), list=COUNTRIES.indexOf(cc)<0?[cc].concat(COUNTRIES):COUNTRIES;
     // Only restaurants / bars: no subscription (Shou earns its fee on the tips), so no plan, no payment method, no next invoice.
-    var tipsOnly=!places.length&&!(a&&a.paymentMethod)&&!(j.invoices||[]).length&&((DATA&&DATA.places)||[]).some(function(p){return p.kind==='venue';});
+    var tipsOnly=!places.length&&!(a&&a.paymentMethod)&&!(j.invoices||[]).some(function(v){return v.kind!=='service_fee';})&&((DATA&&DATA.places)||[]).some(function(p){return p.kind==='venue';});
     var ivSel=(a&&a.nextInterval)||d.interval;   // a pending switch shows as the chosen one
     h.push('<div class="box" id="billBox"><h3>Billing — all your places</h3>'
       +(tipsOnly?'<p class="note">Your tip pages have no subscription. We need your company and VAT details because Shou charges a 2% service fee on each tip: guests can only pay real tips once they are complete.</p>'
@@ -528,8 +528,8 @@
       +'<div id="billMsg" class="msg" role="status" hidden></div>'
       +(!tipsOnly&&j.exists&&a&&a.complete&&!a.paymentMethod?'<p class="note">Set up payment = a €1.00 check'+(cc==='BE'?' with Bancontact, KBC, Belfius or a card':cc==='NL'?' with iDEAL or a card':' by card')+', refunded at once. Your free trial starts then; the first invoice comes when it ends.</p>':'')
       +(!j.exists?'<p class="note">'+(d.company_name?'We filled this in from your earlier billing details: check it and save.':tipsOnly?'Save your details once: they cover every place you add.':'Save your details, then set up payment.')+'</p>':'')
-      +(tipsOnly?'':'<h3 style="margin-top:14px">Next invoice</h3>'+(places.length?nextInvoiceHead(a,j.invoice||{}):'')+invoiceHtml(j.invoice||{lines:[]},places)
-      +'<h3 style="margin-top:14px">Invoices</h3>'+invoicesHtml(j.invoices||[]))+'</div>');
+      +(tipsOnly?'':'<h3 style="margin-top:14px">Next invoice</h3>'+(places.length?nextInvoiceHead(a,j.invoice||{}):'')+invoiceHtml(j.invoice||{lines:[]},places))
+      +'<h3 style="margin-top:14px">Invoices</h3>'+invoicesHtml(j.invoices||[])+'</div>');
     h.push('<div class="box" id="feeBox" hidden></div>');
     $('account').innerHTML=h.join('');
     $('billForm').onsubmit=saveBilling; loadFees();
@@ -547,6 +547,7 @@
   function feeRows(b){ return b.lines.map(function(l){ return '<tr><td>'+esc(l.name||(l.kind==='hotel'?'Hotel':l.kind==='venue'?'Tip page':'Apartment'))+'</td><td>'+l.count+' '+(l.what==='tips'?'tip':'extra')+(l.count===1?'':'s')+' · '+esc(cash(l.amount_cents,l.currency))+'</td><td class="r">'+esc(cash(l.fee_cents,l.currency))+'</td></tr>'; }).join('')
     +b.totals.map(function(x){ return (x.net_cents==null?'':'<tr><td colspan="2">Net</td><td class="r">'+esc(cash(x.net_cents,x.currency))+'</td></tr><tr><td colspan="2">'+(x.vat_rate?'VAT '+x.vat_rate+'%':'VAT 0%'+(x.mention?' · '+esc(x.mention):''))+'</td><td class="r">'+esc(cash(x.vat_cents,x.currency))+'</td></tr>')
       +'<tr class="tot"><td colspan="2">Total fee</td><td class="r">'+esc(cash(x.fee_cents,x.currency))+'</td></tr>'; }).join(''); }
+  function monthYear(m){ return new Date(m+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric'}); }
   function cash(c,cur){ try{ return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'EUR'}).format((c||0)/100); }catch(e){ return ((c||0)/100).toFixed(2)+' '+cur; } }
   function feeTable(b,name){ return '<table data-fees="'+name+'"><thead><tr><th>Place</th><th>Paid by guests</th><th class="r">Shou fee</th></tr></thead><tbody>'+feeRows(b)+'</tbody></table>'; }
   function loadFees(month){
@@ -555,9 +556,9 @@
       if(!r.ok||!f||!f.live||!f.test){ if(!el.hidden) msg($('feeMsg'),(f&&f.error)||'That did not work. Please try again.',true); return; }
       if(!f.months.length&&!(f.places&&f.places.venues)) return;
       var months=f.months.slice(); if(months.indexOf(f.month)<0) months.unshift(f.month);
-      el.innerHTML='<h3>Service fees on tips and extras</h3><p class="note">Guests pay straight into your own Mollie account. Shou\'s '+esc(f.feePct)+'% goes to Shou with each payment, so there is nothing left to pay here.</p>'
+      el.innerHTML='<h3>Service fees on tips and extras</h3><p class="note">Guests pay straight into your own Mollie account. Shou\'s '+esc(f.feePct)+'% goes to Shou with each payment, so there is nothing left to pay here. Each month you get one invoice for it, marked as paid, in the list above.</p>'
         +(f.ready?'':'<div class="msg err" data-fee-details>'+(f.reason==='vat'?'Your VAT number still has to be confirmed.':'Add your company and VAT details above.')+' Guests can only pay for real once they are complete.</div>')
-        +'<p><label for="feeMonth">Month</label> <select id="feeMonth">'+months.map(function(m){ return '<option value="'+esc(m)+'"'+(m===f.month?' selected':'')+'>'+esc(new Date(m+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</option>'; }).join('')+'</select></p>'
+        +'<p><label for="feeMonth">Month</label> <select id="feeMonth">'+months.map(function(m){ return '<option value="'+esc(m)+'"'+(m===f.month?' selected':'')+'>'+esc(monthYear(m))+'</option>'; }).join('')+'</select></p>'
         +(f.live.lines.length?feeTable(f.live,'live'):'<p class="note" data-fees-none>No paid tips or extras in this month.</p>')
         +(f.test.lines.length?'<p class="note" style="margin-top:12px"><b>Test payments</b>: no real money moved, no fee is due.</p>'+feeTable(f.test,'test'):'')
         +(f.truncated?'<p class="note">You have more payments than we can show here. Write to hello@theshou.com for the full list.</p>':'')+'<div id="feeMsg" class="msg" role="status" hidden></div>';
