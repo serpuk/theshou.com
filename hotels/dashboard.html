@@ -318,7 +318,7 @@
   .need-det{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 12px;font-size:13px;margin:0 0 10px}
   /* phones: every field gets room to type (requests' notes, recommendations) — last, so nothing above overrides it */
   @media(max-width:520px){ .sv-item{grid-template-columns:1fr} .sv-item input[type=text]{grid-column:1} .kv{grid-template-columns:110px 1fr}
-    .pick-row{grid-template-columns:auto 1fr auto auto!important} .pick-row .pk-note{order:1;grid-column:1/-1} }
+    .pick-row{grid-template-columns:auto 1fr auto auto!important} .pick-row .pk-note{order:1;grid-column:1/-1} .pick-row .pk-dist{min-width:0} .pick-row .pk-dist:empty{display:none} }
 </style>
 </head>
 <body>

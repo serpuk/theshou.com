@@ -177,7 +177,7 @@ I18N.add({
  "Dogs welcome, €15 / night": "欢迎携带狗狗，€15 / 晚",
  "Accessibility": "无障碍设施",
  "Step-free entrance, lift to all floors": "入口无台阶，电梯可达所有楼层",
- "House rules": "住店须知",
+ "House rules": "入住须知",
  "Quiet after 22:00 · no smoking": "22:00 后请保持安静 · 禁止吸烟",
  "Emergency": "紧急情况",
  "112 · nearest pharmacy …": "112 · 最近的药房…",
