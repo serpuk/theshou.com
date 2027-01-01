@@ -45,9 +45,6 @@
   .mode:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
   .share{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:15px} .share span small{color:var(--soft)} .share label{display:flex;align-items:center;gap:6px} .share input{width:78px;text-align:right;margin:0}
   .tot{font-weight:700;margin:10px 0 12px} .tot.err{color:var(--err)}
-  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0} .kpis div{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;color:var(--soft)} .kpis b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
-  table{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 12px} td,th{padding:8px 4px;border-top:1px solid var(--line);text-align:left} th{font-size:12.5px;color:var(--soft);font-weight:600;border-top:0} .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .quote{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:0 0 10px;font-size:14.5px;overflow-wrap:anywhere;white-space:pre-line} .quote small{display:block;color:var(--soft)}
   .msg{font-size:14px;margin-top:10px;color:var(--cyan)} .msg.err{color:var(--err)} .msg:empty{display:none}
   .note{font-size:13px;color:var(--soft)} iframe.map{width:100%;height:190px;border:1px solid var(--line);border-radius:12px;margin-top:10px;display:block}
 </style>
@@ -61,11 +58,8 @@
     <section class="card" id="liveCard"><h2 id="liveH"></h2><p class="sub" id="liveS"></p>
       <div class="row"><button type="button" class="btn go" id="liveGo"></button><a class="btn" id="guest" target="_blank" rel="noopener">See your page ↗</a><a class="btn" id="cards" href="/tips/cards" target="_blank" rel="noopener">Print QR cards</a></div><p class="msg" id="liveM" role="status"></p></section>
 
-    <section class="card" id="repCard"><h2>Tips by week <span class="pill test" id="repTest" hidden>Test payments</span></h2><p class="sub">Monday to Sunday, by the moment a tip was paid. The whole tip is for your team; our fee is paid by the guest on top.</p>
-      <select id="week" aria-label="Week"></select>
-      <div class="kpis"><div><b id="kTips">–</b>for your team</div><div><b id="kCount">–</b>tips</div><div><b id="kFees">–</b>Shou service fee</div></div>
-      <div id="rep"></div>
-      <div class="row" id="repDl" hidden><button type="button" class="btn" id="csv">Download for payroll (CSV)</button><button type="button" class="btn" id="csvAll">Every tip (CSV)</button></div><div id="says" style="margin-top:16px"></div><p class="msg" id="repM" role="status"></p></section>
+    <!-- The SAME section as every other place, drawn by /assets/tips-section.js (1 Jan 2027). -->
+    <section class="card" id="tipsCard"><h2>Tips and payments</h2><p class="sub">Guests tip your team from your page.</p><div id="tips"></div></section>
 
     <section class="card"><h2>Your team</h2><p class="sub">Guests see these teams and first names. Add only people who agreed, tell them their name appears here, and remove anyone who asks.</p>
       <div id="teams"></div><p style="font-weight:600;font-size:14.5px;margin:16px 0 8px">People</p><div id="people"></div>
@@ -73,8 +67,6 @@
 
     <section class="card"><h2>How tips are shared</h2><p class="sub">You choose. It applies to every new tip; the weekly report adds it up for payroll.</p>
       <div class="modes" id="modes"></div><div id="shares"></div><button type="button" class="btn go" id="saveS">Save how tips are shared</button><p class="msg" id="splM" role="status"></p></section>
-
-    <section class="card"><h2>Online tips <span class="pill test" id="tipTest" hidden>Test mode</span></h2><p class="sub">Guests pay by card, Bancontact or Apple Pay. The money goes straight to your own Mollie account: Shou never holds it.</p><div id="tips"></div><p class="msg" id="tipM" role="status"></p></section>
 
     <section class="card"><h2>Your place</h2><p class="sub">The area is shown to guests. The address is only used to find what’s on nearby.</p>
       <div class="grid">
@@ -89,6 +81,7 @@
     <section class="card" id="delCard"><h2>Delete this place</h2><p class="sub">Only possible while it has no tips. Type its name to confirm.</p><div class="row"><input type="text" id="delN" aria-label="Name of the place" style="flex:1 1 200px;margin:0"><button type="button" class="btn bad" id="del">Delete</button></div><p class="msg" id="delM" role="status"></p></section>
   </div>
 </main>
+<script src="/assets/tips-section.js"></script>
 <script>
 const API='https://shou-backend.vercel.app/api/tip-venue',KEY='shou_venue_sess';
 const $=id=>document.getElementById(id);
@@ -103,7 +96,6 @@ async function api(action,body){
 }
 function signedOut(){$('app').hidden=true;$('out').hidden=false;}
 const say=(id,t,err)=>{$(id).textContent=t||'';$(id).className='msg'+(err?' err':'');};
-const money=(c,cur)=>{try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'EUR'}).format((c||0)/100);}catch(e){return ((c||0)/100).toFixed(2);}};
 const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const C=()=>D.venue.content,TEAM=k=>(D.teams.find(t=>t.key===k)||{}).name||k,label=k=>((C().teams||{})[k]||{}).label||TEAM(k);
 const keyName=k=>{const m=/^p:([^:]+):(.+)$/.exec(k);return m?{n:m[2],t:label(m[1])}:{n:label(k),t:''};};
@@ -151,31 +143,18 @@ function total(){if(mode()==='guest'){$('saveS').disabled=false;return;}const v=
 $('modes').onchange=()=>{drawShares((C().split||{}).shares);total();say('splM','');};$('shares').oninput=total;
 $('saveS').onclick=()=>save('saveS','splM','save_split',mode()==='guest'?{mode:'guest'}:{mode:mode(),shares:readShares()},'Saved.',()=>drawSplit());
 
-// ---- online tips
-function drawTips(){const t=D.tips,c=t.connection,det=t.details;$('tipTest').hidden=!(t.testmode&&t.allowed);let h='';
-  if(!t.allowed)h='<p class="note">Online tips open for new places soon. You can set up everything else now; we write to you when it’s your turn.</p>';
-  else if(!t.enabled||!t.currency)h='<p class="note">Online tips aren’t available here yet.</p>';
-  else{if(t.testmode)h+='<p class="note" style="margin:0 0 10px">Test mode: guests can try the whole flow, but no real money moves.</p>';
-    // Shou's fee is invoiced to the billing account: real tips wait for its company + VAT details.
-    if(det&&!det.ready)h+='<p class="note" id="needDet" style="margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-left:4px solid #c2410c;border-radius:10px">'+(det.mine?(det.reason==='vat'?'<b>Your VAT number still has to be confirmed.</b>':'<b>Add your company and VAT details.</b>')+' Guests can only pay real tips once they are complete. <a href="/signin#account">Open your account</a>':'<b>Company and VAT details are missing.</b> Guests can only pay real tips once the person who added this place to Shou has filled them in.')+'</p>';
-    if(!c)h+='<div class="row"><button type="button" class="btn go" data-c="0">Connect Mollie</button><button type="button" class="btn" data-c="1">No Mollie account? Create one</button></div>';
-    else h+='<p style="margin:0 0 8px">✓ Connected to Mollie'+(c.org?': <b>'+esc(c.org)+'</b>':'')+(c.ready?'':'<br><span class="note">Mollie still has to finish checking your account, or it has no website profile yet. Tips start once that’s done.</span>')+'</p><label class="chk"><input type="checkbox" id="online"'+(t.online?' checked':'')+'> Guests can leave a tip on my page</label><p class="note" style="margin:4px 0 12px">Guests pay a '+t.feePct+' % service fee on top, so your team gets the whole tip. Mollie’s own payment fee is charged to your Mollie account.</p><button type="button" class="btn" id="disc">Disconnect Mollie</button>';}
-  $('tips').innerHTML=h;}
-$('tips').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.c!=null){b.disabled=true;const r=await api('tips_connect',{signup:b.dataset.c==='1'});b.disabled=false;if(r.ok&&/^https:\/\/([a-z]+\.)?mollie\.com\//.test(r.url||''))location.href=r.url;else say('tipM',r.error||'Could not open Mollie.',true);}
-  else if(b.id==='disc'&&confirm('Disconnect Mollie? Guests can’t leave tips until you connect it again.')){const r=await save('disc','tipM','tips_disconnect',{},'Disconnected.');if(r)drawTips();}};
-$('tips').onchange=async e=>{if(e.target.id!=='online')return;const on=e.target.checked,r=await save('online','tipM','set_online',{on},on?'Guests can leave a tip.':'Tips are switched off.');if(r)drawTips();else e.target.checked=!on;};
-
-// ---- the weekly report
-async function loadRep(week){const r=await api('tips_list',week?{week}:{});if(!r.ok){say('repM',r.error,true);return;}REP=r;say('repM','');const cur=r.currency||D.tips.currency||'EUR';
-  $('repTest').hidden=!r.testmode;$('week').innerHTML=(r.weeks.includes(r.week)?r.weeks:[r.week].concat(r.weeks)).map(w=>{const e=new Date(w+'T12:00:00');e.setDate(e.getDate()+6);return '<option value="'+esc(w)+'"'+(w===r.week?' selected':'')+'>'+(w===r.thisWeek?'This week · ':'')+esc(new Date(w+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+e.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))+'</option>';}).join('');
-  $('kTips').textContent=money(r.tips,cur);$('kCount').textContent=r.count;$('kFees').textContent=money(r.fees,cur);
-  $('rep').innerHTML=r.lines.length?'<table><thead><tr><th>Who</th><th class="n">Tips</th><th class="n">Amount</th></tr></thead><tbody>'+r.lines.map(l=>'<tr><td>'+(l.person?esc(l.person)+' <span class="note">· '+esc(l.label)+'</span>':'<b>'+esc(l.label)+'</b>')+'</td><td class="n">'+l.count+'</td><td class="n">'+esc(money(l.cents,cur))+'</td></tr>').join('')+'</tbody></table>':'<p class="note" style="margin:0 0 4px">No tips in this week.</p>';
-  $('repDl').hidden=!r.lines.length;$('says').innerHTML=r.messages.length?'<p style="font-weight:600;font-size:14.5px;margin:0 0 8px">What guests wrote</p>'+r.messages.map(m=>'<div class="quote">'+esc(m.message||'')+'<small>'+esc([m.from,day(m.day)].filter(Boolean).join(' · '))+'</small></div>').join(''):'';
-  if(r.more)say('repM','Only your latest 1,000 tips are counted here. Write to hello@theshou.com for older weeks.');}
-$('week').onchange=()=>loadRep($('week').value);
-function dl(text,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
-$('csv').onclick=()=>dl(REP.csv,'tips-'+D.venue.slug+'-'+REP.week+'.csv');$('csvAll').onclick=()=>dl(REP.tipsCsv,'every-tip-'+D.venue.slug+'-'+REP.week+'.csv');
+// ---- tips and payments: this place's answers in the shared section's words (/assets/tips-section.js)
+function weekName(w){const e=new Date(w+'T12:00:00'),f=(d,o)=>d.toLocaleDateString('en-GB',o);e.setDate(e.getDate()+6);return (w===REP.thisWeek?'This week · ':'')+f(new Date(w+'T12:00:00'),{day:'numeric',month:'short'})+' – '+f(e,{day:'numeric',month:'short',year:'numeric'});}
+function repView(){const r=REP;if(!r||!r.lines)return null;
+  return {periodWord:'Week',period:r.week,periods:(r.weeks.includes(r.week)?r.weeks:[r.week].concat(r.weeks)).map(w=>({v:w,label:weekName(w)})),currency:r.currency||D.tips.currency,tips:r.tips,count:r.count,fees:r.fees,testmode:r.testmode,
+    lines:r.lines,messages:r.messages.map(m=>({message:m.message,from:[m.from,day(m.day)].filter(Boolean).join(' · ')})),csv:r.csv,tipsCsv:r.tipsCsv,file:'tips-'+D.venue.slug+'-'+r.week,
+    note:r.more?'Only your latest 1,000 tips are counted here. Write to hello@theshou.com for older weeks.':''};}
+function drawTips(){const t=D.tips;
+  ShouTips.render($('tips'),{word:'place',allowed:t.allowed,enabled:t.enabled&&!!t.currency,testmode:t.testmode,feePct:t.feePct,online:t.online,uk:D.venue.country==='GB',details:t.details||null,connection:t.connection},repView(),{
+    connect:async signup=>{const r=await api('tips_connect',{signup});if(r.ok&&ShouTips.mollieUrl(r.url)){location.href=r.url;return '';}return r.error||'Could not open Mollie.';},
+    disconnect:()=>tipSave('tips_disconnect',{}),online:on=>tipSave('set_online',{on}),period:loadRep});}
+async function tipSave(action,body){const r=await api(action,body);if(!r.ok)return r.error||'That did not work. Please try again.';D=r;head();drawTips();return '';}
+async function loadRep(week){const r=await api('tips_list',week?{week}:{});if(!r.ok){ShouTips.say(r.error,true);return;}REP=r;drawTips();}
 
 // ---- the place
 function drawMap(){const m=$('map');m.hidden=!pin;if(!pin)return;const x=pin.lng,y=pin.lat;m.src='https://www.openstreetmap.org/export/embed.html?bbox='+[x-.004,y-.0022,x+.004,y+.0022].map(n=>n.toFixed(5)).join('%2C')+'&layer=mapnik&marker='+y.toFixed(5)+'%2C'+x.toFixed(5);}
@@ -185,10 +164,8 @@ $('del').onclick=async()=>{const b=$('del');b.disabled=true;const r=await api('d
 
 function fill(){const v=D.venue;ppl=(C().people||[]).map(p=>Object.assign({},p));drawTeams();drawPeople();drawSplit();total();drawTips();
   $('fName').value=v.name||'';$('fKind').value=v.kind;$('fArea').value=v.area||'';$('fAddr').value=v.address||'';$('fRev').value=v.review_url||'';pin=v.lat!=null&&v.lng!=null?{lat:v.lat,lng:v.lng}:null;drawMap();}
-// Back from Mollie's sign-in (?tips=ok|noprofile|denied|error|expired).
-function mollieBack(){const u=new URL(location.href),q=u.searchParams.get('tips');if(!q)return;u.searchParams.delete('tips');history.replaceState({},'',u.pathname+u.search);
-  say('tipM',{ok:'Mollie is connected. Tick “Guests can leave a tip on my page”.',noprofile:'Mollie is connected, but your account has no website profile yet. Add one in Mollie, then connect again.',denied:'Nothing was connected.'}[q]||'The Mollie connection didn’t complete. Please try again.',q!=='ok');$('tips').scrollIntoView({block:'center'});}
-(async()=>{if(!tok)return signedOut();const r=await api('me');if(!r.ok){if(!r.out){$('outT').textContent=r.error;signedOut();}return;}D=r;$('app').hidden=false;head();fill();mollieBack();loadRep();})();
+function mollieBack(){const b=ShouTips.back();if(b){ShouTips.say(b.text,!b.ok);$('tipsCard').scrollIntoView({block:'start'});}return b;}
+(async()=>{if(!tok)return signedOut();const r=await api('me');if(!r.ok){if(!r.out){$('outT').textContent=r.error;signedOut();}return;}D=r;$('app').hidden=false;head();fill();const b=mollieBack();await loadRep();if(b)ShouTips.say(b.text,!b.ok);})();
 </script>
 </body>
 </html>
