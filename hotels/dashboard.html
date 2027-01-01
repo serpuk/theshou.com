@@ -738,7 +738,7 @@ $('loginBtn').onclick=async function(){
   clearMsg($('authMsg'));
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){return msg($('authMsg'),T('Please enter a valid email address.'),'err');}
   $('loginBtn').disabled=true;$('loginBtn').textContent=T('Sending…');
-  const r=await api('login',{email:email});
+  const r=await api('login',{email:email,lang:I18N.lang});
   $('loginBtn').disabled=false;$('loginBtn').textContent=T('Email me a link →');
   if(!r.ok){return msg($('authMsg'),(r.j&&r.j.error)||T('Something went wrong.'),'err');}
   if(r.j&&r.j.emailed===false){
