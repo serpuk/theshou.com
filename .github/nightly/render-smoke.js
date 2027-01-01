@@ -1836,6 +1836,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (sw > 400) throw new Error('overflow at phone width ' + sw);
   }, { apiStub: billStub });
   // Shou's 2 % on tips and extras (31 Dec 2026): one list for every place; a restaurant-only account has no subscription parts.
+  const FEE_INV = { date: '2027-01-03', number: 'INV-7', kind: 'service_fee', period: { start: '2026-12-01', end: '2026-12-31' }, gross_cents: 121, vat_rate: 21, pdf: null, state: 'issued' };
   const FEES = { ok: true, feePct: 2, month: '2026-12', months: ['2026-12', '2026-11'], places: { hotels: 1, venues: 1, apartments: 0 }, ready: true, reason: null, truncated: false,
     live: { lines: [{ kind: 'venue', place_id: '1', name: 'Bistro <b>x</b>', what: 'tips', currency: 'EUR', count: 3, amount_cents: 6050, fee_cents: 121 }],
       totals: [{ currency: 'EUR', fee_cents: 121, net_cents: 100, vat_cents: 21, vat_rate: 21, mention: null }] },
@@ -1846,20 +1847,23 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!/Bistro <b>x<\/b>/.test(live) || !/3 tips · €60\.50/.test(live) || !/VAT 21%\s*€0\.21/.test(live) || !/Total fee\s*€1\.21/.test(live) || /£/.test(live)) throw new Error('fees: ' + live);
     if (!/£0\.10/.test(await pg.textContent('[data-fees="test"]')) || !/no fee is due/.test(await pg.textContent('#feeBox'))) throw new Error('test payments not kept apart');
     if (!(await pg.$('#bfSetup')) || await pg.$('[data-fee-details]')) throw new Error('billing card changed for a hotel account');
+    const inv = (await pg.textContent('#account ul[data-invoices]')).replace(/\s+/g, ' ');
+    if (!/Service fees on tips and extras, December 2026/.test(inv) || !/£3\.00/.test(inv)) throw new Error('fee invoice not listed: ' + inv);
     const n0 = posted.length; await pg.selectOption('#feeMonth', '2026-11'); await pg.waitForTimeout(400);
     if (!posted.slice(n0).some(b => b.action === 'service_fees' && b.month === '2026-11')) throw new Error('month not asked');
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > 400) throw new Error('overflow at phone width ' + sw);
-  }, { apiStub: b => b.action === 'service_fees' ? FEES : billStub(b) });
+  }, { apiStub: b => b.action === 'service_fees' ? FEES : b.action === 'billing_account' ? { ...BILL_ACCT, invoices: [{ date: '2027-01-03', number: null, kind: 'service_fee', period: { start: '2026-12-01', end: '2026-12-31' }, gross_cents: 300, currency: 'GBP', vat_rate: 0, pdf: null, state: 'by_email' }] } : billStub(b) });
   await page(browser, 'sign-in: Account tab — a restaurant only: company details, no subscription (stubbed)', '/signin.html', async pg => {
     await signedIn(pg); await pg.click('[data-tab="account"]'); await pg.waitForSelector('#feeBox:not([hidden])');
     const t = await pg.textContent('#account');
     if (!/no subscription/.test(t) || /Next invoice|Set up payment|Yearly/.test(t) || await pg.$('#bfSetup') || !(await pg.$('#bfCompany'))) throw new Error('subscription parts shown: ' + t.replace(/\s+/g, ' ').slice(0, 200));
+    if (!/Service fees on tips and extras, December 2026/.test(await pg.textContent('#account ul[data-invoices]'))) throw new Error('fee invoice not listed');
     if (!/Add your company and VAT details above/.test(await pg.textContent('[data-fee-details]')) || !(await pg.$('[data-fees-none]'))) throw new Error('details not asked');
     await pg.fill('#bfCompany', 'Bistro BV'); await pg.fill('#bfAddress', 'Kade 1'); await pg.fill('#bfCity', 'Gent');
     const n0 = posted.length; await pg.click('#bfSave'); await pg.waitForTimeout(400);
     if ((posted.slice(n0).find(b => b.action === 'billing_save') || {}).company_name !== 'Bistro BV') throw new Error('details not saved');
   }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'chef@example.com', admin: false, attention: [], places: [{ kind: 'venue', id: '1', slug: 'bistro', name: 'Bistro', access: 'manager', state: 'live' }] }
-    : b.action === 'billing_account' ? { ...BILL_ACCT, exists: false, account: null, places: [], invoices: [], details: { country: 'BE', interval: 'month' } }
+    : b.action === 'billing_account' ? { ...BILL_ACCT, exists: false, account: null, places: [], invoices: [FEE_INV], details: { country: 'BE', interval: 'month' } }
     : b.action === 'service_fees' ? { ...FEES, months: [], places: { hotels: 0, venues: 1, apartments: 0 }, ready: false, reason: 'none', live: { lines: [], totals: [] }, test: { lines: [], totals: [] } }
     : b.action === 'billing_save' ? { ok: true } : null });
   await page(browser, 'sign-in: Account tab — first visit pre-filled, Set up payment only after saving (stubbed)', '/signin.html', async pg => {

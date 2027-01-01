@@ -382,6 +382,8 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   (backend account.js `service_fees`, every place per month, test payments apart); an account with ONLY tip pages shows no plan / payment method /
   next invoice (`tipsOnly`). Hotel, restaurant and apartment dashboards ask for the company + VAT details (`details` from the backend, link
   /signin#account): no real payment before. Tipping-service links: fields only for a hotel that already saved one, no new ones.
+  Since 2027-01-01 the monthly fee invoice is in the same Invoices list (kind `service_fee`, "Service fees on tips and extras, <month>", own
+  currency when not euros); such invoices alone never bring the subscription parts back for a tips-only account.
 - **Dashboard + QR cards + sign-up (2026-12-31, tips-venue-dashboard):** `tips/dashboard.html` (English; opened from /signin with `?s=` = a 12 h
   session, kept in localStorage `shou_venue_sess`; every save is checked again by the backend): go live / pause, tips by week + payroll CSVs,
   team + photos (agreement tick), how tips are shared (must be exactly 100 %), Mollie, place + Google review link, delete. `tips/cards.html`
