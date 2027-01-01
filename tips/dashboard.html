@@ -62,7 +62,7 @@
     <section class="card" id="tipsCard"><h2>Tips and payments</h2><p class="sub">Guests tip your team from your page.</p><div id="tips"></div></section>
 
     <section class="card"><h2>Your team</h2><p class="sub">Guests see these teams and first names. Add only people who agreed, tell them their name appears here, and remove anyone who asks.</p>
-      <div id="teams"></div><p style="font-weight:600;font-size:14.5px;margin:16px 0 8px">People</p><div id="people"></div>
+      <div id="teams"></div><div class="row" style="margin-top:10px"><button type="button" class="btn" id="addT">+ Add a team</button></div><p style="font-weight:600;font-size:14.5px;margin:16px 0 8px">People</p><div id="people"></div>
       <div class="row"><button type="button" class="btn" id="addP">+ Add a person</button><button type="button" class="btn go" id="saveP">Save your team</button></div><p class="msg" id="pplM" role="status"></p></section>
 
     <section class="card"><h2>How tips are shared</h2><p class="sub">You choose. It applies to every new tip; the weekly report adds it up for payroll.</p>
@@ -71,7 +71,7 @@
     <section class="card"><h2>Your place</h2><p class="sub">The area is shown to guests. The address is only used to find what’s on nearby.</p>
       <div class="grid">
         <label class="f">Name<input type="text" id="fName" maxlength="80"></label>
-        <label class="f">Kind<select id="fKind"><option value="restaurant">Restaurant</option><option value="bar">Bar</option></select></label>
+        <label class="f">Kind<select id="fKind"></select></label>
         <label class="f full">Area<input type="text" id="fArea" maxlength="80" placeholder="e.g. near the Sablon, Brussels"></label>
         <label class="f full">Address<input type="text" id="fAddr" maxlength="200" placeholder="Street and number, postcode, city" autocomplete="street-address"></label>
         <div class="full"><button type="button" class="btn" id="find">Find it on the map</button><iframe class="map" id="map" title="Your place on the map" loading="lazy" hidden></iframe></div>
@@ -113,11 +113,17 @@ function head(){
 $('liveGo').onclick=()=>{const live=D.venue.status==='live';if(live&&!confirm('Pause your page? Guests who scan your QR code will see that it isn’t available.'))return;save('liveGo','liveM','set_status',{status:live?'paused':'live'},live?'Paused.':'Your page is live.');};
 
 // ---- the team
-function drawTeams(){const t=C().teams||{},any=D.teams.some(x=>t[x.key]&&t[x.key].on);
-  $('teams').innerHTML=D.teams.map(x=>{const c=t[x.key]||{},on=!c.hidden&&(any?!!c.on:x.key!=='team');return '<div class="team" data-k="'+esc(x.key)+'"><label class="chk"><input type="checkbox" data-on'+(on?' checked':'')+'> '+esc(x.name)+'</label><input type="text" maxlength="40" data-l aria-label="Your own name for '+esc(x.name)+'" placeholder="Rename (optional)" value="'+esc(c.label||'')+'"></div>';}).join('');}
+// The backend sends the teams that fit this kind of place, the ones in use and the place's own (`own`: a name is a must).
+const teamRow=x=>{const l=((C().teams||{})[x.key]||{}).label||'';return '<div class="team" data-k="'+esc(x.key)+'"><label class="chk"><input type="checkbox" data-on'+(x.on?' checked':'')+'> '+(x.own?'Your own team':esc(x.name))+'</label><input type="text" maxlength="40" data-l aria-label="'+(x.own?'Name of your own team':'Your own name for '+esc(x.name))+'" placeholder="'+(x.own?'Team name':'Rename (optional)')+'" value="'+esc(l)+'"></div>';};
+function drawTeams(){$('teams').innerHTML=D.teams.map(teamRow).join('');addable();}
+const teamRows=()=>[...$('teams').querySelectorAll('.team')],freeTeam=()=>(D.ownTeams||[]).find(k=>!teamRows().some(r=>r.dataset.k===k));
+function addable(){$('addT').hidden=!freeTeam();}
+$('addT').onclick=()=>{const k=freeTeam();if(!k)return;$('teams').insertAdjacentHTML('beforeend',teamRow({key:k,own:true,on:true}));addable();readPeople();drawPeople();teamRows().pop().querySelector('[data-l]').focus();};
+$('teams').onchange=()=>{readPeople();drawPeople();};   // the people's team list follows the names typed above
+const teamChoices=()=>teamRows().map(r=>{const x=D.teams.find(t=>t.key===r.dataset.k)||{};return {key:r.dataset.k,name:r.querySelector('[data-l]').value.trim()||(x.own||!x.name?'New team':x.name),on:r.querySelector('[data-on]').checked};});
 function readTeams(){const o={};$('teams').querySelectorAll('.team').forEach(r=>{const on=r.querySelector('[data-on]').checked,l=r.querySelector('[data-l]').value.trim();if(on||l)o[r.dataset.k]=Object.assign(on?{on:true}:{hidden:true},l?{label:l}:{});});return o;}
 function drawPeople(){
-  $('people').innerHTML=ppl.length?ppl.map((p,i)=>'<div class="person" data-i="'+i+'"><div class="top"><input type="text" data-n maxlength="40" aria-label="First name" placeholder="First name" value="'+esc(p.name)+'"><select data-t aria-label="Team">'+D.teams.map(t=>'<option value="'+esc(t.key)+'"'+(t.key===p.team?' selected':'')+'>'+esc(label(t.key))+'</option>').join('')+'</select><button type="button" class="btn" data-x aria-label="Remove '+esc(p.name||'this person')+'">✕</button></div>'
+  $('people').innerHTML=ppl.length?ppl.map((p,i)=>'<div class="person" data-i="'+i+'"><div class="top"><input type="text" data-n maxlength="40" aria-label="First name" placeholder="First name" value="'+esc(p.name)+'"><select data-t aria-label="Team">'+teamChoices().map(t=>'<option value="'+esc(t.key)+'"'+(t.key===p.team?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select><button type="button" class="btn" data-x aria-label="Remove '+esc(p.name||'this person')+'">✕</button></div>'
     +'<div class="ph">'+(p.photo?'<img class="av" alt="" src="'+esc(p.photo)+'">':'<span class="av" aria-hidden="true">'+esc((p.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>')+'<button type="button" class="btn" data-up>'+(p.photo?'Change photo':'+ Photo (optional)')+'</button>'+(p.photo?'<button type="button" class="btn" data-rm>Remove photo</button>':'')
     +'<label class="chk"><input type="checkbox" data-h'+(p.hidden?' checked':'')+'> Hide</label>'+(p.photo?'<label class="chk" style="flex-basis:100%"><input type="checkbox" data-ok'+(p.photoOk?' checked':'')+'> This person agreed to show their photo to guests</label>':'')+'</div></div>').join(''):'<p class="note" style="margin:0 0 10px">No names yet: guests tip a team.</p>';}
 function readPeople(){ppl=[...$('people').querySelectorAll('.person')].map(r=>{const old=ppl[+r.dataset.i],o={name:r.querySelector('[data-n]').value.trim(),team:r.querySelector('[data-t]').value};if(old.photo){o.photo=old.photo;o.photoOk=!!(r.querySelector('[data-ok]')||{}).checked;}if(r.querySelector('[data-h]').checked)o.hidden=true;return o;});return ppl;}
@@ -127,7 +133,7 @@ function photo(i){const f=document.createElement('input');f.type='file';f.accept
   try{const r=await api('upload_photo',{data:await square(file,400)});if(!r.ok)throw new Error(r.error);readPeople();ppl[i].photo=r.url;ppl[i].photoOk=false;drawPeople();say('pplM','Tick that this person agreed, then save your team.');}catch(e){say('pplM',e.message||'Could not upload that image.',true);}};f.click();}
 // A staff photo: centre-cropped to a square in the browser (as on the hotel dashboard).
 function square(file,size){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();img.onerror=()=>rej(new Error('Could not read that image.'));img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.88));};img.src=u;});}
-$('addP').onclick=()=>{readPeople();if(ppl.length>=40)return;ppl.push({name:'',team:'floor'});drawPeople();const n=$('people').querySelectorAll('[data-n]');n[n.length-1].focus();};
+$('addP').onclick=()=>{readPeople();if(ppl.length>=40)return;const c=teamChoices();ppl.push({name:'',team:(c.find(t=>t.on)||c[0]).key});drawPeople();const n=$('people').querySelectorAll('[data-n]');n[n.length-1].focus();};
 $('saveP').onclick=()=>{const people=readPeople().filter(p=>p.name);const no=people.find(p=>p.photo&&!p.photoOk);if(no)return say('pplM','Tick that '+no.name+' agreed to show their photo, or remove it.',true);
   save('saveP','pplM','save_people',{teams:readTeams(),people},'Saved.',r=>{ppl=(C().people||[]).map(p=>Object.assign({},p));drawTeams();drawPeople();drawSplit();total();if(r.splitChanged)setTimeout(()=>say('splM','Your team changed, so the shares changed too. Please check them.',true),0);});};
 
@@ -159,11 +165,11 @@ async function loadRep(week){const r=await api('tips_list',week?{week}:{});if(!r
 // ---- the place
 function drawMap(){const m=$('map');m.hidden=!pin;if(!pin)return;const x=pin.lng,y=pin.lat;m.src='https://www.openstreetmap.org/export/embed.html?bbox='+[x-.004,y-.0022,x+.004,y+.0022].map(n=>n.toFixed(5)).join('%2C')+'&layer=mapnik&marker='+y.toFixed(5)+'%2C'+x.toFixed(5);}
 $('find').onclick=async()=>{const b=$('find');b.disabled=true;say('venM','Looking…');const r=await api('find_place',{address:$('fAddr').value});b.disabled=false;if(!r.ok)return say('venM',r.error,true);pin={lat:r.lat,lng:r.lng};drawMap();say('venM','Is the marker right? Then save your place.');};
-$('saveV').onclick=()=>save('saveV','venM','save_venue',{name:$('fName').value,kind:$('fKind').value,area:$('fArea').value,address:$('fAddr').value,review_url:$('fRev').value,lat:pin&&pin.lat,lng:pin&&pin.lng},'Saved.');
+$('saveV').onclick=()=>{const was=D.venue.kind;save('saveV','venM','save_venue',{name:$('fName').value,kind:$('fKind').value,area:$('fArea').value,address:$('fAddr').value,review_url:$('fRev').value,lat:pin&&pin.lat,lng:pin&&pin.lng},'Saved.',()=>{if(D.venue.kind===was)return;readPeople();drawTeams();drawPeople();drawSplit();total();});};   // another kind proposes other teams
 $('del').onclick=async()=>{const b=$('del');b.disabled=true;const r=await api('delete_venue',{confirm:$('delN').value});b.disabled=false;if(r.ok&&r.deleted){try{localStorage.removeItem(KEY);}catch(e){}location.href='/signin';}else say('delM',r.error,true);};
 
 function fill(){const v=D.venue;ppl=(C().people||[]).map(p=>Object.assign({},p));drawTeams();drawPeople();drawSplit();total();drawTips();
-  $('fName').value=v.name||'';$('fKind').value=v.kind;$('fArea').value=v.area||'';$('fAddr').value=v.address||'';$('fRev').value=v.review_url||'';pin=v.lat!=null&&v.lng!=null?{lat:v.lat,lng:v.lng}:null;drawMap();}
+  $('fName').value=v.name||'';$('fKind').innerHTML=(D.kinds||[]).map(k=>'<option value="'+esc(k.key)+'">'+esc(k.name)+'</option>').join('');$('fKind').value=v.kind;$('fArea').value=v.area||'';$('fAddr').value=v.address||'';$('fRev').value=v.review_url||'';pin=v.lat!=null&&v.lng!=null?{lat:v.lat,lng:v.lng}:null;drawMap();}
 function mollieBack(){const b=ShouTips.back();if(b){ShouTips.say(b.text,!b.ok);$('tipsCard').scrollIntoView({block:'start'});}return b;}
 (async()=>{if(!tok)return signedOut();const r=await api('me');if(!r.ok){if(!r.out){$('outT').textContent=r.error;signedOut();}return;}D=r;$('app').hidden=false;head();fill();const b=mollieBack();await loadRep();if(b)ShouTips.say(b.text,!b.ok);})();
 </script>

@@ -187,12 +187,12 @@
         <form id="addVenue" class="addf" hidden novalidate>
           <p class="note">A tip page for your team, a Google review button and what’s on nearby. No subscription.</p>
           <div><label for="avName">Name</label><input id="avName" type="text" autocomplete="organization" maxlength="80"></div>
-          <div class="two"><div><label for="avKind">Kind</label><select id="avKind"><option value="restaurant">Restaurant</option><option value="bar">Bar</option></select></div>
+          <div class="two"><div><label for="avKind">Kind</label><select id="avKind"><option value="restaurant">Restaurant</option><option value="cafe">Café</option><option value="bar">Bar</option><option value="club">Nightclub</option><option value="salon">Hair or beauty salon</option><option value="spa">Massage or spa</option><option value="other">Other place</option></select></div>
             <div><label for="avCity">City</label><input id="avCity" type="text" maxlength="80"></div></div>
           <button class="btn go" type="submit" id="avGo">Create the tip page</button>
         </form>
-        <p class="addno">No website yet? <button type="button" class="chip" data-add-kind="hotel">Hotel</button><button type="button" class="chip" data-add-kind="apartment">Apartment</button><button type="button" class="chip" data-add-kind="venue">Restaurant or bar</button></p>
-        <div class="addend"><p class="note">A new place starts as a draft: a hotel or apartment is billed only once you make it live; a restaurant or bar has no subscription.</p><button type="button" class="btn ghost" id="addCancel">Cancel</button></div>
+        <p class="addno">No website yet? <button type="button" class="chip" data-add-kind="hotel">Hotel</button><button type="button" class="chip" data-add-kind="apartment">Apartment</button><button type="button" class="chip" data-add-kind="venue">Restaurant or bar</button><button type="button" class="chip" data-add-kind="other">Any other place</button></p>
+        <div class="addend"><p class="note">A new place starts as a draft: a hotel or apartment is billed only once you make it live; a tip page for any other place has no subscription.</p><button type="button" class="btn ghost" id="addCancel">Cancel</button></div>
       </section>
       <section id="attn" class="attn" hidden>
         <h2>Needs attention</h2>
@@ -259,7 +259,7 @@
       .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
       .catch(function(){return {ok:false,status:0,j:{error:'Network error. Please try again.'}};});
   }
-  var KIND={hotel:'Hotel',apartment:'Apartment',venue:'Restaurant'}, GROUP={hotel:'Hotels',apartment:'Apartments',venue:'Restaurants and bars'};
+  var KIND={hotel:'Hotel',apartment:'Apartment',venue:'Tip page'}, GROUP={hotel:'Hotels',apartment:'Apartments',venue:'Tip pages'};
   // Billing states in plain words; none / unknown = nothing shown.
   var STATUS={trialing:'Free trial',active:'Active',past_due:'Payment overdue',canceled:'Cancelled',cancelled:'Cancelled',paused:'Paused',mandate_pending:'Payment setup pending',pending:'Payment setup pending',expired:'Trial ended'};
   var STATE={live:'Live',draft:'Draft',paused:'Not live',sample:'Sample'};
@@ -311,7 +311,7 @@
       links.push('<a href="'+esc(p.guestUrl)+'" data-copy="'+esc(p.guestUrl)+'" title="Copy the guest page link">Copy link</a>'); }
     var fl=flyerUrl(p); if(fl&&p.access!=='guest'&&p.access!=='none') links.push('<a href="'+esc(fl)+'" target="_blank" rel="noopener">'+(p.kind==='venue'?'QR cards':'QR &amp; flyer')+'</a>');
     var a=p.actions||null;
-    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'" data-place="'+esc(p.kind+':'+p.id)+'"><div class="k">'+esc(p.venueKind==='bar'?'Bar':KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">'+(p.sampleKind==='sales'?'sales demo':'sample')+'</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
+    return '<div class="pl" data-q="'+esc(((p.name||'')+' '+(p.city||'')).toLowerCase())+'" data-place="'+esc(p.kind+':'+p.id)+'"><div class="k">'+esc(p.venueLabel||KIND[p.kind]||p.kind)+(p.sample?'<span class="tag">'+(p.sampleKind==='sales'?'sales demo':'sample')+'</span>':'')+(p.access==='view'?'<span class="tag">read-only</span>':'')+'</div>'
       +'<div class="hd">'+badge(p)+'<div class="n">'+esc(p.name)+'</div>'+state+'</div>'
       +(meta?'<div class="m">'+esc(meta)+'</div>':'')+(p.billing&&p.billing.paused?'<div class="billed">Paused'+(p.billing.billedUntil?' · billed until '+esc(longDay(p.billing.billedUntil)):'')+'</div>':'')+(a&&a.closesOn?'<div class="closes">Closes on '+esc(longDay(a.closesOn))+'</div>':'')+(p.billing&&p.billing.planUntil?'<div class="billed">Basic from '+esc(longDay(p.billing.planUntil))+' · Advanced until then</div>':'')+statsLine(p.stats)+aiLine(p)
       +'<div class="row">'+open+'</div>'+(links.length?'<div class="lk">'+links.join('<span class="sep" aria-hidden="true">·</span>')+'</div>':'')
@@ -499,7 +499,7 @@
     var h=[], d=j.details||{}, a=j.account, places=j.places||[], hasApt=places.some(function(p){return p.kind==='apartment';});
     h.push('<div class="box"><h3>Sign-in</h3>'+dl([['Email',j.email||'']])+'<p class="note">You sign in with a one-time link sent to this address.</p></div>');
     var cc=String(d.country||'BE').toUpperCase(), list=COUNTRIES.indexOf(cc)<0?[cc].concat(COUNTRIES):COUNTRIES;
-    // Only restaurants / bars: no subscription (Shou earns its fee on the tips), so no plan, no payment method, no next invoice.
+    // Only tip pages (restaurants, salons, any place): no subscription (Shou earns its fee on the tips), so no plan, no payment method, no next invoice.
     var tipsOnly=!places.length&&!(a&&a.paymentMethod)&&!(j.invoices||[]).some(function(v){return v.kind!=='service_fee';})&&((DATA&&DATA.places)||[]).some(function(p){return p.kind==='venue';});
     var ivSel=(a&&a.nextInterval)||d.interval;   // a pending switch shows as the chosen one
     h.push('<div class="box" id="billBox"><h3>Billing — all your places</h3>'
@@ -714,10 +714,10 @@
   });
 
   // ---- "Add a new place" (shou-backend api/account.js place_add): a link read once by the server, or "No website yet?" ----
-  var DRAFT=null;
+  var DRAFT=null, TIPDRAFT=null;   // TIPDRAFT = the name / city of a page whose kind we couldn't tell
   function addMsg(text,kind){ var el=$('addMsg'); el.textContent=text||''; el.className='msg'+(kind==='err'?' err':kind==='info'?' info':''); el.hidden=!text; }
-  function addReset(){ DRAFT=null; $('addHotel').hidden=true; $('addApt').hidden=true; $('addVenue').hidden=true; addMsg(''); }
-  function venueForm(d){ $('addVenue').hidden=false; $('avName').value=(d&&d.name)||''; $('avCity').value=(d&&d.city)||''; $('avKind').value=d&&d.venueKind==='bar'?'bar':'restaurant'; $('avName').focus(); }
+  function addReset(){ DRAFT=null; TIPDRAFT=null; $('addHotel').hidden=true; $('addApt').hidden=true; $('addVenue').hidden=true; addMsg(''); }
+  function venueForm(d){ $('addVenue').hidden=false; $('avName').value=(d&&d.name)||''; $('avCity').value=(d&&d.city)||''; $('avKind').value=(d&&d.venueKind)||'restaurant'; if(!$('avKind').value)$('avKind').value='other'; $('avName').focus(); }
   function addOpen(){ addReset(); $('addUrl').value=''; tab('mine'); $('addPanel').hidden=false; $('addOpen').hidden=true;
     try{ $('addPanel').scrollIntoView({block:'start'}); }catch(e){} $('addUrl').focus(); }
   function addClose(){ $('addPanel').hidden=true; $('addOpen').hidden=false; addReset(); }
@@ -741,8 +741,8 @@
     var j=r.j||{};
     if(!r.ok){ addMsg(j.error||'That did not work. Please try again.','err'); return; }
     if(j.created){ $('addHotel').hidden=true; $('addApt').hidden=true; $('addVenue').hidden=true; created(j); return; }
-    if(j.supported===false){ addMsg(j.message||'Shou isn\'t available for this kind of place yet.','info'); return; }
-    if(j.kind==='venue'&&j.needs){ addMsg('This looks like a restaurant or bar. Add its name, then create it.','info'); venueForm(j.draft); return; }
+    if(j.supported===false){ TIPDRAFT=j.draft||null; addMsg(j.message||'We couldn\'t tell what kind of place this is. Choose what it is below.','info'); return; }
+    if(j.kind==='venue'&&j.needs){ addMsg('Add the name of your place, then create its tip page.','info'); venueForm(j.draft); return; }
     if(j.kind==='hotel'&&j.needs){ addMsg(''); hotelForm(j.draft||{},(j.draft&&j.draft.name?'We found '+j.draft.name+'. ':'This looks like a hotel. ')+'Add what the link didn\'t say, then create it.'); return; }
     addMsg('That did not work. Please try again.','err');
   }
@@ -765,7 +765,7 @@
   };
   $('addVenue').onsubmit=function(e){
     e.preventDefault(); var name=$('avName').value.trim();
-    if(!name){ addMsg('Please add the name of your restaurant or bar.','err'); return; }
+    if(!name){ addMsg('Please add the name of your place.','err'); return; }
     var b=$('avGo'); b.disabled=true; addMsg('');
     api({action:'place_add',kind:'venue',name:name,city:$('avCity').value.trim(),venueKind:$('avKind').value}).then(function(r){ addAnswer(r,b); });
   };
@@ -773,9 +773,10 @@
   document.addEventListener('click',function(e){
     var o=e.target.closest&&e.target.closest('[data-add-open]'); if(o){ e.preventDefault(); addOpen(); return; }
     var k=e.target.closest&&e.target.closest('[data-add-kind]'); if(!k) return; e.preventDefault();
-    addReset();
+    var td=TIPDRAFT; addReset();
     if(k.getAttribute('data-add-kind')==='hotel') hotelForm({},'Your hotel\'s name, city and number of rooms: you fill in the rest in its dashboard.');
-    else if(k.getAttribute('data-add-kind')==='venue') venueForm({});
+    else if(k.getAttribute('data-add-kind')==='venue') venueForm(Object.assign({},td,{venueKind:'restaurant'}));
+    else if(k.getAttribute('data-add-kind')==='other') venueForm(Object.assign({},td,{venueKind:'other'}));
     else { $('addApt').hidden=false; $('aaName').value=''; $('aaName').focus(); }
   });
 
@@ -838,13 +839,13 @@
       msg($('appMsg'),(r.j&&r.j.error)||'Could not open that dashboard.',true);
     });
   });
-  // ?add=<link> or ?add=venue (from /start): remembered in this browser until the person is signed in (a day at most), then the
+  // ?add=<link> or ?add=venue|other (from /start): remembered in this browser until the person is signed in (a day at most), then the
   // "Add a new place" panel opens with it. Nothing is created until they press the button.
   var ADD='shou_acct_add';
   (function(){ var u=new URL(location.href), a=u.searchParams.get('add'); if(a==null)return; u.searchParams.delete('add'); history.replaceState({},'',u.pathname+u.search+u.hash);
-    if(a==='venue'||/^https?:\/\/\S+$/i.test(a)){ try{localStorage.setItem(ADD,JSON.stringify({v:a.slice(0,500),at:Date.now()}));}catch(e){} if(!token) msg($('authMsg'),'Sign in with your email first: we send you a link, then we set up your page.',false); } })();
+    if(a==='venue'||a==='other'||/^https?:\/\/\S+$/i.test(a)){ try{localStorage.setItem(ADD,JSON.stringify({v:a.slice(0,500),at:Date.now()}));}catch(e){} if(!token) msg($('authMsg'),'Sign in with your email first: we send you a link, then we set up your page.',false); } })();
   function addFromLink(){ var a=null; try{a=JSON.parse(localStorage.getItem(ADD)||'null');localStorage.removeItem(ADD);}catch(e){}
-    if(!a||typeof a.v!=='string'||Date.now()-a.at>864e5)return; addOpen(); if(a.v==='venue')venueForm({}); else $('addUrl').value=a.v; }
+    if(!a||typeof a.v!=='string'||Date.now()-a.at>864e5)return; addOpen(); if(a.v==='venue'||a.v==='other')venueForm({venueKind:a.v==='other'?'other':'restaurant'}); else $('addUrl').value=a.v; }
   // ?t= = the emailed link: exchange it once, strip it from the address bar first.
   var u=new URL(location.href), tk=u.searchParams.get('t');
   if(tk){ u.searchParams.delete('t'); history.replaceState({},'',u.pathname+(u.search||''));

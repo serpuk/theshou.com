@@ -373,7 +373,12 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   works). Every claim there must stay true of shou-landing hotels/sample.html + the backend's hotel-portal.js.
 
 ## Tip & Shou venue pages (2026-12-30, tips-venue-page)
-- `tips/venue.html` = the guest page of a restaurant or bar, `/tips/<slug>` → `/tips/venue` (vercel.json, CLEAN name), noindex, 7 languages (`L`).
+- **Every kind of place (2027-01-01, owner: "restaurants, bars, clubs, hair salons, massage centers, etc."):** kinds, their first teams and
+  "people first" live in shou-backend tip-venues.js `KIND_INFO`; the dashboard gets `kinds`, `teams` (fitting + in use + own) and `ownTeams`
+  (t1 … t8, "+ Add a team", a name is a must) from it; signin.html `#avKind` MIRRORS the kinds (render check). Team names in 7 languages: tips/venue.html
+  AND tips/cards.html (a new team = both). `peopleFirst` (salon, spa, other) = names and photos before the teams. /start has "Any other place"
+  (`?kind=other|club|salon|spa` → `/signin?add=other`); an unclear link asks what it is and keeps the page's name.
+- `tips/venue.html` = the guest page of a place, `/tips/<slug>` → `/tips/venue` (vercel.json, CLEAN name), noindex, 7 languages (`L`).
   Three areas: Tip (split mode guest = pick a team / person · fixed = shares shown · suggest = − / + steppers, always 100 %), Review on Google
   (only with a review link), What's on nearby (≤ 6 events, today + 3 days, ≤ 1.6 km, /api/events like the hotel page; never a shou.be link).
 - Data: shou-backend `api/tip-venue.js` (venue / tip_pay / tip_status). `splitInt` and `quote` MIRROR the backend's tip-allocation.js / tip-core.js;
@@ -394,7 +399,7 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   team + photos (agreement tick), how tips are shared (must be exactly 100 %), Mollie, place + Google review link, delete. `tips/cards.html`
   (`?slug=`) = A4 sheets of 4 cards: place / team / person, or one card ×4 when tips are shared; codes drawn by `assets/qr.js` (our own maker;
   after ANY change read codes back with a QR reader, then update the pinned hash in the render check). A draft page opens only in its manager's browser ("Only you
-  can see this page"). `/start` "A restaurant or bar" → `/signin?add=<link>|venue` (kept a day in localStorage until signed in) → "Add a new place".
+  can see this page"). `/start` "A restaurant or bar" / "Any other place" → `/signin?add=<link>|venue|other` (kept a day in localStorage until signed in) → "Add a new place".
 - Render checks "tips dashboard: …", "tip cards: …", "tip page: …" (everything stubbed, no payment). Look and event cards ported from hotels/sample.html.
 
 ## Home page (2026-12-07, owner: events first)
