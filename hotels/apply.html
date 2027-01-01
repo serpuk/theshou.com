@@ -212,7 +212,7 @@
     err.classList.remove('show');
 
     var payload = {
-      action:      'signup',
+      action:      'signup', lang: I18N.lang,
       hotelName:   document.getElementById('hotelName').value.trim(),
       contactName: document.getElementById('contactName').value.trim(),
       email:       document.getElementById('email').value.trim(),

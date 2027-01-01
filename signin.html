@@ -797,7 +797,7 @@
     e.preventDefault(); var v=$('email').value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ msg($('authMsg'),T('Please enter a valid email address.'),true); return; }
     var b=$('authGo'); b.disabled=true;
-    api({action:'login',email:v}).then(function(r){
+    api({action:'login',email:v,lang:I18N.lang}).then(function(r){
       b.disabled=false;
       if(!r.ok){ msg($('authMsg'),(r.j&&r.j.error)||T('Something went wrong. Please try again.'),true); return; }
       msg($('authMsg'),T('Check your inbox: a sign-in link is on its way to {email}. It works once, for 20 minutes.',{email:v}),false);
