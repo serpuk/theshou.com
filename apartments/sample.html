@@ -1178,7 +1178,7 @@ function bookHtml(){
   // (A host who hides the shop tab gets these sections back here, so nothing
   // they set up disappears.)
   var _inShop=(window._hasShop&&tabOn('shop'))?{extras:1,services:1,experiences:1,tickets:1}:{};
-  return wxStripHtml()+ord.filter(function(k){return !_inShop[k];}).map(function(k){return SEC_BLOCKS[k];}).join('')+issueCardHtml();
+  return wxStripHtml()+ord.filter(function(k){return !_inShop[k];}).map(function(k){return SEC_BLOCKS[k];}).join('')+tipCardHtml()+issueCardHtml();
 }
 
 // Theme is a fixed id from the owner's picker; anything unknown falls back to
@@ -1593,6 +1593,9 @@ function handleFbParam(){try{var u=new URL(location.href),fb=u.searchParams.get(
   history.replaceState({},'',u.pathname+u.search+u.hash);openFbModal();}catch(e){}}
 
 // ---- guest issue / repair reports (a tap files it + emails the host) -------
+// "Leave a tip" (shou-backend apt-tips.js, 1 Jan 2027): only when the host takes tips online; opens the tip page every place uses.
+var TIP_L={en:['Leave a tip','Thank your host or the cleaner'],fr:['Laisser un pourboire','Remerciez votre hôte ou la personne qui fait le ménage'],nl:['Fooi geven','Bedank je host of de schoonmaker'],de:['Trinkgeld geben','Danken Sie Ihrem Gastgeber oder der Reinigungskraft'],es:['Dejar propina','Da las gracias a tu anfitrión o a quien limpia'],it:['Lascia una mancia','Ringrazia il tuo host o chi fa le pulizie'],uk:['Залишити чайові','Подякуйте господарю чи тому, хто прибирає']};
+function tipCardHtml(){if(!/^https:\/\/theshou\.com\/tips\//.test(U.tipUrl||''))return '';var x=TIP_L[curLang]||TIP_L.en;return '<a class="iss-card" id="tipCard" style="text-decoration:none" href="'+esc(U.tipUrl+'&lang='+curLang)+'"><span class="iss-ic" style="color:var(--pink)" aria-hidden="true">\u2665\uFE0E</span><span class="iss-b"><span class="iss-t" style="display:block">'+esc(x[0])+'</span><span class="iss-s" style="display:block">'+esc(x[1])+'</span></span><span class="iss-go" aria-hidden="true">\u2192</span></a>';}
 function issueCardHtml(){return '<button type="button" class="iss-card" id="issCard"><span class="iss-ic">🔧</span><span class="iss-b"><span class="iss-t">'+esc(isl('card'))+'</span><span class="iss-s">'+esc(isl('cardSub'))+'</span></span><span class="iss-go">'+esc(isl('cta'))+' \u2192</span></button>';}
 var _issCat=null;
 function openIssueModal(preCat,preDesc,preUrgent){

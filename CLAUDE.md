@@ -378,6 +378,10 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   (t1 … t8, "+ Add a team", a name is a must) from it; signin.html `#avKind` MIRRORS the kinds (render check). Team names in 7 languages: tips/venue.html
   AND tips/cards.html (a new team = both). `peopleFirst` (salon, spa, other) = names and photos before the teams. /start has "Any other place"
   (`?kind=other|club|salon|spa` → `/signin?add=other`); an unclear link asks what it is and keeps the page's name.
+- **Apartments (2027-01-01, owner; backend apt-tips.js):** one setup per HOST. apartments/dashboard.html's Extras panel only opens it (`openTips` → apt.js
+  `tips_open` → `/tips/dashboard?s=`); tips/dashboard.html in apartment mode (`isApt()`) hides what the apartments dashboard owns (live, place, delete,
+  QR cards) and the shared section adds "Extras paid online" + tips per apartment (`st.extras`, `rep.extras`, `rep.places`). The guide (u.html AND
+  sample.html) shows "Leave a tip" only with `unit.tipUrl` → `/tips/venue?apt=<slug>`, which links back to the guide. English dashboard, 7-language guest pages.
 - `tips/venue.html` = the guest page of a place, `/tips/<slug>` → `/tips/venue` (vercel.json, CLEAN name), noindex, 7 languages (`L`).
   Three areas: Tip (split mode guest = pick a team / person · fixed = shares shown · suggest = − / + steppers, always 100 %), Review on Google
   (only with a review link), What's on nearby (≤ 6 events, today + 3 days, ≤ 1.6 km, /api/events like the hotel page; never a shou.be link).
@@ -387,7 +391,7 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   st, rep, on)`) draws company details → Mollie → guests can tip → tips for the team; hotels/dashboard.html (`renderTips` / `tipsRep`) and
   tips/dashboard.html (`drawTips` / `repView`) only translate their API answer. Change words / steps THERE, never in a page. The switch is saved at
   once (hotel: `tips_online`, which also switches Thank the team on; restaurant: `set_online`), not with the page's Save. render-smoke "tips and
-  payments" fails when the two differ. Apartments join next.
+  payments" fails when the two differ. Apartments joined the same day.
 - **Shou's 2 % through the account (2026-12-31, tips-fees-account step 1):** /signin's Account tab has a "Service fees on tips and extras" card
   (backend account.js `service_fees`, every place per month, test payments apart); an account with ONLY tip pages shows no plan / payment method /
   next invoice (`tipsOnly`). Hotel, restaurant and apartment dashboards ask for the company + VAT details (`details` from the backend, link

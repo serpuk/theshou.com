@@ -546,6 +546,14 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click('#teams button >> nth=2');
     const a = (await tipPay(pg)).pick; if (a !== 't1') throw new Error('team: ' + a);
   }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, SALON)), getStub: tipEvents });
+  const APTV = { kind: 'apartment', slug: 'nightly-loft', name: 'Nightly Loft', area: null, lat: undefined, lng: undefined, sample: false, peopleFirst: true, teams: [{ key: 'host' }, { key: 'cleaning' }], people: [{ key: 'p:cleaning:Maria', name: 'Maria', team: 'cleaning' }] };
+  await page(browser, 'tip page: from an apartment\'s guide, and back to it (stubbed)', '/tips/venue.html?apt=nightly-loft&lang=nl', async pg => {
+    const g = await pg.$eval('#guide', a => a.getAttribute('href') + '|' + a.textContent);
+    if (g !== '/apartments/u/nightly-loft?lang=nl|‹ Terug naar je gids') throw new Error('guide link: ' + g);
+    if (!/Je host/.test(await pg.textContent('#teams')) || !/Schoonmaak/.test(await pg.textContent('#people'))) throw new Error('names');
+    await pg.click('#teams button >> nth=0'); await pg.click('#amts button >> nth=1');
+    const b = await tipPay(pg); if (b.apt !== 'nightly-loft' || b.slug || b.pick !== 'host') throw new Error('sent: ' + JSON.stringify(b));
+  }, { apiStub: tipStub(TIPV({ mode: 'guest', shares: null }, APTV)), getStub: tipEvents });
   await page(browser, 'tip page: fixed shares are shown and can\'t be changed (stubbed)', '/tips/venue.html?lang=fr', async pg => {
     if (await pg.isVisible('#pickBox') || (await pg.$$('.step')).length) throw new Error('the guest can change fixed shares');
     await pg.click('#amts button >> nth=1');
@@ -649,6 +657,21 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (p.teams.t1.label !== 'Nails' || !p.teams.t1.on || z.name !== 'Zoé' || z.team !== 't1') throw new Error('sent wrong: ' + JSON.stringify(p));
     return 'Nails · Zoé';
   }, { apiStub: vdStub(vdMe(), b => b.action === 'save_venue' || b.action === 'save_people' ? SALON_ME : null) });
+  const APT_ME = { ...vdMe({ kind: 'apartment', name: 'Apartments', guestUrl: null, status: 'live', content: { teams: {}, split: { mode: 'guest' } } }, { connection: { org: 'Loft BV', ready: true } }), extras: { open: true, testmode: true },
+    teams: [{ key: 'host', name: 'Host', on: true }, { key: 'cleaning', name: 'Cleaning', on: true }, { key: 'team', name: 'The whole team', on: false }], keys: ['host', 'cleaning'] };
+  const APT_REP = { places: [{ name: 'Loft <i>', count: 2, cents: 1000 }, { name: 'Studio', count: 1, cents: 501 }], extras: [{ when: '2026-12-30T10:00:00Z', label: 'Late check-out', place: 'Studio', cents: 2500, currency: 'EUR', testmode: true, guest: 'Mia <b>', contact: 'mia@example.com' }] };
+  await page(browser, 'tips dashboard: a host\'s apartments — tips and extras in one place (stubbed)', '/tips/dashboard.html?s=nightly-fixture', async pg => {
+    await pg.waitForSelector('#tsPlaces');
+    for (const id of ['liveCard', 'placeCard', 'delCard', 'state']) if (await pg.isVisible('#' + id)) throw new Error(id + ' shown');
+    if ((await pg.getAttribute('#back', 'href')) !== '/apartments/dashboard' || (await pg.textContent('#vname')) !== 'Your apartments') throw new Error('head');
+    const x = await pg.textContent('#tips');
+    for (const w of ['in my guides', 'tips and for the extras|Tips and paid extras', 'Loft <i>', 'Extras paid online', 'Late check-out', '€25.00', 'Mia <b>']) if (!new RegExp(w).test(x)) throw new Error('missing: ' + w);
+    if (await pg.$('#tips td i, #tips td small b')) throw new Error('a name is not shown as plain text');
+    if (!/Host/.test(await pg.textContent('#teams')) || !/Cleaning/.test(await pg.textContent('#teams'))) throw new Error('teams');
+    await pg.evaluate(() => { D.tips.allowed = false; drawTips(); });
+    if (!(await pg.$('#tsSoonTips')) || !(await pg.$('#tsDisc')) || await pg.$('#tsOnline')) throw new Error('extras only: Mollie yes, tips "soon"');
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth); if (sw > 400) throw new Error('overflow at phone width ' + sw);
+  }, { apiStub: b => b.action === 'me' ? APT_ME : b.action === 'tips_list' ? { ...VD_REP, ...APT_REP } : null });
   await page(browser, 'tips dashboard: Mollie back, tips on, the place saved (stubbed)', '/tips/dashboard.html?s=nightly-fixture&tips=ok', async pg => {
     if (!/Mollie is connected/.test(await pg.textContent('#tsMsg')) || !/Test mode/.test(await pg.textContent('#tips'))) throw new Error('back from Mollie not said / no test badge');
     const n0 = posted.length, sent = a => posted.slice(n0).filter(b => b.action === a).pop();
@@ -1194,6 +1217,25 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       return null;
     } });
   }
+  // Tips for a host's apartments (2027-01-01, shou-backend apt-tips.js): the guide's card → the tip page; the host's way in. All stubbed.
+  const TIP_UNIT = { slug: 'nightly-loft', name: 'Nightly Loft', baseLang: 'en', country: 'BE', tz: 'Europe/Brussels', branding: {}, published: true, content: { welcome: { wifi: 'NightlyNet' } } };
+  const guideTip = async pg => { await need(pg, '.tab', 'tabs'); return pg.$eval('#tipCard', a => a.href).catch(() => null); };
+  await page(browser, 'apartment guide: "Leave a tip" card → the tip page (stubbed)', '/apartments/u.html?u=nightly-loft', async pg => {
+    const h = await guideTip(pg); if (!/^https:\/\/theshou\.com\/tips\/venue\?apt=nightly-loft&lang=/.test(h || '')) throw new Error('card: ' + h);
+    const b = await (await pg.$('#tipCard')).boundingBox(); if (!b || b.height < 44) throw new Error('too small to tap');
+  }, { getStub: u => /\/api\/apt\?slug=/.test(u) ? { unit: { ...TIP_UNIT, tipUrl: 'https://theshou.com/tips/venue?apt=nightly-loft' } } : /\/api\/(events|viator|tiqets)/.test(u) ? { events: [], experiences: [], attractions: [] } : null });
+  await page(browser, 'apartment guide: no tip card without tips, or for another address (stubbed)', '/apartments/u.html?u=nightly-loft', async pg => {
+    if (await guideTip(pg)) throw new Error('a card for a foreign address');
+  }, { getStub: u => /\/api\/apt\?slug=/.test(u) ? { unit: { ...TIP_UNIT, tipUrl: 'https://evil.example/tips/' } } : /\/api\/(events|viator|tiqets)/.test(u) ? { events: [], experiences: [], attractions: [] } : null });
+  await page(browser, 'apartment dashboard: the way into "Tips and payments" (stubbed)', '/apartments/dashboard.html', async pg => {
+    const n0 = posted.length;
+    await pg.evaluate(() => { openEditor({ id: 'n-1', name: 'Nightly', country: 'BE', content: { welcome: {}, addons: [] }, branding: {} }); payState = { available: true, connected: true, org: 'Loft <b>', testmode: true }; renderPayPanel(); });
+    const txt = await pg.$eval('#payPanel', e => e.textContent); if (!/Connected to Mollie — Loft <b>/.test(txt) || !/Open tips and payments/.test(txt)) throw new Error('panel: ' + txt);
+    for (const l of ['fr', 'nl', 'en']) { const x = await pg.evaluate(k => { uiLang = k; payState.connected = false; renderPayPanel(); return $('payPanel').textContent; }, l); if (/undefined|ppT|ppO/.test(x) || x.length < 80) throw new Error(l + ': ' + x); }
+    await pg.evaluate(() => $('ppOpen').click()); await pg.waitForTimeout(400);
+    if (!posted.slice(n0).some(b => b.action === 'tips_open')) throw new Error('not asked');
+    if (!/switched on for apartments yet/.test(await pg.$eval('#edMsg', e => e.textContent)) || await pg.$eval('#ppOpen', b => b.disabled)) throw new Error('the refusal is not shown');
+  }, { mobile: false, apiStub: b => b.action === 'tips_open' ? { _status: 503, error: 'Tips aren’t switched on for apartments yet.' } : null });
   await page(browser, 'apartment guide: extras basket', '/apartments/sample.html', async pg => {
     if (!(await pg.$('.xt-req'))) return 'sample has no extras (skipped)';
     await pg.evaluate(() => document.querySelector('.xt-req').click());
