@@ -1,12 +1,10 @@
 /* el: the hotel dashboard (loaded after places.el.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε ένα λεπτό.",
  "This sign-in link is no longer valid. Please request a new one.": "Αυτός ο σύνδεσμος σύνδεσης δεν ισχύει πια. Ζητήστε νέον.",
  "Legal company name is required.": "Απαιτείται η επίσημη επωνυμία της εταιρείας.",
  "Please give the full registered address.": "Συμπληρώστε ολόκληρη την καταχωρισμένη διεύθυνση της έδρας.",
  "Please complete your billing details first — we need them for the invoice.": "Συμπληρώστε πρώτα τα στοιχεία χρέωσης: τα χρειαζόμαστε για το τιμολόγιο.",
  "Your subscription is already running.": "Η συνδρομή σας είναι ήδη ενεργή.",
- "Please enter the number of rooms.": "Συμπληρώστε τον αριθμό δωματίων.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Για περισσότερα από 300 δωμάτια σας κάνουμε προσφορά: γράψτε στο hotels@theshou.com και θα το ρυθμίσουμε.",
  "That image is still too large — please try a smaller one.": "Αυτή η εικόνα είναι ακόμη πολύ μεγάλη. Δοκιμάστε μια μικρότερη.",
  "Too many tries in a minute — please wait a moment.": "Πάρα πολλές προσπάθειες μέσα σε ένα λεπτό. Περιμένετε λίγο.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Τις αφίξεις επισκεπτών τις βλέπει μόνο το ξενοδοχείο.",
  "The Mews connection isn’t switched on.": "Η σύνδεση με το Mews δεν είναι ενεργοποιημένη.",
  "Reconnect Mews: the saved token can’t be read.": "Συνδέστε ξανά το Mews: το αποθηκευμένο διακριτικό πρόσβασης δεν μπορεί να διαβαστεί.",
- "Hotel name, your name and the city are required.": "Απαιτούνται το όνομα του ξενοδοχείου, το όνομά σας και η πόλη.",
  "Add your booking link (https://…) for the code to show.": "Προσθέστε τον σύνδεσμο κρατήσεων (https://…) για να εμφανίζεται ο κωδικός.",
  "The booking link must be a full https:// address.": "Ο σύνδεσμος κρατήσεων πρέπει να είναι πλήρης διεύθυνση https://.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Δεν μπορούν πια να προστεθούν σύνδεσμοι σε άλλη υπηρεσία φιλοδωρημάτων. Οι επισκέπτες μπορούν να δίνουν φιλοδώρημα στη σελίδα σας: συνδέστε το Mollie παραπάνω.",

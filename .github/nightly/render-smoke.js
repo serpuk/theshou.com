@@ -2209,7 +2209,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!(await pg.$('a[href="/signin"]'))) throw new Error('no link to theshou.com/signin');
     // The example view mirrors the real dashboard's panels and labels (owner, 20 Dec 2026: "make sure it matches the real one").
     const all = await pg.textContent('[aria-labelledby="dash-h"]');
-    for (const w of ['How guests use your page', 'page opens', 'questions asked', 'What your guests asked', 'By language', 'Guest requests', 'Team thanks', 'Hotel system'])
+    for (const w of ['How guests use your page', 'page opens', 'questions asked', 'Questions from your guests', 'By language', 'Guest requests', 'Team thanks', 'Hotel system'])
       if (!all.includes(w)) throw new Error('dashboard example: "' + w + '" missing');
     if ((await pg.$$('.dash-more .dash')).length !== 3) throw new Error('dashboard example: requests / thanks / hotel system panels missing');
     // Plan my stay (20 Dec 2026): the section with its screenshot; tips paid on the page are worded as early access.
@@ -2364,8 +2364,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   }
   // 16 languages for the service pages (owner, 1 Jan 2027; assets/i18n.js + .github/nightly/i18n/check.js). Every answer stubbed.
   {
-    const TR = require('./i18n/check'), base = `http://localhost:${PORT}`, list = {};
+    const TR = require('./i18n/check'), MK = require('../marketing/build'), base = `http://localhost:${PORT}`, list = {};
     const LANG_PAGES = [['/signin.html', async pg => { await signedIn(pg); await pg.click('[data-tab="account"]'); }], ['/tips/dashboard.html?s=nightly-fixture', async pg => { await pg.waitForSelector('#tipsCard .ts-kpis'); }], ['/start.html', async () => {}],
+      ['/hotels/apply.html', async pg => { await pg.click('#submitBtn'); await pg.evaluate(() => { document.getElementById('doneBox').classList.add('show'); document.querySelectorAll('[hidden]').forEach(e => { e.hidden = false; }); }); }],
       ['/hotels/dashboard.html', async pg => { await pg.waitForSelector('#invBody table'); await pg.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); }],
       ['/apartments/dashboard.html', async pg => { await pg.evaluate(() => localStorage.setItem('apt_sess', JSON.stringify({ token: 'nightly-fixture', owner: { email: 'ana@example.com' } }))); await pg.reload({ waitUntil: 'domcontentloaded' });
         await pg.waitForSelector('.unit'); await pg.waitForTimeout(300); await pg.evaluate(() => { openEditor(lastUnits[0]); setIssFilter('all'); document.querySelectorAll('.u-menu').forEach((m, i) => { m.hidden = i > 0; }); }); await pg.waitForTimeout(250); }]];
@@ -2402,6 +2403,38 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     let hdNow = HD_DOOR;
     const langGet = u => /\/apt\?mine=1/.test(u) ? APT_UNITS : null;
     const langStub = (b, u) => /hotel-portal/.test(u) ? hdNow(b) : /\/api\/apt$/.test(u) ? aptStub(b) : vdStub(vdMe({}, { online: true }))(b) || (b.action === 'service_fees' ? FEES : billStub(b));
+    // The sales pages in French, Dutch and German: written by .github/marketing/build.js from the English pages + its dictionaries.
+    await page(browser, 'marketing languages: every page complete and up to date', '/hotels/pricing.html', async () => {
+      const r = await MK.run(browser), old = Object.keys(r.out).filter(f => { const p = path.join(MK.ROOT, f); return !fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== r.out[f]; });
+      if (r.problems.length || old.length) throw new Error(`${r.problems.length} problems: ${r.problems.slice(0, 5).join(' · ')}${old.length ? ` · run node .github/marketing/build.js: ${old.join(', ')}` : ''}`);
+      return `${r.used.length} texts, ${Object.keys(r.out).length} pages`;
+    });
+    for (const l of MK.LANGS) await page(browser, `marketing languages: ${l} on a phone (own address, links stay in the language, prices filled, nothing too wide)`, `/${l}/hotels.html`, async pg => {
+      const wrong = [];
+      for (const url of Object.keys(MK.PAGES)) {
+        await pg.goto(`${base}/${l}${url}.html`, { waitUntil: 'load' }); await pg.waitForTimeout(900);
+        const r = await pg.evaluate(() => ({ lang: document.documentElement.lang, w: document.documentElement.scrollWidth, canon: (document.querySelector('link[rel=canonical]') || {}).href, robots: (document.querySelector('meta[name=robots]') || {}).content || '', menu: document.querySelectorAll('[data-langs] a').length,
+          hrefs: [...document.querySelectorAll('a[href]')].filter(a => !a.closest('[data-langs]')).map(a => a.getAttribute('href').replace('https://theshou.com', '')), prices: [...document.querySelectorAll('[data-p]')].filter(e => e.getClientRects().length).map(e => e.textContent), all: document.body.innerText, tip: !!document.querySelector('.lgtip') }));
+        const bad = (t, x) => wrong.push(`${url}: ${t} ${x == null ? '' : x}`);
+        if (r.lang !== l) bad('lang', r.lang);
+        if (r.w > 376) bad('too wide', r.w);
+        if (r.canon !== `https://theshou.com/${l}${url}`) bad('canonical', r.canon);
+        if (/noindex/.test(r.robots) === MK.INDEXED.includes(l)) bad('robots', r.robots);
+        if (r.menu !== 3 || r.tip) bad('language menu', r.menu);
+        const en = r.hrefs.find(h => Object.keys(MK.PAGES).includes(h.split(/[?#]/)[0])), svc = r.hrefs.find(h => /^\/(start|signin|hotels\/(apply|dashboard)|apartments\/dashboard)(\?|#|$)/.test(h) && !h.includes('lang=' + l));
+        if (en) bad('a link to the English page', en); if (svc) bad('a link without the language', svc);
+        const pr = r.prices.find(x => /€/.test(x) && !(l === 'nl' ? /€\s\d/ : /\d\s€/).test(x)); if (pr) bad('price', pr);
+        if (/undefined|\[object|NaN|\{\w+\}/.test(r.all)) bad('broken text', (r.all.match(/.{20}(undefined|\[object|NaN|\{\w+\})/) || [])[0]);
+      }
+      if (wrong.length) throw new Error(wrong.slice(0, 8).join(' · '));
+    });
+    await page(browser, 'marketing languages: a French browser sees one line that the page exists in French, no redirect', '/hotels.html', async pg => {
+      await pg.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'fr-BE' })); await pg.reload({ waitUntil: 'load' }); await pg.waitForTimeout(300);
+      if (new URL(pg.url()).pathname !== '/hotels.html') throw new Error('redirected: ' + pg.url());
+      if (await pg.getAttribute('.lgtip a', 'href') !== '/fr/hotels') throw new Error('no line');
+      await pg.click('.lgtip button'); await pg.reload({ waitUntil: 'load' }); await pg.waitForTimeout(300);
+      if (await pg.$('.lgtip')) throw new Error('the closed line came back');
+    });
     await page(browser, 'languages: every text of the service pages in all 15 translations', '/start.html', async () => {
       for (const d of Object.keys(TR.DICTS)) list[d] = await TR.keys(d, TR.pageTexts(browser, base));
       const bad = Object.keys(list).flatMap(d => TR.LANGS.flatMap(l => TR.problems(d, l, list[d])));
@@ -2426,7 +2459,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       await pg.route(/\/i18n\/\w+\.fr\.js/, r => r.fulfill({ contentType: 'text/javascript', body: TR.pseudo(list[r.request().url().match(/(\w+)\.fr\.js/)[1]] || []) }));
       const country = new Intl.DisplayNames(['fr'], { type: 'region' }), lands = new Set(['BE', 'NL', 'FR', 'DE', 'LU', 'GB', 'AT', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'MT', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'].map(c => country.of(c)));
       const data = /^[A-Z]{2}$|cookies pour|^(Refuser|Accepter|Loft|Cookie consent)$|PDF ↓|^200 m$|^→?\\s*$|^(décembre|novembre)|^· \d+ \S+|X-Shou-Signature|guest_request|^(English|Français)$|^\S+ \d+ \S+$|^https?:|^\S+@\S+$|nightly|Canal Loft|Quiet Hotel|Nightly|Tip & Shou|Ghent|Bruges|Brussels|Ana|Mia|Noah|Sofia|Dining room|Draft Hotel|Paying Hotel|Managed Hotel|Closing Loft|Canal Loft|Quiet Hotel|Bistro|Merci|Noah|Ana|@example\.com|INV-|^PDF$|^\W*\d+ \S+ \d{4}/, left = [];
-      for (const [url, ready, hd] of [...LANG_PAGES, [...LANG_PAGES[3], HD_TRIAL], [...LANG_PAGES[3], HD_RUN]]) {
+      for (const [url, ready, hd] of [...LANG_PAGES, [...LANG_PAGES.find(x => x[0] === '/hotels/dashboard.html'), HD_TRIAL], [...LANG_PAGES.find(x => x[0] === '/hotels/dashboard.html'), HD_RUN]]) {
         hdNow = hd || HD_DOOR;
         await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=fr', { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(300);
         left.push(...(await pg.evaluate(TR.leaks)).filter(x => !data.test(x) && !lands.has(x)));

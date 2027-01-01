@@ -1,12 +1,10 @@
 /* tr: the hotel dashboard (loaded after places.tr.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Çok fazla deneme yapıldı. Lütfen bir dakika sonra tekrar deneyin.",
  "This sign-in link is no longer valid. Please request a new one.": "Bu oturum açma bağlantısı artık geçerli değil. Lütfen yeni bir tane isteyin.",
  "Legal company name is required.": "Şirketin resmi unvanı gereklidir.",
  "Please give the full registered address.": "Lütfen kayıtlı adresin tamamını yazın.",
  "Please complete your billing details first — we need them for the invoice.": "Lütfen önce fatura bilgilerinizi tamamlayın; fatura için bunlara ihtiyacımız var.",
  "Your subscription is already running.": "Aboneliğiniz zaten devam ediyor.",
- "Please enter the number of rooms.": "Lütfen oda sayısını girin.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "300 odadan büyük oteller için size teklif hazırlıyoruz: hotels@theshou.com adresine yazın, biz ayarlayalım.",
  "That image is still too large — please try a smaller one.": "Bu görsel hâlâ çok büyük. Lütfen daha küçük bir görsel deneyin.",
  "Too many tries in a minute — please wait a moment.": "Bir dakika içinde çok fazla deneme yapıldı. Lütfen biraz bekleyin.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Misafir varışlarını yalnızca otel görebilir.",
  "The Mews connection isn’t switched on.": "Mews bağlantısı açık değil.",
  "Reconnect Mews: the saved token can’t be read.": "Mews’i yeniden bağlayın: kayıtlı erişim anahtarı okunamıyor.",
- "Hotel name, your name and the city are required.": "Otel adı, adınız ve şehir gereklidir.",
  "Add your booking link (https://…) for the code to show.": "Kodun gösterilmesi için rezervasyon bağlantınızı (https://…) ekleyin.",
  "The booking link must be a full https:// address.": "Rezervasyon bağlantısı tam bir https:// adresi olmalıdır.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Başka bir bahşiş hizmetinin bağlantısı artık eklenemiyor. Bunun yerine misafirler sayfanızda bahşiş verebilir: yukarıdan Mollie’yi bağlayın.",

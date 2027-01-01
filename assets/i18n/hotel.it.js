@@ -1,12 +1,10 @@
 /* it: the hotel dashboard (loaded after places.it.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Troppi tentativi. Riprova tra un minuto.",
  "This sign-in link is no longer valid. Please request a new one.": "Questo link di accesso non è più valido. Richiedine uno nuovo.",
  "Legal company name is required.": "La ragione sociale è obbligatoria.",
  "Please give the full registered address.": "Indica l’indirizzo completo della sede legale.",
  "Please complete your billing details first — we need them for the invoice.": "Prima completa i tuoi dati di fatturazione: ci servono per la fattura.",
  "Your subscription is already running.": "Il tuo abbonamento è già attivo.",
- "Please enter the number of rooms.": "Inserisci il numero di camere.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Per più di 300 camere ti facciamo un preventivo: scrivi a hotels@theshou.com e ci pensiamo noi.",
  "That image is still too large — please try a smaller one.": "L’immagine è ancora troppo grande. Prova con una più piccola.",
  "Too many tries in a minute — please wait a moment.": "Troppi tentativi in un minuto. Attendi un momento.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Gli arrivi degli ospiti sono visibili solo all’hotel.",
  "The Mews connection isn’t switched on.": "Il collegamento con Mews non è attivo.",
  "Reconnect Mews: the saved token can’t be read.": "Ricollega Mews: il token salvato non si può leggere.",
- "Hotel name, your name and the city are required.": "Il nome dell’hotel, il tuo nome e la città sono obbligatori.",
  "Add your booking link (https://…) for the code to show.": "Aggiungi il tuo link di prenotazione (https://…) per mostrare il codice.",
  "The booking link must be a full https:// address.": "Il link di prenotazione deve essere un indirizzo https:// completo.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Non è più possibile aggiungere link a un altro servizio di mance. Gli ospiti possono lasciare la mancia sulla tua pagina: collega Mollie qui sopra.",

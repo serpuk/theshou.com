@@ -1,12 +1,10 @@
 /* uk: the hotel dashboard (loaded after places.uk.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Забагато спроб – спробуйте ще раз за хвилину.",
  "This sign-in link is no longer valid. Please request a new one.": "Це посилання для входу вже не дійсне. Запросіть нове.",
  "Legal company name is required.": "Вкажіть офіційну назву компанії.",
  "Please give the full registered address.": "Вкажіть повну юридичну адресу.",
  "Please complete your billing details first — we need them for the invoice.": "Спершу заповніть платіжні дані – вони потрібні для рахунку.",
  "Your subscription is already running.": "Ваша підписка вже активна.",
- "Please enter the number of rooms.": "Вкажіть кількість номерів.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Для понад 300 номерів ми робимо індивідуальну пропозицію – напишіть на hotels@theshou.com, і ми все налаштуємо.",
  "That image is still too large — please try a smaller one.": "Зображення все ще завелике – спробуйте менше.",
  "Too many tries in a minute — please wait a moment.": "Забагато спроб за хвилину – зачекайте трохи.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Приїзди гостей бачить лише готель.",
  "The Mews connection isn’t switched on.": "Підключення до Mews не ввімкнено.",
  "Reconnect Mews: the saved token can’t be read.": "Підключіть Mews знову: збережений токен не вдається прочитати.",
- "Hotel name, your name and the city are required.": "Назва готелю, ваше ім’я та місто обов’язкові.",
  "Add your booking link (https://…) for the code to show.": "Додайте посилання для бронювання (https://…), щоб показувати код.",
  "The booking link must be a full https:// address.": "Посилання для бронювання має бути повною адресою https://.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Посилання на інші сервіси чайових більше не можна додавати. Натомість гості можуть залишати чайові на вашій сторінці: підключіть Mollie вище.",

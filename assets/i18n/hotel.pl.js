@@ -1,12 +1,10 @@
 /* pl: the hotel dashboard (loaded after places.pl.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Zbyt wiele prób – spróbuj ponownie za minutę.",
  "This sign-in link is no longer valid. Please request a new one.": "Ten link do logowania stracił ważność. Poproś o nowy.",
  "Legal company name is required.": "Podaj oficjalną nazwę firmy.",
  "Please give the full registered address.": "Podaj pełny adres siedziby firmy.",
  "Please complete your billing details first — we need them for the invoice.": "Najpierw uzupełnij dane do faktury – są potrzebne do jej wystawienia.",
  "Your subscription is already running.": "Twoja subskrypcja jest już aktywna.",
- "Please enter the number of rooms.": "Podaj liczbę pokoi.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Dla ponad 300 pokoi przygotowujemy indywidualną wycenę – napisz na hotels@theshou.com, a wszystko ustawimy.",
  "That image is still too large — please try a smaller one.": "Ten obraz jest nadal za duży – spróbuj z mniejszym.",
  "Too many tries in a minute — please wait a moment.": "Zbyt wiele prób w ciągu minuty – poczekaj chwilę.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Przyjazdy gości widzi tylko hotel.",
  "The Mews connection isn’t switched on.": "Połączenie z Mews nie jest włączone.",
  "Reconnect Mews: the saved token can’t be read.": "Połącz Mews ponownie: nie można odczytać zapisanego tokenu.",
- "Hotel name, your name and the city are required.": "Nazwa hotelu, Twoje imię i nazwisko oraz miasto są wymagane.",
  "Add your booking link (https://…) for the code to show.": "Dodaj link do rezerwacji (https://…), aby kod był widoczny.",
  "The booking link must be a full https:// address.": "Link do rezerwacji musi być pełnym adresem https://.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Nie można już dodawać linków do innych serwisów napiwkowych. Goście mogą za to dać napiwek na Twojej stronie: połącz Mollie powyżej.",

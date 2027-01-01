@@ -1,0 +1,445 @@
+<!doctype html>
+<!-- Written by .github/marketing/build.js from the English page: change that page or .github/marketing/fr.json, never this file. -->
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarifs&nbsp;: concierge IA pour hôtels · shou</title>
+<!-- shou favicon — gradient equalizer mark, matches the this-week pages -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
+<meta name="description" content="Concierge IA pour hôtels&nbsp;: une seule formule, tout compris, dès 49&nbsp;€/mois (jusqu’à 20 chambres). Hors TVA, 14 jours offerts, résiliable à tout moment.">
+
+<meta property="og:title" content="Tarifs&nbsp;: concierge IA pour hôtels · shou">
+<meta property="og:description" content="Une seule formule, tout compris, selon vos chambres&nbsp;: dès 49&nbsp;€/mois (jusqu’à 20 chambres). Hors TVA, essai gratuit de 14 jours, résiliable à tout moment.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theshou.com/fr/hotels/pricing">
+<meta property="og:image" content="https://theshou.com/og.jpg">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://theshou.com/fr/hotels/pricing">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+  /* Palette matches shou.be/this-week + /hotels/offer — light editorial theme. */
+  :root{
+    --ink:#15101b; --text:#1a1622; --text-soft:#5b5566; --text-dim:#8a8494;
+    --bg:#ffffff; --panel:#ffffff; --panel-soft:#faf8fc;
+    --line:rgba(20,16,30,0.10);
+    --pink:#ff3d8b; --orange:#ff9b3d; --cyan:#0e9a8d; --violet:#9b5cff;
+    --grad:linear-gradient(105deg,var(--pink),var(--orange));
+    --grad-cool:linear-gradient(120deg,var(--violet),var(--pink));
+    --shadow:0 1px 3px rgba(20,16,30,.06);
+    --shadow-lift:0 14px 34px -14px rgba(20,16,30,.22);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;line-height:1.6}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.015em;line-height:1.1;color:var(--ink)}
+  a{color:inherit}
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 560px at 14% -8%, rgba(255,61,139,0.06), transparent 60%),
+      radial-gradient(720px 540px at 98% 0%, rgba(255,155,61,0.05), transparent 58%),
+      radial-gradient(900px 700px at 50% 122%, rgba(70,224,210,0.05), transparent 62%);}
+  .wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 24px}
+  section{position:relative;z-index:2;padding:60px 0}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(255,255,255,0.82);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{font-family:'Fraunces',serif;font-weight:700;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;letter-spacing:-0.02em}
+  .brand small{font-family:'Inter';font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim);margin-left:9px}
+  .nav-links{display:flex;align-items:center;gap:20px}
+  .nav-links a.txt{font-size:14px;font-weight:600;color:var(--text-soft);text-decoration:none}
+  .nav-links a.txt:hover{color:var(--pink)}
+  .nav-cta{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none;transition:transform .15s,filter .2s;white-space:nowrap;box-shadow:0 6px 16px -6px rgba(255,61,139,.5)}
+  .nav-cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
+
+  .btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15.5px;padding:15px 26px;border-radius:14px;text-decoration:none;cursor:pointer;border:none;transition:transform .15s,filter .2s,border-color .2s}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 24px -10px rgba(255,61,139,.55)}
+  .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:rgba(255,61,139,0.55);color:var(--pink);transform:translateY(-1px)}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-soft);border:1px solid var(--line);border-radius:999px;padding:7px 15px;background:#fff}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--grad);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,61,139,.5)}70%{box-shadow:0 0 0 8px rgba(255,61,139,0)}100%{box-shadow:0 0 0 0 rgba(255,61,139,0)}}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  /* HERO */
+  .phead{text-align:center;max-width:720px;margin:0 auto;padding:56px 0 4px}
+  .phead h1{font-size:clamp(34px,5.4vw,54px);margin:20px 0 14px}
+  .phead p{color:var(--text-soft);font-size:18px}
+
+  /* Summer promo strip */
+  .promo{max-width:900px;margin:26px auto 0;display:flex;gap:14px;align-items:flex-start;
+    background:linear-gradient(120deg,rgba(255,61,139,.09),rgba(255,155,61,.07));
+    border:1px solid rgba(255,61,139,.28);border-radius:16px;padding:16px 20px}
+  .promo .em{font-size:22px;line-height:1;flex:none}
+  .promo b{color:var(--ink)}
+  .promo p{color:var(--text-soft);font-size:14.5px}
+
+  /* Pricing grid */
+  .price-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;max-width:960px;margin:44px auto 0;align-items:start}
+  .plan{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:34px 32px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .plan.main{background:linear-gradient(165deg,rgba(255,61,139,.07),rgba(255,155,61,.05));border-color:rgba(255,61,139,.28);box-shadow:0 24px 60px -30px rgba(255,61,139,.4)}
+  .plan .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--pink);border:1px solid rgba(255,61,139,.35);border-radius:999px;padding:6px 14px;margin-bottom:20px;background:#fff}
+  .plan .badge.calm{color:var(--cyan);border-color:rgba(14,154,141,.35)}
+  .plan h2{font-size:22px;margin-bottom:6px}
+  .plan .lede{color:var(--text-soft);font-size:14.5px;margin-bottom:20px}
+  .amount{font-family:'Fraunces';font-size:54px;font-weight:600;line-height:1;color:var(--ink)}
+  .amount .per{font-size:18px;color:var(--text-soft);font-family:'Inter';font-weight:500}
+  .setup{color:var(--text-soft);font-size:15px;margin-top:12px}
+  .setup b{color:var(--ink);font-weight:700}
+  .plan ul{list-style:none;margin:22px 0 24px;display:flex;flex-direction:column;gap:11px}
+  .plan li{font-size:14.5px;color:var(--text-soft);padding-left:26px;position:relative}
+  .plan li::before{content:'✓';position:absolute;left:0;color:var(--cyan);font-weight:800}
+  .plan .btn{width:100%;justify-content:center}
+  .plan .fine{color:var(--text-dim);font-size:12.5px;margin-top:16px}
+  .plan .fine a{color:var(--cyan);text-decoration:none}
+  .plan.custom .amount{color:var(--ink)}
+  .plan.custom .exwrap{margin:20px 0 22px}
+  .plan.custom .exwrap .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px}
+  .plan.custom .ex{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--text-soft);margin-bottom:8px}
+  .plan.custom .ex::before{content:'→';color:var(--violet);font-weight:700;flex:none}
+
+  /* included note */
+  .note{max-width:900px;margin:30px auto 0;text-align:center;color:var(--text-dim);font-size:13.5px}
+  .note b{color:var(--text-soft)}
+
+  /* FAQ */
+  .faq{max-width:760px;margin:0 auto}
+  .faq h2{text-align:center;font-size:clamp(26px,4vw,36px);margin-bottom:30px}
+  .faq details{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+  .faq summary{list-style:none;cursor:pointer;padding:18px 22px;font-weight:600;font-size:16px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';font-size:22px;color:var(--pink);font-weight:400;transition:transform .2s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq .a{padding:0 22px 20px;color:var(--text-soft);font-size:15px}
+
+  /* CTA band */
+  .cta{text-align:center;max-width:640px;margin:0 auto}
+  .cta h2{font-size:clamp(26px,4.4vw,40px);margin-bottom:14px}
+  .cta p{color:var(--text-soft);font-size:17px;margin-bottom:26px}
+
+  footer{position:relative;z-index:2;text-align:center;padding:40px 24px;color:var(--text-dim);font-size:13px;border-top:1px solid var(--line)}
+  footer a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--text-soft)}
+  .sep{margin:0 9px;opacity:.5}
+
+  @media(max-width:760px){ .price-grid{grid-template-columns:1fr} .nav-links a.txt{display:none} }
+
+  /* === 3-tier setup pricing === */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1040px;margin:40px auto 0;align-items:stretch}
+  .tier{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px 26px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .tier.feat{background:linear-gradient(170deg,rgba(255,61,139,.08),rgba(255,155,61,.05));border-color:rgba(255,61,139,.32);box-shadow:0 24px 60px -30px rgba(255,61,139,.42)}
+  .tbadge{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);border:1px solid rgba(255,61,139,.35);border-radius:999px;padding:5px 12px;background:#fff;margin-bottom:16px}
+  .tbadge.calm{color:var(--cyan);border-color:rgba(14,154,141,.35)}
+  .tbadge.violet{color:var(--violet);border-color:rgba(155,92,255,.35)}
+  .tname{font-size:21px;margin-bottom:4px}
+  .tpos{color:var(--text-dim);font-size:13px;letter-spacing:.02em;margin-bottom:18px}
+  .tprice{font-family:'Fraunces';font-size:46px;font-weight:600;line-height:1;color:var(--ink)}
+  .tprice .cur{font-size:26px;vertical-align:top;margin-right:2px}
+  .tprice .plus{font-size:28px;color:var(--pink)}
+  .tprice .permo{font-family:'Inter';font-size:17px;font-weight:500;color:var(--text-soft)}
+  .tsetup{color:var(--text-soft);font-size:13.5px;margin-top:8px}
+  .tsetup b{color:var(--ink);font-weight:700}
+  .tier ul{list-style:none;margin:22px 0 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .tier li{font-size:14px;color:var(--text-soft);padding-left:24px;position:relative}
+  .tier li::before{content:'✓';position:absolute;left:0;color:var(--cyan);font-weight:800}
+  .tier li b{color:var(--ink);font-weight:600}
+  .tier .btn{width:100%;justify-content:center;margin-top:auto}
+  .monthly-line{max-width:780px;margin:28px auto 0;text-align:center;color:var(--text-soft);font-size:15.5px;line-height:1.6}
+  .monthly-line b{color:var(--ink)}
+  @media(max-width:820px){ .tiers{grid-template-columns:1fr;max-width:440px} }
+  /* room bands (build#theshou/91): prices come from GET /api/hotel-portal?pricing=1 */
+  .bands{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:1080px;margin:34px auto 0}
+  .band{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+  .band .bl{font-size:13px;font-weight:700;color:var(--text-soft);letter-spacing:.02em}
+  .band .bp{font-family:'Fraunces';font-size:38px;font-weight:600;color:var(--ink);line-height:1.1;margin-top:8px}
+  .band .bp small{font-family:'Inter';font-size:14px;font-weight:500;color:var(--text-soft)}
+  .band .bf{font-size:12px;color:var(--text-dim);margin-top:6px}
+  .band.on{border-color:rgba(255,61,139,.55);box-shadow:0 18px 44px -24px rgba(255,61,139,.5);background:linear-gradient(170deg,rgba(255,61,139,.07),rgba(255,155,61,.04))}
+  .ivt{display:flex;gap:6px;justify-content:center;margin:26px auto 0;background:var(--panel-soft);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content}
+  .ivt button{font:inherit;font-size:14px;font-weight:600;border:none;background:none;padding:8px 16px;border-radius:999px;cursor:pointer;color:var(--text-soft)}
+  .ivt button.on{background:var(--ink);color:#fff}
+  .ivt small{font-weight:700;color:var(--pink);margin-left:4px}
+  .ivt button.on small{color:#ffd0e2}
+  .roomq{max-width:520px;margin:26px auto 0;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px;color:var(--text-soft)}
+  .roomq input{width:110px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;text-align:center}
+  .roomq output{font-weight:700;color:var(--ink)}
+  .incl{max-width:760px;margin:34px auto 0;background:var(--panel-soft);border:1px solid var(--line);border-radius:22px;padding:26px 26px}
+  .incl h2{font-family:'Fraunces';font-size:22px;font-weight:600;color:var(--ink);margin-bottom:14px}
+  .incl ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+  .incl li{font-size:14px;color:var(--text-soft);padding-left:24px;position:relative}
+  .incl li::before{content:'✓';position:absolute;left:0;color:var(--cyan);font-weight:800}
+  .incl li b{color:var(--ink);font-weight:600}
+  @media(max-width:900px){ .bands{grid-template-columns:repeat(2,1fr);max-width:520px} .bands .band.q{grid-column:1/-1} }
+  @media(max-width:620px){ .incl ul{grid-template-columns:1fr} .incl{padding:22px 18px} }
+  /* Ask for a quote (2026-12-24) */
+  .quote-box{background:var(--panel-soft);border:1px solid var(--line);border-radius:var(--radius);padding:34px 32px;max-width:860px;margin:0 auto}
+  .quote-box h2{font-size:clamp(26px,3vw,32px);margin-bottom:8px}
+  .qsub{color:var(--text-soft);margin-bottom:22px}
+  .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-bottom:20px}
+  .qgrid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
+  .qgrid .qwide{grid-column:1/-1}
+  .qgrid .opt{font-weight:400;color:var(--text-dim)}
+  .qgrid input,.qgrid textarea{font:inherit;font-weight:400;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}
+  .qgrid input:focus,.qgrid textarea:focus{outline:2px solid rgba(255,61,139,.35);border-color:transparent}
+  .qhp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .qmsg{margin-top:14px;font-size:15px;min-height:1.4em}
+  .qmsg.ok{color:#0e7a6f;font-weight:600}
+  .qmsg.err{color:#c0264f}
+  .qnote{font-size:13px;color:var(--text-dim);margin-top:6px}
+  @media (max-width:700px){.qgrid{grid-template-columns:1fr}.quote-box{padding:26px 18px}}
+
+  /* the page in other languages (.github/marketing/build.js) */
+  .lgs{position:relative;font-size:13.5px;font-weight:700;flex:none}
+  .lgs summary{list-style:none;cursor:pointer;padding:9px 11px;border:1px solid rgba(20,16,30,.16);border-radius:999px;background:#fff;color:#15101b;line-height:1;white-space:nowrap}
+  .lgs summary::-webkit-details-marker{display:none} .lgs summary::after{content:"▾";margin-left:5px;font-size:11px;color:#8a8494}
+  .lgs div{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:#fff;border:1px solid rgba(20,16,30,.12);border-radius:14px;padding:6px;box-shadow:0 16px 34px -14px rgba(20,16,30,.35);z-index:60}
+  .lgs div a,.lgs div b{display:block!important;padding:10px 12px;border-radius:9px;text-decoration:none;color:#15101b;font-weight:600;font-size:14.5px;line-height:1.2;background:none;margin:0}
+  .lgs div b{background:#faf3f7} .lgs div a:hover{background:#f6f4f8}
+  @media(max-width:480px){html:not([lang=en]) .bp small{display:block;margin-top:2px} html:not([lang=en]) .bp{white-space:nowrap}}
+  .lgtip{display:flex;gap:8px;justify-content:center;align-items:center;background:#15101b;color:#fff;padding:3px 12px;font-size:14px}
+  .lgtip a{color:#fff;font-weight:700;padding:8px 0} .lgtip button{background:none;border:0;color:#fff;font-size:19px;line-height:1;padding:9px 11px;cursor:pointer}
+  @media(max-width:480px){.brand small{display:none}.nav-links{gap:10px}.nav-cta{padding-left:15px;padding-right:15px}}
+</style>
+<!-- Cookieless Vercel Web Analytics (same loader as /hosts) — page visits per URL, no consent needed -->
+<script src="/assets/shou-analytics.js"></script>
+</head>
+<body>
+<div class="bg"></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="https://theshou.com">shou <small>pour hôtels</small></a>
+    <div class="nav-links">
+      <a class="txt" href="/fr/hotels">Aperçu</a>
+      <a class="txt" href="/hotels/sample" target="_blank" rel="noopener">Démo en direct</a>
+      <details class="lgs" data-langs=""><summary aria-label="Français">FR</summary><div><a lang="en" href="/hotels/pricing" hreflang="en">English</a><b lang="fr" aria-current="true">Français</b><a lang="nl" href="/nl/hotels/pricing" hreflang="nl">Nederlands</a><a lang="de" href="/de/hotels/pricing" hreflang="de">Deutsch</a></div></details>
+      <a class="nav-cta" href="/hotels/apply?lang=fr">Commencer</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<div class="wrap">
+  <div class="phead">
+    <span class="eyebrow"><span class="dot"></span>Essai gratuit de 14 jours</span>
+    <h1>Une seule formule, <span class="grad-text">selon vos chambres.</span></h1>
+    <p>Tout est compris pour chaque hôtel&nbsp;: des réponses à vos clients 24&nbsp;h/24 et 7&nbsp;j/7, dans toutes les langues. Vous payez selon la taille de votre hôtel. Sans commission, sans frais par client, résiliable à tout moment. Les prix sont par mois, <b>hors TVA</b>.</p>
+  </div>
+</div>
+
+<!-- PRICING: the bands below are a fallback; the live figures come from
+     GET /api/hotel-portal?pricing=1 (shou-backend api/_shared/hotel-pricing.js). -->
+<section style="padding-top:10px"><div class="wrap">
+  <div class="ivt" role="group" aria-label="Facturation"><button type="button" class="on" data-iv="month">Mensuel</button><button type="button" data-iv="year">Annuel<small>2 mois offerts</small></button></div>
+  <div class="bands" id="bands">
+    <div class="band" data-band="r20" data-min="1" data-max="20"><div class="bl">Jusqu’à 20 chambres</div><div class="bp">49 €<small>/mois</small></div><div class="bf">jusqu’à 500 réponses IA par mois</div></div>
+    <div class="band" data-band="r60" data-min="21" data-max="60"><div class="bl">21–60 chambres</div><div class="bp">79 €<small>/mois</small></div><div class="bf">jusqu’à 1&nbsp;200 réponses IA par mois</div></div>
+    <div class="band" data-band="r150" data-min="61" data-max="150"><div class="bl">61–150 chambres</div><div class="bp">99 €<small>/mois</small></div><div class="bf">jusqu’à 3&nbsp;000 réponses IA par mois</div></div>
+    <div class="band" data-band="r300" data-min="151" data-max="300"><div class="bl">151–300 chambres</div><div class="bp">149 €<small>/mois</small></div><div class="bf">jusqu’à 6&nbsp;000 réponses IA par mois</div></div>
+    <div class="band q" data-band="quote" data-min="301" data-max="100000"><div class="bl">Plus de 300 chambres</div><div class="bp" style="font-size:26px;padding:6px 0">Devis</div><div class="bf">ou un groupe de 5 hôtels ou plus&nbsp;: <a href="#quote" style="color:var(--pink)">demandez un devis</a></div></div>
+  </div>
+  <div class="roomq"><label for="roomsIn">Combien de chambres compte votre hôtel&nbsp;?</label><input id="roomsIn" type="number" min="1" max="100000" inputmode="numeric" placeholder="p. ex. 45"><output id="roomsOut" aria-live="polite"></output></div>
+
+  <div class="incl">
+    <h2>Compris pour chaque hôtel</h2>
+    <ul>
+      <li>Votre page concierge à vos couleurs, en <b>7 langues</b>, avec des réponses dans la langue du client</li>
+      <li>IA 24&nbsp;h/24 et 7&nbsp;j/7&nbsp;: sorties du soir, concerts, activités en famille, lieux méconnus près de chez vous</li>
+      <li><b>Votre hôtel lui-même</b>&nbsp;: Wi-Fi, petit-déjeuner, arrivée et départ, parking, spa, types de chambres…</li>
+      <li>Demandes et extras (petit-déjeuner, départ tardif, transferts) dans votre boîte de réception</li>
+      <li>E-mail avant l’arrivée avec les événements du séjour, et e-mail d’avis après le départ</li>
+      <li>Statistiques et e-mail du lundi&nbsp;: ouvertures, questions, sujets demandés par vos clients</li>
+      <li>Un webhook pour envoyer les demandes des clients vers vos propres systèmes</li>
+      <li>Des codes QR et un flyer prêt à imprimer pour les chambres</li>
+    </ul>
+  </div>
+
+  <p class="monthly-line">Au mois, <b>hors TVA</b>&nbsp;: sans commission, sans frais par client, résiliable à tout moment. <b>Essai gratuit de 14 jours&nbsp;: annulez avant la fin et vous ne payez rien.</b> Mensuel ou annuel (<span data-p="yearfree">2 mois offerts</span>).</p>
+  <p class="monthly-line" style="font-size:14px;margin-top:10px">Chaque tranche comprend <b>20 réponses IA par chambre et par mois (au moins 500)</b>, bien plus que ce que les clients demandent d’habitude. Au-delà&nbsp;: <span data-p="overage">10&nbsp;€</span> par 1&nbsp;000 réponses supplémentaires, ou la tranche suivante.</p>
+  <p class="monthly-line" style="font-size:13px;color:var(--text-dim);margin-top:12px">En option&nbsp;: nous configurons tout pour vous, <span data-p="setup">199&nbsp;€</span> en une fois. Formule au mois, avec un préavis en cas de changement de prix.</p>
+</div></section>
+
+<!-- QUOTE (2026-12-24): more than 300 rooms or a group of 5+ hotels → shou-backend hotel-portal `quote_request`
+     (stored + one note to our team; nothing is sent to the visitor). -->
+<section id="quote" style="padding-top:10px"><div class="wrap">
+  <div class="quote-box">
+    <h2>Demander un devis</h2>
+    <p class="qsub">Plus de 300 chambres, ou un groupe de 5 hôtels ou plus&nbsp;? Dites-nous-en un peu plus, nous vous répondons dans un délai d’un jour ouvrable.</p>
+    <form id="quoteForm" novalidate="">
+      <div class="qgrid">
+        <label>Nom de l’hôtel ou du groupe<input name="name" required="" maxlength="120" autocomplete="organization"></label>
+        <label>Votre nom<input name="contact" maxlength="80" autocomplete="name"></label>
+        <label>E-mail professionnel<input name="email" type="email" required="" maxlength="160" autocomplete="email"></label>
+        <label>Nombre d’hôtels<input name="hotels" type="number" min="1" max="500" value="1" inputmode="numeric"></label>
+        <label>Chambres (tous les hôtels réunis)<input name="rooms" type="number" min="1" max="100000" required="" inputmode="numeric" placeholder="p. ex. 420"></label>
+        <label>Ville et pays<input name="city" maxlength="80" placeholder="p. ex. Paris, France"></label>
+        <label class="qwide"><span>Autre chose à nous dire&nbsp;? <span class="opt">(facultatif)</span></span><textarea name="message" rows="3" maxlength="1500"></textarea></label>
+        <label class="qhp" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <button class="btn btn-primary" type="submit">Envoyer ma demande</button>
+      <p class="qmsg" id="quoteMsg" role="status" aria-live="polite"></p>
+      <p class="qnote">Nous utilisons ces données uniquement pour vous répondre. <a href="https://theshou.com/privacy">Confidentialité</a></p>
+    </form>
+  </div>
+</div></section>
+<script>
+(function(){
+  var LG=document.documentElement.lang||'en', f=document.getElementById('quoteForm'), m=document.getElementById('quoteMsg'); if(!f)return;
+  var rin=document.getElementById('roomsIn');
+  document.querySelectorAll('a[href="#quote"]').forEach(function(a){a.addEventListener('click',function(){var n=rin&&parseInt(rin.value,10);if(n>300&&!f.rooms.value)f.rooms.value=n;});});
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); m.className='qmsg';
+    var d={action:'quote_request',site:'theshou.com'}; ['name','contact','email','hotels','rooms','city','message','website'].forEach(function(k){d[k]=(f[k].value||'').trim();});
+    if(!d.name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)||!(parseInt(d.rooms,10)>0)){m.textContent='Indiquez le nom, un e-mail professionnel valable et le nombre de chambres.';m.className='qmsg err';return;}
+    var b=f.querySelector('button[type=submit]'); b.disabled=true; m.textContent='Envoi…';
+    fetch('https://shou-backend.vercel.app/api/hotel-portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(x){ if(x.ok&&x.j.ok){f.reset();f.hidden=false;m.textContent='Merci ! Nous répondrons à {email} dans un délai d’un jour ouvrable.'.replace('{email}',d.email);m.className='qmsg ok';}
+        else{m.textContent=(LG==='en'&&x.j&&x.j.error)||'Envoi impossible. Écrivez à hotels@theshou.com.';m.className='qmsg err';} })
+      .catch(function(){m.textContent='Envoi impossible. Écrivez à hotels@theshou.com.';m.className='qmsg err';})
+      .then(function(){b.disabled=false;});
+  });
+})();
+</script>
+
+<!-- FAQ -->
+<section style="padding-top:20px"><div class="wrap faq">
+  <h2>Questions</h2>
+  <details>
+    <summary>Pourquoi le prix dépend-il du nombre de chambres&nbsp;?</summary>
+    <div class="a">Chaque hôtel profite du même produit, tout compris. Un hôtel plus grand a plus de clients qui posent des questions&nbsp;: le prix suit donc le nombre de chambres, à partir de <span data-p="from">49&nbsp;€</span> par mois jusqu’à 20 chambres. Plusieurs hôtels&nbsp;? Gérez-les tous avec une seule connexion&nbsp;: le prix de chacun dépend de ses propres chambres, avec un seul essai gratuit pour le groupe. Plus de 300 chambres, ou un groupe de 5 hôtels ou plus&nbsp;? <a href="#quote" style="color:var(--pink)">Demandez un devis</a>, nous vous répondons dans un délai d’un jour ouvrable.</div>
+  </details>
+  <details>
+    <summary>Y a-t-il des frais d’installation&nbsp;?</summary>
+    <div class="a">Non. Vous pouvez configurer votre page vous-même depuis le tableau de bord. Si vous préférez que nous fassions tout à votre place (votre image, les informations de votre hôtel, les liens à mettre en avant), c’est possible en option, pour <span data-p="setup">199&nbsp;€</span> en une fois.</div>
+  </details>
+  <details>
+    <summary>Comment fonctionne l’essai gratuit&nbsp;?</summary>
+    <div class="a">Inscrivez-vous en une minute, sans appel ni validation. Dans votre tableau de bord, vous configurez votre page et commencez l’essai gratuit de 14 jours, en choisissant une facturation mensuelle ou annuelle. Un paiement de vérification de 1&nbsp;€ (Bancontact) met en place la domiciliation et est aussitôt remboursé. Le premier débit a lieu après les 14 jours&nbsp;; annulez avant dans le tableau de bord et vous ne payez rien.</div>
+  </details>
+  <details>
+    <summary>Que veut dire «&nbsp;réponses IA par mois&nbsp;»&nbsp;?</summary>
+    <div class="a">Chaque réponse que le concierge écrit pour un client compte pour une. Votre tranche en comprend 20 par mois et par chambre, au moins 500&nbsp;: bien plus que ce que les clients demandent d’habitude. Si un hôtel dépasse régulièrement ce nombre, c’est <span data-p="overage">10&nbsp;€</span> par 1&nbsp;000 réponses supplémentaires, ou la tranche suivante&nbsp;; nous vous prévenons toujours d’abord.</div>
+  </details>
+  <details>
+    <summary>Puis-je payer à l’année&nbsp;?</summary>
+    <div class="a">Oui&nbsp;: l’année coûte 10 × le prix mensuel, soit deux mois offerts. Vous choisissez entre mensuel et annuel au début de l’essai&nbsp;; le premier débit a lieu après les 14 jours.</div>
+  </details>
+  <details>
+    <summary>Les prix sont-ils TVA comprise ?</summary>
+    <div class="a">Tous les prix sont hors TVA (+ 21&nbsp;% de TVA belge le cas échéant). Vous recevez chaque mois une facture en bonne et due forme d’ABSS Analytics.</div>
+  </details>
+  <details>
+    <summary>Y a-t-il un contrat ou un engagement ?</summary>
+    <div class="a">Aucun engagement&nbsp;: la formule est au mois et vous pouvez résilier quand vous voulez.</div>
+  </details>
+  <details>
+    <summary>Ces prix peuvent-ils changer&nbsp;?</summary>
+    <div class="a">Nous gardons des prix aussi stables que possible, sans pouvoir les geler pour toujours. Si nous devons un jour adapter votre tarif, nous vous prévenons clairement à l’avance, et vous pouvez résilier à tout moment.</div>
+  </details>
+  <details>
+    <summary>Combien de temps prend la configuration ?</summary>
+    <div class="a">Quelques minutes pour commencer&nbsp;: collez l’adresse de votre site web, vérifiez les informations sur votre hôtel, ajoutez les adresses que vous recommandez et imprimez le code QR. Si vous préférez, nous configurons tout pour vous, pour un montant unique.</div>
+  </details>
+</div></section>
+
+<script>
+// Live prices from the backend (the only place hotel prices live); the HTML above
+// is the fallback. The room box highlights the band for a room count.
+(function(){
+  var API='https://shou-backend.vercel.app/api/hotel-portal?pricing=1';
+  var LG=document.documentElement.lang||'en', eur=function(c){return new Intl.NumberFormat(LG==='en'?'en-GB':LG,{style:'currency',currency:'EUR',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2}).format(c/100);};
+  var f=function(s,v){return s.replace(/\{(\w+)\}/g,function(m,k){return v[k]!=null?v[k]:m;});};
+  var num=function(n){return n.toLocaleString(LG==='en'?'en-GB':LG);};
+  var label=function(b){return b.min>1&&b.max?f('{a}–{b} chambres',{a:b.min,b:b.max}):b.max?f('Jusqu’à {n} chambres',{n:b.max}):b.label;};
+  var P=null, IV='month', YM=10;
+  var FALLBACK=[4900,7900,9900,14900];
+  function bandFor(n){
+    var els=document.querySelectorAll('#bands .band');
+    for(var i=0;i<els.length;i++){var e=els[i];if(n>=+e.getAttribute('data-min')&&n<=+e.getAttribute('data-max'))return e;}
+    return null;
+  }
+  function pick(){
+    var v=parseInt(document.getElementById('roomsIn').value,10), out=document.getElementById('roomsOut');
+    document.querySelectorAll('#bands .band').forEach(function(e){e.classList.remove('on');});
+    if(!(v>=1)){out.textContent='';return;}
+    var b=bandFor(v); if(!b){out.textContent='';return;}
+    b.classList.add('on');
+    out.textContent=b.getAttribute('data-band')==='quote'?'→ nous vous faisons un devis':'→ '+b.querySelector('.bp').textContent.replace(/\s+/g,' ').trim();
+  }
+  document.getElementById('roomsIn').addEventListener('input',pick);
+  // Monthly / yearly: yearly = YM × monthly (from the API), shown per year.
+  function paint(){
+    var bands=(P&&P.bands)||null;
+    document.querySelectorAll('#bands .band').forEach(function(e,i){
+      if(e.getAttribute('data-band')==='quote')return;
+      var m=bands?(bands.find(function(b){return b.key===e.getAttribute('data-band');})||{}).price_cents:FALLBACK[i];
+      if(!m)return;
+      e.querySelector('.bp').innerHTML=IV==='year'?eur(m*YM)+'<small> '+'/an'+'</small>':eur(m)+'<small> '+'/mois'+'</small>';
+    });
+    pick();
+  }
+  document.querySelectorAll('.ivt button').forEach(function(b){b.onclick=function(){
+    IV=b.getAttribute('data-iv');
+    document.querySelectorAll('.ivt button').forEach(function(x){x.classList.toggle('on',x===b);});
+    paint();
+  };});
+  fetch(API).then(function(r){return r.json();}).then(function(j){
+    P=j&&j.pricing; if(!P||!P.bands)return;
+    P.bands.forEach(function(b){
+      var e=document.querySelector('#bands .band[data-band="'+b.key+'"]'); if(!e)return;
+      e.setAttribute('data-min',b.min); e.setAttribute('data-max',b.max);
+      e.querySelector('.bl').textContent=label(b);
+      e.querySelector('.bp').innerHTML=eur(b.price_cents)+'<small> '+'/mois'+'</small>';
+      e.querySelector('.bf').textContent=f('jusqu’à {n} réponses IA par mois',{n:num(b.fair_use_max)});
+    });
+    var q=document.querySelector('#bands .band[data-band="quote"]'); if(q&&P.quote)q.setAttribute('data-min',P.quote.min);
+    if(P.year_months)YM=P.year_months;
+    document.querySelectorAll('[data-p="yearfree"]').forEach(function(e){e.textContent=f('{n} mois offerts',{n:12-YM});});
+    paint();
+    document.querySelectorAll('[data-p="setup"]').forEach(function(e){e.textContent=eur(P.setup_optional_cents);});
+    document.querySelectorAll('[data-p="overage"]').forEach(function(e){e.textContent=eur(P.overage_cents_per_1000);});
+    document.querySelectorAll('[data-p="from"]').forEach(function(e){e.textContent=eur(P.bands[0].price_cents);});
+    pick();
+  }).catch(function(){});
+})();
+</script>
+
+<!-- CTA -->
+<section style="padding-top:20px"><div class="wrap cta">
+  <span class="eyebrow"><span class="dot"></span>Essai gratuit de 14 jours</span>
+  <h2 style="margin-top:20px">Offrez à vos clients leur propre concierge.</h2>
+  <p>Créez votre compte en une minute et configurez votre page dans le tableau de bord, ou laissez-nous le faire pour vous. Essayez gratuitement pendant 14 jours.</p>
+  <a class="btn btn-primary" href="/hotels/apply?lang=fr">Commencer l’essai gratuit →</a>
+</div></section>
+
+<footer>
+  <span>© 2026 ABSS Analytics · shou</span>
+  <span class="sep">·</span>
+  <a href="/fr/hotels">Pour les hôtels</a>
+  <span class="sep">·</span>
+  <a href="https://discover.theshou.com">Actualités &amp; guides</a>
+  <span class="sep">·</span>
+  <a href="https://theshou.com">theshou.com</a>
+  <span class="sep">·</span>
+  <a href="https://theshou.com/privacy-guests">Confidentialité</a>
+</footer>
+<!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
+<script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,l:document.documentElement.lang,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});
+function b(x){try{if(navigator.sendBeacon&&navigator.sendBeacon('https://shou-backend.vercel.app/api/hit',x))return}catch(e){}try{fetch('https://shou-backend.vercel.app/api/hit',{method:'POST',body:x,keepalive:true,mode:'no-cors'})}catch(e){}}
+function go(){if(s)return;s=1;clearTimeout(t);b(d)}
+function arm(){if(!s&&!t&&document.visibilityState==='visible')t=setTimeout(go,4000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(t);t=0}else arm()});
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&a.host&&a.host!==location.host)b(JSON.stringify({site:S,path:location.pathname,out:a.protocol+'//'+a.host}))},true);
+['scroll','pointerdown','keydown'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});arm()}catch(e){}})();</script>
+
+<!-- a reader whose browser is French, Dutch or German: one line that the page exists in that language; never a redirect -->
+
+
+
+</body></html>

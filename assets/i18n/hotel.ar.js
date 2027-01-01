@@ -1,12 +1,10 @@
 /* ar: the hotel dashboard (loaded after places.ar.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "محاولات كثيرة جدًا. يرجى المحاولة مرة أخرى بعد دقيقة.",
  "This sign-in link is no longer valid. Please request a new one.": "رابط تسجيل الدخول هذا لم يعد صالحًا. يرجى طلب رابط جديد.",
  "Legal company name is required.": "الاسم القانوني للشركة مطلوب.",
  "Please give the full registered address.": "يرجى إدخال العنوان المسجل كاملًا.",
  "Please complete your billing details first — we need them for the invoice.": "يرجى إكمال بيانات الفوترة أولًا، فنحن نحتاجها لإصدار الفاتورة.",
  "Your subscription is already running.": "اشتراكك سارٍ بالفعل.",
- "Please enter the number of rooms.": "يرجى إدخال عدد الغرف.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "لأكثر من 300 غرفة نُعدّ لك عرض سعر: يرجى الكتابة إلى hotels@theshou.com وسنتولى الإعداد.",
  "That image is still too large — please try a smaller one.": "لا تزال هذه الصورة كبيرة جدًا. يرجى تجربة صورة أصغر.",
  "Too many tries in a minute — please wait a moment.": "محاولات كثيرة جدًا خلال دقيقة. يرجى الانتظار قليلًا.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "مواعيد وصول الضيوف لا يراها إلا الفندق.",
  "The Mews connection isn’t switched on.": "الربط مع Mews غير مفعّل.",
  "Reconnect Mews: the saved token can’t be read.": "يرجى إعادة ربط Mews: تعذّرت قراءة رمز الوصول المحفوظ.",
- "Hotel name, your name and the city are required.": "اسم الفندق واسمك والمدينة بيانات مطلوبة.",
  "Add your booking link (https://…) for the code to show.": "يرجى إضافة رابط الحجز (https://…) ليظهر الرمز.",
  "The booking link must be a full https:// address.": "يجب أن يكون رابط الحجز عنوان https:// كاملًا.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "لم يعد من الممكن إضافة روابط إلى خدمة إكراميات أخرى. يمكن للضيوف بدلًا من ذلك ترك إكرامية في صفحتك: يرجى ربط Mollie أعلاه.",

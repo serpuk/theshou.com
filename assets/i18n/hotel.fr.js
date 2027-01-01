@@ -1,12 +1,10 @@
 /* fr: the hotel dashboard (loaded after places.fr.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Trop de tentatives. Réessayez dans une minute.",
  "This sign-in link is no longer valid. Please request a new one.": "Ce lien de connexion n’est plus valable. Demandez-en un nouveau.",
  "Legal company name is required.": "La raison sociale est obligatoire.",
  "Please give the full registered address.": "Indiquez l’adresse complète du siège.",
  "Please complete your billing details first — we need them for the invoice.": "Complétez d’abord vos données de facturation : il nous les faut pour la facture.",
  "Your subscription is already running.": "Votre abonnement est déjà en cours.",
- "Please enter the number of rooms.": "Indiquez le nombre de chambres.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Pour plus de 300 chambres, nous vous faisons un devis : écrivez à hotels@theshou.com et nous nous en occupons.",
  "That image is still too large — please try a smaller one.": "Cette image est encore trop lourde. Essayez-en une plus petite.",
  "Too many tries in a minute — please wait a moment.": "Trop de tentatives en une minute. Patientez un instant.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "Les arrivées des clients ne sont visibles que par l’hôtel.",
  "The Mews connection isn’t switched on.": "La connexion à Mews n’est pas activée.",
  "Reconnect Mews: the saved token can’t be read.": "Reconnectez Mews : le jeton enregistré est illisible.",
- "Hotel name, your name and the city are required.": "Le nom de l’hôtel, votre nom et la ville sont obligatoires.",
  "Add your booking link (https://…) for the code to show.": "Ajoutez votre lien de réservation (https://…) pour que le code s’affiche.",
  "The booking link must be a full https:// address.": "Le lien de réservation doit être une adresse https:// complète.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Il n’est plus possible d’ajouter des liens vers un autre service de pourboires. Les clients peuvent laisser un pourboire sur votre page : connectez Mollie ci-dessus.",

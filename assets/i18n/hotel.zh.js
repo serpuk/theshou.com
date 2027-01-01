@@ -1,12 +1,10 @@
 /* zh: the hotel dashboard (loaded after places.zh.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "尝试次数过多，请一分钟后再试。",
  "This sign-in link is no longer valid. Please request a new one.": "此登录链接已失效，请重新获取。",
  "Legal company name is required.": "请填写公司的法定名称。",
  "Please give the full registered address.": "请填写完整的注册地址。",
  "Please complete your billing details first — we need them for the invoice.": "请先填写完整的账单信息，开具发票时需要用到。",
  "Your subscription is already running.": "您的订阅已在进行中。",
- "Please enter the number of rooms.": "请填写客房数量。",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "客房超过 300 间的酒店，我们会为您单独报价 — 请写信至 hotels@theshou.com，我们会为您设置。",
  "That image is still too large — please try a smaller one.": "图片仍然太大，请换一张小一点的。",
  "Too many tries in a minute — please wait a moment.": "一分钟内尝试次数过多，请稍等片刻。",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "客人的到店信息仅酒店可见。",
  "The Mews connection isn’t switched on.": "Mews 连接未开放。",
  "Reconnect Mews: the saved token can’t be read.": "请重新连接 Mews：无法读取已保存的令牌。",
- "Hotel name, your name and the city are required.": "请填写酒店名称、您的姓名和所在城市。",
  "Add your booking link (https://…) for the code to show.": "请添加您的预订链接 (https://…)，优惠码才会显示。",
  "The booking link must be a full https:// address.": "预订链接必须是完整的 https:// 地址。",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "已不能再添加其他小费服务的链接。客人可以直接在您的页面上给小费：请在上方连接 Mollie。",

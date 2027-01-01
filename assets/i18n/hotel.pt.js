@@ -1,12 +1,10 @@
 /* pt: the hotel dashboard (loaded after places.pt.js) (assets/i18n.js). English text → translation. */
 I18N.add({
- "Too many attempts — please try again in a minute.": "Demasiadas tentativas. Tente novamente dentro de um minuto.",
  "This sign-in link is no longer valid. Please request a new one.": "Este link de acesso já não é válido. Peça um novo.",
  "Legal company name is required.": "A denominação social é obrigatória.",
  "Please give the full registered address.": "Indique a morada completa da sede.",
  "Please complete your billing details first — we need them for the invoice.": "Complete primeiro os seus dados de faturação: precisamos deles para a fatura.",
  "Your subscription is already running.": "A sua subscrição já está ativa.",
- "Please enter the number of rooms.": "Introduza o número de quartos.",
  "For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.": "Para mais de 300 quartos fazemos-lhe um orçamento: escreva para hotels@theshou.com e tratamos de tudo.",
  "That image is still too large — please try a smaller one.": "Essa imagem ainda é demasiado grande. Experimente uma mais pequena.",
  "Too many tries in a minute — please wait a moment.": "Demasiadas tentativas num minuto. Aguarde um momento.",
@@ -39,7 +37,6 @@ I18N.add({
  "Guest arrivals are visible to the hotel only.": "As chegadas de hóspedes só são visíveis para o hotel.",
  "The Mews connection isn’t switched on.": "A ligação ao Mews não está ativa.",
  "Reconnect Mews: the saved token can’t be read.": "Volte a ligar o Mews: não é possível ler o token guardado.",
- "Hotel name, your name and the city are required.": "O nome do hotel, o seu nome e a cidade são obrigatórios.",
  "Add your booking link (https://…) for the code to show.": "Adicione o seu link de reservas (https://…) para o código ser mostrado.",
  "The booking link must be a full https:// address.": "O link de reservas tem de ser um endereço https:// completo.",
  "Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.": "Já não é possível adicionar links para outro serviço de gorjetas. Os hóspedes podem dar gorjeta na sua página: ligue o Mollie acima.",

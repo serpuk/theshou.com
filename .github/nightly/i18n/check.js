@@ -5,7 +5,7 @@
 //   node .github/nightly/i18n/check.js --keys    → the English keys as JSON (for translators)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..', '..');
-const DICTS = { places: { pages: ['signin.html', 'start.html', 'tips/dashboard.html', 'tips/cards.html'], scripts: ['assets/tips-section.js'] },
+const DICTS = { places: { pages: ['signin.html', 'start.html', 'hotels/apply.html', 'tips/dashboard.html', 'tips/cards.html'], scripts: ['assets/tips-section.js'] },
   // base: loaded too on these pages — a text it already has isn't translated twice.
   hotel: { base: 'places', pages: ['hotels/dashboard.html'], scripts: [] },
   apartments: { base: 'places', pages: ['apartments/dashboard.html'], scripts: [] } };
