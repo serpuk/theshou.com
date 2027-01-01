@@ -513,7 +513,7 @@
   /* dock: chips + input pinned to the bottom of the viewport, always visible */
   .chat-dock{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 78%,var(--fade));padding:10px 0 14px;z-index:5}
   .chat-form{display:flex;gap:10px}
-  .chat-form input{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:inherit;font-size:15px;color:var(--text);outline:none;box-shadow:var(--shadow);transition:border-color .2s}
+  .chat-form input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:inherit;font-size:15px;color:var(--text);outline:none;box-shadow:var(--shadow);transition:border-color .2s}
   .chat-form input:focus{border-color:rgba(255,61,139,.5)}
   .chat-form button{background:var(--grad);color:#fff;border:none;border-radius:14px;padding:0 22px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .15s,filter .2s}
   .chat-form button:hover{transform:translateY(-1px);filter:brightness(1.05)}
@@ -835,13 +835,15 @@
 
   <div class="mv" id="mv" aria-hidden="true"></div>
 
+<script src="/assets/guest-i18n.js"></script>
 <script src="/assets/stay-planner.js"></script>
 <script>
+const PAUSED_L={en:['This page is not available right now.','Please ask the reception for help.'],fr:['Cette page n’est pas disponible pour le moment.','Merci de vous adresser à la réception.'],nl:['Deze pagina is momenteel niet beschikbaar.','Vraag het gerust aan de receptie.'],de:['Diese Seite ist derzeit nicht verfügbar.','Bitte wenden Sie sich an die Rezeption.'],es:['Esta página no está disponible en este momento.','Pregunte en recepción.'],it:['Questa pagina non è disponibile al momento.','Chieda pure alla reception.'],uk:['Ця сторінка зараз недоступна.','Зверніться, будь ласка, на рецепцію.']};
 // A self-service hotel whose trial / subscription isn't running: no guest page.
 // Neutral, in the guest's language, no shou sales copy (noindex).
 function showPaused(name,alt){
-  const L=alt||{en:['This page is not available right now.','Please ask the reception for help.'],fr:['Cette page n’est pas disponible pour le moment.','Merci de vous adresser à la réception.'],nl:['Deze pagina is momenteel niet beschikbaar.','Vraag het gerust aan de receptie.'],de:['Diese Seite ist derzeit nicht verfügbar.','Bitte wenden Sie sich an die Rezeption.'],es:['Esta página no está disponible en este momento.','Pregunte en recepción.'],it:['Questa pagina non è disponibile al momento.','Chieda pure alla reception.'],uk:['Ця сторінка зараз недоступна.','Зверніться, будь ласка, на рецепцію.']};
-  const lg=((navigator.language||'en').slice(0,2).toLowerCase()), t=L[lg]||L.en;
+  const L=alt||PAUSED_L;
+  const t=L[lang]||L.en;
   const m=document.createElement('meta'); m.name='robots'; m.content='noindex'; document.head.appendChild(m);
   document.title=(name?name+' — ':'')+'shou';
   // An overlay, not a body swap: the page's other scripts keep their elements.
@@ -862,8 +864,8 @@ const PV_GONE={en:['This preview has expired.','Previews are kept for 7 days.','
 const PV_BAR={en:['Preview of your guest page — it disappears on ','Make it yours →'],fr:['Aperçu de votre page voyageurs — elle disparaît le ','Je la veux →'],nl:['Voorbeeld van je gastenpagina — verdwijnt op ','Maak hem van jou →'],de:['Vorschau Ihrer Gästeseite — sie verschwindet am ','Jetzt übernehmen →'],es:['Vista previa de su página para huéspedes — desaparece el ','Hacerla mía →'],it:['Anteprima della tua pagina ospiti — scompare il ','Rendila tua →'],uk:['Попередній перегляд вашої сторінки для гостей — зникне ','Зробити своєю →']};
 function showPreviewBar(pv){
   const rb=document.querySelector('.ribbon'); if(!rb||!pv)return;
-  const lg=((navigator.language||'en').slice(0,2).toLowerCase()), t=PV_BAR[lg]||PV_BAR.en;
-  const d=new Date(pv.expiresAt), when=isNaN(d)?'':d.toLocaleDateString(lg,{day:'numeric',month:'long'});
+  const t=PV_BAR[lang]||PV_BAR.en;
+  const d=new Date(pv.expiresAt), when=isNaN(d)?'':d.toLocaleDateString(LOCMAP[lang],{day:'numeric',month:'long'});
   rb.textContent=t[0]+when+' ';
   if(/^https:\/\/(theshou\.com|shou\.be)\/hotels\/apply(\?|$)/.test(pv.apply||'')){const a=document.createElement('a');a.id='pvMine';a.href=pv.apply.replace(/^https:\/\/[^\/]+/,'');a.textContent=t[1];rb.appendChild(a);}
   rb.id='pvBar'; rb.style.display='';
@@ -926,6 +928,7 @@ const Q_KW=[
 ];
 const Q_FOLD=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function qIntent(q){
+  const g=GUEST.intent(lang,q); if(g&&(Q_IN_ROOM.has(g)||Q_KW.some(x=>x[0]===g)))return g;   // the nine languages with their own word lists
   const s=' '+Q_FOLD(q).replace(/[^0-9a-zЀ-ӿ]+/gi,' ').trim()+' ';
   for(const [id,kws] of Q_KW)
     for(const k of kws){const kk=Q_FOLD(k);
@@ -1092,7 +1095,7 @@ function thanksAnswer(){
   if(!THX) return null;
   const L=THX_ASK[lang]||THX_ASK.en;
   const tips=!!(THX.online||(THX.teams||[]).some(x=>x&&x.tipUrl)||(THX.people||[]).some(p=>p&&p.tipUrl));
-  return { html:'<div style="margin-bottom:2px">'+esc(tips?L.tip:L.t)+'</div><a class="pick-more" href="#" data-thx-open>'+esc(L.b)+' →</a>' };
+  return { html:'<div style="margin-bottom:2px">'+esc(tips?L.tip:L.t)+'</div><a class="pick-more" href="#" data-thx-open>'+esc(L.b)+' '+GUEST.go()+'</a>' };
 }
 document.addEventListener('click',function(e){ const a=e.target.closest&&e.target.closest('[data-thx-open]'); if(a){ e.preventDefault(); openThx(); } });
 function infoAnswer(intent){
@@ -1259,7 +1262,8 @@ function sampleTrack(action, ev){
   }catch(_){}
 }
 const CATS=['music','exhibition','theatre','family','festival'];  // fetched per-category & merged, for real day-coverage
-let lang='en', catalog=[];
+// The guest's own choice (kept on this phone) → ?lang= → the phone's language → English.
+let lang=GUEST.first((()=>{try{return localStorage.getItem('shou_guest_lang');}catch(e){return '';}})()), catalog=[];
 const evById={};                                                  // id -> event, for the click-through modal
 const chatEv={};                                                  // id -> search result (keeps occurrence-resolved date; catalog reloads can't clobber it)
 // modal chrome labels (Date / Venue / Price / Free / See more·less / About) per language
@@ -1561,7 +1565,7 @@ document.addEventListener('click',function(ev){
 });
 
 const _WD={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],fr:['dim','lun','mar','mer','jeu','ven','sam'],nl:['zo','ma','di','wo','do','vr','za'],de:['So','Mo','Di','Mi','Do','Fr','Sa'],es:['dom','lun','mar','mié','jue','vie','sáb'],it:['dom','lun','mar','mer','gio','ven','sab'],uk:['нд','пн','вт','ср','чт','пт','сб']};
-const LOCMAP={fr:'fr-BE',nl:'nl-BE',de:'de-DE',es:'es-ES',it:'it-IT',uk:'uk-UA',en:'en-GB'};  // localizes weekday + month names
+const LOCMAP=GUEST.LOC;  // localizes weekday + month names
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'');
 function haversine(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));}
@@ -1856,16 +1860,16 @@ function setupArrows(){
       // of the tab). At an edge we now hand the gesture back to the page.
       if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
       const max=el.scrollWidth-el.clientWidth; if(max<=0)return;
-      const atStart=el.scrollLeft<=0, atEnd=el.scrollLeft>=max-1;
+      const x=Math.abs(el.scrollLeft), atStart=x<=0, atEnd=x>=max-1;
       if((e.deltaY<0&&atStart)||(e.deltaY>0&&atEnd))return;
-      e.preventDefault(); el.scrollLeft+=e.deltaY;
+      e.preventDefault(); el.scrollLeft+=e.deltaY*(GUEST.rtl()?-1:1);
     },{passive:false});
     if(el.scrollWidth<=el.clientWidth+4)return;
     const wrap=document.createElement('div');wrap.className='wk-railwrap';el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
     const l=document.createElement('button');l.className='wk-arrow left';l.setAttribute('aria-label','Scroll left');l.innerHTML=L;
     const r=document.createElement('button');r.className='wk-arrow right';r.setAttribute('aria-label','Scroll right');r.innerHTML=R;
     wrap.appendChild(l);wrap.appendChild(r);
-    const upd=()=>{const max=el.scrollWidth-el.clientWidth-2;l.classList.toggle('show',el.scrollLeft>4);r.classList.toggle('show',el.scrollLeft<max);};
+    const upd=()=>{const max=el.scrollWidth-el.clientWidth-2;const x=el.scrollLeft+(GUEST.rtl()?max:0);l.classList.toggle('show',x>4);r.classList.toggle('show',x<max);};
     l.addEventListener('click',()=>el.scrollBy({left:-page(el),behavior:'smooth'}));
     r.addEventListener('click',()=>el.scrollBy({left:page(el),behavior:'smooth'}));
     el.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
@@ -2544,11 +2548,11 @@ function bookDirectReply(){
 function renderBookDirect(){
   const f=document.getElementById('bdFoot'), b=document.getElementById('fbBook'); if(!f||!b)return;
   if(!BOOKD){f.hidden=true;b.hidden=true;return;}
-  const a=document.getElementById('bdFootA'); a.href=BOOKD.url; a.textContent=bdl('foot')+(BOOKD.code?' · '+BOOKD.code:'')+' →'; f.hidden=false;
+  const a=document.getElementById('bdFootA'); a.href=BOOKD.url; a.textContent=bdl('foot')+(BOOKD.code?' · '+BOOKD.code:'')+' '+GUEST.go(); f.hidden=false;
   document.getElementById('fbBookT').textContent=bdl('t');
   const n=document.getElementById('fbBookN'); n.textContent=BOOKD.note||''; n.hidden=!BOOKD.note;
   document.getElementById('fbBookC').innerHTML=BOOKD.code?('<span class="bd-n">'+esc(bdl('code'))+'</span> <span class="bd-code">'+esc(BOOKD.code)+'</span>'):'';
-  const g=document.getElementById('fbBookGo'); g.href=BOOKD.url; g.textContent=bdl('go')+' →'; b.hidden=false;
+  const g=document.getElementById('fbBookGo'); g.href=BOOKD.url; g.textContent=bdl('go')+' '+GUEST.go(); b.hidden=false;
 }
 ['bdFootA','fbBookGo'].forEach(id=>{const el=document.getElementById(id); if(el)el.addEventListener('click',()=>{try{hTrack('book_click');}catch(e){}});});
 
@@ -2619,7 +2623,7 @@ const thTeam=tm=>tm.label||((THX_TEAM[tm.key]||{})[lang])||((THX_TEAM[tm.key]||{
 // BEFORE paying ("Tip €5.00 + service fee €0.10 = €5.10"), the same for every payment method. Only when public_content
 // carries thanks.online (the hotel switched it on and connected Mollie).
 let _tpAmt=null;
-const tpFmt=c=>{try{return new Intl.NumberFormat(lang==='uk'?'uk-UA':lang,{style:'currency',currency:THX.online.currency}).format(c/100);}catch(e){return (c/100).toFixed(2)+' '+THX.online.currency;}};
+const tpFmt=c=>{try{return new Intl.NumberFormat(LOCMAP[lang],{style:'currency',currency:THX.online.currency}).format(c/100);}catch(e){return (c/100).toFixed(2)+' '+THX.online.currency;}};
 function tpQuote(tip){const o=THX.online,pct=Number(o.feePct)||0,fee=pct?Math.max(1,Math.round(tip*pct/100)):0;
   return o.feePayer==='hotel'?{tip:tip-fee,fee,total:tip}:{tip,fee,total:tip+fee};}
 function tpRender(){
@@ -2689,7 +2693,7 @@ async function handleTipReturn(){try{
   const r=await fetch(`${API}/hotel-portal`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tip_status',slug:HSLUG,id})});
   const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok)return;
   if(j.status!=='paid'&&j.status!=='open'&&j.status!=='pending')return;
-  let amt='';try{amt=new Intl.NumberFormat(lang==='uk'?'uk-UA':lang,{style:'currency',currency:j.currency||'EUR'}).format((j.amount||0)/100);}catch(e){}
+  let amt='';try{amt=new Intl.NumberFormat(LOCMAP[lang],{style:'currency',currency:j.currency||'EUR'}).format((j.amount||0)/100);}catch(e){}
   const d=document.createElement('div');d.className='tp-done';d.setAttribute('role','status');
   d.textContent=(j.status==='paid'?thl('paid'):thl('pend')).replace('{tip}',amt);document.body.appendChild(d);
   setTimeout(()=>d.remove(),7000);
@@ -2766,6 +2770,7 @@ var FLAG_SVG={
   it:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#008C45"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CD212A"/></svg>',
   uk:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#0057B7"/><rect width="3" height="1" y="1" fill="#FFDD00"/></svg>'
 };
+Object.assign(FLAG_SVG,GUEST.FLAGS);
 function flagSvg(c){return FLAG_SVG[c]||FLAG_SVG.en;}
 function setLangFlag(c){var el=document.getElementById('langFlag');if(el)el.innerHTML=flagSvg(c);}
 function applyChrome(){
@@ -2777,7 +2782,7 @@ function applyChrome(){
   try{renderVidCard();}catch(e){}
   try{renderIssueCard();}catch(e){}
   try{syncNav();}catch(e){}
-  document.documentElement.lang=lang;
+  GUEST.page(lang);document.getElementById('langSel').value=lang;
   document.querySelectorAll('[data-i]').forEach(el=>{const v=t(el.getAttribute('data-i'));if(v)el.textContent=v;});
   document.querySelectorAll('[data-i-ph]').forEach(el=>{const v=t(el.getAttribute('data-i-ph'));if(v)el.placeholder=v;});
   document.getElementById('hlinks').innerHTML=HOTEL_LINKS().map(l=>`<a class="hlink" href="${l.url||'#'}"${l.url?' target="_blank" rel="noopener"':''}>${l.i} ${esc(t(l.k))}</a>`).join('');
@@ -2802,12 +2807,14 @@ function applyChrome(){
   try{cyclePlaceholder();}catch(e){}
   try{planInit();}catch(e){}
 }
-document.getElementById('langSel').onchange=async e=>{
-  lang=e.target.value;applyChrome();loadExperiences();loadTiqets();
+document.getElementById('langSel').innerHTML=GUEST.options(lang);
+document.getElementById('langSel').onchange=e=>{const l=e.target.value;try{localStorage.setItem('shou_guest_lang',l);}catch(x){}GUEST.use(l,()=>setLang(l));};
+async function setLang(l){
+  lang=l;applyChrome();loadExperiences();loadTiqets();
   await loadCatalog();               // refreshes carousels + evById in the new language
   await retranslateChatCards();      // refreshes chat result cards in place
   if(mv.classList.contains('on'))showModal();  // re-render an open card detail too
-};
+}
 
 // ---- ?slug= : load a hotel's DB picks + coordinates ------------------------
 // No slug, unknown slug (404), or a hotel with no picks all leave PICKS null,
@@ -3191,8 +3198,8 @@ const ISSUE_HINT_KW={
   noise:['noise','noisy','loud','neighbour','neighbor','neighbours','bruit','voisin','voisins','lawaai','buren','larm','nachbar','ruido','vecino','rumore','vicino','vicini'],
   cleanliness:['dirty','unclean','stain','stained','smell','smelly','mould','mold','sale','tache','odeur','moisi','vuil','vlek','geur','schimmel','schmutzig','fleck','geruch','sucio','mancha','olor','moho','sporco','macchia','odore','muffa']
 };
-const TROUBLE=[' not working ',' not work ',' does not work ',' doesnt work ',' isnt working ',' is not working ',' stopped working ',' wont work ',' will not work ',' out of order ',' broken ',' broke ',' wont turn on ',' not turning on ',' doesnt turn on ',' wont switch on ',' not switching on ',' wont start ',' not starting ',' no longer works ',' not heating ',' isnt heating ',' not cooling ',' no signal ',' cant connect ',' not connecting ',' keeps dropping ',' keeps disconnecting ',' keeps cutting out ',' no hot water ',' no water ',' no power ',' no electricity ',' no heat ',' no heating ',' leaking ',' flooded ',' clogged ',' blocked ',' ne marche pas ',' ne fonctionne pas ',' fonctionne pas ',' en panne ',' casse ',' cassee ',' fuite ',' bouche ',' bouchee ',' plus deau ',' pas deau ',' plus de chauffage ',' ne sallume pas ',' sallume pas ',' ne demarre pas ',' werkt niet ',' doet het niet ',' kapot ',' stuk ',' defect ',' lekt ',' lekkage ',' geen water ',' geen warm water ',' verstopt ',' gaat niet aan ',' doet niets ',' funktioniert nicht ',' geht nicht ',' geht nicht an ',' kaputt ',' defekt ',' undicht ',' kein wasser ',' kein warmwasser ',' verstopft ',' startet nicht ',' no funciona ',' roto ',' rota ',' averiado ',' averiada ',' fuga ',' atascado ',' sin agua ',' no hay agua ',' no hay luz ',' no enciende ',' no arranca ',' non funziona ',' rotto ',' rotta ',' guasto ',' guasta ',' perdita ',' intasato ',' senza acqua ',' non ce acqua ',' non si accende ',' non parte ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c ',' \u0437\u043b\u0430\u043c\u0430\u0432\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043b\u0430\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043d\u0435 ',' \u043f\u0440\u043e\u0442\u0456\u043a\u0430\u0454 ',' \u043d\u0435\u043c\u0430\u0454 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0433\u0430\u0440\u044f\u0447\u043e\u0456 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u0432\u0456\u0442\u043b\u0430 ',' \u0437\u0430\u0441\u043c\u0456\u0442\u0438\u043b\u043e\u0441\u044f ',' \u043d\u0435 \u0432\u043c\u0438\u043a\u0430\u0454\u0442\u044c\u0441\u044f '];const TROUBLE_STATE=[' is off ',' are off ',' turned off ',' switched off ',' not on ',' isnt on ',' arent on ',' stuck ',' jammed ',' dead ',' stopped ',' too cold ',' too hot ',' slow ',' too slow ',' very slow ',' so slow ',' really slow ',' weak ',' too weak ',' not strong ',' barely works ',' barely working ',' hardly works ',' intermittent ',' spotty ',' patchy ',' laggy ',' keeps buffering ',' unreliable ',' not hot ',' lukewarm ',' low pressure ',' no pressure ',' pressure is low ',' no water pressure ',' eteint ',' est eteint ',' lent ',' trop lent ',' faible ',' staat uit ',' ist aus ',' traag ',' te traag ',' zwak ',' langsam ',' zu langsam ',' schwach ',' apagado ',' lento ',' muy lento ',' debil ',' spento ',' troppo lento ',' debole ',' \u0432\u0438\u043c\u043a\u043d\u0435\u043d\u043e ',' \u043f\u043e\u0432\u0456\u043b\u044c\u043d\u043e ',' \u0441\u043b\u0430\u0431\u043a\u0438\u0439 '];const REPORT_INTENT=[' complaint ',' complaints ',' complain ',' complaint form ',' report a problem ',' report an issue ',' report a fault ',' file a complaint ',' make a complaint ',' file a report ',' raise an issue ',' report it to ',' something is wrong ',' something wrong ',' there is a problem ',' theres a problem ',' i have a problem ',' i have an issue ',' issue with the ',' plainte ',' me plaindre ',' reclamation ',' signaler un probleme ',' faire une reclamation ',' il y a un probleme ',' jai un probleme ',' un probleme avec ',' klacht ',' klagen ',' probleem melden ',' een probleem melden ',' er is een probleem ',' ik heb een probleem ',' iets is mis ',' beschwerde ',' beschweren ',' problem melden ',' ein problem melden ',' es gibt ein problem ',' ich habe ein problem ',' etwas stimmt nicht ',' queja ',' quejarme ',' reclamacion ',' reportar un problema ',' hay un problema ',' tengo un problema ',' reclamo ',' lamentela ',' segnalare un problema ',' ce un problema ',' ho un problema ',' \u0441\u043a\u0430\u0440\u0433\u0430 ',' \u043f\u043e\u0441\u043a\u0430\u0440\u0436\u0438\u0442\u0438\u0441\u044f ',' \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u0438\u0442\u0438 \u043f\u0440\u043e \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0443 ',' \u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 ',' \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 \u0437 '];const NO_TROUBLE=[' no complaint ',' no complaints ',' no problems ',' no issues ',' no problem ',' all good ',' everything works ',' everything is fine ',' works fine ',' working fine ',' all fine ',' pas de plainte ',' aucune plainte ',' aucun probleme ',' tout va bien ',' tout fonctionne ',' geen klacht ',' geen klachten ',' geen probleem ',' geen problemen ',' alles werkt ',' alles goed ',' keine beschwerde ',' kein problem ',' keine probleme ',' alles gut ',' alles funktioniert ',' sin quejas ',' sin problemas ',' ningun problema ',' todo bien ',' todo funciona ',' nessun reclamo ',' nessun problema ',' tutto bene ',' tutto funziona ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u043a\u0430\u0440\u0433 ',' \u043d\u0435\u043c\u0430\u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c ',' \u0432\u0441\u0435 \u0434\u043e\u0431\u0440\u0435 ',' \u0432\u0441\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 '];function hasTrouble(q){var s=bdToks(q.replace(/['’ʼ‘]/g,''));for(var i=0;i<TROUBLE.length;i++){if(s.indexOf(TROUBLE[i])>=0)return true;}if(guessIssueCat(q)){for(var j=0;j<TROUBLE_STATE.length;j++){if(s.indexOf(TROUBLE_STATE[j])>=0)return true;}}for(var k=0;k<REPORT_INTENT.length;k++){if(s.indexOf(REPORT_INTENT[k])>=0){for(var n=0;n<NO_TROUBLE.length;n++){if(s.indexOf(NO_TROUBLE[n])>=0)return false;}return true;}}return false;}
-function guessIssueCat(q){var s=bdToks(q);for(var i=0;i<ISSUE_ORDER.length;i++){var c=ISSUE_ORDER[i],kw=ISSUE_HINT_KW[c]||[];for(var j=0;j<kw.length;j++){if(s.indexOf(' '+Q_FOLD(kw[j])+' ')>=0)return c;}}return '';}
+const TROUBLE=[' not working ',' not work ',' does not work ',' doesnt work ',' isnt working ',' is not working ',' stopped working ',' wont work ',' will not work ',' out of order ',' broken ',' broke ',' wont turn on ',' not turning on ',' doesnt turn on ',' wont switch on ',' not switching on ',' wont start ',' not starting ',' no longer works ',' not heating ',' isnt heating ',' not cooling ',' no signal ',' cant connect ',' not connecting ',' keeps dropping ',' keeps disconnecting ',' keeps cutting out ',' no hot water ',' no water ',' no power ',' no electricity ',' no heat ',' no heating ',' leaking ',' flooded ',' clogged ',' blocked ',' ne marche pas ',' ne fonctionne pas ',' fonctionne pas ',' en panne ',' casse ',' cassee ',' fuite ',' bouche ',' bouchee ',' plus deau ',' pas deau ',' plus de chauffage ',' ne sallume pas ',' sallume pas ',' ne demarre pas ',' werkt niet ',' doet het niet ',' kapot ',' stuk ',' defect ',' lekt ',' lekkage ',' geen water ',' geen warm water ',' verstopt ',' gaat niet aan ',' doet niets ',' funktioniert nicht ',' geht nicht ',' geht nicht an ',' kaputt ',' defekt ',' undicht ',' kein wasser ',' kein warmwasser ',' verstopft ',' startet nicht ',' no funciona ',' roto ',' rota ',' averiado ',' averiada ',' fuga ',' atascado ',' sin agua ',' no hay agua ',' no hay luz ',' no enciende ',' no arranca ',' non funziona ',' rotto ',' rotta ',' guasto ',' guasta ',' perdita ',' intasato ',' senza acqua ',' non ce acqua ',' non si accende ',' non parte ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c ',' \u0437\u043b\u0430\u043c\u0430\u0432\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043b\u0430\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043d\u0435 ',' \u043f\u0440\u043e\u0442\u0456\u043a\u0430\u0454 ',' \u043d\u0435\u043c\u0430\u0454 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0433\u0430\u0440\u044f\u0447\u043e\u0456 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u0432\u0456\u0442\u043b\u0430 ',' \u0437\u0430\u0441\u043c\u0456\u0442\u0438\u043b\u043e\u0441\u044f ',' \u043d\u0435 \u0432\u043c\u0438\u043a\u0430\u0454\u0442\u044c\u0441\u044f '];const TROUBLE_STATE=[' is off ',' are off ',' turned off ',' switched off ',' not on ',' isnt on ',' arent on ',' stuck ',' jammed ',' dead ',' stopped ',' too cold ',' too hot ',' slow ',' too slow ',' very slow ',' so slow ',' really slow ',' weak ',' too weak ',' not strong ',' barely works ',' barely working ',' hardly works ',' intermittent ',' spotty ',' patchy ',' laggy ',' keeps buffering ',' unreliable ',' not hot ',' lukewarm ',' low pressure ',' no pressure ',' pressure is low ',' no water pressure ',' eteint ',' est eteint ',' lent ',' trop lent ',' faible ',' staat uit ',' ist aus ',' traag ',' te traag ',' zwak ',' langsam ',' zu langsam ',' schwach ',' apagado ',' lento ',' muy lento ',' debil ',' spento ',' troppo lento ',' debole ',' \u0432\u0438\u043c\u043a\u043d\u0435\u043d\u043e ',' \u043f\u043e\u0432\u0456\u043b\u044c\u043d\u043e ',' \u0441\u043b\u0430\u0431\u043a\u0438\u0439 '];const REPORT_INTENT=[' complaint ',' complaints ',' complain ',' complaint form ',' report a problem ',' report an issue ',' report a fault ',' file a complaint ',' make a complaint ',' file a report ',' raise an issue ',' report it to ',' something is wrong ',' something wrong ',' there is a problem ',' theres a problem ',' i have a problem ',' i have an issue ',' issue with the ',' plainte ',' me plaindre ',' reclamation ',' signaler un probleme ',' faire une reclamation ',' il y a un probleme ',' jai un probleme ',' un probleme avec ',' klacht ',' klagen ',' probleem melden ',' een probleem melden ',' er is een probleem ',' ik heb een probleem ',' iets is mis ',' beschwerde ',' beschweren ',' problem melden ',' ein problem melden ',' es gibt ein problem ',' ich habe ein problem ',' etwas stimmt nicht ',' queja ',' quejarme ',' reclamacion ',' reportar un problema ',' hay un problema ',' tengo un problema ',' reclamo ',' lamentela ',' segnalare un problema ',' ce un problema ',' ho un problema ',' \u0441\u043a\u0430\u0440\u0433\u0430 ',' \u043f\u043e\u0441\u043a\u0430\u0440\u0436\u0438\u0442\u0438\u0441\u044f ',' \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u0438\u0442\u0438 \u043f\u0440\u043e \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0443 ',' \u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 ',' \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 \u0437 '];const NO_TROUBLE=[' no complaint ',' no complaints ',' no problems ',' no issues ',' no problem ',' all good ',' everything works ',' everything is fine ',' works fine ',' working fine ',' all fine ',' pas de plainte ',' aucune plainte ',' aucun probleme ',' tout va bien ',' tout fonctionne ',' geen klacht ',' geen klachten ',' geen probleem ',' geen problemen ',' alles werkt ',' alles goed ',' keine beschwerde ',' kein problem ',' keine probleme ',' alles gut ',' alles funktioniert ',' sin quejas ',' sin problemas ',' ningun problema ',' todo bien ',' todo funciona ',' nessun reclamo ',' nessun problema ',' tutto bene ',' tutto funziona ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u043a\u0430\u0440\u0433 ',' \u043d\u0435\u043c\u0430\u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c ',' \u0432\u0441\u0435 \u0434\u043e\u0431\u0440\u0435 ',' \u0432\u0441\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 '];function hasTrouble(q){var g=GUEST.broken(lang,q);if(g!=null)return g;var s=bdToks(q.replace(/['’ʼ‘]/g,''));for(var i=0;i<TROUBLE.length;i++){if(s.indexOf(TROUBLE[i])>=0)return true;}if(guessIssueCat(q)){for(var j=0;j<TROUBLE_STATE.length;j++){if(s.indexOf(TROUBLE_STATE[j])>=0)return true;}}for(var k=0;k<REPORT_INTENT.length;k++){if(s.indexOf(REPORT_INTENT[k])>=0){for(var n=0;n<NO_TROUBLE.length;n++){if(s.indexOf(NO_TROUBLE[n])>=0)return false;}return true;}}return false;}
+function guessIssueCat(q){var g=GUEST.fault(lang,q);if(g)return g;var s=bdToks(q);for(var i=0;i<ISSUE_ORDER.length;i++){var c=ISSUE_ORDER[i],kw=ISSUE_HINT_KW[c]||[];for(var j=0;j<kw.length;j++){if(s.indexOf(' '+Q_FOLD(kw[j])+' ')>=0)return c;}}return '';}
 function troubleReply(q){
   const intent=qIntent(q);
   const cat=INTENT_ISSUE[intent]||guessIssueCat(q)||'other';
@@ -3210,7 +3217,9 @@ function troubleShow(q,cat,urg,it){
 }
 
 async function boot(){ await loadPortal(); hTrack('page_open'); applyChrome(); try{handleArriveParam();}catch(e){} try{handleFbParam();}catch(e){} try{handleTipReturn();}catch(e){} try{handleThxParam();}catch(e){} fetchWeather(); wireRecent(); loadCatalog(); loadExperiences(); loadTiqets(); }
-boot();
+// Every {en:…} table of this page, for the nine languages that are loaded when a guest picks one (/assets/guest-i18n.js). A new table goes in here.
+GUEST.tables('page',function(){return {PAUSED_L:PAUSED_L,PV_GONE:PV_GONE,PV_BAR:PV_BAR,POI_L:POI_L,PICK_L:PICK_L,MAPS_L:MAPS_L,LEAD_TONE:LEAD_TONE,OPEN_L:OPEN_L,DESK_L:DESK_L,ROOMS_L:ROOMS_L,INFO_K:INFO_K,INFO_L:INFO_L,DEP_L:DEP_L,THX_ASK:THX_ASK,MEDIA_L:MEDIA_L,ML:ML,SURPRISE_L:SURPRISE_L,MORE_L:MORE_L,ASK_L:ASK_L,IDEAS_L:IDEAS_L,T:T,PK_L:PK_L,PICKS_L:PICKS_L,PKALL_L:PKALL_L,GRP_L:GRP_L,_WD:_WD,EXP_TITLE:EXP_TITLE,EXP_SUB:EXP_SUB,EXP_FROM:EXP_FROM,TIQ_TITLE:TIQ_TITLE,TIQ_SUB:TIQ_SUB,WX_L:WX_L,SVC_K:SVC_K,SVC_L:SVC_L,RV_L:RV_L,BD_L:BD_L,THX_TEAM:THX_TEAM,THX_L:THX_L,THX_TIP:THX_TIP,ARR_L:ARR_L,FB_L:FB_L,AD_L:AD_L,ISSUE_L:ISSUE_L,ISS_H:ISS_H};});
+GUEST.use(lang,boot);
 
 // Back-to-top: show after a screenful, smooth-scroll home on click.
 (function(){

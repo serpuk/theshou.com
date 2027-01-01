@@ -722,6 +722,7 @@
   <button class="reqsend" id="fbSend"></button>
   <div class="reqmsg" id="fbMsg"></div>
 </div></div>
+<script src="/assets/guest-i18n.js"></script>
 <script src="/assets/stay-planner.js"></script>
 <script>
 var API='https://shou-backend.vercel.app/api';
@@ -760,7 +761,7 @@ var PICK_CAT_LBL={
 };
 function catLbl(k){return (PICK_CAT_LBL[curLang]||PICK_CAT_LBL.en)[k]||k;}
 
-var LANGS=[{c:'en',f:'🇬🇧',n:'English'},{c:'fr',f:'🇫🇷',n:'Français'},{c:'nl',f:'🇳🇱',n:'Nederlands'},{c:'de',f:'🇩🇪',n:'Deutsch'},{c:'es',f:'🇪🇸',n:'Español'},{c:'it',f:'🇮🇹',n:'Italiano'},{c:'uk',f:'🇺🇦',n:'Українська'}];
+var LANGS=Object.keys(GUEST.NAMES).map(function(c){return {c:c,n:GUEST.NAMES[c]};});
 // Inline SVG flags — emoji flags (LANGS[].f) render as bare letter-pairs on
 // Windows, which has no regional-indicator glyphs. Used beside the picker.
 var FLAG_SVG={
@@ -772,6 +773,7 @@ var FLAG_SVG={
   it:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#008C45"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CD212A"/></svg>',
   uk:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#0057B7"/><rect width="3" height="1" y="1" fill="#FFDD00"/></svg>'
 };
+Object.assign(FLAG_SVG,GUEST.FLAGS);
 function flagSvg(c){return FLAG_SVG[c]||FLAG_SVG.en;}
 function setLangFlag(c){var el=document.getElementById('langFlag');if(el)el.innerHTML=flagSvg(c);}
 var LBL={
@@ -923,8 +925,7 @@ function txVid(t){t=t||'';if(curLang===(U.baseLang||'en'))return t;var x=(U.cont
 // The unit never loads on the .catch below, so the browser's language is the only
 // signal that screen has. Bounded to CHR's seven codes; the success path overwrites
 // it immediately, so the normal render is unaffected.
-var navLang=(navigator.language||'en').slice(0,2).toLowerCase();
-if(CHR[navLang])curLang=navLang;
+curLang=GUEST.first('');GUEST.use(curLang,function(){});
 
 // ?pv= is the owner's preview pass, forwarded verbatim so a draft renders
 // exactly as a guest will see it once published.
@@ -935,8 +936,8 @@ fetch(API+'/apt?slug='+encodeURIComponent(slug||'')+(_pv?'&pv='+encodeURICompone
   // A guest who picked a language keeps it — re-scanning the QR is how they come
   // back mid-stay. Keyed per unit so one phone in two apartments doesn't leak.
   var saved=null;try{saved=localStorage.getItem('apt_guest_lang:'+slug);}catch(e){}
-  curLang=(saved&&LANGS.some(function(l){return l.c===saved;}))?saved:(U.baseLang||'en');
-  render(); try{track('page_open');}catch(e){} try{handlePaidReturn();}catch(e){} try{handleArriveParam();}catch(e){} try{handleFbParam();}catch(e){} loadEvents(); fetchWeather(); loadExperiences(); loadTiqets(); })
+  curLang=GUEST.first(saved,U.baseLang);   // the guest's choice → ?lang= → the phone's language → the guide's own
+  GUEST.use(curLang,function(){ render(); try{track('page_open');}catch(e){} try{handlePaidReturn();}catch(e){} try{handleArriveParam();}catch(e){} try{handleFbParam();}catch(e){} loadEvents(); fetchWeather(); loadExperiences(); loadTiqets(); }); })
 .catch(function(){ document.getElementById('root').innerHTML=
   '<div style="max-width:440px;margin:13vh auto;text-align:center;padding:0 24px">'
   +'<div style="font-size:42px;margin-bottom:10px">🗝️</div>'
@@ -1209,7 +1210,7 @@ function render(){
         chipsForNow().slice(0,3).map(function(c){
           return '<button type="button" class="tq" data-q="'+esc(c)+'">'+esc(c)+'</button>';}).join('')+
       '</div></div>')+
-      (onShop?'<button type="button" class="shop-entry" id="shopEntry"><span class="se-ic">✨</span><span class="se-b"><span class="se-t">'+esc((SHOP_L[curLang]||SHOP_L.en).entryT)+'</span><span class="se-m">'+esc((SHOP_L[curLang]||SHOP_L.en).entryM)+'</span></span><span class="se-go">'+esc((SHOP_L[curLang]||SHOP_L.en).go)+' →</span></button>':'')+'<div class="tabs"'+(askOnly?' hidden':'')+'>'+(onBook?'<button class="tab on" id="tBook"><span class="tab-dot"></span>'+esc(chr('book'))+'</button>':'')+
+      (onShop?'<button type="button" class="shop-entry" id="shopEntry"><span class="se-ic">✨</span><span class="se-b"><span class="se-t">'+esc((SHOP_L[curLang]||SHOP_L.en).entryT)+'</span><span class="se-m">'+esc((SHOP_L[curLang]||SHOP_L.en).entryM)+'</span></span><span class="se-go">'+esc((SHOP_L[curLang]||SHOP_L.en).go)+' '+GUEST.go()+'</span></button>':'')+'<div class="tabs"'+(askOnly?' hidden':'')+'>'+(onBook?'<button class="tab on" id="tBook"><span class="tab-dot"></span>'+esc(chr('book'))+'</button>':'')+
       (onWeek?'<button class="tab" id="tWeek"><span class="tab-dot"></span>'+esc(chr('week'))+'</button>':'')+
       (onPlan?'<button class="tab" id="tPlan"><span class="tab-dot"></span>'+esc(plt('tab'))+'</button>':'')+
       (onShop?'<button class="tab" id="tShop"><span class="tab-dot"></span>'+esc((SHOP_L[curLang]||SHOP_L.en).tab)+'</button>':'')+'<button class="tab" id="tAsk"><span class="tab-dot"></span>'+esc(chr('ask'))+'</button></div>'+
@@ -1236,13 +1237,14 @@ function render(){
   paintWx();
   document.getElementById('cf').onsubmit=function(e){e.preventDefault();var _ci=document.getElementById('ci');var v=_ci.value.trim()||phCurrent('ci');_ci.value='';ask(v);};
   (function(){var b=document.querySelector('#cf button[type=submit]');if(b){var f=function(){try{phFreeze('ci');}catch(e){}};b.addEventListener('mousedown',f);b.addEventListener('touchstart',f,{passive:true});}})();
-  document.getElementById('langSel').onchange=function(e){curLang=e.target.value;try{localStorage.setItem('apt_guest_lang:'+slug,curLang);}catch(e2){}document.documentElement.lang=curLang;
+  document.getElementById('langSel').onchange=function(e){var l=e.target.value;try{localStorage.setItem('apt_guest_lang:'+slug,l);}catch(e2){}GUEST.use(l,function(){setLang(l);});};
+  function setLang(l){curLang=l;GUEST.page(curLang);
     // Keep the concierge conversation across the switch. render() rebuilds the whole
     // page (and an empty #msgs), so snapshot the chat, restore it after render, then
     // re-translate its event cards in place — mirrors the hotels guest page.
     var _sv=''; var _m=document.getElementById('msgs'); if(_m)_sv=_m.innerHTML;
     render(); var _m2=document.getElementById('msgs'); if(_m2&&_sv)_m2.innerHTML=_sv;
-    loadEvents(); retranslateChatCards(); loadExperiences(); loadTiqets();};
+    loadEvents(); retranslateChatCards(); loadExperiences(); loadTiqets();}
   var chips=chipsForNow();
   document.getElementById('exs').innerHTML=chips.map(function(q){return '<button class="ex" data-q="'+esc(q)+'">'+esc(q)+'</button>';}).join('');
   try{ cyclePlaceholder(); }catch(e){}
@@ -1267,7 +1269,7 @@ function render(){
   if(tz) tz.onclick=function(){ setTab('ask');
     var i=document.getElementById('ci'); if(i)i.focus(); };
   try{ setupTopBtn(); }catch(e){}
-  document.documentElement.lang=curLang;
+  GUEST.page(curLang);
 }
 // The tabs are the only way to the other two sections, and they scroll away.
 // This goes back to them rather than to the top of the page — nobody scrolls
@@ -1275,7 +1277,7 @@ function render(){
 var TABS_OFF=72;                       // clears the sticky header
 function navOff(name,def){var v=parseInt(getComputedStyle(document.documentElement).getPropertyValue(name));return isFinite(v)?v:def;}
 function setNavOffsets(){try{var h=document.querySelector('header'),t=document.querySelector('.tabs');var hh=h?Math.round(h.getBoundingClientRect().height):64;document.documentElement.style.setProperty('--hdr',hh+'px');var th=t?Math.round(t.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--nav',(hh+th)+'px');}catch(e){}}
-function centerActiveTab(){try{var t=document.querySelector('.tabs'),a=t&&t.querySelector('.tab.on');if(t&&a&&t.scrollWidth>t.clientWidth+2)t.scrollLeft=Math.max(0,a.offsetLeft-(t.clientWidth-a.clientWidth)/2);}catch(e){}}
+function centerActiveTab(){try{var t=document.querySelector('.tabs'),a=t&&t.querySelector('.tab.on');if(t&&a&&t.scrollWidth>t.clientWidth+2){var x=a.offsetLeft-(t.clientWidth-a.clientWidth)/2;t.scrollLeft=GUEST.rtl()?Math.min(0,x):Math.max(0,x);}}catch(e){}}
 function navTab(n){setTab(n);centerActiveTab();try{var hdr=navOff('--hdr',72),t=document.querySelector('.tabs'),sp=document.getElementById('subpage');if(sp){var th=t?t.offsetHeight:0;var y=window.pageYOffset+sp.getBoundingClientRect().top-hdr-th+2;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}}catch(e){}}
 function topBtnScroll(){
   var b=document.getElementById('toTop'), t=document.querySelector('.tabs');
@@ -1340,7 +1342,7 @@ const ML_X={en:{times:'Showtimes',atVenue:'Also at this venue'},fr:{times:'Séan
   uk:{times:'Сеанси',atVenue:'Також у цьому місці'}};
 for(const k in ML_X)Object.assign(ML[k],ML_X[k]);
 const ml=k=>(ML[curLang]||ML.en)[k];
-const LOCMAP={fr:'fr-BE',nl:'nl-BE',de:'de-DE',es:'es-ES',it:'it-IT',uk:'uk-UA',en:'en-GB'};  // localizes weekday + month names
+const LOCMAP=GUEST.LOC;  // localizes weekday + month names
 function fmtTimeRange(e){
   const ok=v=>v&&v!=='TBA'&&v!=='null'&&v!=='00:00';
   const s=ok(e.time)?e.time:'';
@@ -1404,7 +1406,7 @@ function evCard(e,showDate){
 // ---- event modal (the app's rich card, opened in-page, with prev/next nav) ----
 // ---- guest add-on requests (owner-set extras; a tap emails the owner) --------
 var _reqAddon=null,_reqPay='request',_reqCents=0;
-function fmtEur(c){try{return new Intl.NumberFormat(({fr:'fr-BE',nl:'nl-BE',de:'de-DE',es:'es-ES',it:'it-IT',uk:'uk-UA'})[curLang]||'en-IE',{style:'currency',currency:'EUR'}).format(c/100);}catch(e){return '\u20ac'+(c/100).toFixed(2);}}
+function fmtEur(c){try{return new Intl.NumberFormat(curLang==='en'?'en-IE':LOCMAP[curLang],{style:'currency',currency:'EUR'}).format(c/100);}catch(e){return '\u20ac'+(c/100).toFixed(2);}}
 // Pay for an extra in the guide → Mollie checkout on the HOST's account (api/apt.js pay_addon).
 function submitPay(){if(!_reqAddon)return;var name=document.getElementById('reqName').value.trim();var contact=document.getElementById('reqContact').value.trim();var note=document.getElementById('reqNote').value.trim();var sb=document.getElementById('reqSend'),mg=document.getElementById('reqMsg');
   if(!name||!contact){mg.className='reqmsg err';mg.textContent=chr('payNeed');return;}
@@ -1556,8 +1558,8 @@ function handleFbParam(){try{var u=new URL(location.href),fb=u.searchParams.get(
 // ---- guest issue / repair reports (a tap files it + emails the host) -------
 // "Leave a tip" (shou-backend apt-tips.js, 1 Jan 2027): only when the host takes tips online; opens the tip page every place uses.
 var TIP_L={en:['Leave a tip','Thank your host or the cleaner'],fr:['Laisser un pourboire','Remerciez votre hôte ou la personne qui fait le ménage'],nl:['Fooi geven','Bedank je host of de schoonmaker'],de:['Trinkgeld geben','Danken Sie Ihrem Gastgeber oder der Reinigungskraft'],es:['Dejar propina','Da las gracias a tu anfitrión o a quien limpia'],it:['Lascia una mancia','Ringrazia il tuo host o chi fa le pulizie'],uk:['Залишити чайові','Подякуйте господарю чи тому, хто прибирає']};
-function tipCardHtml(){if(!/^https:\/\/theshou\.com\/tips\//.test(U.tipUrl||''))return '';var x=TIP_L[curLang]||TIP_L.en;return '<a class="iss-card" id="tipCard" style="text-decoration:none" href="'+esc(U.tipUrl+'&lang='+curLang)+'"><span class="iss-ic" style="color:var(--pink)" aria-hidden="true">\u2665\uFE0E</span><span class="iss-b"><span class="iss-t" style="display:block">'+esc(x[0])+'</span><span class="iss-s" style="display:block">'+esc(x[1])+'</span></span><span class="iss-go" aria-hidden="true">\u2192</span></a>';}
-function issueCardHtml(){return '<button type="button" class="iss-card" id="issCard"><span class="iss-ic">🔧</span><span class="iss-b"><span class="iss-t">'+esc(isl('card'))+'</span><span class="iss-s">'+esc(isl('cardSub'))+'</span></span><span class="iss-go">'+esc(isl('cta'))+' \u2192</span></button>';}
+function tipCardHtml(){if(!/^https:\/\/theshou\.com\/tips\//.test(U.tipUrl||''))return '';var x=TIP_L[curLang]||TIP_L.en;return '<a class="iss-card" id="tipCard" style="text-decoration:none" href="'+esc(U.tipUrl+'&lang='+curLang)+'"><span class="iss-ic" style="color:var(--pink)" aria-hidden="true">\u2665\uFE0E</span><span class="iss-b"><span class="iss-t" style="display:block">'+esc(x[0])+'</span><span class="iss-s" style="display:block">'+esc(x[1])+'</span></span><span class="iss-go" aria-hidden="true">'+GUEST.go()+'</span></a>';}
+function issueCardHtml(){return '<button type="button" class="iss-card" id="issCard"><span class="iss-ic">🔧</span><span class="iss-b"><span class="iss-t">'+esc(isl('card'))+'</span><span class="iss-s">'+esc(isl('cardSub'))+'</span></span><span class="iss-go">'+esc(isl('cta'))+' '+GUEST.go()+'</span></button>';}
 var _issCat=null;
 function openIssueModal(preCat,preDesc,preUrgent){
   _issCat=preCat||null;
@@ -2205,8 +2207,8 @@ function setupArrows(){
         // rail under the cursor would swallow it and freeze the whole tab.
         if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
         var max=el.scrollWidth-el.clientWidth; if(max<=0)return;
-        if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=max-1))return;
-        e.preventDefault(); el.scrollLeft+=e.deltaY;
+        var x=Math.abs(el.scrollLeft); if((e.deltaY<0&&x<=0)||(e.deltaY>0&&x>=max-1))return;
+        e.preventDefault(); el.scrollLeft+=e.deltaY*(GUEST.rtl()?-1:1);
       },{passive:false});
     }
     // Not latched on the measurement: a hidden panel measures zero, so this has
@@ -2220,7 +2222,7 @@ function setupArrows(){
     var r=document.createElement('button');r.className='wk-arrow right';r.setAttribute('aria-label','Scroll right');r.innerHTML=R;
     wrap.appendChild(l);wrap.appendChild(r);
     var upd=function(){var max=el.scrollWidth-el.clientWidth-2;
-      l.classList.toggle('show',el.scrollLeft>4);r.classList.toggle('show',el.scrollLeft<max);};
+      var x=el.scrollLeft+(GUEST.rtl()?max:0);l.classList.toggle('show',x>4);r.classList.toggle('show',x<max);};
     l.onclick=function(){el.scrollBy({left:-page(),behavior:'smooth'});};
     r.onclick=function(){el.scrollBy({left:page(),behavior:'smooth'});};
     el.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
@@ -2335,7 +2337,7 @@ var INTENTS=[
   {t:'rec',id:'coffee',kw:['coffee shop','good coffee','best coffee','cafe','cappuccino','koffie','kaffee','caffe','кава','кави','каву']},
   {t:'rec',id:'bar',kw:['bar','drink','cocktail','beer','pub','biere','borrel','bier','cerveza','birra','copa','aperitivo','verre','boire','getrank','a bere','випити','пиво','бар']},
 ];
-function classify(q){var s=toks(q);for(var i=0;i<INTENTS.length;i++){var it=INTENTS[i];for(var j=0;j<it.kw.length;j++){var k=fold(it.kw[j]);var hit=(k.indexOf(' ')>=0||k.length>=5)?s.indexOf(k)>=0:s.indexOf(' '+k+' ')>=0;if(hit)return it;}}return null;}
+function classify(q){var g=GUEST.intent(curLang,q);if(g)for(var n=0;n<INTENTS.length;n++)if(INTENTS[n].id===g)return INTENTS[n];var s=toks(q);for(var i=0;i<INTENTS.length;i++){var it=INTENTS[i];for(var j=0;j<it.kw.length;j++){var k=fold(it.kw[j]);var hit=(k.indexOf(' ')>=0||k.length>=5)?s.indexOf(k)>=0:s.indexOf(' '+k+' ')>=0;if(hit)return it;}}return null;}
 // ---- concierge: complaint / repair detection ----
 // When a guest tells the AI something is broken (not just "how does X work"),
 // offer to file a repair report pre-filled with their words + the best category.
@@ -2353,8 +2355,8 @@ var ISSUE_HINT_KW={
   noise:['noise','noisy','loud','neighbour','neighbor','neighbours','bruit','voisin','voisins','lawaai','buren','larm','nachbar','ruido','vecino','rumore','vicino','vicini'],
   cleanliness:['dirty','unclean','stain','stained','smell','smelly','mould','mold','sale','tache','odeur','moisi','vuil','vlek','geur','schimmel','schmutzig','fleck','geruch','sucio','mancha','olor','moho','sporco','macchia','odore','muffa']
 };
-var TROUBLE=[' not working ',' not work ',' does not work ',' doesnt work ',' isnt working ',' is not working ',' stopped working ',' wont work ',' will not work ',' out of order ',' broken ',' broke ',' wont turn on ',' not turning on ',' doesnt turn on ',' wont switch on ',' not switching on ',' wont start ',' not starting ',' no longer works ',' not heating ',' isnt heating ',' not cooling ',' no signal ',' cant connect ',' not connecting ',' keeps dropping ',' keeps disconnecting ',' keeps cutting out ',' no hot water ',' no water ',' no power ',' no electricity ',' no heat ',' no heating ',' leaking ',' flooded ',' clogged ',' blocked ',' ne marche pas ',' ne fonctionne pas ',' fonctionne pas ',' en panne ',' casse ',' cassee ',' fuite ',' bouche ',' bouchee ',' plus deau ',' pas deau ',' plus de chauffage ',' ne sallume pas ',' sallume pas ',' ne demarre pas ',' werkt niet ',' doet het niet ',' kapot ',' stuk ',' defect ',' lekt ',' lekkage ',' geen water ',' geen warm water ',' verstopt ',' gaat niet aan ',' doet niets ',' funktioniert nicht ',' geht nicht ',' geht nicht an ',' kaputt ',' defekt ',' undicht ',' kein wasser ',' kein warmwasser ',' verstopft ',' startet nicht ',' no funciona ',' roto ',' rota ',' averiado ',' averiada ',' fuga ',' atascado ',' sin agua ',' no hay agua ',' no hay luz ',' no enciende ',' no arranca ',' non funziona ',' rotto ',' rotta ',' guasto ',' guasta ',' perdita ',' intasato ',' senza acqua ',' non ce acqua ',' non si accende ',' non parte ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c ',' \u0437\u043b\u0430\u043c\u0430\u0432\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043b\u0430\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043d\u0435 ',' \u043f\u0440\u043e\u0442\u0456\u043a\u0430\u0454 ',' \u043d\u0435\u043c\u0430\u0454 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0433\u0430\u0440\u044f\u0447\u043e\u0456 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u0432\u0456\u0442\u043b\u0430 ',' \u0437\u0430\u0441\u043c\u0456\u0442\u0438\u043b\u043e\u0441\u044f ',' \u043d\u0435 \u0432\u043c\u0438\u043a\u0430\u0454\u0442\u044c\u0441\u044f '];var TROUBLE_STATE=[' is off ',' are off ',' turned off ',' switched off ',' not on ',' isnt on ',' arent on ',' stuck ',' jammed ',' dead ',' stopped ',' too cold ',' too hot ',' slow ',' too slow ',' very slow ',' so slow ',' really slow ',' weak ',' too weak ',' not strong ',' barely works ',' barely working ',' hardly works ',' intermittent ',' spotty ',' patchy ',' laggy ',' keeps buffering ',' unreliable ',' not hot ',' lukewarm ',' low pressure ',' no pressure ',' pressure is low ',' no water pressure ',' eteint ',' est eteint ',' lent ',' trop lent ',' faible ',' staat uit ',' ist aus ',' traag ',' te traag ',' zwak ',' langsam ',' zu langsam ',' schwach ',' apagado ',' lento ',' muy lento ',' debil ',' spento ',' troppo lento ',' debole ',' \u0432\u0438\u043c\u043a\u043d\u0435\u043d\u043e ',' \u043f\u043e\u0432\u0456\u043b\u044c\u043d\u043e ',' \u0441\u043b\u0430\u0431\u043a\u0438\u0439 '];var REPORT_INTENT=[' complaint ',' complaints ',' complain ',' complaint form ',' report a problem ',' report an issue ',' report a fault ',' file a complaint ',' make a complaint ',' file a report ',' raise an issue ',' report it to ',' something is wrong ',' something wrong ',' there is a problem ',' theres a problem ',' i have a problem ',' i have an issue ',' issue with the ',' plainte ',' me plaindre ',' reclamation ',' signaler un probleme ',' faire une reclamation ',' il y a un probleme ',' jai un probleme ',' un probleme avec ',' klacht ',' klagen ',' probleem melden ',' een probleem melden ',' er is een probleem ',' ik heb een probleem ',' iets is mis ',' beschwerde ',' beschweren ',' problem melden ',' ein problem melden ',' es gibt ein problem ',' ich habe ein problem ',' etwas stimmt nicht ',' queja ',' quejarme ',' reclamacion ',' reportar un problema ',' hay un problema ',' tengo un problema ',' reclamo ',' lamentela ',' segnalare un problema ',' ce un problema ',' ho un problema ',' \u0441\u043a\u0430\u0440\u0433\u0430 ',' \u043f\u043e\u0441\u043a\u0430\u0440\u0436\u0438\u0442\u0438\u0441\u044f ',' \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u0438\u0442\u0438 \u043f\u0440\u043e \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0443 ',' \u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 ',' \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 \u0437 '];var NO_TROUBLE=[' no complaint ',' no complaints ',' no problems ',' no issues ',' no problem ',' all good ',' everything works ',' everything is fine ',' works fine ',' working fine ',' all fine ',' pas de plainte ',' aucune plainte ',' aucun probleme ',' tout va bien ',' tout fonctionne ',' geen klacht ',' geen klachten ',' geen probleem ',' geen problemen ',' alles werkt ',' alles goed ',' keine beschwerde ',' kein problem ',' keine probleme ',' alles gut ',' alles funktioniert ',' sin quejas ',' sin problemas ',' ningun problema ',' todo bien ',' todo funciona ',' nessun reclamo ',' nessun problema ',' tutto bene ',' tutto funziona ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u043a\u0430\u0440\u0433 ',' \u043d\u0435\u043c\u0430\u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c ',' \u0432\u0441\u0435 \u0434\u043e\u0431\u0440\u0435 ',' \u0432\u0441\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 '];function hasTrouble(q){var s=toks(q.replace(/['’ʼ‘]/g,''));for(var i=0;i<TROUBLE.length;i++){if(s.indexOf(TROUBLE[i])>=0)return true;}if(guessIssueCat(q)){for(var j=0;j<TROUBLE_STATE.length;j++){if(s.indexOf(TROUBLE_STATE[j])>=0)return true;}}for(var k=0;k<REPORT_INTENT.length;k++){if(s.indexOf(REPORT_INTENT[k])>=0){for(var n=0;n<NO_TROUBLE.length;n++){if(s.indexOf(NO_TROUBLE[n])>=0)return false;}return true;}}return false;}
-function guessIssueCat(q){var s=toks(q);for(var i=0;i<ISSUE_ORDER.length;i++){var c=ISSUE_ORDER[i],kw=ISSUE_HINT_KW[c]||[];for(var j=0;j<kw.length;j++){if(s.indexOf(' '+fold(kw[j])+' ')>=0)return c;}}return '';}
+var TROUBLE=[' not working ',' not work ',' does not work ',' doesnt work ',' isnt working ',' is not working ',' stopped working ',' wont work ',' will not work ',' out of order ',' broken ',' broke ',' wont turn on ',' not turning on ',' doesnt turn on ',' wont switch on ',' not switching on ',' wont start ',' not starting ',' no longer works ',' not heating ',' isnt heating ',' not cooling ',' no signal ',' cant connect ',' not connecting ',' keeps dropping ',' keeps disconnecting ',' keeps cutting out ',' no hot water ',' no water ',' no power ',' no electricity ',' no heat ',' no heating ',' leaking ',' flooded ',' clogged ',' blocked ',' ne marche pas ',' ne fonctionne pas ',' fonctionne pas ',' en panne ',' casse ',' cassee ',' fuite ',' bouche ',' bouchee ',' plus deau ',' pas deau ',' plus de chauffage ',' ne sallume pas ',' sallume pas ',' ne demarre pas ',' werkt niet ',' doet het niet ',' kapot ',' stuk ',' defect ',' lekt ',' lekkage ',' geen water ',' geen warm water ',' verstopt ',' gaat niet aan ',' doet niets ',' funktioniert nicht ',' geht nicht ',' geht nicht an ',' kaputt ',' defekt ',' undicht ',' kein wasser ',' kein warmwasser ',' verstopft ',' startet nicht ',' no funciona ',' roto ',' rota ',' averiado ',' averiada ',' fuga ',' atascado ',' sin agua ',' no hay agua ',' no hay luz ',' no enciende ',' no arranca ',' non funziona ',' rotto ',' rotta ',' guasto ',' guasta ',' perdita ',' intasato ',' senza acqua ',' non ce acqua ',' non si accende ',' non parte ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 ',' \u043d\u0435 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c ',' \u0437\u043b\u0430\u043c\u0430\u0432\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043b\u0430\u0441\u044f ',' \u0437\u043b\u0430\u043c\u0430\u043d\u0435 ',' \u043f\u0440\u043e\u0442\u0456\u043a\u0430\u0454 ',' \u043d\u0435\u043c\u0430\u0454 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0433\u0430\u0440\u044f\u0447\u043e\u0456 \u0432\u043e\u0434\u0438 ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u0432\u0456\u0442\u043b\u0430 ',' \u0437\u0430\u0441\u043c\u0456\u0442\u0438\u043b\u043e\u0441\u044f ',' \u043d\u0435 \u0432\u043c\u0438\u043a\u0430\u0454\u0442\u044c\u0441\u044f '];var TROUBLE_STATE=[' is off ',' are off ',' turned off ',' switched off ',' not on ',' isnt on ',' arent on ',' stuck ',' jammed ',' dead ',' stopped ',' too cold ',' too hot ',' slow ',' too slow ',' very slow ',' so slow ',' really slow ',' weak ',' too weak ',' not strong ',' barely works ',' barely working ',' hardly works ',' intermittent ',' spotty ',' patchy ',' laggy ',' keeps buffering ',' unreliable ',' not hot ',' lukewarm ',' low pressure ',' no pressure ',' pressure is low ',' no water pressure ',' eteint ',' est eteint ',' lent ',' trop lent ',' faible ',' staat uit ',' ist aus ',' traag ',' te traag ',' zwak ',' langsam ',' zu langsam ',' schwach ',' apagado ',' lento ',' muy lento ',' debil ',' spento ',' troppo lento ',' debole ',' \u0432\u0438\u043c\u043a\u043d\u0435\u043d\u043e ',' \u043f\u043e\u0432\u0456\u043b\u044c\u043d\u043e ',' \u0441\u043b\u0430\u0431\u043a\u0438\u0439 '];var REPORT_INTENT=[' complaint ',' complaints ',' complain ',' complaint form ',' report a problem ',' report an issue ',' report a fault ',' file a complaint ',' make a complaint ',' file a report ',' raise an issue ',' report it to ',' something is wrong ',' something wrong ',' there is a problem ',' theres a problem ',' i have a problem ',' i have an issue ',' issue with the ',' plainte ',' me plaindre ',' reclamation ',' signaler un probleme ',' faire une reclamation ',' il y a un probleme ',' jai un probleme ',' un probleme avec ',' klacht ',' klagen ',' probleem melden ',' een probleem melden ',' er is een probleem ',' ik heb een probleem ',' iets is mis ',' beschwerde ',' beschweren ',' problem melden ',' ein problem melden ',' es gibt ein problem ',' ich habe ein problem ',' etwas stimmt nicht ',' queja ',' quejarme ',' reclamacion ',' reportar un problema ',' hay un problema ',' tengo un problema ',' reclamo ',' lamentela ',' segnalare un problema ',' ce un problema ',' ho un problema ',' \u0441\u043a\u0430\u0440\u0433\u0430 ',' \u043f\u043e\u0441\u043a\u0430\u0440\u0436\u0438\u0442\u0438\u0441\u044f ',' \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u0438\u0442\u0438 \u043f\u0440\u043e \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0443 ',' \u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 ',' \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 \u0437 '];var NO_TROUBLE=[' no complaint ',' no complaints ',' no problems ',' no issues ',' no problem ',' all good ',' everything works ',' everything is fine ',' works fine ',' working fine ',' all fine ',' pas de plainte ',' aucune plainte ',' aucun probleme ',' tout va bien ',' tout fonctionne ',' geen klacht ',' geen klachten ',' geen probleem ',' geen problemen ',' alles werkt ',' alles goed ',' keine beschwerde ',' kein problem ',' keine probleme ',' alles gut ',' alles funktioniert ',' sin quejas ',' sin problemas ',' ningun problema ',' todo bien ',' todo funciona ',' nessun reclamo ',' nessun problema ',' tutto bene ',' tutto funziona ',' \u043d\u0435\u043c\u0430\u0454 \u0441\u043a\u0430\u0440\u0433 ',' \u043d\u0435\u043c\u0430\u0454 \u043f\u0440\u043e\u0431\u043b\u0435\u043c ',' \u0432\u0441\u0435 \u0434\u043e\u0431\u0440\u0435 ',' \u0432\u0441\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 '];function hasTrouble(q){var g=GUEST.broken(curLang,q);if(g!=null)return g;var s=toks(q.replace(/['’ʼ‘]/g,''));for(var i=0;i<TROUBLE.length;i++){if(s.indexOf(TROUBLE[i])>=0)return true;}if(guessIssueCat(q)){for(var j=0;j<TROUBLE_STATE.length;j++){if(s.indexOf(TROUBLE_STATE[j])>=0)return true;}}for(var k=0;k<REPORT_INTENT.length;k++){if(s.indexOf(REPORT_INTENT[k])>=0){for(var n=0;n<NO_TROUBLE.length;n++){if(s.indexOf(NO_TROUBLE[n])>=0)return false;}return true;}}return false;}
+function guessIssueCat(q){var g=GUEST.fault(curLang,q);if(g)return g;var s=toks(q);for(var i=0;i<ISSUE_ORDER.length;i++){var c=ISSUE_ORDER[i],kw=ISSUE_HINT_KW[c]||[];for(var j=0;j<kw.length;j++){if(s.indexOf(' '+fold(kw[j])+' ')>=0)return c;}}return '';}
 function troubleReply(q,cls){
   var cat=(cls&&INTENT_ISSUE[cls.id])||guessIssueCat(q)||'other';
   var w=(U.content&&U.content.welcome)||{};
@@ -2704,7 +2706,7 @@ function ask(q){
       d.suggestionChips.slice(0,3).forEach(function(c){
         if(!c||!c.label||!c.query)return;
         var b=document.createElement('button');
-        b.className='ex';b.type='button';b.textContent=c.label+' →';
+        b.className='ex';b.type='button';b.textContent=c.label+' '+GUEST.go();
         b.addEventListener('click',function(){ask(c.query);});
         sg.appendChild(b);
       });
@@ -2725,6 +2727,8 @@ function ask(q){
   }
   eventsFallback();
 }
+// Every {en:…} table of this page, for the nine languages that are loaded when a guest picks one (/assets/guest-i18n.js). A new table goes in here.
+GUEST.tables('page',function(){return {STAY_SEC:STAY_SEC,PICK_CAT_LBL:PICK_CAT_LBL,LBL:LBL,SEC:SEC,CHR:CHR,SVC_TITLE:SVC_TITLE,EXP_TITLE:EXP_TITLE,EXP_SUB:EXP_SUB,EXP_FROM:EXP_FROM,MEDIA_L:MEDIA_L,SHOP_L:SHOP_L,ISSUE_L:ISSUE_L,TIQ_TITLE:TIQ_TITLE,TIQ_SUB:TIQ_SUB,SVC_LEAD:SVC_LEAD,GRP_L:GRP_L,ML:ML,ML_X:ML_X,MORE_L:MORE_L,ARR_L:ARR_L,FB_L:FB_L,TIP_L:TIP_L,_WD:_WD,REC_LEAD:REC_LEAD,LEAD_TONE:LEAD_TONE};});
 </script>
 <!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
 <script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,l:document.documentElement.lang,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});

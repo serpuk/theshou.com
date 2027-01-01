@@ -83,8 +83,6 @@
 <header>
   <span class="langflag" id="langFlag" aria-hidden="true"></span>
   <select id="langSel" aria-label="Language">
-    <option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option>
-    <option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option>
   </select>
 </header>
 <main class="wrap">
@@ -116,9 +114,10 @@
 </main>
 <footer><b>Tip &amp; Shou</b> · <a href="/">theshou.com</a> · <a href="/privacy" id="priv">Privacy</a></footer>
 
+<script src="/assets/guest-i18n.js"></script>
 <script>
 const API='https://shou-backend.vercel.app/api';
-const LOCMAP={fr:'fr-BE',nl:'nl-BE',de:'de-DE',es:'es-ES',it:'it-IT',uk:'uk-UA',en:'en-GB'};
+const LOCMAP=GUEST.LOC;
 const L={
 en:{preview:'Only you can see this page: it isn’t live yet.',tip:'Leave a tip',who:'Who would you like to tip?',ppl:'Or choose a person',shared:'Your tip is shared',shareQ:'How should your tip be shared?',shareS:'A suggestion from {v}. Change it if you like.',pick:'Choose an amount',other:'Other',min:'Minimum {min}',minErr:'A tip is at least {min}.',maxErr:'A tip is at most {max}.',from:'Your first name (optional)',msg:'Your message (optional)',sum:'Tip {tip} + service fee {fee} = {total}',sum0:'Tip {tip}',pay:'Pay {total}',need:'Choose who you’d like to tip',note:'Paid securely through Mollie to {v}. Your name and message, if you write them, go with the tip.',paying:'Opening the payment…',fail:'The payment could not be started. Please try again.',off:'Tips can’t be left here online right now.',paid:'Thank you! Your tip of {tip} was paid.',pend:'Thank you! Your tip is being confirmed.',not:'The payment wasn’t completed. Nothing was charged.',again:'Leave another tip',retry:'Try again',revH:'Enjoyed your visit?',revS:'A review helps {v} a lot.',revGo:'Review on Google',near:'What’s on nearby',tonight:'Today',walk:'{n} min walk',gone:'This page isn’t available.',err:'The page could not be loaded.',sample:'This is a sample: the place and the people are invented.',less:'Less for {x}',more:'More for {x}',priv:'Privacy',kitchen:'Kitchen',floor:'Floor',bar:'Bar',door:'Door',cloakroom:'Cloakroom',dj:'DJ',stylists:'Stylists',colour:'Colour',therapists:'Therapists',reception:'Reception',orTeam:'Or choose a team',host:'Your host',cleaning:'Cleaning',guide:'Back to your guide',team:'The whole team'},
 fr:{preview:'Pour l’instant, personne d’autre ne voit cette page : elle n’est pas encore en ligne.',tip:'Laisser un pourboire',who:'À qui souhaitez-vous laisser un pourboire ?',ppl:'Ou choisissez une personne',shared:'Votre pourboire est partagé',shareQ:'Comment partager votre pourboire ?',shareS:'Une suggestion de {v}. Modifiez-la si vous le souhaitez.',pick:'Choisissez un montant',other:'Autre',min:'Minimum {min}',minErr:'Un pourboire est d’au moins {min}.',maxErr:'Un pourboire est de {max} maximum.',from:'Votre prénom (facultatif)',msg:'Votre message (facultatif)',sum:'Pourboire {tip} + frais de service {fee} = {total}',sum0:'Pourboire {tip}',pay:'Payer {total}',need:'Choisissez à qui il est destiné',note:'Paiement sécurisé via Mollie, à {v}. Votre prénom et votre message, si vous les écrivez, accompagnent le pourboire.',paying:'Ouverture du paiement…',fail:'Le paiement n’a pas pu démarrer. Réessayez.',off:'Les pourboires en ligne ne sont pas disponibles pour le moment.',paid:'Merci ! Votre pourboire de {tip} a été payé.',pend:'Merci ! Votre pourboire est en cours de confirmation.',not:'Le paiement n’a pas abouti. Rien n’a été débité.',again:'Laisser un autre pourboire',retry:'Réessayer',revH:'Vous avez passé un bon moment ?',revS:'Un avis aide beaucoup {v}.',revGo:'Donner un avis sur Google',near:'À deux pas d’ici',tonight:'Aujourd’hui',walk:'{n} min à pied',gone:'Cette page n’est pas disponible.',err:'La page n’a pas pu être chargée.',sample:'Ceci est un exemple : le lieu et les personnes sont inventés.',less:'Moins pour {x}',more:'Plus pour {x}',priv:'Confidentialité',kitchen:'Cuisine',floor:'Salle',bar:'Bar',door:'Entrée',cloakroom:'Vestiaire',dj:'DJ',stylists:'Stylistes',colour:'Coloration',therapists:'Thérapeutes',reception:'Accueil',orTeam:'Ou choisissez une équipe',host:'Votre hôte',cleaning:'Ménage',guide:'Retour à votre guide',team:'Toute l’équipe'},
@@ -134,8 +133,7 @@ const QS=new URLSearchParams(location.search);
 const SLUG=(()=>{const m=/^\/tips\/([a-z0-9][a-z0-9-]{1,60})\/?$/i.exec(location.pathname);const p=m&&m[1].toLowerCase()!=='venue'?m[1]:'';return (p||QS.get('slug')||'sample-restaurant').toLowerCase();})();
 // An apartment's guide opens this page as /tips/venue?apt=<its slug>: the host's tips, that apartment's name (shou-backend apt-tips.js).
 const APT=/^[a-z0-9][a-z0-9-]{1,60}$/.test(QS.get('apt')||'')?QS.get('apt'):'',PLACE=APT?{apt:APT}:{slug:SLUG};
-let lang=(()=>{let s='';try{s=sessionStorage.getItem('tips_lang')||'';}catch(e){}   // kept for the way back from Mollie
-  for(const x of [QS.get('lang'),s,(navigator.language||'').slice(0,2)]){const k=String(x||'').toLowerCase();if(Object.prototype.hasOwnProperty.call(L,k))return k;}return 'en';})();
+let lang=GUEST.first((()=>{try{return sessionStorage.getItem('tips_lang')||'';}catch(e){return '';}})());   // kept for the way back from Mollie
 const t=(k,v)=>String((L[lang]||L.en)[k]||L.en[k]||'').replace(/\{(\w+)\}/g,(_,x)=>v&&v[x]!=null?v[x]:'');
 const HEART='<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 var FLAG_SVG={
@@ -147,6 +145,7 @@ var FLAG_SVG={
   it:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#008C45"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CD212A"/></svg>',
   uk:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#0057B7"/><rect width="3" height="1" y="1" fill="#FFDD00"/></svg>'
 };
+Object.assign(FLAG_SVG,GUEST.FLAGS);
 function flagSvg(c){return FLAG_SVG[c]||FLAG_SVG.en;}
 
 // ---- state
@@ -325,7 +324,7 @@ function drawNear(){
 
 // ---- the page
 function draw(){
-  document.documentElement.lang=lang;$('langSel').value=lang;$('langFlag').innerHTML=flagSvg(lang);$('priv').textContent=t('priv');
+  GUEST.page(lang);$('langSel').value=lang;$('langFlag').innerHTML=flagSvg(lang);$('priv').textContent=t('priv');
   $('guide').hidden=!APT;if(APT){$('guide').style.display='inline-block';$('guide').textContent='‹ '+t('guide');$('guide').href=(APT==='shou-sample'?'/apartments/sample':'/apartments/u/'+encodeURIComponent(APT))+'?lang='+lang;}else $('guide').style.display='none';
   if(!V)return;
   document.title=t('tip')+' · '+V.name;
@@ -342,7 +341,8 @@ function draw(){
   $('revH').textContent=t('revH');$('revS').textContent=t('revS',{v:V.name});$('revGo').textContent=t('revGo');
   drawNear();
 }
-$('langSel').onchange=e=>{lang=e.target.value;try{sessionStorage.setItem('tips_lang',lang);}catch(x){}if(V){draw();loadNear().catch(()=>{});}else{draw();if(!$('gone').hidden)gone(goneKey);}};
+$('langSel').innerHTML=GUEST.options(lang);
+$('langSel').onchange=e=>{const l=e.target.value;try{sessionStorage.setItem('tips_lang',l);}catch(x){}GUEST.use(l,()=>{lang=l;if(V){draw();loadNear().catch(()=>{});}else{draw();if(!$('gone').hidden)gone(goneKey);}});};
 let goneKey='gone';
 function gone(k){goneKey=k;$('gone').hidden=false;$('goneT').textContent=t(k);$('retry').hidden=k!=='err';$('retry').textContent=t('retry');}
 $('retry').onclick=()=>location.reload();
@@ -363,7 +363,8 @@ async function start(){
   }catch(e){return gone('err');}
   tipReturn();loadNear().catch(()=>{});
 }
-start();
+GUEST.tables('page',function(){return {L:L};});   // the nine languages loaded when a guest picks one
+GUEST.use(lang,start);
 </script>
 <!-- Cookieless visitor counter (shou-backend api/hit.js; a copy of its api/_shared/hit-script.js for theshou.com): no cookie, nothing about you stored. -->
 <script>(function(){try{if(navigator.webdriver)return;var s=0,t=0,S="theshou.com",d=JSON.stringify({site:S,path:location.pathname,l:document.documentElement.lang,ref:document.referrer||(/[?&]utm_source=([^&#]+)/.exec(location.search)||[])[1]||''});

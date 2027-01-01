@@ -844,10 +844,7 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
     <label><span data-i="paName">Guest first name (optional)</span><input id="paName" maxlength="80" autocomplete="off"></label>
     <label><span data-i="paArrival">Arrival date</span><input id="paArrival" type="date"></label>
     <label><span data-i="paDeparture">Departure date (optional)</span><input id="paDeparture" type="date"></label>
-    <label class="full"><span data-i="paLang">Guest's language</span><select id="paLang" data-no-i18n>
-      <option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option>
-      <option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="uk">Українська</option>
-    </select></label>
+    <label class="full"><span data-i="paLang">Guest's language</span><select id="paLang" data-no-i18n><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="pl">Polski</option><option value="ro">Română</option><option value="el">Ελληνικά</option><option value="tr">Türkçe</option><option value="uk">Українська</option><option value="ar">العربية</option><option value="zh">中文</option><option value="ja">日本語</option><option value="th">ไทย</option></select></label>
   </div>
   <div class="pa-sec" data-i="paSecPaste">Paste it yourself</div>
   <p class="pa-note" data-i="paPasteNote">A ready message with the link to your guide — paste it into Airbnb, Booking, WhatsApp, SMS or your own email.</p>
@@ -1682,7 +1679,7 @@ function openPaModal(u){
   _paUnit=u; $('paUnit').textContent=u.name||'';
   $('paName').value=''; $('paEmail').value=''; $('paConsent').checked=false;
   $('paArrival').min=paToday(); $('paArrival').value=paDefaultDate(); $('paDeparture').value=''; $('paDeparture').min=paDefaultDate();
-  $('paLang').value=['en','fr','nl'].indexOf(uiLang)>=0?uiLang:'en'; $('paWhen').value='3';
+  $('paLang').value=uiLang; if(!$('paLang').value)$('paLang').value='en'; $('paWhen').value='3';
   $('paText').hidden=true; $('paText').value=''; $('paMsg').textContent=''; $('paMsg').className='delmsg';
   paWhenLabel();
   $('paModal').classList.add('on'); $('paModal').setAttribute('aria-hidden','false');
