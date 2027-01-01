@@ -50,7 +50,7 @@
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="/signin">Tip &amp; Shou</a><a class="btn" href="/signin">‹ Your places</a></div></header>
+<header><div class="bar"><a class="brand" href="/signin">Tip &amp; Shou</a><a class="btn" id="back" href="/signin">‹ Your places</a></div></header>
 <main>
   <section class="card" id="out" hidden><h2>Open your place again</h2><p class="sub" id="outT">For your safety this page closes after 12 hours. Sign in once and open it from Your places.</p><a class="btn go" href="/signin">Go to Your places</a></section>
   <div id="app" hidden>
@@ -59,16 +59,16 @@
       <div class="row"><button type="button" class="btn go" id="liveGo"></button><a class="btn" id="guest" target="_blank" rel="noopener">See your page ↗</a><a class="btn" id="cards" href="/tips/cards" target="_blank" rel="noopener">Print QR cards</a></div><p class="msg" id="liveM" role="status"></p></section>
 
     <!-- The SAME section as every other place, drawn by /assets/tips-section.js (1 Jan 2027). -->
-    <section class="card" id="tipsCard"><h2>Tips and payments</h2><p class="sub">Guests tip your team from your page.</p><div id="tips"></div></section>
+    <section class="card" id="tipsCard"><h2>Tips and payments</h2><p class="sub" id="tipsSub">Guests tip your team from your page.</p><div id="tips"></div></section>
 
-    <section class="card"><h2>Your team</h2><p class="sub">Guests see these teams and first names. Add only people who agreed, tell them their name appears here, and remove anyone who asks.</p>
+    <section class="card"><h2 id="teamH">Your team</h2><p class="sub">Guests see these teams and first names. Add only people who agreed, tell them their name appears here, and remove anyone who asks.</p>
       <div id="teams"></div><div class="row" style="margin-top:10px"><button type="button" class="btn" id="addT">+ Add a team</button></div><p style="font-weight:600;font-size:14.5px;margin:16px 0 8px">People</p><div id="people"></div>
       <div class="row"><button type="button" class="btn" id="addP">+ Add a person</button><button type="button" class="btn go" id="saveP">Save your team</button></div><p class="msg" id="pplM" role="status"></p></section>
 
     <section class="card"><h2>How tips are shared</h2><p class="sub">You choose. It applies to every new tip; the weekly report adds it up for payroll.</p>
       <div class="modes" id="modes"></div><div id="shares"></div><button type="button" class="btn go" id="saveS">Save how tips are shared</button><p class="msg" id="splM" role="status"></p></section>
 
-    <section class="card"><h2>Your place</h2><p class="sub">The area is shown to guests. The address is only used to find what’s on nearby.</p>
+    <section class="card" id="placeCard"><h2>Your place</h2><p class="sub">The area is shown to guests. The address is only used to find what’s on nearby.</p>
       <div class="grid">
         <label class="f">Name<input type="text" id="fName" maxlength="80"></label>
         <label class="f">Kind<select id="fKind"></select></label>
@@ -102,7 +102,13 @@ const keyName=k=>{const m=/^p:([^:]+):(.+)$/.exec(k);return m?{n:m[2],t:label(m[
 // One save: the button waits, the answer redraws what it changed.
 async function save(btn,msg,action,body,done,after){const b=$(btn);b.disabled=true;say(msg,'Saving…');const r=await api(action,body);b.disabled=false;if(!r.ok){say(msg,r.error,true);return null;}D=r;head();if(after)after(r);say(msg,done);return r;}
 
+// A host's apartments (kind 'apartment', shou-backend apt-tips.js): one setup for all of them, opened from the apartments dashboard; the
+// apartments themselves (live, name, address) stay there.
+const isApt=()=>D.venue.kind==='apartment';
 function head(){
+  if(isApt()){ $('vname').textContent='Your apartments';$('varea').textContent='One setup for every apartment you manage.';$('state').hidden=true;
+    ['liveCard','placeCard','delCard'].forEach(i=>{$(i).hidden=true;});$('back').href='/apartments/dashboard';$('back').textContent='‹ Your apartments';
+    $('tipsSub').textContent='Guests tip you or your cleaner from the apartment’s guide and from the email after their stay.';$('teamH').textContent='Who can receive tips';return; }
   const v=D.venue,s=v.status,live=s==='live';
   $('vname').textContent=v.name;$('varea').textContent=v.area||'';$('state').textContent=v.sample?'Sample':live?'Live':s==='paused'?'Paused':'Draft';$('state').className='pill'+(live?' live':'');
   $('liveH').textContent=live?'Your page is live':s==='paused'?'Your page is paused':'Your page is a draft';
@@ -153,10 +159,10 @@ $('saveS').onclick=()=>save('saveS','splM','save_split',mode()==='guest'?{mode:'
 function weekName(w){const e=new Date(w+'T12:00:00'),f=(d,o)=>d.toLocaleDateString('en-GB',o);e.setDate(e.getDate()+6);return (w===REP.thisWeek?'This week · ':'')+f(new Date(w+'T12:00:00'),{day:'numeric',month:'short'})+' – '+f(e,{day:'numeric',month:'short',year:'numeric'});}
 function repView(){const r=REP;if(!r||!r.lines)return null;
   return {periodWord:'Week',period:r.week,periods:(r.weeks.includes(r.week)?r.weeks:[r.week].concat(r.weeks)).map(w=>({v:w,label:weekName(w)})),currency:r.currency||D.tips.currency,tips:r.tips,count:r.count,fees:r.fees,testmode:r.testmode,
-    lines:r.lines,messages:r.messages.map(m=>({message:m.message,from:[m.from,day(m.day)].filter(Boolean).join(' · ')})),csv:r.csv,tipsCsv:r.tipsCsv,file:'tips-'+D.venue.slug+'-'+r.week,
+    places:r.places,extras:r.extras,lines:r.lines,messages:r.messages.map(m=>({message:m.message,from:[m.from,day(m.day)].filter(Boolean).join(' · ')})),csv:r.csv,tipsCsv:r.tipsCsv,file:'tips-'+D.venue.slug+'-'+r.week,
     note:r.more?'Only your latest 1,000 tips are counted here. Write to hello@theshou.com for older weeks.':''};}
 function drawTips(){const t=D.tips;
-  ShouTips.render($('tips'),{word:'place',allowed:t.allowed,enabled:t.enabled&&!!t.currency,testmode:t.testmode,feePct:t.feePct,online:t.online,uk:D.venue.country==='GB',details:t.details||null,connection:t.connection},repView(),{
+  ShouTips.render($('tips'),{word:'place',page:isApt()?'in my guides':'on my page',soon:!t.allowed,extras:D.extras||null,allowed:t.allowed||!!(D.extras&&D.extras.open),enabled:t.enabled&&!!t.currency,testmode:t.testmode,feePct:t.feePct,online:t.online,uk:D.venue.country==='GB',details:t.details||null,connection:t.connection},repView(),{
     connect:async signup=>{const r=await api('tips_connect',{signup});if(r.ok&&ShouTips.mollieUrl(r.url)){location.href=r.url;return '';}return r.error||'Could not open Mollie.';},
     disconnect:()=>tipSave('tips_disconnect',{}),online:on=>tipSave('set_online',{on}),period:loadRep});}
 async function tipSave(action,body){const r=await api(action,body);if(!r.ok)return r.error||'That did not work. Please try again.';D=r;head();drawTips();return '';}
