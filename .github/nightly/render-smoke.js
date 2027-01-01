@@ -53,7 +53,7 @@ async function page(browser, name, url, check, { mobile = true, apiStub = null, 
       }
       let body = {}; try { body = JSON.parse(rq.postData() || '{}'); } catch (e) { /* beacon text */ }
       if (body.action !== 'track_event' && body.action !== 'public_content') posted.push(body);   // also when a fixture answers
-      const fx = apiStub && apiStub(body);
+      const fx = apiStub && apiStub(body, u);
       if (fx) return route.fulfill({ status: fx._status || 200, contentType: 'application/json', body: JSON.stringify(fx) });   // _status: a fixture's HTTP status (410…)
       if (body.action === 'public_content') return route.fulfill({ response: await route.fetch() });
       if (body.action === 'usage') return route.fulfill({ contentType: 'application/json', body: JSON.stringify(USAGE) });
@@ -1338,7 +1338,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.evaluate(() => { DATA = { ro: false, legal: { complete: true, country: 'FR', vat: 'FR12345678901', vat_verified: true }, billing: { status: 'none', vat_rate: 0, reverse_charge: true, rooms: 45, band: 'r60', band_label: '21–60 rooms', year_months: 10, trial_days: 14, terms: { plan: 'r60', monthly_cents: 7900 } } }; renderLegal(); renderBilling(); });
     if (!/VIES/.test(await pg.textContent('#lg-vatnote'))) throw new Error('VIES note missing');
     const t = await pg.textContent('#plans');
-    if (!/79,00 \/ month excl\. VAT \(reverse charge\)/.test(t)) throw new Error('0% price label wrong: ' + t.slice(0, 120));
+    if (!/79\.00 \/ month excl\. VAT \(reverse charge\)/.test(t)) throw new Error('0% price label wrong: ' + t.slice(0, 120));
   }, { mobile: false });
   // Card checkout in EUR outside Belgium (2026-12-09, uk-eur-billing; backend checkout-payment.js + vat.js):
   // a UK company (no VAT number needed) sees "no Belgian VAT" (never "reverse charge") and pays by card;
@@ -1352,7 +1352,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const t = await pg.textContent('#plans');
     if (!/by card, in euros \(EUR\)/.test(t)) throw new Error('card checkout text missing: ' + t.slice(0, 160));
     if (!/no Belgian VAT/.test(t) || /reverse charge|Bancontact|SEPA/i.test(t)) throw new Error('UK VAT / payment words wrong: ' + t.slice(0, 160));
-    if (!/€ 79,00 \/ month excl\. VAT \(no Belgian VAT — outside Belgium\)/.test(t)) throw new Error('UK price label wrong');
+    if (!/€79\.00 \/ month excl\. VAT \(no Belgian VAT — outside Belgium\)/.test(t)) throw new Error('UK price label wrong');
     await pg.evaluate(() => document.getElementById('startSub').click());
     await pg.waitForTimeout(500);
     if (!posted.length || posted[posted.length - 1].action !== 'start_checkout') throw new Error('checkout not started (stubbed)');
@@ -2363,8 +2363,29 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   // 16 languages for the service pages (owner, 1 Jan 2027; assets/i18n.js + .github/nightly/i18n/check.js). Every answer stubbed.
   {
     const TR = require('./i18n/check'), base = `http://localhost:${PORT}`, list = {};
-    const LANG_PAGES = [['/signin.html', async pg => { await signedIn(pg); await pg.click('[data-tab="account"]'); }], ['/tips/dashboard.html?s=nightly-fixture', async pg => { await pg.waitForSelector('#tipsCard .ts-kpis'); }], ['/start.html', async () => {}]];
-    const langStub = b => vdStub(vdMe({}, { online: true }))(b) || (b.action === 'service_fees' ? FEES : billStub(b));
+    const LANG_PAGES = [['/signin.html', async pg => { await signedIn(pg); await pg.click('[data-tab="account"]'); }], ['/tips/dashboard.html?s=nightly-fixture', async pg => { await pg.waitForSelector('#tipsCard .ts-kpis'); }], ['/start.html', async () => {}],
+      ['/hotels/dashboard.html', async pg => { await pg.waitForSelector('#invBody table'); await pg.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); }]];
+    // A hotel whose every card has something to show (tips, requests, thanks, arrivals, hotel system, questions, invoices).
+    const AT = '2026-12-28T10:00:00Z', HD = { thanks: { on: true, tipOnly: true, online: true, teams: { reception: { tipUrl: 'https://tips.example/r' } }, people: [{ name: 'Ana', team: 'reception', photo: 'https://theshou.com/img/hero.jpg' }, { name: 'Mia', team: 'team' }] },
+      services: { items: { late_checkout: { on: true, note: '€25' } } }, addons: [{ label: 'Nightly extra', price: '€35' }], info: { wifi: { network: 'Nightly' } }, rooms: [{ name: 'Nightly room' }], webhook: { url: 'https://nightly.example/h', secret: 'nightly' },
+      picks: { dinner: [{ n: 'Nightly Bistro' }] }, videos: [{ url: 'https://youtu.be/x' }] };
+    const hdStub = bill => b => ({
+      me: { ok: true, admin: false, hotel: { id: 1, name: 'Nightly Hotel', city: 'Ghent', portal_slug: 'nightly', website: 'https://nightly.example', contacts: [{ name: 'Ana', email: 'ana@example.com' }], lat: 51.05, lng: 3.72, content: HD, branding: { theme: 'classic', tone: 'host' } },
+        info_missing: [{ key: 'parking', label: 'Parking', count: 3 }], legal: { complete: false, country: 'BE' }, billing: { self_signup: true, page_live: false, rooms: 45, plan: 'r60', band_label: '21–60 rooms', year_months: 10, fair_use: 1200, answers_month: 1300, vat_rate: 21, terms: { monthly_cents: 7900 }, ...bill },
+        invoices: [{ id: 1, status: 'paid', invoice_no: 'INV-1', paid_at: AT, kind: 'subscription', net_cents: 7900, vat_cents: 1659, gross_cents: 9559 }, { id: 2, status: 'paid', paid_at: AT, kind: 'setup', net_cents: 100, vat_cents: 21, gross_cents: 121 }],
+        questions: { total: 9, intents: [{ intent: 'wifi', count: 5, unanswered: 2 }, { intent: 'events', count: 4, unanswered: 0 }], langs: [{ lang: 'en', count: 6 }, { lang: 'fr', count: 3 }] } },
+      my_hotels: { ok: true, hotels: [{ id: 1, name: 'Nightly Hotel', city: 'Ghent', current: true, billing_status: 'trialing' }, { id: 2, name: 'Nightly Hotel B', city: 'Bruges', billing_status: 'active' }] },
+      requests_list: { ok: true, requests: [{ id: 'a', kind: 'late_checkout', status: 'new', wanted: '14:00', guest_name: 'Mia', contact: 'mia@example.com', room: '12', lang: 'en', created_at: AT }, { id: 'b', kind: 'issue', status: 'confirmed', note: 'Problem: Heating / AC · URGENT\n-', room: '3', created_at: AT }, { id: 'c', kind: 'taxi', status: 'done', created_at: AT }, { id: 'd', kind: 'extras', status: 'declined', created_at: AT }] },
+      thanks_summary: { ok: true, summary: { total: 3, taps: 2, months: [{ month: new Date().toISOString().slice(0, 7), total: 2, byTeam: { reception: 2 }, byName: { Ana: 1 }, taps: 2, tapsByTeam: { team: 2 }, tapsByName: {} }, { month: '2026-11', total: 1, byTeam: {}, byName: {} }], latest: [{ team: 'reception', name: 'Ana', at: AT, message: 'Merci' }, { team: 'team', at: AT }] } },
+      tips_status: { ok: true, allowed: true, enabled: true, testmode: true, fee: { pct: 2 }, currency: 'EUR', online: true, connection: { org: 'Nightly Hotel BV', ready: true } },
+      tips_list: { ok: true, month: '2026-12', months: ['2026-12'], year: { year: '2026', count: 7, tips: 4200, currency: 'EUR' }, summary: { count: 2, tips: 1500, fees: 30, currency: 'EUR', byPerson: [{ team: 'reception', name: 'Ana', count: 2, tips: 1500 }], byTeam: { team: { count: 2, tips: 1500 } } }, statement: { fees: 30, net: 25, vat: 5, rate: 21, testmode: true }, csv: 'a\n' },
+      pms_status: { ok: true, enabled: true, connection: { enterprise_name: 'Nightly Hotel' } },
+      pms_stays: { ok: true, arrivals: [{ first_name: 'Mia', arrival: '2027-01-03', nights: 2, guests: 1, lang: 'en' }], departures: [] },
+      prearr_list: { ok: true, items: [{ id: 'p', guest_name: 'Mia', guest_email: 'mia@example.com', guest_lang: 'en', status: 'sent', arrival_date: '2027-01-03', details: { arrival_time: '15:00', guests: 2, departure: '2027-01-05' }, review_clicked_at: AT }, { id: 'q', guest_email: 'noah@example.com', guest_lang: 'fr', status: 'scheduled', send_on: '2027-01-08', arrival_date: '2027-01-09' }] },
+      usage: USAGE }[b.action] || null);
+    const HD_DOOR = hdStub({ door: 'account', account_url: '/signin#account' }), HD_TRIAL = hdStub({ status: 'none', trial_days: 14 }), HD_RUN = hdStub({ status: 'trialing', page_live: true, trial_ends_at: AT, interval: 'year', vat_rate: 0, vat_code: 'outside_eu_b2b' });
+    let hdNow = HD_DOOR;
+    const langStub = (b, u) => /hotel-portal/.test(u) ? hdNow(b) : vdStub(vdMe({}, { online: true }))(b) || (b.action === 'service_fees' ? FEES : billStub(b));
     await page(browser, 'languages: every text of the service pages in all 15 translations', '/start.html', async () => {
       for (const d of Object.keys(TR.DICTS)) list[d] = await TR.keys(d, TR.pageTexts(browser, base));
       const bad = Object.keys(list).flatMap(d => TR.LANGS.flatMap(l => TR.problems(d, l, list[d])));
@@ -2373,7 +2394,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     });
     for (const part of [0, 1, 2]) {
       const langs = TR.LANGS.slice(part * 5, part * 5 + 5);
-      await page(browser, `languages: ${langs.join(' ')} — sign-in, tips dashboard, start on a phone: translated, nothing too wide (stubbed)`, '/start.html', async pg => {
+      await page(browser, `languages: ${langs.join(' ')} — sign-in, tips and hotel dashboard, start on a phone: translated, nothing too wide (stubbed)`, '/start.html', async pg => {
         const wrong = [];
         for (const l of langs) for (const [url, ready] of LANG_PAGES) {
           await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=' + l, { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(250);
@@ -2385,13 +2406,15 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       }, { apiStub: langStub, session: true });
     }
     await page(browser, 'languages: no English left outside the translations (made-up language, stubbed)', '/start.html', async pg => {
-      await pg.route(/\/i18n\/places\.fr\.js/, r => r.fulfill({ contentType: 'text/javascript', body: TR.pseudo(list.places || []) }));
-      const data = /Nightly|Tip & Shou|Ghent|Bruges|Brussels|Ana|Mia|Noah|Sofia|Dining room|Draft Hotel|Paying Hotel|Managed Hotel|Closing Loft|Canal Loft|Quiet Hotel|Bistro|Merci|@example\.com|INV-|^PDF$|^\W*\d+ \S+ \d{4}/, left = [];
-      for (const [url, ready] of LANG_PAGES) {
+      await pg.route(/\/i18n\/\w+\.fr\.js/, r => r.fulfill({ contentType: 'text/javascript', body: TR.pseudo(list[r.request().url().match(/(\w+)\.fr\.js/)[1]] || []) }));
+      const country = new Intl.DisplayNames(['fr'], { type: 'region' }), lands = new Set(['BE', 'NL', 'FR', 'DE', 'LU', 'GB', 'AT', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'MT', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'].map(c => country.of(c)));
+      const data = /^[A-Z]{2}$|^(décembre|novembre)|^· \d+ \S+|X-Shou-Signature|guest_request|^(English|Français)$|^\S+ \d+ \S+$|^https?:|^\S+@\S+$|nightly|Canal Loft|Quiet Hotel|Nightly|Tip & Shou|Ghent|Bruges|Brussels|Ana|Mia|Noah|Sofia|Dining room|Draft Hotel|Paying Hotel|Managed Hotel|Closing Loft|Canal Loft|Quiet Hotel|Bistro|Merci|Noah|Ana|@example\.com|INV-|^PDF$|^\W*\d+ \S+ \d{4}/, left = [];
+      for (const [url, ready, hd] of [...LANG_PAGES, [...LANG_PAGES[3], HD_TRIAL], [...LANG_PAGES[3], HD_RUN]]) {
+        hdNow = hd || HD_DOOR;
         await pg.goto(base + url + (url.includes('?') ? '&' : '?') + 'lang=fr', { waitUntil: 'domcontentloaded' }); await ready(pg); await pg.waitForTimeout(300);
-        left.push(...(await pg.evaluate(TR.leaks)).filter(x => !data.test(x)));
+        left.push(...(await pg.evaluate(TR.leaks)).filter(x => !data.test(x) && !lands.has(x)));
       }
-      if (left.length) throw new Error('English: ' + left.slice(0, 6).join(' · '));
+      if (left.length) throw new Error('English: ' + [...new Set(left)].slice(0, 40).join(' · '));
     }, { apiStub: langStub, session: true });
     let kept = 'en';
     await page(browser, 'languages: a choice in the menu is kept and goes to the account (stubbed)', '/signin.html', async pg => {

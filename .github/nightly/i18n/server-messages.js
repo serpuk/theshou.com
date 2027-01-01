@@ -46,4 +46,26 @@ module.exports = {
     // tip-venues.js: kinds and teams
     'Restaurant', 'Café', 'Bar', 'Nightclub', 'Hair or beauty salon', 'Massage or spa', 'Other place', 'Host', 'Cleaning', 'Kitchen', 'Floor', 'Door', 'Cloakroom', 'DJ', 'Stylists', 'Colour', 'Therapists', 'Reception', 'The whole team',
   ],
+  // hotel-portal.js, hotel-requests.js (problem kinds), pms.js, vat.js, billing-door.js
+  hotel: [
+    'Too many attempts — please try again in a minute.', 'This sign-in link is no longer valid. Please request a new one.', 'Legal company name is required.', 'Please give the full registered address.',
+    'That invoice email does not look valid.', 'The EU VAT-number check (VIES) is not answering right now — please try again in a few minutes.',
+    'The EU VAT register (VIES) does not confirm this VAT number. Please check it.', 'Please complete your billing details first — we need them for the invoice.', 'Billing is not switched on yet.',
+    'Your subscription is already running.', 'Please enter the number of rooms.', 'For more than 300 rooms we make you a quote — write to hotels@theshou.com and we will set it up.',
+    'Please choose a JPEG, PNG or WebP image.', 'That image is still too large — please try a smaller one.', 'Could not store that image.', 'Too many tries in a minute — please wait a moment.',
+    'Add your website address first.', 'Your website blocks automated reading, so we can’t fill this in for you — please add the details yourself.', 'That address is not a public website.',
+    'That address is not a web page.', 'We could not reach your website. Check the address and try again.', 'Too many in a minute — please wait a moment.',
+    'Up to {n} hotels per account — write to hotels@theshou.com for more.', 'Could not add the hotel — please try again.', 'Choose what to copy and to which hotels.',
+    'Your guest page isn’t live yet — ask us to enable it.', 'Enter the guest’s email address.', 'Confirm that your guest agreed to receive this email.',
+    'Choose an arrival date from today up to a year ahead.', 'Choose a departure date after the arrival, at most {n} nights later.', 'Too many in a minute — please try again shortly.',
+    'Not switched on yet — please try again later.', 'Daily limit reached — please try again tomorrow or paste the message yourself.', 'Could not save — please try again.',
+    'The webhook must be an https:// address.', 'That address can’t be used: {reason}.', 'Save a webhook address first.', 'The review link must start with https://',
+    'Online tips aren’t available for your hotel yet.', 'Could not save. Please try again.', 'Online tips aren’t switched on yet.', 'Only Mews can be connected for now — other systems are coming.',
+    'The Mews connection isn’t switched on yet.', 'That doesn’t look like a Mews access token.', 'Guest arrivals are visible to the hotel only.', 'The Mews connection isn’t switched on.',
+    'Reconnect Mews: the saved token can’t be read.', 'Hotel name, your name and the city are required.', 'Please enter a valid email address.', 'Add your booking link (https://…) for the code to show.',
+    'The booking link must be a full https:// address.', 'Links to another tipping service can no longer be added. Guests can tip on your page instead: connect Mollie above.',
+    'Billing for all your places is now in your account: sign in at theshou.com/signin, then open Account to start your free trial.',
+    'A UK VAT number is GB followed by 9 digits (e.g. GB123456789). Leave it blank if your company is not VAT-registered.', 'Outside Belgium shou is for businesses: please add your company\'s VAT number.',
+    'That does not look like an EU VAT number.', 'Heating / AC', 'Water / plumbing', 'Electricity', 'TV / appliance', 'Bathroom', 'Lock / keys', 'Cleanliness', 'Noise', 'Other', 'Wi-Fi',
+  ],
 };
