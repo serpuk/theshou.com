@@ -2419,6 +2419,39 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     let hdNow = HD_DOOR;
     const langGet = u => /\/apt\?mine=1/.test(u) ? APT_UNITS : null;
     const langStub = (b, u) => /hotel-portal/.test(u) ? hdNow(b) : /\/api\/apt$/.test(u) ? aptStub(b) : vdStub(vdMe({}, { online: true }))(b) || (b.action === 'service_fees' ? FEES : billStub(b));
+    // The guest pages in the nine languages that load on demand (assets/guest-i18n.js).
+    const GC = require('./i18n/guest-check'), TIP_STUB = b => (b.action === 'venue' ? TIPV({ mode: 'guest', shares: null }) : null);
+    await page(browser, 'guest languages: every text of the guest pages in nine more languages, word lists, no table left out', '/tips/venue.html', async () => {
+      const texts = await GC.texts(browser, base), bad = GC.problems(texts);
+      if (bad.length) throw new Error(`${bad.length} problems: ${bad.slice(0, 5).join(' · ')}`);
+      return `${texts.length} texts × ${GC.LANGS.length}`;
+    }, { apiStub: TIP_STUB });
+    for (const part of [0, 1, 2]) await page(browser, `guest languages: ${GC.LANGS.slice(part * 3, part * 3 + 3).join(' ')} — hotel, apartment and tip page on a phone (own words, direction, nothing too wide)`, '/tips/venue.html', async pg => {
+      const wrong = [];
+      for (const l of GC.LANGS.slice(part * 3, part * 3 + 3)) for (const [url, sel, key] of [['/hotels/sample.html', '[data-i=sub]', 'Thoughtful recommendations, local discoveries and everything you need during your stay.'], ['/apartments/sample.html', '#langSel', null], ['/tips/venue.html', '#tipH', 'Leave a tip']]) {
+        await pg.goto(`${base}${url}?lang=${l}`, { waitUntil: 'domcontentloaded' }); await pg.waitForSelector(sel, { state: 'attached', timeout: 15000 });
+        await pg.waitForFunction(x => document.documentElement.lang === x, l, { timeout: 15000 }); await pg.waitForTimeout(600);
+        if (url === '/hotels/sample.html') {   // the concierge view (its Ask button once stuck out of the screen) and an event's pop-up (once blank right to left)
+          await pg.evaluate(() => { setTab(false); evById.zz = { id: 'zz', name: 'Night of Jazz', venue: 'Test Hall', city: 'London', date: '2030-01-05' }; openModal('zz'); }); await pg.waitForTimeout(500);
+          const x = await pg.evaluate(() => { const b = document.querySelector('#mvCur .mv-title').getBoundingClientRect(), a = document.getElementById('chatBtn').getBoundingClientRect(); closeModal(); return [b.left, b.right, a.left, a.right].map(Math.round); });
+          if (Math.min(...x) < 0 || Math.max(...x) > 376) wrong.push(`${l} hotel: event pop-up / Ask button off the screen ${x}`);
+        }
+        const r = await pg.evaluate(s => ({ w: document.documentElement.scrollWidth, dir: document.documentElement.dir, v: document.getElementById('langSel').value, n: document.getElementById('langSel').options.length, t: document.querySelector(s).textContent.trim() }), sel);
+        const want = key && GC.load(l).texts[key];
+        if (r.w > 376) wrong.push(`${l} ${url}: ${r.w}px wide`);
+        if (r.v !== l || r.n !== 16 || (r.dir === 'rtl') !== (l === 'ar') || (want && !r.t.includes(want))) wrong.push(`${l} ${url}: ${JSON.stringify(r).slice(0, 160)}`);
+      }
+      if (wrong.length) throw new Error(wrong.join(' · '));
+    }, { apiStub: TIP_STUB });
+    await page(browser, 'guest languages: a phone in Polish opens in Polish; a typed question finds its topic; the choice is kept', '/tips/venue.html', async pg => {
+      await pg.addInitScript(() => { Object.defineProperty(navigator, 'languages', { get: () => ['pl-PL', 'en'] }); });
+      await pg.goto(`${base}/hotels/sample.html`, { waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => document.documentElement.lang === 'pl', null, { timeout: 15000 });
+      const t = await pg.evaluate(() => [qIntent('Jakie jest hasło do wifi?'), qIntent('O której jest śniadanie?'), hasTrouble('Prysznic nie działa'), hasTrouble('Gdzie zjeść kolację?')]);
+      if (t.join() !== 'wifi,breakfast,true,false') throw new Error('topics: ' + t.join());
+      await pg.selectOption('#langSel', 'ja'); await pg.waitForFunction(() => document.documentElement.lang === 'ja', null, { timeout: 15000 });
+      const j = await pg.evaluate(() => [qIntent('Wi-Fiのパスワードは？'), qIntent('朝食は何時からですか')]); if (j.join() !== 'wifi,breakfast') throw new Error('Japanese topics: ' + j.join());
+      await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => document.documentElement.lang === 'ja', null, { timeout: 15000 });
+    }, { apiStub: TIP_STUB });
     // The sales pages in French, Dutch and German: written by .github/marketing/build.js from the English pages + its dictionaries.
     await page(browser, 'marketing languages: every page complete and up to date', '/hotels/pricing.html', async () => {
       const r = await MK.run(browser), old = Object.keys(r.out).filter(f => { const p = path.join(MK.ROOT, f); return !fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== r.out[f]; });

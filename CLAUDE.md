@@ -237,7 +237,7 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   < 1 kB script in share.js; daily counts per page + referrer host in Redis, admin "Traffic"); privacy.html Section 9 says so.
 
 ### Conventions (moved from shou-landing)
-- Guest pages speak 7 languages (en, fr, nl, de, es, it, uk); marketing pages use
+- Guest pages speak 16 languages (see "Guest pages in 16 languages"); marketing pages use
   `data-i` keys with `[fr, nl]` dictionaries. Add strings for every language.
 - Never hard-code apartment prices: read `GET /api/apt?pricing=1` (with the page's
   `PRICING_FALLBACK`); prices live in the backend's `apt-pricing.js`.
@@ -382,7 +382,7 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   `tips_open` → `/tips/dashboard?s=`); tips/dashboard.html in apartment mode (`isApt()`) hides what the apartments dashboard owns (live, place, delete,
   QR cards) and the shared section adds "Extras paid online" + tips per apartment (`st.extras`, `rep.extras`, `rep.places`). The guide (u.html AND
   sample.html) shows "Leave a tip" only with `unit.tipUrl` → `/tips/venue?apt=<slug>`, which links back to the guide. English dashboard, 7-language guest pages.
-- `tips/venue.html` = the guest page of a place, `/tips/<slug>` → `/tips/venue` (vercel.json, CLEAN name), noindex, 7 languages (`L`).
+- `tips/venue.html` = the guest page of a place, `/tips/<slug>` → `/tips/venue` (vercel.json, CLEAN name), noindex, 16 languages (`L` + guest-i18n.js).
   Three areas: Tip (split mode guest = pick a team / person · fixed = shares shown · suggest = − / + steppers, always 100 %), Review on Google
   (only with a review link), What's on nearby (≤ 6 events, today + 3 days, ≤ 1.6 km, /api/events like the hotel page; never a shou.be link).
 - Data: shou-backend `api/tip-venue.js` (venue / tip_pay / tip_status). `splitInt` and `quote` MIRROR the backend's tip-allocation.js / tip-core.js;
@@ -416,6 +416,17 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
 - An old link with a language (/apartments?lang=fr: the pages switched in the browser until 2 Jan 2027) → that language's page (vercel.json).
 - No redirect by country or browser: a language menu, and one closable line on the English page for a French / Dutch / German browser. Links from a translated page carry `?lang=` to
   the service pages (sign-up form `hotels/apply.html` = 16 languages, dictionary `places`).
+
+## Guest pages in 16 languages (2027-01-02, owner; `assets/guest-i18n.js`)
+- `hotels/sample.html`, `apartments/u.html` + `sample.html`, `tips/venue.html`, `assets/stay-planner.js` keep their OWN seven languages in their tables
+  (en fr nl de es it uk); pt pl ro el tr ar zh ja th come from `assets/i18n/guest.<lang>.js`, loaded only when chosen and laid into the same tables.
+  **The English text is the key** (`Open@ML.open` = only in that table). A new or changed English text = its nine translations in the same PR; a NEW table
+  must be listed in that page's `GUEST.tables(…)`. Check: `node .github/nightly/i18n/guest-check.js`, render checks "guest languages: …".
+- Words guests type (wifi, breakfast, "doesn't work") = the second part of each dictionary (`ask`, `fault`, `broken`, `fine`); `'bar$'` or a trailing space =
+  the whole word; zh / ja / th / ar match anywhere.
+- Language a page opens in (`GUEST.first`): `?lang=` → the guest's kept choice → the phone's languages → the place's base language → English.
+- Arabic: `dir=rtl` + the small style in `GUEST.page`. Arrows in code: `GUEST.go()`, never a typed "→"; scroll / swipe code must allow for right to left.
+- Events' own texts stay in the seven languages the backend has (else English). No native speaker has read the nine yet.
 
 ## 16 languages for the service pages (2027-01-01, owner; `assets/i18n.js`)
 - en, fr, nl, de, es, it, pt, pl, ro, el, tr, uk, ar (right to left), zh, ja, th. Step 1 = signin, start, tips/dashboard, tips/cards + tips-section.js.

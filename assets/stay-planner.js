@@ -182,7 +182,7 @@ function planTimelineHtml(day,i){
   var dtitle=dt.toLocaleDateString(planLoc(),{weekday:'long'}),dsub=dt.toLocaleDateString(planLoc(),{day:'numeric',month:'long'});
   var head='<div class="pt-dhead"><div><div class="pt-dtitle">'+esc(dtitle)+'</div><div class="pt-dsub">'+esc(dsub)+'</div></div>'+(day.wx?'<span class="pt-dwx">'+wxIcon(day.wx.code)+'<b>'+day.wx.hi+'°</b></span>':'')+'</div>';
   var tip='<div class="pt-tip" id="planSummary" data-sig="">'+esc(day.wx?(day.wet?plt('wetTip'):plt('fairTip')):'')+'</div>';
-  var body=day.slots.length?day.slots.map(function(s,idx){return planSlotHtml(s,i,idx+1);}).join(''):'<div class="pl-free">'+esc(plt('freeDay'))+'</div><button type="button" class="pl-asklink" data-goask="1">'+esc(chr('ask'))+' →</button>';
+  var body=day.slots.length?day.slots.map(function(s,idx){return planSlotHtml(s,i,idx+1);}).join(''):'<div class="pl-free">'+esc(plt('freeDay'))+'</div><button type="button" class="pl-asklink" data-goask="1">'+esc(chr('ask'))+' '+(window.GUEST?GUEST.go():'→')+'</button>';
   // The standalone planner (?view=plan) is a clean, shareable/printable itinerary,
   // so the stay-stage add-on upsell is dropped there — it stays in the in-app Plan tab.
   var extras=(day.extras&&!PLANNER)?'<div class="pt-extras"><div class="pt-sec">'+esc(chr('extrasSec'))+'</div><div class="xtras">'+day.extras+'</div></div>':'';
@@ -302,5 +302,6 @@ function renderPlan(){
 }
 return {PLAN:PLAN,PLANNER:PLANNER,render:renderPlan,save:planSave,share:doSharePlan,plannerUrl:plannerUrl,str:plt,SHARE_IC:SHARE_IC,PRINT_IC:PRINT_IC,_day:function(i){sync();return planDay(i,PLAN.days);}};
 }
+if(window.GUEST)GUEST.tables('planner',function(){return {STR:STR};});   // the other nine languages (/assets/guest-i18n.js)
 window.StayPlanner={create:create,STR:STR,LANGS:LANGS};
 })();
