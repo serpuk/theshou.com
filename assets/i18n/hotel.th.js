@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "เสียงรบกวน",
  "Other": "อื่น ๆ",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "กำลังส่ง…",
- "Something went wrong.": "เกิดข้อผิดพลาด",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "หากอีเมลนี้อยู่ในบัญชี Shou ลิงก์เข้าสู่ระบบกำลังส่งไปที่ {email}",
- "Check your inbox — we sent a sign-in link to {email}.": "ตรวจดูกล่องจดหมายของคุณ เราส่งลิงก์เข้าสู่ระบบไปที่ {email} แล้ว",
  "Saved — live now": "บันทึกแล้ว — ใช้งานจริงแล้ว",
  "No guest-page link yet — ask us to enable it.": "ยังไม่มีลิงก์หน้าสำหรับลูกค้า โปรดติดต่อเราเพื่อเปิดใช้งาน",
  "Show this section": "แสดงส่วนนี้",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "เข้าถึงเว็บไซต์ของคุณไม่ได้",
  "Could not save your page look.": "บันทึกรูปแบบหน้าของคุณไม่สำเร็จ",
  "Saved your page look.": "บันทึกรูปแบบหน้าของคุณแล้ว",
- "That sign-in link is no longer valid. Please request a new one.": "ลิงก์เข้าสู่ระบบนั้นใช้ไม่ได้แล้ว โปรดขอลิงก์ใหม่",
  "Save": "บันทึก",
  "Preview ↗": "ดูตัวอย่าง ↗",
  "Your dashboard": "แดชบอร์ดของคุณ",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "กรอกอีเมลของโรงแรมที่ลงทะเบียนไว้กับเรา แล้วเราจะส่งลิงก์เข้าสู่ระบบที่ปลอดภัยให้ ไม่ต้องใช้รหัสผ่าน",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "เพิ่งเคยใช้ Shou ใช่ไหม <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">สร้างบัญชีให้โรงแรมของคุณ — ทดลองใช้ฟรี 14 วัน →</a>",
  "Access is tied to the contacts on your account.": "เข้าใช้งานได้เฉพาะผู้ติดต่อที่อยู่ในบัญชีของคุณ",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "มีทั้งโรงแรมและอพาร์ตเมนต์ใช่ไหม <a href=\"/signin\" style=\"color:var(--cyan)\">เข้าสู่ระบบครั้งเดียวสำหรับทุกสถานที่ของคุณ</a>",
  "Go live in 5 steps": "เปิดออนไลน์ใน 5 ขั้นตอน",
  "Your page stays private until the free trial starts.": "หน้าของคุณจะยังไม่เปิดเผยจนกว่าจะเริ่มทดลองใช้ฟรี",
  "Preview it now ↗": "ดูตัวอย่างตอนนี้ ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "แดชบอร์ด — Shou สำหรับโรงแรม",
  "Tip link (optional), https://…": "ลิงก์ทิป (ไม่บังคับ) https://…",
  "QR code to your guest page": "คิวอาร์โค้ดไปยังหน้าสำหรับแขก",
- "Guests you emailed": "แขกที่คุณส่งอีเมลถึง"
+ "Guests you emailed": "แขกที่คุณส่งอีเมลถึง",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "ลงชื่อเข้าใช้ครั้งเดียวสำหรับทุกสถานที่ของคุณ: เราจะส่งลิงก์ที่ปลอดภัยทางอีเมล ไม่ต้องใช้รหัสผ่าน"
 });

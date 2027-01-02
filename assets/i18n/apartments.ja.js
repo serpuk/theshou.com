@@ -438,7 +438,6 @@ I18N.add({
  "No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.": "この期間にガイドを開いたゲストはまだいません。リンクを共有するか、アパートメント用のQRカードを印刷してください。",
  "The Monday email sums up the week.": "月曜日のメールで1週間の数値をまとめてお届けします。",
  "Host: {dial} … · emergency: {n}": "ホスト：{dial} … · 緊急番号：{n}",
- "Check your inbox — we sent a sign-in link to {email}.": "受信トレイをご確認ください。{email}にログインリンクを送信しました。",
  "Trash": "ごみ",
  "Groceries": "食料品",
  "Transport": "交通",
@@ -475,11 +474,11 @@ I18N.add({
  "Luggage drop-off": "荷物のお預かり",
  "Fresh towels & linen": "タオル・リネンの交換",
  "Welcome basket": "ウェルカムバスケット",
- "Sign in once for all your places": "1回のログインですべての施設へ",
  "QR code": "QRコード",
  "Back to top": "ページの先頭へ",
  "Dashboard — shou for apartments": "管理画面 — アパートメント向けShou",
  "Unresolved": "未対応",
  "Close window": "ウィンドウを閉じる",
- "map": "地図"
+ "map": "地図",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "すべての施設に一度のサインインで：安全なリンクをメールでお送りします。パスワードは不要です。"
 });

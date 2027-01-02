@@ -518,14 +518,12 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
 <div class="wrap">
   <div class="auth" id="auth">
     <h1 data-i="authTitle">Start free</h1>
-    <p data-i="authSub">Enter your email and we'll send a secure link — no password. New here? It creates your account — 14 days free once you publish. Later you sign in the same way.</p>
-    <input type="email" id="email" placeholder="you@company.com" autocomplete="email" data-i-ph="emailPh">
+    <p>One sign-in for all your places: we email you a secure link, no password needed.</p>
     <p class="imp-pend" id="impPend" hidden data-i="impPend">Your listing link is saved. Enter your email — as soon as you sign in, we'll draft your guest page from it.</p>
     <p class="imp-pend" id="claimPend" hidden data-i="claimPend">Your preview is saved. Enter your email — as soon as you sign in, we'll copy it into your account as a draft.</p>
-    <button class="btn btn-primary" id="loginBtn" data-i="loginBtn">Email me a link →</button>
+    <a class="btn btn-primary" id="loginBtn" href="/signin?next=apartments">Sign in</a>
     <div class="msg" id="authMsg"></div>
     <p class="note"><span data-i="firstTime">First time? Signing in creates your account.</span> <a href="/apartments/pricing" style="color:var(--cyan)" data-i="seePricing">See pricing</a></p>
-    <p class="note"><a href="/signin" style="color:var(--cyan)">Sign in once for all your places</a></p>
   </div>
 </div>
 
@@ -1379,21 +1377,8 @@ function apiGet(qs){
 }
 
 // ---------- AUTH ----------
-$('loginBtn').onclick=function(){
-  var email=$('email').value.trim();
-  clearMsg($('authMsg'));
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){return msg($('authMsg'),t('invalidEmail'),'err');}
-  $('loginBtn').disabled=true;$('loginBtn').textContent=t('sending');
-  api('POST',{action:'login',email:email,lang:I18N.lang}).then(function(r){
-    $('loginBtn').disabled=false;$('loginBtn').textContent=t('loginBtn');
-    // Lead = a sign-up request from a browser that has never been signed in here, so
-    // returning owners (and our own logins) don't count. The server reply is kept
-    // identical for new and existing emails on purpose (no account probing).
-    if(r.ok){msg($('authMsg'),T('Check your inbox — we sent a sign-in link to {email}.',{email:email}),'ok'); var known=false; try{known=!!(localStorage.getItem('apt_known')||localStorage.getItem('apt_sess'));}catch(e){} if(window.shouTrack&&!known)shouTrack('Lead'); if(window.shouEvent)shouEvent('Sign-in link requested',{returning:known,ad:window.shouAd||'none'});}
-    else{msg($('authMsg'),(r.j&&r.j.error)||t('genericErr'),'err');}
-  });
-};
-$('email').addEventListener('keydown',function(e){if(e.key==='Enter')$('loginBtn').click();});
+// One sign-in (theshou.com/signin): it opens this dashboard again, on the unit asked for.
+(function(){ var un=new URL(location.href).searchParams.get('unit'); if(un&&/^[0-9a-f-]{36}$/i.test(un)) $('loginBtn').href='/signin?next=apartments&unit='+encodeURIComponent(un); })();
 
 $('signout').onclick=function(){ try{localStorage.removeItem('apt_sess');}catch(e){} location.href='/apartments/dashboard'; };
 

@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "Ruído",
  "Other": "Outro",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "A enviar…",
- "Something went wrong.": "Algo correu mal.",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "Se esse endereço estiver numa conta shou, enviámos um link de acesso para {email}.",
- "Check your inbox — we sent a sign-in link to {email}.": "Veja o seu email: enviámos um link de acesso para {email}.",
  "Saved — live now": "Guardado: já está online",
  "No guest-page link yet — ask us to enable it.": "Ainda não há link para a página para hóspedes: peça-nos para a ativar.",
  "Show this section": "Mostrar esta secção",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "Não conseguimos aceder ao seu site.",
  "Could not save your page look.": "Não foi possível guardar o aspeto da sua página.",
  "Saved your page look.": "Guardámos o aspeto da sua página.",
- "That sign-in link is no longer valid. Please request a new one.": "Esse link de acesso já não é válido. Peça um novo.",
  "Save": "Guardar",
  "Preview ↗": "Pré-visualizar ↗",
  "Your dashboard": "O seu painel",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "Introduza o email que temos registado para o seu hotel e enviamos-lhe um link de acesso seguro, sem palavra-passe.",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "É a primeira vez no shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Crie a conta do seu hotel: 14 dias grátis →</a>",
  "Access is tied to the contacts on your account.": "O acesso está associado aos contactos da sua conta.",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "Hotéis e apartamentos? <a href=\"/signin\" style=\"color:var(--cyan)\">Inicie sessão uma vez para todos os seus espaços</a>.",
  "Go live in 5 steps": "Online em 5 passos",
  "Your page stays private until the free trial starts.": "A sua página é privada até o período experimental gratuito começar.",
  "Preview it now ↗": "Pré-visualizar agora ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "Painel · shou para hotéis",
  "Tip link (optional), https://…": "Link para gorjetas (opcional), https://…",
  "QR code to your guest page": "Código QR da sua página de hóspedes",
- "Guests you emailed": "Hóspedes contactados por e-mail"
+ "Guests you emailed": "Hóspedes contactados por e-mail",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Um só acesso para todos os seus espaços: enviamos-lhe um link seguro por e-mail, sem palavra-passe."
 });

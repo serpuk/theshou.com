@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "Zgomot",
  "Other": "Altele",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "Se trimite…",
- "Something went wrong.": "Ceva nu a mers bine.",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "Dacă această adresă este într-un cont shou, un link de conectare este în drum spre {email}.",
- "Check your inbox — we sent a sign-in link to {email}.": "Verificați e-mailul – am trimis un link de conectare la {email}.",
  "Saved — live now": "Salvat – este deja online",
  "No guest-page link yet — ask us to enable it.": "Nu există încă un link al paginii pentru oaspeți – scrieți-ne pentru a o activa.",
  "Show this section": "Afișați această secțiune",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "Nu am putut accesa site-ul dvs.",
  "Could not save your page look.": "Nu am putut salva aspectul paginii.",
  "Saved your page look.": "Aspectul paginii a fost salvat.",
- "That sign-in link is no longer valid. Please request a new one.": "Acest link de conectare nu mai este valabil. Cereți unul nou.",
  "Save": "Salvați",
  "Preview ↗": "Previzualizare ↗",
  "Your dashboard": "Panoul dvs.",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "Introduceți e-mailul înregistrat pentru hotelul dvs. și vă trimitem un link sigur de conectare – fără parolă.",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "Sunteți la prima vizită pe shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Creați contul hotelului – 14 zile de probă gratuită →</a>",
  "Access is tied to the contacts on your account.": "Accesul este legat de persoanele de contact din contul dvs.",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "Hoteluri și apartamente? <a href=\"/signin\" style=\"color:var(--cyan)\">O singură conectare pentru toate locațiile dvs.</a>",
  "Go live in 5 steps": "Publicați în 5 pași",
  "Your page stays private until the free trial starts.": "Pagina dvs. rămâne privată până la începerea perioadei de probă gratuite.",
  "Preview it now ↗": "Previzualizați acum ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "Panou – shou pentru hoteluri",
  "Tip link (optional), https://…": "Link pentru bacșiș (opțional), https://…",
  "QR code to your guest page": "Cod QR către pagina pentru oaspeți",
- "Guests you emailed": "Oaspeți contactați prin e-mail"
+ "Guests you emailed": "Oaspeți contactați prin e-mail",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "O singură autentificare pentru toate locurile tale: îți trimitem pe e-mail un link sigur, fără parolă."
 });

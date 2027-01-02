@@ -438,7 +438,6 @@ I18N.add({
  "No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.": "Niciun oaspete nu a deschis încă un ghid în această perioadă. Distribuiți linkul sau tipăriți cardul QR al apartamentului.",
  "The Monday email sums up the week.": "E-mailul de luni rezumă săptămâna.",
  "Host: {dial} … · emergency: {n}": "Gazdă: {dial} … · urgențe: {n}",
- "Check your inbox — we sent a sign-in link to {email}.": "Verificați e-mailul – am trimis un link de conectare la {email}.",
  "Trash": "Gunoi",
  "Groceries": "Alimente",
  "Transport": "Transport",
@@ -475,11 +474,11 @@ I18N.add({
  "Luggage drop-off": "Depozitare bagaje",
  "Fresh towels & linen": "Prosoape și lenjerie proaspete",
  "Welcome basket": "Coș de bun venit",
- "Sign in once for all your places": "O singură conectare pentru toate locațiile dvs.",
  "QR code": "Cod QR",
  "Back to top": "Înapoi sus",
  "Dashboard — shou for apartments": "Panou – shou pentru apartamente",
  "Unresolved": "Nerezolvat",
  "Close window": "Închide fereastra",
- "map": "hartă"
+ "map": "hartă",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "O singură autentificare pentru toate locurile tale: îți trimitem pe e-mail un link sigur, fără parolă."
 });

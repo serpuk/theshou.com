@@ -438,7 +438,6 @@ I18N.add({
  "No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.": "Κανένας επισκέπτης δεν έχει ανοίξει οδηγό σε αυτό το διάστημα. Μοιραστείτε τον σύνδεσμο ή εκτυπώστε την κάρτα QR για το διαμέρισμά σας.",
  "The Monday email sums up the week.": "Το email της Δευτέρας συνοψίζει την εβδομάδα.",
  "Host: {dial} … · emergency: {n}": "Οικοδεσπότης: {dial} … · έκτακτη ανάγκη: {n}",
- "Check your inbox — we sent a sign-in link to {email}.": "Ελέγξτε τα email σας: στείλαμε έναν σύνδεσμο σύνδεσης στο {email}.",
  "Trash": "Σκουπίδια",
  "Groceries": "Σούπερ μάρκετ",
  "Transport": "Μετακινήσεις",
@@ -475,11 +474,11 @@ I18N.add({
  "Luggage drop-off": "Παράδοση αποσκευών",
  "Fresh towels & linen": "Καθαρές πετσέτες & σεντόνια",
  "Welcome basket": "Καλάθι καλωσορίσματος",
- "Sign in once for all your places": "Μία σύνδεση για όλους τους χώρους σας",
  "QR code": "Κωδικός QR",
  "Back to top": "Επιστροφή στην αρχή",
  "Dashboard — shou for apartments": "Πίνακας ελέγχου — shou για διαμερίσματα",
  "Unresolved": "Σε εκκρεμότητα",
  "Close window": "Κλείσιμο παραθύρου",
- "map": "χάρτης"
+ "map": "χάρτης",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Μία σύνδεση για όλους τους χώρους σας: σας στέλνουμε με email έναν ασφαλή σύνδεσμο, χωρίς κωδικό."
 });

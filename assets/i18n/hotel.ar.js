@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "الضوضاء",
  "Other": "أخرى",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "جارٍ الإرسال…",
- "Something went wrong.": "حدث خطأ ما.",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "إذا كان هذا العنوان مسجلًا في حساب shou، فرابط تسجيل الدخول في طريقه إلى {email}.",
- "Check your inbox — we sent a sign-in link to {email}.": "يرجى التحقق من بريدك الوارد: أرسلنا رابط تسجيل الدخول إلى {email}.",
  "Saved — live now": "تم الحفظ والنشر",
  "No guest-page link yet — ask us to enable it.": "لا يوجد رابط لصفحة الضيوف بعد. يرجى التواصل معنا لتفعيلها.",
  "Show this section": "إظهار هذا القسم",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "تعذّر الوصول إلى موقعك.",
  "Could not save your page look.": "تعذّر حفظ مظهر صفحتك.",
  "Saved your page look.": "تم حفظ مظهر صفحتك.",
- "That sign-in link is no longer valid. Please request a new one.": "رابط تسجيل الدخول هذا لم يعد صالحًا. يرجى طلب رابط جديد.",
  "Save": "حفظ",
  "Preview ↗": "معاينة ↖",
  "Your dashboard": "لوحة التحكم",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "يرجى إدخال البريد الإلكتروني المسجل لدينا لفندقك، وسنرسل إليك رابطًا آمنًا لتسجيل الدخول من دون كلمة مرور.",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "أول مرة على shou؟ <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">إنشاء حساب لفندقك — فترة تجريبية مجانية لمدة 14 يومًا ←</a>",
  "Access is tied to the contacts on your account.": "الوصول متاح فقط لجهات الاتصال المسجلة في حسابك.",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "فنادق وشقق؟ <a href=\"/signin\" style=\"color:var(--cyan)\">تسجيل دخول واحد لجميع أماكنك</a>.",
  "Go live in 5 steps": "النشر في 5 خطوات",
  "Your page stays private until the free trial starts.": "تبقى صفحتك خاصة حتى تبدأ الفترة التجريبية المجانية.",
  "Preview it now ↗": "معاينتها الآن ↖",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "لوحة التحكم — shou للفنادق",
  "Tip link (optional), https://…": "رابط الإكرامية (اختياري)، https://…",
  "QR code to your guest page": "رمز QR لصفحة الضيوف",
- "Guests you emailed": "ضيوف تمت مراسلتهم بالبريد الإلكتروني"
+ "Guests you emailed": "ضيوف تمت مراسلتهم بالبريد الإلكتروني",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "تسجيل دخول واحد لجميع أماكنك: نرسل إليك رابطًا آمنًا بالبريد الإلكتروني، دون كلمة مرور."
 });

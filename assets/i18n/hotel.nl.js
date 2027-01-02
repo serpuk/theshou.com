@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "Geluid",
  "Other": "Overig",
  "Wi-Fi": "Wifi",
- "Sending…": "Versturen…",
- "Something went wrong.": "Er ging iets mis.",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "Als dat adres bij een shou-account hoort, is er een inloglink onderweg naar {email}.",
- "Check your inbox — we sent a sign-in link to {email}.": "Kijk in je inbox: we hebben een inloglink gestuurd naar {email}.",
  "Saved — live now": "Opgeslagen en meteen live",
  "No guest-page link yet — ask us to enable it.": "Nog geen link naar de gastenpagina: vraag ons om ze aan te zetten.",
  "Show this section": "Deze sectie tonen",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "Je website was niet bereikbaar.",
  "Could not save your page look.": "De stijl van je pagina kon niet worden opgeslagen.",
  "Saved your page look.": "De stijl van je pagina is opgeslagen.",
- "That sign-in link is no longer valid. Please request a new one.": "Die inloglink is niet meer geldig. Vraag een nieuwe aan.",
  "Save": "Opslaan",
  "Preview ↗": "Voorbeeld ↗",
  "Your dashboard": "Je dashboard",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "Vul het e-mailadres in dat we van je hotel hebben en we sturen je een veilige inloglink. Een wachtwoord is niet nodig.",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "Nieuw bij shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Maak het account van je hotel aan: 14 dagen gratis proberen →</a>",
  "Access is tied to the contacts on your account.": "Alleen de contactpersonen van je account hebben toegang.",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "Hotels en appartementen? <a href=\"/signin\" style=\"color:var(--cyan)\">Log één keer in voor al je locaties</a>.",
  "Go live in 5 steps": "Live in 5 stappen",
  "Your page stays private until the free trial starts.": "Je pagina blijft privé tot de gratis proefperiode start.",
  "Preview it now ↗": "Nu bekijken ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "Dashboard — shou voor hotels",
  "Tip link (optional), https://…": "Fooilink (optioneel), https://…",
  "QR code to your guest page": "QR-code naar je gastenpagina",
- "Guests you emailed": "Gasten die je hebt gemaild"
+ "Guests you emailed": "Gasten die je hebt gemaild",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Eén aanmelding voor al je zaken: we mailen je een veilige link, geen wachtwoord nodig."
 });

@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "騒音",
  "Other": "その他",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "送信中…",
- "Something went wrong.": "エラーが発生しました。",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "このアドレスがShouアカウントに登録されていれば、{email}にログインリンクが届きます。",
- "Check your inbox — we sent a sign-in link to {email}.": "受信トレイをご確認ください。{email}にログインリンクを送信しました。",
  "Saved — live now": "保存しました — 公開中のページに反映済みです",
  "No guest-page link yet — ask us to enable it.": "ゲストページのリンクはまだありません。有効化については当社にお問い合わせください。",
  "Show this section": "このセクションを表示",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "ウェブサイトにアクセスできませんでした。",
  "Could not save your page look.": "ページのデザインを保存できませんでした。",
  "Saved your page look.": "ページのデザインを保存しました。",
- "That sign-in link is no longer valid. Please request a new one.": "このログインリンクは無効になりました。新しいリンクを請求してください。",
  "Save": "保存",
  "Preview ↗": "プレビュー ↗",
  "Your dashboard": "管理画面",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "ホテルの登録メールアドレスを入力してください。安全なログインリンクをお送りします。パスワードは不要です。",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "Shouは初めてですか？<a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">ホテルのアカウントを作成 — 14日間の無料トライアル →</a>",
  "Access is tied to the contacts on your account.": "アクセスできるのは、アカウントに登録された連絡先のみです。",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "ホテルとアパートメントの両方を運営中ですか？<a href=\"/signin\" style=\"color:var(--cyan)\">1回のログインですべての施設へ</a>。",
  "Go live in 5 steps": "5ステップで公開",
  "Your page stays private until the free trial starts.": "無料トライアルを始めるまで、ページは非公開です。",
  "Preview it now ↗": "今すぐプレビュー ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "管理画面 — ホテル向けShou",
  "Tip link (optional), https://…": "チップ用リンク（任意）、https://…",
  "QR code to your guest page": "ゲストページのQRコード",
- "Guests you emailed": "メールを送ったゲスト"
+ "Guests you emailed": "メールを送ったゲスト",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "すべての施設に一度のサインインで：安全なリンクをメールでお送りします。パスワードは不要です。"
 });

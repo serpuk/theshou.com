@@ -438,7 +438,6 @@ I18N.add({
  "No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.": "Bu dönemde henüz hiçbir misafir rehber açmadı. Bağlantıyı paylaşın veya daireniz için QR kartını yazdırın.",
  "The Monday email sums up the week.": "Pazartesi e-postası haftayı özetler.",
  "Host: {dial} … · emergency: {n}": "Ev sahibi: {dial} … · acil durum: {n}",
- "Check your inbox — we sent a sign-in link to {email}.": "Gelen kutunuzu kontrol edin: {email} adresine bir oturum açma bağlantısı gönderdik.",
  "Trash": "Çöp",
  "Groceries": "Market alışverişi",
  "Transport": "Ulaşım",
@@ -475,11 +474,11 @@ I18N.add({
  "Luggage drop-off": "Bagaj bırakma",
  "Fresh towels & linen": "Temiz havlu ve çarşaf",
  "Welcome basket": "Hoş geldiniz sepeti",
- "Sign in once for all your places": "Tüm işletmeleriniz için tek seferde oturum açın",
  "QR code": "QR kodu",
  "Back to top": "Başa dön",
  "Dashboard — shou for apartments": "Panel — daireler için shou",
  "Unresolved": "Çözülmedi",
  "Close window": "Pencereyi kapat",
- "map": "harita"
+ "map": "harita",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Tüm mekânlarınız için tek giriş: size e-postayla güvenli bir bağlantı göndeririz, şifre gerekmez."
 });

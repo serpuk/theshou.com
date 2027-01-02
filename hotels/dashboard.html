@@ -340,13 +340,11 @@ try{if(localStorage.getItem('shou_acct_sess'))document.getElementById('allPlaces
   <div id="authWrap">
     <div class="auth">
       <h1>Your dashboard</h1>
-      <p>Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.</p>
-      <input id="email" type="email" placeholder="you@hotel.com" autocomplete="email">
-      <button class="btn btn-primary" id="loginBtn">Email me a link →</button>
+      <p>One sign-in for all your places: we email you a secure link, no password needed.</p>
+      <a class="btn btn-primary" id="loginBtn" href="/signin?next=hotel">Sign in</a>
       <div class="msg" id="authMsg"></div>
       <p style="font-size:14px;margin-top:16px">New to shou? <a href="/hotels/apply" style="color:var(--pink);font-weight:600;text-decoration:none">Create your hotel's account — 14-day free trial →</a></p>
       <p class="muted" style="font-size:13px;margin-top:8px">Access is tied to the contacts on your account.</p>
-      <p class="muted" style="font-size:13px;margin-top:4px">Hotels and apartments? <a href="/signin" style="color:var(--cyan)">Sign in once for all your places</a>.</p>
     </div>
   </div>
 
@@ -733,22 +731,6 @@ async function api(action,body,auth){
   if($('shLang').querySelector('option[value="'+T.lang+'"]'))$('shLang').value=T.lang;})();
 
 /* ---------- auth ---------- */
-$('loginBtn').onclick=async function(){
-  const email=$('email').value.trim();
-  clearMsg($('authMsg'));
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){return msg($('authMsg'),T('Please enter a valid email address.'),'err');}
-  $('loginBtn').disabled=true;$('loginBtn').textContent=T('Sending…');
-  const r=await api('login',{email:email,lang:I18N.lang});
-  $('loginBtn').disabled=false;$('loginBtn').textContent=T('Email me a link →');
-  if(!r.ok){return msg($('authMsg'),(r.j&&r.j.error)||T('Something went wrong.'),'err');}
-  if(r.j&&r.j.emailed===false){
-    // Deliberately identical wording whether or not the address is on file,
-    // so this page can't be used to discover who our customers are.
-    return msg($('authMsg'),T('If that address is on a shou account, a sign-in link is on its way to {email}.',{email:email}),'ok');
-  }
-  msg($('authMsg'),T('Check your inbox — we sent a sign-in link to {email}.',{email:email}),'ok');
-};
-$('email').addEventListener('keydown',function(e){if(e.key==='Enter')$('loginBtn').click();});
 $('signout').onclick=function(){try{localStorage.removeItem('shou_hotel_sess');}catch(e){}location.href='/hotels/dashboard';};
 
 /* ---------- global header actions (one Save + Preview for the whole page) ---------- */
@@ -2544,20 +2526,11 @@ function renderBrandingCard(){
     u.searchParams.delete('s');
     history.replaceState({},'',u.pathname+(u.search||''));
   }
-  const t=u.searchParams.get('t');
-  if(t){
-    const r=await api('session',{loginToken:t});
-    if(r.ok&&r.j&&r.j.token){
-      token=r.j.token;
-      try{localStorage.setItem('shou_hotel_sess',token);}catch(e){}
-    }else{
-      // Show the server's reason: 'already been used' and 'expired' need the same
-      // action but not the same explanation — someone who never clicked twice should
-      // not be told their link timed out.
-      msg($('authMsg'),(r.j&&r.j.error)||T('That sign-in link is no longer valid. Please request a new one.'),'err');
-    }
+  // An old emailed link (?t=): those sign-ins are gone — theshou.com/signin is the one sign-in now.
+  if(u.searchParams.get('t')){
     u.searchParams.delete('t');
     history.replaceState({},'',u.pathname+(u.search||''));
+    if(!token){ location.replace('/signin?next=hotel'); return; }
   }
   if(token)await enterApp();
 })();
