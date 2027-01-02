@@ -22,6 +22,7 @@ const srv = http.createServer((q, r) => {
 
 const ymd = n => { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
 const results = [];
+const GREY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGM4AQAAygDJmcpdfgAAAABJRU5ErkJggg==', 'base64');
 const posted = [];   // stubbed write requests, for checks that inspect what a page sent
 // Test numbers for the dashboards' usage panels (the real endpoint needs a signed-in owner).
 const USAGE = { ok: true, usage: { days: 7, opens: 37, visitors: 37, questions: 12, unanswered: 1, requests: 2,
@@ -47,6 +48,8 @@ async function page(browser, name, url, check, { mobile = true, apiStub = null, 
     if (u.startsWith(`http://localhost:${PORT}`)) return route.continue();
     if (u.startsWith(API)) {
       if (rq.method() === 'GET') {
+        // Google photos of picks (the apt.js ?ph= proxy) are billed per load: a grey 1×1 stands in (2027-01-02, Places bill).
+        if (/[?&]ph=/.test(u)) return route.fulfill({ contentType: 'image/png', body: GREY_PNG });
         const gx = getStub && getStub(u);
         if (gx) return route.fulfill({ status: gx._status || 200, contentType: 'application/json', body: JSON.stringify(gx) });
         return route.fulfill({ response: await route.fetch() });
@@ -87,6 +90,13 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   await page(browser, 'hotel guest page (demo)', '/hotels/sample.html', async pg => {
     await need(pg, '.hname'); await need(pg, '#tabWeekBtn', 'This week tab');
     return (await pg.textContent('.hname')).trim();
+  });
+  // Google photos of picks never leave the runner (2027-01-02: sample pages made most of December's Places photo bill).
+  await page(browser, 'hotel guest page: pick photos come from the stand-in, not Google', '/hotels/sample.html', async pg => {
+    const srcs = await pg.$$eval('img', is => is.map(i => ({ s: i.currentSrc || i.src, w: i.naturalWidth })).filter(x => /[?&]ph=/.test(x.s)));
+    const big = srcs.filter(x => x.w > 1);
+    if (big.length) throw new Error(`${big.length} pick photo(s) loaded from Google`);
+    return `${srcs.length} pick photos stubbed`;
   });
   // First screen (2026-12-21, owner + the hotel-page review): the hotel's photo, "Welcome to <city>", no placeholder rating,
   // ONE concierge box whose own field asks the concierge (opens its tab, the question shows there).
