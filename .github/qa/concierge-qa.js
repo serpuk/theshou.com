@@ -86,6 +86,7 @@ async function main() {
         const rq = route.request(), u = rq.url();
         if (u.startsWith(`http://localhost:${PORT}`)) return route.continue();
         if (/googletagmanager|facebook|vercel-insights|_vercel\/insights/.test(u)) return route.abort();
+        if (/[?&]ph=/.test(u)) return route.abort();   // Google photos of picks: billed per load, not what QA checks
         if (u.startsWith(API + '/track')) return route.fulfill({ contentType: 'application/json', body: '{"ok":true}' });
         // Apartment guide: the unit (GET) with the welcome book from the fixture; every POST
         // (question log, usage, requests) stubbed.
