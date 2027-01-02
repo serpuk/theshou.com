@@ -2501,7 +2501,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       if (wrong.length) throw new Error(wrong.join(' · '));
     });
     for (const [what, w] of [['a laptop', 1280], ['a phone', 375]]) await page(browser, `sales pages: a link down the page stops with the title below the top bar (${what})`, '/hotels.html', async pg => {
-      const wrong = []; let n = 0; await pg.setViewportSize({ width: w, height: 800 });
+      const wrong = []; let n = 0; const phone = pg.viewportSize(); await pg.setViewportSize({ width: w, height: 800 });
       for (const url of ['/hotels.html', '/fr/hotels.html', '/de/hotels.html', '/apartments.html', '/hotels/pricing.html', '/uk/hotels.html', '/france/hotels.html', '/netherlands/hotels.html', '/uk/apartments.html', '/france/apartments.html', '/netherlands/apartments.html']) {
         await pg.goto(base + url, { waitUntil: 'load' }); await pg.waitForTimeout(300); await pg.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
         for (const r of await pg.evaluate(() => {
@@ -2512,6 +2512,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
           }
           return out; })) { n++; if (!(r[1] >= r[2])) wrong.push(`${url}#${r[0]}: title at ${r[1]}, bar ends at ${r[2]}`); }
       }
+      await pg.setViewportSize(phone);   // page() measures the width after this
       if (wrong.length) throw new Error(wrong.join(' · ')); return `${n} links`;
     });
     await page(browser, 'marketing languages: a French browser sees one line that the page exists in French, no redirect', '/hotels.html', async pg => {
