@@ -1,5 +1,7 @@
 // el: the guest pages (assets/guest-i18n.js). Key = the English text in a page's table; then the words guests type. Checked by .github/nightly/i18n/guest-check.js.
 GUEST.add({
+ "Copy": "Αντιγραφή",
+ "Copied": "Αντιγράφηκε",
  "Rating via Google": "Βαθμολογία μέσω Google",
  "Plan my stay": "Οργάνωση διαμονής",
  "A day-by-day plan from what’s on, the weather and the host’s picks. Tap what you’re into.": "Ένα πλάνο ημέρα προς ημέρα με όσα γίνονται κοντά, τον καιρό και τις προτάσεις του οικοδεσπότη. Πατήστε ό,τι σας ενδιαφέρει.",

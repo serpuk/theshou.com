@@ -1,5 +1,7 @@
 // ja: the guest pages (assets/guest-i18n.js). Key = the English text in a page's table; then the words guests type. Checked by .github/nightly/i18n/guest-check.js.
 GUEST.add({
+ "Copy": "コピー",
+ "Copied": "コピーしました",
  "Rating via Google": "Google の評価",
  "Plan my stay": "滞在プランを立てる",
  "A day-by-day plan from what’s on, the weather and the host’s picks. Tap what you’re into.": "イベント、天気、ホストのおすすめをもとにした日ごとのプランです。興味のあるものをタップしてください。",
