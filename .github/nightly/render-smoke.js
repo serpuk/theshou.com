@@ -102,6 +102,8 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   // and a card without a Google photo credits only the rating. Production public_content of the London sample.
   await page(browser, 'hotel guest page: picks without a photo show our category photos, "Rating via Google"', '/hotels/sample.html?slug=sample-london', async pg => {
     const r = await pg.evaluate(() => [pickStock('dinner', 'Cora Pearl'), pickStock('breakfast', 'X'), pickStock('atm', 'X'), pickStock('dinner', 'Cora Pearl')]);
+    const rot = await pg.evaluate(() => { PICK_SEEN = {}; return [pickStock('supermarket', 'A'), pickStock('supermarket', 'B'), pickStock('supermarket', 'A'), pickStock('pharmacy', 'P'), pickStock('pharmacy', 'Q')]; });
+    if (rot[0] === rot[1] || rot[0] !== rot[2] || rot[3] === rot[4]) throw new Error('neighbours share a photo: ' + rot.join(' '));
     if (!/^\/img\/picks\/dinner-[123]\.jpg$/.test(r[0]) || !/^\/img\/picks\/coffee-[123]\.jpg$/.test(r[1]) || r[2] !== '' || r[0] !== r[3]) throw new Error('pickStock: ' + r.join(' '));
     await pg.waitForTimeout(1500);
     const imgs = await pg.$$eval('img.pick-ph', is => is.map(i => ({ s: i.getAttribute('src'), w: i.naturalWidth })));
