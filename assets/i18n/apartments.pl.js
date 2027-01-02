@@ -480,5 +480,12 @@ I18N.add({
  "Unresolved": "Nierozwiązane",
  "Close window": "Zamknij okno",
  "map": "mapa",
- "One sign-in for all your places: we email you a secure link, no password needed.": "Jedno logowanie do wszystkich Twoich miejsc: wyślemy Ci bezpieczny link e-mailem, bez hasła."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Jedno logowanie do wszystkich Twoich miejsc: wyślemy Ci bezpieczny link e-mailem, bez hasła.",
+ "Choose a photo": "Wybierz zdjęcie",
+ "Change or remove this photo": "Zmień lub usuń to zdjęcie",
+ "Or paste a link to a photo": "Lub wklej link do zdjęcia",
+ "Use": "Użyj",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "Wklej adres samego zdjęcia (JPEG, PNG lub WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "Nie udało się użyć tego linku. Wklej adres samego zdjęcia (JPEG, PNG lub WebP, do 3 MB).",
+ "Too many photos at once. Please wait a minute.": "Za dużo zdjęć naraz. Poczekaj minutę."
 });

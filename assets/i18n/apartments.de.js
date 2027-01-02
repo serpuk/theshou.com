@@ -480,5 +480,12 @@ I18N.add({
  "Unresolved": "Ungelöst",
  "Close window": "Fenster schließen",
  "map": "Karte",
- "One sign-in for all your places: we email you a secure link, no password needed.": "Eine Anmeldung für alle Ihre Häuser: Wir schicken Ihnen einen sicheren Link per E-Mail, kein Passwort nötig."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Eine Anmeldung für alle Ihre Häuser: Wir schicken Ihnen einen sicheren Link per E-Mail, kein Passwort nötig.",
+ "Choose a photo": "Foto auswählen",
+ "Change or remove this photo": "Dieses Foto ändern oder entfernen",
+ "Or paste a link to a photo": "Oder einen Link zu einem Foto einfügen",
+ "Use": "Verwenden",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "Fügen Sie die Adresse des Fotos selbst ein (JPEG, PNG oder WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "Dieser Link ließ sich nicht verwenden. Fügen Sie die Adresse des Fotos selbst ein (JPEG, PNG oder WebP, bis 3 MB).",
+ "Too many photos at once. Please wait a minute.": "Zu viele Fotos auf einmal. Bitte warten Sie eine Minute."
 });

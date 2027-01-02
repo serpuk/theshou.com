@@ -480,5 +480,12 @@ I18N.add({
  "Unresolved": "Nerezolvat",
  "Close window": "Închide fereastra",
  "map": "hartă",
- "One sign-in for all your places: we email you a secure link, no password needed.": "O singură autentificare pentru toate locurile tale: îți trimitem pe e-mail un link sigur, fără parolă."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "O singură autentificare pentru toate locurile tale: îți trimitem pe e-mail un link sigur, fără parolă.",
+ "Choose a photo": "Alege o fotografie",
+ "Change or remove this photo": "Schimbă sau elimină această fotografie",
+ "Or paste a link to a photo": "Sau lipește linkul unei fotografii",
+ "Use": "Folosește",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "Lipește adresa fotografiei în sine (JPEG, PNG sau WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "Nu am putut folosi acel link. Lipește adresa fotografiei în sine (JPEG, PNG sau WebP, până la 3 MB).",
+ "Too many photos at once. Please wait a minute.": "Prea multe fotografii deodată. Așteaptă un minut."
 });

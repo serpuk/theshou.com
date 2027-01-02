@@ -480,5 +480,12 @@ I18N.add({
  "Unresolved": "Не вирішено",
  "Close window": "Закрити вікно",
  "map": "карта",
- "One sign-in for all your places: we email you a secure link, no password needed.": "Один вхід для всіх ваших закладів: ми надішлемо вам безпечне посилання електронною поштою, без пароля."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Один вхід для всіх ваших закладів: ми надішлемо вам безпечне посилання електронною поштою, без пароля.",
+ "Choose a photo": "Вибрати фото",
+ "Change or remove this photo": "Змінити або видалити це фото",
+ "Or paste a link to a photo": "Або вставте посилання на фото",
+ "Use": "Використати",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "Вставте адресу самого фото (JPEG, PNG або WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "Не вдалося використати це посилання. Вставте адресу самого фото (JPEG, PNG або WebP, до 3 МБ).",
+ "Too many photos at once. Please wait a minute.": "Забагато фото одночасно. Зачекайте хвилину."
 });

@@ -499,6 +499,7 @@
     .ad-row,#addonList.pay-off .ad-row{grid-template-columns:1fr auto} .ad-row .ad-l{grid-column:1/-1} .ad-row>*{min-width:0} .ad-row input,.ad-row .ad-pay{width:100%} .ad-row .ad-p,.ad-row .ad-pay{grid-column:1;max-width:none} .ad-row .ad-warn{grid-column:1/-1} header [data-lang-menu] select{max-width:104px!important} }
   [dir=rtl] code{direction:ltr;unicode-bidi:isolate}
 </style>
+<script src="/assets/pick-photo.js"></script>
 <script src="/assets/i18n.js" data-dict="places apartments"></script>
 <script src="/assets/shou-analytics.js"></script>
 </head>
@@ -891,7 +892,7 @@ var TX={
  pBakery:T('Bakery'),
  pPharmacy:T('Pharmacy'),
  pTransport:T('Public transport'),
- pkImgDrop:T('Remove this photo'),
+ pkImgDrop:T('Change or remove this photo'),
  pkDistTip:T('Distance from the apartment — measured for you'),
  thBoutiqueN:T('Welcome to Grand Residence'),
  thBoutiqueO:T('Reads like a five-star stay. Ideal for high-end, design-led apartments.'),
@@ -2588,7 +2589,7 @@ function pickRow(k,p){
     +' data-dist="'+esc(d)+'" data-img="'+esc(p.img||'')+'"'+facts
     +' style="display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;margin-bottom:7px;align-items:center">'
     +(p.img?'<button type="button" class="pk-thumb" data-i-title="pkImgDrop" title="'+esc(t('pkImgDrop'))+'"'
-      +' style="background-image:url(\''+esc(p.img)+'\')"></button>':'<span class="pk-nothumb"></span>')
+      +' style="background-image:url(\''+esc(p.img)+'\')"></button>':'<button type="button" class="pk-nothumb" title="'+T('Choose a photo')+'"></button>')
     +'<input class="pk-n" maxlength="80" data-i-ph="picksName" placeholder="'+esc(t('picksName'))+'" value="'+esc(p.n||'')+'">'
     +'<input class="pk-note" maxlength="120" data-i-ph="picksNote" placeholder="'+esc(t('picksNote'))+'" value="'+esc(note)+'">'
     +'<span class="pk-dist" data-i-title="pkDistTip" title="'+esc(t('pkDistTip'))+'">'+esc(d)+'</span>'
@@ -2617,17 +2618,8 @@ function renderPicks(picks){
 }
 // A site's og:image is sometimes its logo. One click removes it, and the row
 // falls back to the category mark on the guest page.
-function wirePickThumb(){
-  $('picksBody').querySelectorAll('.pk-thumb').forEach(function(b){
-    b.onclick=function(){
-      var r=b.closest('.pick-row'); if(!r)return;
-      r.setAttribute('data-img','');
-      r.setAttribute('data-its','-1');             // removed by the manager: the server never fills it again
-      var sp=document.createElement('span'); sp.className='pk-nothumb';
-      b.parentNode.replaceChild(sp,b);
-    };
-  });
-}
+function wirePickThumb(){ PickPhoto.wire($('picksBody'),{
+  fromLink:function(u){ return api('POST',{action:'photo_from_link',url:u},true).then(function(r){ return r.ok&&r.j&&r.j.url?{url:r.j.url}:{error:r.j&&r.j.error}; }); } }); }   // change / remove a pick's photo: /assets/pick-photo.js
 function wirePickDel(){
   $('picksBody').querySelectorAll('.pk-del').forEach(function(b){
     b.onclick=function(){ var r=b.closest('.pick-row'); if(r)r.remove(); };

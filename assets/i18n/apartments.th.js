@@ -480,5 +480,12 @@ I18N.add({
  "Unresolved": "ยังไม่แก้ไข",
  "Close window": "ปิดหน้าต่าง",
  "map": "แผนที่",
- "One sign-in for all your places: we email you a secure link, no password needed.": "ลงชื่อเข้าใช้ครั้งเดียวสำหรับทุกสถานที่ของคุณ: เราจะส่งลิงก์ที่ปลอดภัยทางอีเมล ไม่ต้องใช้รหัสผ่าน"
+ "One sign-in for all your places: we email you a secure link, no password needed.": "ลงชื่อเข้าใช้ครั้งเดียวสำหรับทุกสถานที่ของคุณ: เราจะส่งลิงก์ที่ปลอดภัยทางอีเมล ไม่ต้องใช้รหัสผ่าน",
+ "Choose a photo": "เลือกรูปภาพ",
+ "Change or remove this photo": "เปลี่ยนหรือลบรูปภาพนี้",
+ "Or paste a link to a photo": "หรือวางลิงก์ของรูปภาพ",
+ "Use": "ใช้",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "วางที่อยู่ของรูปภาพโดยตรง (JPEG, PNG หรือ WebP)",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "ไม่สามารถใช้ลิงก์นั้นได้ วางที่อยู่ของรูปภาพโดยตรง (JPEG, PNG หรือ WebP ไม่เกิน 3 MB)",
+ "Too many photos at once. Please wait a minute.": "รูปภาพมากเกินไปในครั้งเดียว โปรดรอสักครู่"
 });
