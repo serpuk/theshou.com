@@ -1582,6 +1582,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     await pg.click('#submitBtn'); await pg.waitForTimeout(600);
     const sent = posted.filter(b => b.action === 'signup').pop();
     if (!sent || sent.preview !== 'try-nightly-start-abc123' || sent.hotelName !== 'Nightly Start') throw new Error('signup not sent with the preview');
+    if (!/^[a-z]{2}$/.test(sent.lang || '')) throw new Error('signup sent without the page language: ' + sent.lang);   // #174
     if (!(await pg.isVisible('#donePv'))) throw new Error('done box without the preview line');
   }, { apiStub: b => b.action === 'signup' ? { ok: true, emailed: true, fromPreview: true } : null });
   await page(browser, 'hotel dashboard: go-live checklist (stubbed)', '/hotels/dashboard.html', async pg => {
@@ -1685,6 +1686,9 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const n0 = posted.filter(b => b.action === 'login').length;
     await pg.fill('#email', 'nightly@example.com'); await pg.click('#authGo'); await pg.waitForTimeout(600);
     if (posted.filter(b => b.action === 'login').length !== n0 + 1) throw new Error('login not sent');
+    // The sign-in email comes in the page's language (theshou.com #174): the login carries it.
+    const login = posted.filter(b => b.action === 'login').pop();
+    if (!login || !/^[a-z]{2}$/.test(login.lang || '')) throw new Error('login sent without the page language: ' + (login && login.lang));
     if (!/Check your inbox/.test(await pg.textContent('#authMsg'))) throw new Error('no "check your inbox"');
   });
   const overviewCheck = async pg => {
