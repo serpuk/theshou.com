@@ -304,6 +304,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!bd || bd.note !== 'Free breakfast' || bd.code !== 'DIRECT10') throw new Error('collect lost a field');
     if (!(await pg.evaluate(() => GRP_PARTS.some(p => p[0] === 'bookdirect')))) throw new Error('copy option missing');
   }, { mobile: false });
+  // Pick photos from the places' own sites (2027-01-02, no Google photos on guest pages): a Save adds the photo the server
+  // found to its row (so the next Save keeps it), the "asked" mark rides along, and a removed photo is marked -1 (never refilled).
+  await page(browser, 'hotel dashboard: pick photos from the places\' own sites (save merge, removal mark)', '/hotels/dashboard.html', async pg => {
+    const r = await pg.evaluate(() => {
+      DATA = { ro: false, hotel: { content: {} } };
+      renderPicks({ coffee: [{ n: 'Café A', gpid: 'ChIJa' }, { n: 'Café B', gpid: 'ChIJb' }] });
+      mergePickEnrichment({ coffee: [{ n: 'Café A', gpid: 'ChIJa', img: 'https://x.supabase.co/a.jpg' }, { n: 'Café B', gpid: 'ChIJb', its: 1767300000000 }] });
+      const got = collectPicks().coffee;
+      const thumbs = document.querySelectorAll('#picksBody .pk-thumb').length;
+      document.querySelector('#picksBody .pk-thumb').click();
+      const after = collectPicks().coffee;
+      return JSON.stringify([got[0].img, got[1].its, thumbs, after[0].img || '', after[0].its]);
+    });
+    if (r !== '["https://x.supabase.co/a.jpg",1767300000000,1,"",-1]') throw new Error(r);
+    return 'merged, mark kept, removal = -1';
+  }, { mobile: false });
   // "Report a problem" (during-stay-parity #16): a guest's report shows in the reception inbox with its category + URGENT.
   await page(browser, 'hotel dashboard: reported problems in the guest requests inbox', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; _rq = [

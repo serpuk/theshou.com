@@ -2587,7 +2587,7 @@ var PICK_KINDS=['dinner','coffee','bar','supermarket','bakery','pharmacy','trans
 // Fields the editor does not show but must not lose. The Google ones cost money
 // to refetch, and dropping them blanks the guest cards until enrichment catches up.
 var PICK_PASSTHROUGH=['cuisine','hours','phone','site','addr',
-                      'gpid','gphoto','grating','gratings','gattr','gtype','gts'];
+                      'gpid','gphoto','grating','gratings','gattr','gtype','gts','its'];
 function pickRow(k,p){
   p=p||{};
   // lat/lng/dist ride along on the row: they are what let the guest page map a
@@ -2637,6 +2637,7 @@ function wirePickThumb(){
     b.onclick=function(){
       var r=b.closest('.pick-row'); if(!r)return;
       r.setAttribute('data-img','');
+      r.setAttribute('data-its','-1');             // removed by the manager: the server never fills it again
       var sp=document.createElement('span'); sp.className='pk-nothumb';
       b.parentNode.replaceChild(sp,b);
     };
@@ -2662,7 +2663,7 @@ function collectPicks(){
       var im=r.getAttribute('data-img'); if(im)row.img=im;
       PICK_PASSTHROUGH.forEach(function(f){
         var v=r.getAttribute('data-'+f);
-        if(v)row[f]=(f==='grating'||f==='gratings'||f==='gts')?Number(v):v;});
+        if(v)row[f]=(f==='grating'||f==='gratings'||f==='gts'||f==='its')?Number(v):v;});
       rows.push(row);
     });
     if(rows.length)out[k]=rows.slice(0,6);
