@@ -1,5 +1,6 @@
 // ro: the guest pages (assets/guest-i18n.js). Key = the English text in a page's table; then the words guests type. Checked by .github/nightly/i18n/guest-check.js.
 GUEST.add({
+ "Rating via Google": "Evaluare prin Google",
  "Plan my stay": "Planificați sejurul",
  "A day-by-day plan from what’s on, the weather and the host’s picks. Tap what you’re into.": "Un plan zi cu zi din evenimente, vreme și recomandările gazdei. Alegeți ce vă place.",
  "How long?": "Cât timp?",

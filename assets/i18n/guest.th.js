@@ -1,5 +1,6 @@
 // th: the guest pages (assets/guest-i18n.js). Key = the English text in a page's table; then the words guests type. Checked by .github/nightly/i18n/guest-check.js.
 GUEST.add({
+ "Rating via Google": "คะแนนจาก Google",
  "Plan my stay": "วางแผนการเข้าพัก",
  "A day-by-day plan from what’s on, the weather and the host’s picks. Tap what you’re into.": "แผนรายวันจากกิจกรรมที่จัดอยู่ สภาพอากาศ และที่แนะนำโดยเจ้าของที่พัก แตะสิ่งที่คุณสนใจ",
  "How long?": "กี่วัน",
