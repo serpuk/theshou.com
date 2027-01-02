@@ -41,7 +41,9 @@ jobs:
 
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # ~300 browser checks one after another: 12.4 min on 1 Jan 2027, over 15 on 2 Jan (cancelled, no results printed). Billed by the
+    # minutes actually used; the limit only matters for a run that hangs.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
