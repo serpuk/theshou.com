@@ -341,13 +341,42 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       mergePickEnrichment({ coffee: [{ n: 'Café A', gpid: 'ChIJa', img: 'https://x.supabase.co/a.jpg' }, { n: 'Café B', gpid: 'ChIJb', its: 1767300000000 }] });
       const got = collectPicks().coffee;
       const thumbs = document.querySelectorAll('#picksBody .pk-thumb').length;
-      document.querySelector('#picksBody .pk-thumb').click();
+      document.querySelector('#picksBody .pk-thumb').click();          // opens the photo chooser (assets/pick-photo.js)
+      document.querySelector('.pk-choose .pk-ch-rm').click();
       const after = collectPicks().coffee;
       return JSON.stringify([got[0].img, got[1].its, thumbs, after[0].img || '', after[0].its]);
     });
     if (r !== '["https://x.supabase.co/a.jpg",1767300000000,1,"",-1]') throw new Error(r);
     return 'merged, mark kept, removal = -1';
   }, { mobile: false });
+  // A pick's photo chosen by the manager (2027-01-02, owner): our 3 photos of its category, "Upload your own" or a pasted link
+  // (photo_from_link = the backend's copy, stubbed) — the same chooser in both dashboards (assets/pick-photo.js).
+  for (const [name, url] of [['hotel', '/hotels/dashboard.html'], ['apartment', '/apartments/dashboard.html']]) {
+    await page(browser, `${name} dashboard: pick photo chooser — our category photos or a pasted link, no upload (stubbed)`, url, async pg => {
+      const r = await pg.evaluate(async () => {
+        if (typeof DATA !== 'undefined' && !DATA) DATA = { ro: false, hotel: { content: {} } };
+        renderPicks({ bar: [{ n: 'Bar A' }, { n: 'Bar B', img: 'https://x.supabase.co/b.jpg' }] });
+        const rows = () => document.querySelectorAll('#picksBody .pick-grp[data-k="bar"] .pick-row');
+        rows()[0].querySelector('.pk-nothumb').click();
+        const opts = [...document.querySelectorAll('.pk-choose .pk-ch-i')].map(b => b.getAttribute('data-url'));
+        const extra = [!!document.querySelector('.pk-choose input[type=file]'), !!document.querySelector('.pk-choose .pk-ch-ln input'), !!document.querySelector('.pk-choose .pk-ch-rm')];
+        document.querySelector('.pk-choose .pk-ch-i[data-url$="bar-2.jpg"]').click();
+        rows()[1].querySelector('.pk-thumb').click();
+        const rm = !!document.querySelector('.pk-choose .pk-ch-rm');
+        document.querySelector('.pk-choose .pk-ch-ln input').value = 'https://example.com/bar.jpg';
+        document.querySelector('.pk-choose .pk-ch-ln button').click();
+        await new Promise(r => setTimeout(r, 400));
+        return { opts, extra, rm, imgs: collectPicks().bar.map(p => p.img || '') };
+      });
+      if (r.opts.join() !== ['1', '2', '3'].map(n => `https://theshou.com/img/picks/bar-${n}.jpg`).join()) throw new Error('category photos: ' + r.opts.join());
+      if (r.extra.join() !== 'false,true,false') throw new Error('upload / link / remove on an empty pick: ' + r.extra.join());
+      if (!r.rm) throw new Error('no "Remove" on a pick with a photo');
+      const sent = posted.filter(b => b.action === 'photo_from_link').pop();
+      if (!sent || sent.url !== 'https://example.com/bar.jpg') throw new Error('link not sent');
+      if (r.imgs.join() !== 'https://theshou.com/img/picks/bar-2.jpg,https://x.supabase.co/copied.jpg') throw new Error('picks: ' + r.imgs.join());
+      return 'stock + link';
+    }, { mobile: false, apiStub: b => b.action === 'photo_from_link' ? { ok: true, url: 'https://x.supabase.co/copied.jpg' } : null });
+  }
   // "Report a problem" (during-stay-parity #16): a guest's report shows in the reception inbox with its category + URGENT.
   await page(browser, 'hotel dashboard: reported problems in the guest requests inbox', '/hotels/dashboard.html', async pg => {
     await pg.evaluate(() => { DATA = { ro: false, hotel: { content: {} } }; _rq = [

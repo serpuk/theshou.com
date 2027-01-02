@@ -480,5 +480,12 @@ I18N.add({
  "Unresolved": "Σε εκκρεμότητα",
  "Close window": "Κλείσιμο παραθύρου",
  "map": "χάρτης",
- "One sign-in for all your places: we email you a secure link, no password needed.": "Μία σύνδεση για όλους τους χώρους σας: σας στέλνουμε με email έναν ασφαλή σύνδεσμο, χωρίς κωδικό."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Μία σύνδεση για όλους τους χώρους σας: σας στέλνουμε με email έναν ασφαλή σύνδεσμο, χωρίς κωδικό.",
+ "Choose a photo": "Επιλέξτε φωτογραφία",
+ "Change or remove this photo": "Αλλαγή ή αφαίρεση αυτής της φωτογραφίας",
+ "Or paste a link to a photo": "Ή επικολλήστε τον σύνδεσμο μιας φωτογραφίας",
+ "Use": "Χρήση",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "Επικολλήστε τη διεύθυνση της ίδιας της φωτογραφίας (JPEG, PNG ή WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "Δεν ήταν δυνατή η χρήση αυτού του συνδέσμου. Επικολλήστε τη διεύθυνση της ίδιας της φωτογραφίας (JPEG, PNG ή WebP, έως 3 MB).",
+ "Too many photos at once. Please wait a minute.": "Πάρα πολλές φωτογραφίες ταυτόχρονα. Περιμένετε ένα λεπτό."
 });

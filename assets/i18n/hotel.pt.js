@@ -643,5 +643,12 @@ I18N.add({
  "Tip link (optional), https://…": "Link para gorjetas (opcional), https://…",
  "QR code to your guest page": "Código QR da sua página de hóspedes",
  "Guests you emailed": "Hóspedes contactados por e-mail",
- "One sign-in for all your places: we email you a secure link, no password needed.": "Um só acesso para todos os seus espaços: enviamos-lhe um link seguro por e-mail, sem palavra-passe."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Um só acesso para todos os seus espaços: enviamos-lhe um link seguro por e-mail, sem palavra-passe.",
+ "Choose a photo": "Escolher uma foto",
+ "Change or remove this photo": "Alterar ou remover esta foto",
+ "Or paste a link to a photo": "Ou cole o link de uma foto",
+ "Use": "Usar",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "Cole o endereço da própria foto (JPEG, PNG ou WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "Não foi possível usar esse link. Cole o endereço da própria foto (JPEG, PNG ou WebP, até 3 MB).",
+ "Too many photos at once. Please wait a minute.": "Demasiadas fotos de uma vez. Aguarde um minuto."
 });

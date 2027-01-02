@@ -480,5 +480,12 @@ I18N.add({
  "Unresolved": "Çözülmedi",
  "Close window": "Pencereyi kapat",
  "map": "harita",
- "One sign-in for all your places: we email you a secure link, no password needed.": "Tüm mekânlarınız için tek giriş: size e-postayla güvenli bir bağlantı göndeririz, şifre gerekmez."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Tüm mekânlarınız için tek giriş: size e-postayla güvenli bir bağlantı göndeririz, şifre gerekmez.",
+ "Choose a photo": "Fotoğraf seçin",
+ "Change or remove this photo": "Bu fotoğrafı değiştirin veya kaldırın",
+ "Or paste a link to a photo": "Ya da bir fotoğrafın bağlantısını yapıştırın",
+ "Use": "Kullan",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "Fotoğrafın kendi adresini yapıştırın (JPEG, PNG veya WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "Bu bağlantı kullanılamadı. Fotoğrafın kendi adresini yapıştırın (JPEG, PNG veya WebP, en fazla 3 MB).",
+ "Too many photos at once. Please wait a minute.": "Aynı anda çok fazla fotoğraf. Lütfen bir dakika bekleyin."
 });

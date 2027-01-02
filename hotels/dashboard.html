@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — shou for hotels</title>
+<script src="/assets/pick-photo.js"></script>
 <script src="/assets/i18n.js" data-dict="places hotel"></script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e7e'/%3E%3Cstop offset='1' stop-color='%23ff9966'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='22' width='3' height='10' rx='1' fill='url(%23b)'/%3E%3Crect x='8' y='18' width='3' height='14' rx='1' fill='url(%23b)'/%3E%3Crect x='13' y='15' width='3' height='17' rx='1' fill='url(%23b)'/%3E%3Crect x='18' y='17' width='3' height='15' rx='1' fill='url(%23b)'/%3E%3Crect x='23' y='20' width='3' height='12' rx='1' fill='url(%23b)'/%3E%3Crect x='28' y='24' width='3' height='8' rx='1' fill='url(%23b)'/%3E%3C/svg%3E">
@@ -2007,8 +2008,8 @@ function pickRow(k,p){                            // apt dashboard L1267-1287
     +' data-lat="'+esc(p.lat!=null?p.lat:'')+'" data-lng="'+esc(p.lng!=null?p.lng:'')+'"'
     +' data-dist="'+esc(d)+'" data-img="'+esc(p.img||'')+'"'+facts
     +' style="display:grid;grid-template-columns:auto 1fr 1fr auto auto;gap:8px;margin-bottom:7px;align-items:center">'
-    +(p.img?'<button type="button" class="pk-thumb" title="'+T('Remove this photo')+'"'
-      +' style="background-image:url(\''+esc(p.img)+'\')"></button>':'<span class="pk-nothumb"></span>')
+    +(p.img?'<button type="button" class="pk-thumb" title="'+T('Change or remove this photo')+'"'
+      +' style="background-image:url(\''+esc(p.img)+'\')"></button>':'<button type="button" class="pk-nothumb" title="'+T('Choose a photo')+'"></button>')
     +'<input class="pk-n" maxlength="80" placeholder="'+T('Place name')+'" value="'+esc(p.n||'')+'">'
     +'<input class="pk-note" maxlength="120" placeholder="'+T('Short note (optional)')+'" value="'+esc(note)+'">'
     +'<span class="pk-dist" title="'+T('Distance from the hotel — measured for you')+'">'+esc(d)+'</span>'
@@ -2055,7 +2056,7 @@ function mergePickEnrichment(picks){
         r.setAttribute('data-img',im);
         var no=r.querySelector('.pk-nothumb');
         if(no){ var btn=document.createElement('button'); btn.type='button'; btn.className='pk-thumb';
-          btn.title=T('Remove this photo');
+          btn.title=T('Change or remove this photo');
           btn.style.backgroundImage="url('"+String(im).replace(/'/g,'%27')+"')";
           no.parentNode.replaceChild(btn,no); }
       }
@@ -2063,17 +2064,8 @@ function mergePickEnrichment(picks){
   });
   wirePickThumb();
 }
-function wirePickThumb(){                          // apt dashboard L1311-1320
-  $('picksBody').querySelectorAll('.pk-thumb').forEach(function(b){
-    b.onclick=function(){
-      var r=b.closest('.pick-row'); if(!r)return;
-      r.setAttribute('data-img','');
-      r.setAttribute('data-its','-1');             // removed by the manager: the server never fills it again
-      var sp=document.createElement('span'); sp.className='pk-nothumb';
-      b.parentNode.replaceChild(sp,b);
-    };
-  });
-}
+function wirePickThumb(){ PickPhoto.wire($('picksBody'),{
+  fromLink:function(u){ return api('photo_from_link',{url:u},true).then(function(r){ return r.ok&&r.j&&r.j.url?{url:r.j.url}:{error:r.j&&r.j.error}; }); } }); }   // change / remove a pick's photo: /assets/pick-photo.js
 function wirePickDel(){                            // apt dashboard L1321-1325
   $('picksBody').querySelectorAll('.pk-del').forEach(function(b){
     b.onclick=function(){ var r=b.closest('.pick-row'); if(r)r.remove(); };

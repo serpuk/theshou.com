@@ -50,6 +50,8 @@ module.exports = {
   ],
   // hotel-portal.js, hotel-requests.js (problem kinds), pms.js, vat.js, billing-door.js
   hotel: [
+    // a pick's photo from a link (apt.js / hotel-portal.js photo_from_link)
+    'We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).', 'Too many photos at once. Please wait a minute.',
     'Too many attempts — please try again in a minute.', 'This sign-in link is no longer valid. Please request a new one.', 'Legal company name is required.', 'Please give the full registered address.',
     'That invoice email does not look valid.', 'The EU VAT-number check (VIES) is not answering right now — please try again in a few minutes.',
     'The EU VAT register (VIES) does not confirm this VAT number. Please check it.', 'Please complete your billing details first — we need them for the invoice.', 'Billing is not switched on yet.',
@@ -72,6 +74,8 @@ module.exports = {
   ],
   // apt.js (the host's own actions)
   apartments: [
+    // a pick's photo from a link (apt.js / hotel-portal.js photo_from_link)
+    'We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).', 'Too many photos at once. Please wait a minute.',
     'Choose an arrival date from today up to a year ahead.', 'Confirm that your guest agreed to receive this email.', 'Could not check this apartment’s invoices. Please try again.',
     'Could not copy the preview.', 'Could not read enough from that link. Paste the listing description text instead.', 'Could not read that listing just now. Try pasting the description text.',
     'Could not reset.', 'Could not save — please try again.', 'Could not store that image.', 'Could not understand that listing. Paste the description text instead.',

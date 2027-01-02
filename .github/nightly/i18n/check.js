@@ -7,8 +7,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..', '..');
 const DICTS = { places: { pages: ['signin.html', 'start.html', 'hotels/apply.html', 'tips/dashboard.html', 'tips/cards.html'], scripts: ['assets/tips-section.js'] },
   // base: loaded too on these pages — a text it already has isn't translated twice.
-  hotel: { base: 'places', pages: ['hotels/dashboard.html'], scripts: [] },
-  apartments: { base: 'places', pages: ['apartments/dashboard.html'], scripts: [] } };
+  hotel: { base: 'places', pages: ['hotels/dashboard.html'], scripts: ['assets/pick-photo.js'] },
+  apartments: { base: 'places', pages: ['apartments/dashboard.html'], scripts: ['assets/pick-photo.js'] } };
 const LANGS = ['fr', 'nl', 'de', 'es', 'it', 'pt', 'pl', 'ro', 'el', 'tr', 'uk', 'ar', 'zh', 'ja', 'th'];
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const LIT = /\bT(?:\.n)?\(\s*('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")/g;

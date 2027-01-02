@@ -643,5 +643,12 @@ I18N.add({
  "Tip link (optional), https://…": "チップ用リンク（任意）、https://…",
  "QR code to your guest page": "ゲストページのQRコード",
  "Guests you emailed": "メールを送ったゲスト",
- "One sign-in for all your places: we email you a secure link, no password needed.": "すべての施設に一度のサインインで：安全なリンクをメールでお送りします。パスワードは不要です。"
+ "One sign-in for all your places: we email you a secure link, no password needed.": "すべての施設に一度のサインインで：安全なリンクをメールでお送りします。パスワードは不要です。",
+ "Choose a photo": "写真を選ぶ",
+ "Change or remove this photo": "この写真を変更または削除",
+ "Or paste a link to a photo": "または写真のリンクを貼り付け",
+ "Use": "使う",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "写真そのもののアドレスを貼り付けてください（JPEG、PNG、WebP）。",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "そのリンクは使えませんでした。写真そのもののアドレスを貼り付けてください（JPEG、PNG、WebP、3 MBまで）。",
+ "Too many photos at once. Please wait a minute.": "一度に写真が多すぎます。1分ほどお待ちください。"
 });

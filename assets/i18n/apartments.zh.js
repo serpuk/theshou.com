@@ -480,5 +480,12 @@ I18N.add({
  "Unresolved": "未解决",
  "Close window": "关闭窗口",
  "map": "地图",
- "One sign-in for all your places: we email you a secure link, no password needed.": "一次登录，管理您的所有场所：我们会通过电子邮件发送安全链接，无需密码。"
+ "One sign-in for all your places: we email you a secure link, no password needed.": "一次登录，管理您的所有场所：我们会通过电子邮件发送安全链接，无需密码。",
+ "Choose a photo": "选择照片",
+ "Change or remove this photo": "更换或移除这张照片",
+ "Or paste a link to a photo": "或粘贴照片链接",
+ "Use": "使用",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "请粘贴照片本身的地址（JPEG、PNG 或 WebP）。",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "无法使用该链接。请粘贴照片本身的地址（JPEG、PNG 或 WebP，最大 3 MB）。",
+ "Too many photos at once. Please wait a minute.": "一次上传的照片太多，请稍等一分钟。"
 });

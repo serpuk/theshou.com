@@ -643,5 +643,12 @@ I18N.add({
  "Tip link (optional), https://…": "Fooilink (optioneel), https://…",
  "QR code to your guest page": "QR-code naar je gastenpagina",
  "Guests you emailed": "Gasten die je hebt gemaild",
- "One sign-in for all your places: we email you a secure link, no password needed.": "Eén aanmelding voor al je zaken: we mailen je een veilige link, geen wachtwoord nodig."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Eén aanmelding voor al je zaken: we mailen je een veilige link, geen wachtwoord nodig.",
+ "Choose a photo": "Kies een foto",
+ "Change or remove this photo": "Deze foto wijzigen of verwijderen",
+ "Or paste a link to a photo": "Of plak een link naar een foto",
+ "Use": "Gebruiken",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "Plak het adres van de foto zelf (JPEG, PNG of WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "We konden die link niet gebruiken. Plak het adres van de foto zelf (JPEG, PNG of WebP, tot 3 MB).",
+ "Too many photos at once. Please wait a minute.": "Te veel foto’s tegelijk. Wacht even een minuut."
 });

@@ -375,6 +375,11 @@ Paths below are now in THIS repo (`hosts.html` = `apartments.html`, `/hosts` = `
   app, no guest accounts, cancel anytime) and one Tip & Shou line ("coming soon" → tipshou.com; tipping is NOT built — never say it
   works). Every claim there must stay true of shou-landing hotels/sample.html + the backend's hotel-portal.js.
 
+## Pick photos chosen by the manager (2027-01-02, owner)
+- Both dashboards: a click on a recommendation's photo square opens `/assets/pick-photo.js` (ONE copy): our 3 photos of the category
+  (`img/picks/<kind>-<n>.jpg`), "Or paste a link to a photo" (backend `photo_from_link` copies it into our storage) and Remove (its = -1).
+  No upload for places nearby (owner). Render checks "… dashboard: pick photo chooser …".
+
 ## Tip & Shou venue pages (2026-12-30, tips-venue-page)
 - **Every kind of place (2027-01-01, owner: "restaurants, bars, clubs, hair salons, massage centers, etc."):** kinds, their first teams and
   "people first" live in shou-backend tip-venues.js `KIND_INFO`; the dashboard gets `kinds`, `teams` (fitting + in use + own) and `ownTeams`

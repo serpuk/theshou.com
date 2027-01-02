@@ -643,5 +643,12 @@ I18N.add({
  "Tip link (optional), https://…": "رابط الإكرامية (اختياري)، https://…",
  "QR code to your guest page": "رمز QR لصفحة الضيوف",
  "Guests you emailed": "ضيوف تمت مراسلتهم بالبريد الإلكتروني",
- "One sign-in for all your places: we email you a secure link, no password needed.": "تسجيل دخول واحد لجميع أماكنك: نرسل إليك رابطًا آمنًا بالبريد الإلكتروني، دون كلمة مرور."
+ "One sign-in for all your places: we email you a secure link, no password needed.": "تسجيل دخول واحد لجميع أماكنك: نرسل إليك رابطًا آمنًا بالبريد الإلكتروني، دون كلمة مرور.",
+ "Choose a photo": "اختر صورة",
+ "Change or remove this photo": "تغيير هذه الصورة أو إزالتها",
+ "Or paste a link to a photo": "أو الصق رابط صورة",
+ "Use": "استخدام",
+ "Paste the address of the photo itself (JPEG, PNG or WebP).": "الصق عنوان الصورة نفسها (JPEG أو PNG أو WebP).",
+ "We couldn’t use that link. Paste the address of the photo itself (JPEG, PNG or WebP, up to 3 MB).": "تعذّر استخدام هذا الرابط. الصق عنوان الصورة نفسها (JPEG أو PNG أو WebP، حتى 3 ميغابايت).",
+ "Too many photos at once. Please wait a minute.": "صور كثيرة في وقت واحد. يُرجى الانتظار دقيقة."
 });
