@@ -2010,7 +2010,7 @@ $('p_address').addEventListener('input',function(){
 var PICK_KINDS=['dinner','coffee','bar','supermarket','bakery','pharmacy','transport','other'];
 // Fields the editor does not show but must not lose (Google facts + photo).
 var PICK_PASSTHROUGH=['cuisine','hours','phone','site','addr',
-                      'gpid','gphoto','grating','gratings','gattr','gtype','gts'];
+                      'gpid','gphoto','grating','gratings','gattr','gtype','gts','its'];
 var PK_LABEL={dinner:T('Restaurants'),coffee:T('Coffee & breakfast'),bar:T('Bars'),supermarket:T('Supermarket'),
               bakery:T('Bakery'),pharmacy:T('Pharmacy'),transport:T('Public transport'),other:T('Anything else')};
 var PK_OTHER_HINT=T('A park, a landmark, the taxi rank guests actually use');
@@ -2051,11 +2051,42 @@ function renderPicks(picks){                      // apt dashboard L1288-1308
   });
   wirePickDel(); wirePickThumb();
 }
+// After a save: add the photos (and "asked" marks) the server found to the rows, without rebuilding the list, so the
+// next Save sends them back. Ported from the apartments dashboard's mergePickEnrichment (2 Jan 2027).
+function mergePickEnrichment(picks){
+  picks=picks||{};
+  var nrm=function(x){return String(x||'').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');};
+  PICK_KINDS.forEach(function(k){
+    var srv=picks[k]||[];
+    if(!srv.length)return;
+    $('picksBody').querySelectorAll('.pick-grp[data-k="'+k+'"] .pick-row').forEach(function(r){
+      var nameInp=r.querySelector('.pk-n'); if(!nameInp)return;
+      var nm=nrm(nameInp.value); if(!nm)return;
+      var gp=r.getAttribute('data-gpid')||'', match=null;
+      if(gp){ for(var i=0;i<srv.length;i++){ if(srv[i].gpid&&srv[i].gpid===gp){match=srv[i];break;} } }
+      if(!match){ for(var j=0;j<srv.length;j++){ if(nrm(srv[j].n)===nm){match=srv[j];break;} } }
+      if(!match)return;
+      if(match.its!=null)r.setAttribute('data-its',match.its);
+      var im=match.img||'';
+      if(im&&!r.getAttribute('data-img')){
+        r.setAttribute('data-img',im);
+        var no=r.querySelector('.pk-nothumb');
+        if(no){ var btn=document.createElement('button'); btn.type='button'; btn.className='pk-thumb';
+          btn.title=T('Remove this photo');
+          btn.style.backgroundImage="url('"+String(im).replace(/'/g,'%27')+"')";
+          no.parentNode.replaceChild(btn,no); }
+      }
+    });
+  });
+  wirePickThumb();
+}
 function wirePickThumb(){                          // apt dashboard L1311-1320
   $('picksBody').querySelectorAll('.pk-thumb').forEach(function(b){
     b.onclick=function(){
       var r=b.closest('.pick-row'); if(!r)return;
       r.setAttribute('data-img','');
+      r.setAttribute('data-its','-1');             // removed by the manager: the server never fills it again
       var sp=document.createElement('span'); sp.className='pk-nothumb';
       b.parentNode.replaceChild(sp,b);
     };
@@ -2081,7 +2112,7 @@ function collectPicks(){                           // apt dashboard L1326-1347
       var im=r.getAttribute('data-img'); if(im)row.img=im;
       PICK_PASSTHROUGH.forEach(function(f){
         var v=r.getAttribute('data-'+f);
-        if(v)row[f]=(f==='grating'||f==='gratings'||f==='gts')?Number(v):v;});
+        if(v)row[f]=(f==='grating'||f==='gratings'||f==='gts'||f==='its')?Number(v):v;});
       rows.push(row);
     });
     if(rows.length)out[k]=rows.slice(0,6);
@@ -2189,6 +2220,7 @@ function savePicks(b){
     }
     DATA.hotel=DATA.hotel||{};
     DATA.hotel.content=r.j.content||DATA.hotel.content;
+    mergePickEnrichment((r.j.content||{}).picks);   // photos the server found on the places' own sites
     if(r.j.lat!=null)DATA.hotel.lat=r.j.lat;
     if(r.j.lng!=null)DATA.hotel.lng=r.j.lng;
     if(b)msg($('picksMsg'),T('Saved your recommendations.'),'ok');
