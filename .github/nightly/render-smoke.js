@@ -2487,6 +2487,19 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       }
       if (wrong.length) throw new Error(wrong.slice(0, 8).join(' · '));
     });
+    await page(browser, 'marketing languages: the language menu closes (click elsewhere, the language already on, Escape, Back button)', '/hotels.html', async pg => {
+      const wrong = [], isOpen = () => pg.evaluate(() => document.querySelector('[data-langs]').open);
+      for (const url of ['/hotels.html', '/apartments.html', '/hotels/pricing.html', '/apartments/pricing.html', '/fr/hotels.html']) {
+        await pg.goto(base + url, { waitUntil: 'load' });
+        for (const [how, go] of [['click elsewhere', () => pg.mouse.click(5, 500)], ['the language already on', () => pg.click('[data-langs] div b')], ['Escape', () => pg.keyboard.press('Escape')]]) {
+          await pg.click('[data-langs] summary'); if (!await isOpen()) wrong.push(`${url}: does not open`);
+          await go(); if (await isOpen()) wrong.push(`${url}: stays open after ${how}`);
+        }
+      }
+      await pg.evaluate(() => { document.querySelector('[data-langs]').open = true; dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+      if (await isOpen()) wrong.push('stays open after Back');
+      if (wrong.length) throw new Error(wrong.join(' · '));
+    });
     await page(browser, 'marketing languages: a French browser sees one line that the page exists in French, no redirect', '/hotels.html', async pg => {
       await pg.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'fr-BE' })); await pg.reload({ waitUntil: 'load' }); await pg.waitForTimeout(300);
       if (new URL(pg.url()).pathname !== '/hotels.html') throw new Error('redirected: ' + pg.url());

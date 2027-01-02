@@ -996,6 +996,11 @@ addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a
 
 <!-- a reader whose browser is French, Dutch or German: one line that the page exists in that language; never a redirect -->
 
+<!-- the language menu closes on a click elsewhere, on a choice (also the language already on), with Escape, and when the page comes back with the Back button -->
+<script>(function(){var m=document.querySelector('[data-langs]');if(!m)return;function shut(){m.open=false}
+document.addEventListener('click',function(e){if(m.open&&(!m.contains(e.target)||e.target.closest('[data-langs] div')))shut()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.open){shut();m.querySelector('summary').focus()}});
+addEventListener('pageshow',shut)})();</script>
 
 
 </body></html>
