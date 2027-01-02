@@ -1322,7 +1322,7 @@ const HOTEL_CARDS=()=>[
    =================================================================== */
 // Picks quality (2026-12-26): a Google pick (gpid) with under 5 reviews, or no photo and under 10, is hidden — junk listings stacked
 // at one address (Paris sample: three "bars" with no photo, no rating). Picks the hotel added itself are always kept.
-function weakPick(p){if(!p||!p.gpid)return false;const n=Number(p.gratings)||0;return n<5||(!p.gphoto&&n<10);}
+function weakPick(p){if(!p||!p.gpid)return false;const n=Number(p.gratings)||0;return n<5||(!p.gphoto&&!p.img&&n<10);}   /* no Google photos on guest pages since 2 Jan 2027: the site's own image counts */
 function cleanPicks(o){const r={};Object.keys(o||{}).forEach(k=>{const a=Array.isArray(o[k])?o[k].filter(p=>!weakPick(p)):o[k];
   if(!Array.isArray(a)||a.length)r[k]=a;});return r;}
 let PICKS=null;                        // category-keyed DB picks, or null for the demo
