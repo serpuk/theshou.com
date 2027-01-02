@@ -1,5 +1,7 @@
 // zh: the guest pages (assets/guest-i18n.js). Key = the English text in a page's table; then the words guests type. Checked by .github/nightly/i18n/guest-check.js.
 GUEST.add({
+ "Copy": "复制",
+ "Copied": "已复制",
  "Rating via Google": "评分来自 Google",
  "Plan my stay": "规划我的行程",
  "A day-by-day plan from what’s on, the weather and the host’s picks. Tap what you’re into.": "根据活动、天气和房东推荐生成的每日计划。点选您感兴趣的内容。",

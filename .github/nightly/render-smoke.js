@@ -276,7 +276,7 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   });
   // Quick fixes from the page review (2026-12-26): weak Google picks hidden, quick tiles, one tab row on phones, pick rails,
   // calm ALL-CAPS titles / no "No description available", one language flag. Production public_content of the Paris sample.
-  await page(browser, 'hotel guest page: quick fixes (picks filter, quick tiles, rails, one tab row)', '/hotels/sample.html?slug=sample-paris', async pg => {
+  await page(browser, 'hotel guest page: quick fixes (picks filter, stay tiles, rails, one tab row)', '/hotels/sample.html?slug=sample-paris', async pg => {
     const r = await pg.evaluate(() => [weakPick({ gpid: 'x', gratings: 1, gphoto: 'p' }), weakPick({ gpid: 'x', gratings: 7 }), weakPick({ gpid: 'x', gratings: 7, gphoto: 'p' }), weakPick({ gpid: 'x', gratings: 7, img: 'https://i/a.jpg' }),
       weakPick({ n: 'Our own pick' }), JSON.stringify(cleanPicks({ bar: [{ gpid: 'a', gratings: 0 }], food: [{ n: 'Own' }] })),
       calmCaps('ROCK NIGHT AT THE ROXY'), calmCaps('Rock night at the ROXY'), noDesc('No description available'), noDesc('A real line.')]);
@@ -284,12 +284,22 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const weak = await pg.evaluate(() => Object.values(PICKS || {}).flat().filter(weakPick).length);
     if (weak) throw new Error(weak + ' weak picks still listed');
     await pg.evaluate(() => { INFO = [{ key: 'wifi', value: 'SampleGuest · pass hello' }, { key: 'checkout', value: '11:00' }]; ISS_OK = true; applyChrome(); renderInfoCard(); });
-    const q = await pg.evaluate(() => [...document.querySelectorAll('#qTiles .qtile')].map(b => b.getAttribute('data-qt')).join());
-    if (q !== 'info,info,issue') throw new Error('tiles: ' + q);
-    if (await pg.isVisible('#issCard')) throw new Error('"Something not working?" shown twice (tile + card)');
-    if (await pg.$$eval('#qTiles .qt-ic svg', x => x.length) !== 3) throw new Error('tiles without line icons');
-    await pg.click('#qTiles .qtile[data-qt="info"]');
-    if (!(await pg.evaluate(() => document.getElementById('infoModal').classList.contains('on')))) throw new Error('Wi-Fi tile did not open the info');
+    // One row of equal tiles (2 Jan 2027): no separate quick tiles; At the hotel (check-out with its time) + Something not working
+    // as tiles of the stay grid, each with its line icon.
+    if (await pg.isVisible('#qTiles')) throw new Error('the old quick tiles row is still shown');
+    if (!(await pg.isVisible('#infoCard')) || !(await pg.isVisible('#issCard'))) throw new Error('At the hotel / Something not working tile missing');
+    const sub = await pg.textContent('#infoS');
+    if (!/Check-out 11:00/.test(sub)) throw new Error('At the hotel subtitle: ' + sub);
+    const grid = await pg.evaluate(() => [getComputedStyle(document.getElementById('stay')).display, getComputedStyle(document.getElementById('stay')).gridTemplateColumns.split(' ').length]);
+    if (grid[0] !== 'grid' || grid[1] !== 1) throw new Error('stay tiles not one column on a phone: ' + grid.join(' '));
+    if (await pg.$$eval('#stay .svc-card:not([hidden]) .svc-ic svg', x => x.length) < 2) throw new Error('tiles without line icons');
+    await pg.click('#infoCard');
+    if (!(await pg.evaluate(() => document.getElementById('infoModal').classList.contains('on')))) throw new Error('At the hotel tile did not open the info');
+    // The panel like the other pop-ups: Wi-Fi first in its box with a Copy button, every item with its line icon.
+    const panel = await pg.evaluate(() => { INFO = [{ key: 'checkout', value: 'By 11:00.' }, { key: 'wifi', value: { network: 'Guest', password: 'pw123' } }, { key: 'zzz', value: 'x' }]; openInfo();
+      const rows = [...document.querySelectorAll('#infoList .inf-row')];
+      return [rows[0] && rows[0].classList.contains('inf-wifi'), !!document.querySelector('#infoList .inf-copy[data-copy="pw123"]'), rows.every(r => r.querySelector('.inf-ic svg')), rows.length]; });
+    if (!panel[0] || !panel[1] || !panel[2] || panel[3] !== 3) throw new Error('At the hotel panel: ' + panel.join(' '));
     const v = await pg.evaluate(() => [getComputedStyle(document.querySelector('.tabs')).display, getComputedStyle(document.getElementById('langFlag')).display,
       document.querySelector('#langSel option').textContent, (document.querySelector('.picks') ? getComputedStyle(document.querySelector('.picks')).display : 'flex'),
       getComputedStyle(document.querySelector('.hc-name')).display]);
