@@ -259,10 +259,10 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   // Quick fixes from the page review (2026-12-26): weak Google picks hidden, quick tiles, one tab row on phones, pick rails,
   // calm ALL-CAPS titles / no "No description available", one language flag. Production public_content of the Paris sample.
   await page(browser, 'hotel guest page: quick fixes (picks filter, quick tiles, rails, one tab row)', '/hotels/sample.html?slug=sample-paris', async pg => {
-    const r = await pg.evaluate(() => [weakPick({ gpid: 'x', gratings: 1, gphoto: 'p' }), weakPick({ gpid: 'x', gratings: 7 }), weakPick({ gpid: 'x', gratings: 7, gphoto: 'p' }),
+    const r = await pg.evaluate(() => [weakPick({ gpid: 'x', gratings: 1, gphoto: 'p' }), weakPick({ gpid: 'x', gratings: 7 }), weakPick({ gpid: 'x', gratings: 7, gphoto: 'p' }), weakPick({ gpid: 'x', gratings: 7, img: 'https://i/a.jpg' }),
       weakPick({ n: 'Our own pick' }), JSON.stringify(cleanPicks({ bar: [{ gpid: 'a', gratings: 0 }], food: [{ n: 'Own' }] })),
       calmCaps('ROCK NIGHT AT THE ROXY'), calmCaps('Rock night at the ROXY'), noDesc('No description available'), noDesc('A real line.')]);
-    if (r.join('|') !== 'true|true|false|false|{"food":[{"n":"Own"}]}|Rock Night At The Roxy|Rock night at the ROXY||A real line.') throw new Error('helpers: ' + r.join('|'));
+    if (r.join('|') !== 'true|true|false|false|false|{"food":[{"n":"Own"}]}|Rock Night At The Roxy|Rock night at the ROXY||A real line.') throw new Error('helpers: ' + r.join('|'));
     const weak = await pg.evaluate(() => Object.values(PICKS || {}).flat().filter(weakPick).length);
     if (weak) throw new Error(weak + ' weak picks still listed');
     await pg.evaluate(() => { INFO = [{ key: 'wifi', value: 'SampleGuest · pass hello' }, { key: 'checkout', value: '11:00' }]; ISS_OK = true; applyChrome(); renderInfoCard(); });
