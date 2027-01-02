@@ -104,6 +104,8 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     const r = await pg.evaluate(() => [pickStock('dinner', 'Cora Pearl'), pickStock('breakfast', 'X'), pickStock('atm', 'X'), pickStock('dinner', 'Cora Pearl')]);
     const rot = await pg.evaluate(() => { PICK_SEEN = {}; return [pickStock('supermarket', 'A'), pickStock('supermarket', 'B'), pickStock('supermarket', 'A'), pickStock('pharmacy', 'P'), pickStock('pharmacy', 'Q')]; });
     if (rot[0] === rot[1] || rot[0] !== rot[2] || rot[3] === rot[4]) throw new Error('neighbours share a photo: ' + rot.join(' '));
+    const three = await pg.evaluate(() => { PICK_SEEN = {}; return ['A', 'B', 'C'].map(n => pickStock('pharmacy', n)); });
+    if (new Set(three).size !== 3) throw new Error('three pharmacies need three photos: ' + three.join(' '));
     if (!/^\/img\/picks\/dinner-[123]\.jpg$/.test(r[0]) || !/^\/img\/picks\/coffee-[123]\.jpg$/.test(r[1]) || r[2] !== '' || r[0] !== r[3]) throw new Error('pickStock: ' + r.join(' '));
     await pg.waitForTimeout(1500);
     const imgs = await pg.$$eval('img.pick-ph', is => is.map(i => ({ s: i.getAttribute('src'), w: i.naturalWidth })));
