@@ -1342,19 +1342,19 @@ const MIX_INTENT={breakfast:['bakery','coffee']};
 function pickMeters(p){var m=/([\d.,]+)\s*(km|m)\b/i.exec(String(p&&p.dist||''));if(!m)return Infinity;var v=parseFloat(m[1].replace(',','.'));return /km/i.test(m[2])?v*1000:v;}
 // pick-card + map labels (pk* strings ported from u.html CHR; section/cat labels added)
 const PK_L={
-  en:{open:'Open',dinner:'Restaurant',coffee:'Coffee',bar:'Bar',via:'Photo & rating via Google',call:'Call',site:'Website',hours:'Hours',walk:'{n} min walk',here:'Your hotel',picks:'Your picks',
+  en:{open:'Open',dinner:'Restaurant',coffee:'Coffee',bar:'Bar',via:'Photo & rating via Google',rate:'Rating via Google',call:'Call',site:'Website',hours:'Hours',walk:'{n} min walk',here:'Your hotel',picks:'Your picks',
     cat:{dinner:'Dining',coffee:'Coffee & breakfast',bar:'Bars & nightlife',bakery:'Bakery',supermarket:'Supermarket',pharmacy:'Pharmacy',transport:'Getting around',other:'More picks'}},
-  fr:{open:'Ouvrir',dinner:'Restaurant',coffee:'Café',bar:'Bar',via:'Photo et note via Google',call:'Appeler',site:'Site web',hours:'Horaires',walk:'{n} min à pied',here:'Votre hôtel',picks:'Nos adresses',
+  fr:{open:'Ouvrir',dinner:'Restaurant',coffee:'Café',bar:'Bar',via:'Photo et note via Google',rate:'Note via Google',call:'Appeler',site:'Site web',hours:'Horaires',walk:'{n} min à pied',here:'Votre hôtel',picks:'Nos adresses',
     cat:{dinner:'Restaurants',coffee:'Café & petit-déj',bar:'Bars & sorties',bakery:'Boulangerie',supermarket:'Supermarché',pharmacy:'Pharmacie',transport:'Se déplacer',other:'Autres adresses'}},
-  nl:{open:'Openen',dinner:'Restaurant',coffee:'Koffie',bar:'Bar',via:'Foto en beoordeling via Google',call:'Bellen',site:'Website',hours:'Openingsuren',walk:'{n} min lopen',here:'Je hotel',picks:'Onze tips',
+  nl:{open:'Openen',dinner:'Restaurant',coffee:'Koffie',bar:'Bar',via:'Foto en beoordeling via Google',rate:'Beoordeling via Google',call:'Bellen',site:'Website',hours:'Openingsuren',walk:'{n} min lopen',here:'Je hotel',picks:'Onze tips',
     cat:{dinner:'Eten',coffee:'Koffie & ontbijt',bar:'Bars & uitgaan',bakery:'Bakkerij',supermarket:'Supermarkt',pharmacy:'Apotheek',transport:'Onderweg',other:'Meer tips'}},
-  de:{open:'Öffnen',dinner:'Restaurant',coffee:'Café',bar:'Bar',via:'Foto und Bewertung via Google',call:'Anrufen',site:'Website',hours:'Öffnungszeiten',walk:'{n} Min zu Fuß',here:'Ihr Hotel',picks:'Unsere Tipps',
+  de:{open:'Öffnen',dinner:'Restaurant',coffee:'Café',bar:'Bar',via:'Foto und Bewertung via Google',rate:'Bewertung via Google',call:'Anrufen',site:'Website',hours:'Öffnungszeiten',walk:'{n} Min zu Fuß',here:'Ihr Hotel',picks:'Unsere Tipps',
     cat:{dinner:'Essen',coffee:'Café & Frühstück',bar:'Bars & Ausgehen',bakery:'Bäckerei',supermarket:'Supermarkt',pharmacy:'Apotheke',transport:'Unterwegs',other:'Mehr Tipps'}},
-  es:{open:'Abrir',dinner:'Restaurante',coffee:'Café',bar:'Bar',via:'Foto y valoración vía Google',call:'Llamar',site:'Sitio web',hours:'Horario',walk:'{n} min a pie',here:'Tu hotel',picks:'Nuestras recomendaciones',
+  es:{open:'Abrir',dinner:'Restaurante',coffee:'Café',bar:'Bar',via:'Foto y valoración vía Google',rate:'Valoración vía Google',call:'Llamar',site:'Sitio web',hours:'Horario',walk:'{n} min a pie',here:'Tu hotel',picks:'Nuestras recomendaciones',
     cat:{dinner:'Comer',coffee:'Café & desayuno',bar:'Bares & noche',bakery:'Panadería',supermarket:'Supermercado',pharmacy:'Farmacia',transport:'Moverse',other:'Más recomendaciones'}},
-  it:{open:'Apri',dinner:'Ristorante',coffee:'Caffè',bar:'Bar',via:'Foto e voto via Google',call:'Chiama',site:'Sito web',hours:'Orari',walk:'{n} min a piedi',here:'Il tuo hotel',picks:'I nostri consigli',
+  it:{open:'Apri',dinner:'Ristorante',coffee:'Caffè',bar:'Bar',via:'Foto e voto via Google',rate:'Voto via Google',call:'Chiama',site:'Sito web',hours:'Orari',walk:'{n} min a piedi',here:'Il tuo hotel',picks:'I nostri consigli',
     cat:{dinner:'Mangiare',coffee:'Caffè & colazione',bar:'Bar & vita notturna',bakery:'Panetteria',supermarket:'Supermercato',pharmacy:'Farmacia',transport:'Spostarsi',other:'Altri consigli'}},
-  uk:{open:'Відкрити',dinner:'Ресторан',coffee:'Кава',bar:'Бар',via:'Фото та оцінка через Google',call:'Подзвонити',site:'Сайт',hours:'Години',walk:'{n} хв пішки',here:'Ваш готель',picks:'Наші рекомендації',
+  uk:{open:'Відкрити',dinner:'Ресторан',coffee:'Кава',bar:'Бар',via:'Фото та оцінка через Google',rate:'Оцінка через Google',call:'Подзвонити',site:'Сайт',hours:'Години',walk:'{n} хв пішки',here:'Ваш готель',picks:'Наші рекомендації',
     cat:{dinner:'Поїсти',coffee:'Кава та сніданок',bar:'Бари та розваги',bakery:'Пекарня',supermarket:'Супермаркет',pharmacy:'Аптека',transport:'Пересування',other:'Ще рекомендації'}},
 };
 const pk=k=>{const d=PK_L[lang]||PK_L.en;return d[k]!=null?d[k]:PK_L.en[k];};
@@ -1382,6 +1382,11 @@ function pickKindLabel(p,kind){
 // The one pick card — ported verbatim from u.html, chr()→pk(), API proxy kept.
 // A pick photo that fails to load (expired Google photo reference) swaps to the
 // category icon instead of a broken image — ported from apartments/u.html.
+// Our own category photos (2 Jan 2027, owner): a pick with no photo of its own shows one instead of the icon. img/picks/<kind>-<n>.jpg
+// (made with the backend's photo workflow, option picks); the variant follows the place's name, so neighbouring cards differ.
+var PICK_STOCK={dinner:3,coffee:3,breakfast:3,bar:3,supermarket:2,bakery:2,pharmacy:2,transport:2,other:2};
+function pickStock(kind,name){var n=PICK_STOCK[kind];if(!n)return '';var k=kind==='breakfast'?'coffee':kind,h=0,s=String(name||'');
+  for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return '/img/picks/'+k+'-'+(h%n+1)+'.jpg';}
 function pkImgErr(el){ try{ var s=document.createElement('span'); s.className='pick-ic'; s.textContent=(el&&el.dataset&&el.dataset.ic)||'📍'; el.replaceWith(s); }catch(e){} }
 function pickCard(p,kind,addr){
   var note=p.note||'', d=p.dist||'';
@@ -1396,7 +1401,7 @@ function pickCard(p,kind,addr){
   var href=placeUrl(p,addr);
   if(p.phone) meta+='<a href="tel:'+esc(String(p.phone).replace(/[^+\d]/g,''))+'">'+esc(pk('call'))+'</a>';
   if(p.site)  meta+='<a href="'+esc(p.site)+'" target="_blank" rel="noopener">'+esc(pk('site'))+'</a>';
-  var photo=p.gphoto ? (API+'/apt?ph='+encodeURIComponent(p.gphoto)+'&w=280') : (p.img||'');
+  var photo=p.gphoto ? (API+'/apt?ph='+encodeURIComponent(p.gphoto)+'&w=280') : (p.img||pickStock(kind,p.n));
   var lead=photo
     ? '<img class="pick-ph" src="'+esc(photo)+'" alt="" decoding="async" data-ic="'+esc(ICON[kind]||'📍')+'" onerror="pkImgErr(this)">'
     : '<span class="pick-ic">'+(ICON[kind]||'📍')+'</span>';
@@ -1408,9 +1413,12 @@ function pickCard(p,kind,addr){
   }
   if(p.hours) extra+='<span class="pick-h">'+esc(pk('hours'))+': '+esc(p.hours)+'</span>';
   if(p.addr)  extra+='<span class="pick-h">'+esc(p.addr)+'</span>';
-  if(p.gphoto||p.grating)
+  // Google's photo = its credit + author; only a Google rating (the photo is the place's own / ours) = "Rating via Google".
+  if(p.gphoto)
     extra+='<span class="pick-src">'+esc(pk('via'))
       +(p.gattr?' · '+esc(p.gattr):'')+'</span>';
+  else if(p.grating)
+    extra+='<span class="pick-src">'+esc(pk('rate'))+'</span>';
   return '<div class="pick" data-go="'+esc(href)+'">'
     +lead
     +'<span class="pick-b">'

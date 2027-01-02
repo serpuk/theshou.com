@@ -98,6 +98,20 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (big.length) throw new Error(`${big.length} pick photo(s) loaded from Google`);
     return `${srcs.length} pick photos stubbed`;
   });
+  // Our own category photos (2 Jan 2027): a pick without a photo of its own shows img/picks/<kind>-<n>.jpg (loaded, not the icon),
+  // and a card without a Google photo credits only the rating. Production public_content of the London sample.
+  await page(browser, 'hotel guest page: picks without a photo show our category photos, "Rating via Google"', '/hotels/sample.html?slug=sample-london', async pg => {
+    const r = await pg.evaluate(() => [pickStock('dinner', 'Cora Pearl'), pickStock('breakfast', 'X'), pickStock('atm', 'X'), pickStock('dinner', 'Cora Pearl')]);
+    if (!/^\/img\/picks\/dinner-[123]\.jpg$/.test(r[0]) || !/^\/img\/picks\/coffee-[123]\.jpg$/.test(r[1]) || r[2] !== '' || r[0] !== r[3]) throw new Error('pickStock: ' + r.join(' '));
+    await pg.waitForTimeout(1500);
+    const imgs = await pg.$$eval('img.pick-ph', is => is.map(i => ({ s: i.getAttribute('src'), w: i.naturalWidth })));
+    const stock = imgs.filter(x => /^\/img\/picks\//.test(x.s));
+    if (!stock.length) throw new Error('no category photo shown');
+    if (stock.some(x => !x.w)) throw new Error('a category photo did not load: ' + stock.filter(x => !x.w).map(x => x.s).join(' '));
+    const credits = await pg.$$eval('.pick-src', e => e.map(x => x.textContent));
+    if (credits.some(c => /Photo & rating/.test(c))) throw new Error('"Photo & rating via Google" on a card without a Google photo');
+    return `${stock.length} category photos, ${credits.length} rating credits`;
+  });
   // First screen (2026-12-21, owner + the hotel-page review): the hotel's photo, "Welcome to <city>", no placeholder rating,
   // ONE concierge box whose own field asks the concierge (opens its tab, the question shows there).
   await page(browser, 'hotel guest page: first screen — welcome, no fake stars, the concierge box asks', '/hotels/sample.html', async pg => {
