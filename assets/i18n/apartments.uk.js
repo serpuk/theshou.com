@@ -438,7 +438,6 @@ I18N.add({
  "No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.": "За цей період жоден гість ще не відкрив путівник. Поділіться посиланням або надрукуйте QR-картку для своїх апартаментів.",
  "The Monday email sums up the week.": "Лист щопонеділка підсумовує тиждень.",
  "Host: {dial} … · emergency: {n}": "Господар: {dial} … · екстрений номер: {n}",
- "Check your inbox — we sent a sign-in link to {email}.": "Перевірте пошту – ми надіслали посилання для входу на {email}.",
  "Trash": "Сміття",
  "Groceries": "Продукти",
  "Transport": "Транспорт",
@@ -475,11 +474,11 @@ I18N.add({
  "Luggage drop-off": "Зберігання багажу",
  "Fresh towels & linen": "Свіжі рушники та постіль",
  "Welcome basket": "Вітальний кошик",
- "Sign in once for all your places": "Один вхід для всіх ваших закладів",
  "QR code": "QR-код",
  "Back to top": "Нагору",
  "Dashboard — shou for apartments": "Панель – shou для апартаментів",
  "Unresolved": "Не вирішено",
  "Close window": "Закрити вікно",
- "map": "карта"
+ "map": "карта",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Один вхід для всіх ваших закладів: ми надішлемо вам безпечне посилання електронною поштою, без пароля."
 });

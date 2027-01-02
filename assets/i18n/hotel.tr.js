@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "Gürültü",
  "Other": "Diğer",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "Gönderiliyor…",
- "Something went wrong.": "Bir sorun oluştu.",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "Bu adres bir shou hesabına kayıtlıysa {email} adresine bir oturum açma bağlantısı gönderiyoruz.",
- "Check your inbox — we sent a sign-in link to {email}.": "Gelen kutunuzu kontrol edin: {email} adresine bir oturum açma bağlantısı gönderdik.",
  "Saved — live now": "Kaydedildi ve yayında",
  "No guest-page link yet — ask us to enable it.": "Henüz misafir sayfası bağlantısı yok. Etkinleştirmemiz için bize yazın.",
  "Show this section": "Bu bölümü göster",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "Web sitenize ulaşılamadı.",
  "Could not save your page look.": "Sayfanızın görünümü kaydedilemedi.",
  "Saved your page look.": "Sayfanızın görünümü kaydedildi.",
- "That sign-in link is no longer valid. Please request a new one.": "Bu oturum açma bağlantısı artık geçerli değil. Lütfen yeni bir tane isteyin.",
  "Save": "Kaydet",
  "Preview ↗": "Önizle ↗",
  "Your dashboard": "Paneliniz",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "Oteliniz için bizde kayıtlı olan e-postayı girin; size güvenli bir oturum açma bağlantısı gönderelim. Şifre gerekmez.",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "Shou’da yeni misiniz? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Otelinizin hesabını oluşturun — 14 gün ücretsiz deneme →</a>",
  "Access is tied to the contacts on your account.": "Yalnızca hesabınızda kayıtlı kişiler erişebilir.",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "Hem otel hem daire mi? <a href=\"/signin\" style=\"color:var(--cyan)\">Tüm işletmeleriniz için tek seferde oturum açın</a>.",
  "Go live in 5 steps": "5 adımda yayına alın",
  "Your page stays private until the free trial starts.": "Ücretsiz deneme başlayana kadar sayfanız gizli kalır.",
  "Preview it now ↗": "Şimdi önizleyin ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "Panel — oteller için shou",
  "Tip link (optional), https://…": "Bahşiş bağlantısı (isteğe bağlı), https://…",
  "QR code to your guest page": "Misafir sayfanızın QR kodu",
- "Guests you emailed": "E-posta gönderdiğiniz misafirler"
+ "Guests you emailed": "E-posta gönderdiğiniz misafirler",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Tüm mekânlarınız için tek giriş: size e-postayla güvenli bir bağlantı göndeririz, şifre gerekmez."
 });

@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "Шум",
  "Other": "Інше",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "Надсилаємо…",
- "Something went wrong.": "Щось пішло не так.",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "Якщо ця адреса є в акаунті shou, посилання для входу вже прямує на {email}.",
- "Check your inbox — we sent a sign-in link to {email}.": "Перевірте пошту – ми надіслали посилання для входу на {email}.",
  "Saved — live now": "Збережено – уже онлайн",
  "No guest-page link yet — ask us to enable it.": "Посилання на сторінку для гостей ще немає – напишіть нам, щоб її ввімкнути.",
  "Show this section": "Показати цей розділ",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "Не вдалося відкрити ваш сайт.",
  "Could not save your page look.": "Не вдалося зберегти вигляд сторінки.",
  "Saved your page look.": "Вигляд сторінки збережено.",
- "That sign-in link is no longer valid. Please request a new one.": "Це посилання для входу вже не дійсне. Запросіть нове.",
  "Save": "Зберегти",
  "Preview ↗": "Перегляд ↗",
  "Your dashboard": "Ваша панель",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "Введіть ел. пошту, вказану для вашого готелю, і ми надішлемо безпечне посилання для входу – пароль не потрібен.",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "Уперше в shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Створіть акаунт готелю – 14 днів безкоштовно →</a>",
  "Access is tied to the contacts on your account.": "Доступ мають контактні особи, вказані у вашому акаунті.",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "Готелі й апартаменти? <a href=\"/signin\" style=\"color:var(--cyan)\">Один вхід для всіх ваших закладів</a>.",
  "Go live in 5 steps": "Опублікуйте сторінку за 5 кроків",
  "Your page stays private until the free trial starts.": "Ваша сторінка закрита, доки не почнеться безкоштовний пробний період.",
  "Preview it now ↗": "Переглянути зараз ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "Панель – shou для готелів",
  "Tip link (optional), https://…": "Посилання для чайових (необов’язково), https://…",
  "QR code to your guest page": "QR-код вашої сторінки для гостей",
- "Guests you emailed": "Гості, яким ви написали"
+ "Guests you emailed": "Гості, яким ви написали",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Один вхід для всіх ваших закладів: ми надішлемо вам безпечне посилання електронною поштою, без пароля."
 });

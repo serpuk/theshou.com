@@ -296,13 +296,13 @@
         btn.disabled = false; btn.textContent = original;
         return showErr((res.j && res.j.error) || M('wrong'));
       }
-      // Send the sign-in link the panel below promises: /api/apt action "login"
-      // upserts the owner and emails the magic link. Never block the panel on it —
+      // Send the sign-in link the panel below promises: the ONE sign-in (theshou.com/signin, /api/account "login");
+      // next = apartments opens the apartments dashboard after it. Never block the panel on it —
       // but rewrite the panel if it fails, or we promise mail that never arrives.
-      fetch(API + '/api/apt', {
+      fetch(API + '/api/account', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action:'login', email: payload.email, name: payload.contactName, lang: payload.lang })
+        body: JSON.stringify({ action:'login', email: payload.email, lang: payload.lang, next: 'apartments' })
       }).then(function(r){ if(!r.ok) throw 0; }).catch(function(){
         document.getElementById('doneMsg').innerHTML = M('linkfail');
       });

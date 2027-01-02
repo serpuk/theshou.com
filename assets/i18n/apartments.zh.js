@@ -438,7 +438,6 @@ I18N.add({
  "No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.": "这段时间还没有客人打开指南。请分享链接，或打印公寓的 QR 卡片。",
  "The Monday email sums up the week.": "每周一的邮件会汇总一周数据。",
  "Host: {dial} … · emergency: {n}": "房东：{dial} … · 紧急电话：{n}",
- "Check your inbox — we sent a sign-in link to {email}.": "请查收邮件 — 我们已将登录链接发送至 {email}。",
  "Trash": "垃圾",
  "Groceries": "买菜购物",
  "Transport": "交通",
@@ -475,11 +474,11 @@ I18N.add({
  "Luggage drop-off": "提前寄存行李",
  "Fresh towels & linen": "更换毛巾和床品",
  "Welcome basket": "欢迎礼篮",
- "Sign in once for all your places": "一次登录，管理所有场所",
  "QR code": "QR 码",
  "Back to top": "返回顶部",
  "Dashboard — shou for apartments": "管理后台 — Shou 公寓版",
  "Unresolved": "未解决",
  "Close window": "关闭窗口",
- "map": "地图"
+ "map": "地图",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "一次登录，管理您的所有场所：我们会通过电子邮件发送安全链接，无需密码。"
 });

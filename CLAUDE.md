@@ -166,7 +166,10 @@ is a contact, apartments of its apartment account), each with Open dashboard (th
 and Guest page. Unknown email = an account with "You don't manage a place yet" + Add a hotel / apartments. Admin (Vercel env
 `ADMIN_EMAILS` on shou-backend): Samples + a search over every place; a real hotel opens read-only. Session: localStorage
 `shou_acct_sess`. The hotels / apartments pages and both dashboards' sign-in boxes link /signin; the old per-product
-sign-ins still work. Render checks "sign-in: …" in render-smoke.js (all stubbed).
+sign-ins are GONE (2027-01-02, owner: "remove the old ones now"): both dashboards' sign-in box is one "Sign in" link to
+`/signin?next=hotel` / `/signin?next=apartments[&unit=]`, which opens that place after signing in (the one hotel; the asked apartment, else the
+first, else a new one; several hotels = the list); apartments/start.html asks the account's link. A "Needs attention" payment line opens the
+Account tab (`to: 'account'`). Render checks "sign-in: …" in render-smoke.js (all stubbed).
 Card actions (2026-12-21): Duplicate · Close (or "Contact us to close") · Delete (typed name in a confirmation box) — shown only
 as the backend's `actions` per place says (shou-backend place-actions.js, re-checked server-side); a closing place shows "Closes on
 <date>". Account tab (Mine · Account for anyone with a place; the admin tabs stay admin-only): read-only billing per product

@@ -402,7 +402,10 @@
   function renderAttention(items){
     $('attn').hidden=!items||!items.length;
     $('attnList').innerHTML=(items||[]).map(function(a){
-      return '<li><span><b>'+esc(a.name==='Your apartment account'?T(a.name):a.name)+'</b>: '+esc(T.s(a.text))+'</span><button type="button" class="btn ghost" data-open="'+esc(a.kind)+'" data-id="'+esc(a.id)+'" data-name="'+esc(a.name)+'">'+T('Open')+'</button></li>';
+      return '<li><span><b>'+esc(a.name==='Your apartment account'?T(a.name):a.name)+'</b>: '+esc(T.s(a.text))+'</span>'+(a.to==='account'
+        // A payment line: paying lives in the Account tab (one bill for every place), not in the product's dashboard.
+        ?'<button type="button" class="btn ghost" data-tab="account">'+T('Open')+'</button></li>'
+        :'<button type="button" class="btn ghost" data-open="'+esc(a.kind)+'" data-id="'+esc(a.id)+'" data-name="'+esc(a.name)+'">'+T('Open')+'</button></li>');
     }).join('');
   }
   var CUR='mine', ACCT=null;
@@ -795,8 +798,25 @@
     return api({action:'places',q:q||undefined}).then(function(r){
       if(r.status===401){ signOut(); msg($('authMsg'),T('Please sign in again.'),true); return; }
       if(!r.ok){ $('auth').hidden=true;$('app').hidden=false; msg($('appMsg'),(r.j&&r.j.error)||T('Could not load your places.'),true); return; }
-      render(r.j); addFromLink();
+      render(r.j); addFromLink(); goNext(r.j.places||[]);
     });
+  }
+  // ?next=hotel | apartments [&unit=<id>] (the dashboards' "Sign in" and the emailed link): remembered until signed in (a day at
+  // most), then that place opens: the one hotel, the asked apartment, else the first apartment, else a new one. Several hotels →
+  // the list stays, the person picks.
+  var NEXTK='shou_acct_next';
+  (function(){ var u=new URL(location.href), n=u.searchParams.get('next'); if(n==null)return; var un=u.searchParams.get('unit')||'';
+    u.searchParams.delete('next'); u.searchParams.delete('unit'); history.replaceState({},'',u.pathname+u.search+u.hash);
+    if(n==='hotel'||n==='apartments'){ try{localStorage.setItem(NEXTK,JSON.stringify({n:n,u:/^[0-9a-f-]{36}$/i.test(un)?un:'',at:Date.now()}));}catch(e){} } })();
+  function nextWanted(){ var x=null; try{x=JSON.parse(localStorage.getItem(NEXTK)||'null');}catch(e){} return x&&Date.now()-x.at<864e5?x:null; }
+  function goNext(places){
+    var x=nextWanted(); if(!x)return; try{localStorage.removeItem(NEXTK);}catch(e){}
+    var own=places.filter(function(p){return p.access!=='view'&&!p.sample&&p.state!=='sample';}), body=null;
+    if(x.n==='hotel'){ var hs=own.filter(function(p){return p.kind==='hotel';}); if(hs.length===1) body={action:'open',kind:'hotel',id:hs[0].id}; }
+    else { var as=own.filter(function(p){return p.kind==='apartment';}), pick=as.filter(function(p){return String(p.id)===x.u;})[0]||as[0];
+      body=pick?{action:'open',kind:'apartment',id:pick.id}:{action:'open',kind:'apartments-new'}; }
+    if(!body)return;
+    api(body).then(function(r){ if(r.ok&&r.j&&/^https:\/\/theshou\.com\//.test(r.j.url||'')) location.href=r.j.url; });
   }
   function signOut(){ token=''; try{localStorage.removeItem(KEY);}catch(e){} $('app').hidden=true; $('auth').hidden=false; }
   $('signout').onclick=function(){ signOut(); msg($('authMsg'),'',false); };
@@ -804,7 +824,7 @@
     e.preventDefault(); var v=$('email').value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ msg($('authMsg'),T('Please enter a valid email address.'),true); return; }
     var b=$('authGo'); b.disabled=true;
-    api({action:'login',email:v,lang:I18N.lang}).then(function(r){
+    var nx=nextWanted(); api({action:'login',email:v,lang:I18N.lang,next:nx?nx.n:undefined,unit:nx&&nx.u?nx.u:undefined}).then(function(r){
       b.disabled=false;
       if(!r.ok){ msg($('authMsg'),(r.j&&r.j.error)||T('Something went wrong. Please try again.'),true); return; }
       msg($('authMsg'),T('Check your inbox: a sign-in link is on its way to {email}. It works once, for 20 minutes.',{email:v}),false);

@@ -1212,7 +1212,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       return 'hidden → shown → /signin';
     }, { mobile: false });
   }
-  await page(browser, 'hotel dashboard (signed out)', '/hotels/dashboard.html', async pg => need(pg, '#email', 'sign-in form'), { mobile: false });
+  // One sign-in (2027-01-02, owner "remove the old ones"): the dashboards only link theshou.com/signin, which opens them again.
+  await page(browser, 'hotel dashboard (signed out) → one sign-in link', '/hotels/dashboard.html', async pg => {
+    if (await pg.$('#email')) throw new Error('the old email form is back');
+    if ((await pg.$eval('#loginBtn', a => a.getAttribute('href'))) !== '/signin?next=hotel') throw new Error('no /signin?next=hotel link');
+  }, { mobile: false });
   await page(browser, 'apartment guide (sample)', '/apartments/sample.html', async pg => need(pg, '.tab', 'tabs'));
   await page(browser, 'apartment guide: stay window', `/apartments/u.html?u=shou-sample&stay=${ymd(1)}_${ymd(3)}`, async pg => {
     const days = await pg.$$eval('.tl-day', x => x.length);
@@ -1222,7 +1226,11 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
   await page(browser, 'apartment guide: feedback form', '/apartments/sample.html?fb=nightly', async pg => {
     if (!(await pg.evaluate(() => document.getElementById('fbModal').classList.contains('on')))) throw new Error('feedback form did not open');
   });
-  await page(browser, 'apartment dashboard (signed out)', '/apartments/dashboard.html', async pg => need(pg, 'body'), { mobile: false });
+  await page(browser, 'apartment dashboard (signed out) → one sign-in link, keeps the unit', '/apartments/dashboard.html?unit=0a1b2c3d-0000-4000-8000-00000000abcd', async pg => {
+    if (await pg.$('#email')) throw new Error('the old email form is back');
+    const h = await pg.$eval('#loginBtn', a => a.getAttribute('href'));
+    if (h !== '/signin?next=apartments&unit=0a1b2c3d-0000-4000-8000-00000000abcd') throw new Error('link ' + h);
+  }, { mobile: false });
   // Apartments in any country (shou-backend apartments-any-country, 2026-12-22): a Paris and a London apartment (invented
   // fixtures, no street address) render complete — welcome book, events of THEIR country, tours in their currency, the
   // place's own "today" on a phone set to another zone, the place's emergency number, and no map link falling back to Brussels.
@@ -1800,6 +1808,42 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
     if (!posted.some(b => b.action === 'session' && b.loginToken === 'nightly-link')) throw new Error('link not exchanged');
     if (await pg.isVisible('#auth')) throw new Error('not signed in');
   }, { apiStub: b => b.action === 'session' ? { ok: true, token: 'nightly-acct' } : b.action === 'places' ? ACCT_PLACES : null });
+  // ?next= (the dashboards' "Sign in", the emailed link): the login carries it, then the right place opens (2027-01-02).
+  await page(browser, 'sign-in: ?next=hotel is sent with the login and opens the one hotel (stubbed)', '/signin.html?next=hotel', async pg => {
+    if (/[?&]next=/.test(pg.url())) throw new Error('next left in the URL');
+    await pg.fill('#email', 'nightly@example.com'); await pg.click('#authGo'); await pg.waitForTimeout(600);
+    const login = posted.filter(b => b.action === 'login').pop();
+    if (!login || login.next !== 'hotel') throw new Error('login sent without next: ' + (login && login.next));
+    await signedIn(pg);
+    const o = posted.filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'hotel' || String(o.id) !== '5') throw new Error('hotel not opened: ' + JSON.stringify(o));
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'nightly@example.com', admin: false, attention: [],
+      places: [{ kind: 'hotel', id: 5, name: 'Only Hotel', city: 'Ghent', state: 'live', access: 'edit' },
+        { kind: 'apartment', id: 'a1', name: 'Loft', city: 'Ghent', state: 'live', access: 'edit' }] }
+    : b.action === 'open' ? { ok: true, url: 'about:blank' } : b.action === 'login' ? { ok: true, emailed: true } : null });
+  await page(browser, 'sign-in: ?next=apartments&unit= opens that apartment, none → a new one (stubbed)', '/signin.html?next=apartments&unit=0a1b2c3d-0000-4000-8000-00000000abcd', async pg => {
+    await signedIn(pg);
+    const o = posted.filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'apartment' || o.id !== '0a1b2c3d-0000-4000-8000-00000000abcd') throw new Error('apartment not opened: ' + JSON.stringify(o));
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'nightly@example.com', admin: false, attention: [],
+      places: [{ kind: 'apartment', id: 'a-first', name: 'First', city: 'Ghent', state: 'live', access: 'edit' },
+        { kind: 'apartment', id: '0a1b2c3d-0000-4000-8000-00000000abcd', name: 'Asked', city: 'Ghent', state: 'live', access: 'edit' }] }
+    : b.action === 'open' ? { ok: true, url: 'about:blank' } : null });
+  await page(browser, 'sign-in: ?next=apartments without an apartment → a new one (stubbed)', '/signin.html?next=apartments', async pg => {
+    await signedIn(pg);
+    const o = posted.filter(b => b.action === 'open').pop();
+    if (!o || o.kind !== 'apartments-new') throw new Error('no new apartment: ' + JSON.stringify(o));
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'new@example.com', admin: false, attention: [], places: [] }
+    : b.action === 'open' ? { ok: true, url: 'about:blank' } : null });
+  await page(browser, 'sign-in: "Finish the payment setup" → Open = the Account tab (stubbed)', '/signin.html', async pg => {
+    await signedIn(pg);
+    const btn = await pg.$('#attnList [data-tab="account"]');
+    if (!btn) throw new Error('the payment line does not open the Account tab');
+    await btn.click(); await pg.waitForTimeout(300);
+    if (await pg.isHidden('[data-pane="account"]')) throw new Error('Account tab not shown');
+  }, { apiStub: b => b.action === 'places' ? { ok: true, email: 'nightly@example.com', admin: false, hasApartmentAccount: true,
+      places: [{ kind: 'apartment', id: 'a1', name: 'Apt 51', city: 'Evere', state: 'live', status: 'mandate_pending', access: 'edit' }],
+      attention: [{ kind: 'apartment', id: 'a1', name: 'Your apartment account', text: 'Finish the payment setup', to: 'account' }] } : null });
   // "Your places" card actions + Account tab (shou-backend place-actions.js / account-billing.js, 2026-12-21). Every answer stubbed.
   const ACT_PLACES = { ok: true, email: 'owner@example.com', admin: false, hasApartmentAccount: true, attention: [],
     places: [

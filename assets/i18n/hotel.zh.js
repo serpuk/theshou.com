@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "噪音",
  "Other": "其他",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "正在发送…",
- "Something went wrong.": "出了点问题。",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "如果该地址已关联 Shou 账户，登录链接正在发往 {email}。",
- "Check your inbox — we sent a sign-in link to {email}.": "请查收邮件 — 我们已将登录链接发送至 {email}。",
  "Saved — live now": "已保存 — 现已生效",
  "No guest-page link yet — ask us to enable it.": "还没有客人页面链接，请联系我们开通。",
  "Show this section": "显示此部分",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "无法访问您的网站。",
  "Could not save your page look.": "未能保存页面外观。",
  "Saved your page look.": "页面外观已保存。",
- "That sign-in link is no longer valid. Please request a new one.": "该登录链接已失效，请重新获取。",
  "Save": "保存",
  "Preview ↗": "预览 ↗",
  "Your dashboard": "您的管理后台",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "请输入您酒店在我们这里登记的邮箱，我们会发送安全的登录链接，无需密码。",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "第一次使用 Shou？<a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">创建您的酒店账户 — 14 天免费试用 →</a>",
  "Access is tied to the contacts on your account.": "只有您账户中登记的联系人才能访问。",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "同时经营酒店和公寓？<a href=\"/signin\" style=\"color:var(--cyan)\">一次登录，管理所有场所</a>。",
  "Go live in 5 steps": "5 步上线",
  "Your page stays private until the free trial starts.": "开始免费试用之前，您的页面不会公开。",
  "Preview it now ↗": "立即预览 ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "管理后台 — Shou 酒店版",
  "Tip link (optional), https://…": "小费链接（选填），https://…",
  "QR code to your guest page": "您的客人页面二维码",
- "Guests you emailed": "已发送邮件的客人"
+ "Guests you emailed": "已发送邮件的客人",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "一次登录，管理您的所有场所：我们会通过电子邮件发送安全链接，无需密码。"
 });

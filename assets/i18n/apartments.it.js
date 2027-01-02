@@ -438,7 +438,6 @@ I18N.add({
  "No guest has opened a guide in this period yet. Share the link or print the QR card for your apartment.": "Nessun ospite ha ancora aperto una guida in questo periodo. Condividi il link o stampa la card QR del tuo appartamento.",
  "The Monday email sums up the week.": "L’email del lunedì riassume la settimana.",
  "Host: {dial} … · emergency: {n}": "Host: {dial} … · emergenze: {n}",
- "Check your inbox — we sent a sign-in link to {email}.": "Controlla la posta: abbiamo inviato un link di accesso a {email}.",
  "Trash": "Rifiuti",
  "Groceries": "Spesa",
  "Transport": "Trasporti",
@@ -475,11 +474,11 @@ I18N.add({
  "Luggage drop-off": "Deposito bagagli",
  "Fresh towels & linen": "Asciugamani e lenzuola puliti",
  "Welcome basket": "Cesto di benvenuto",
- "Sign in once for all your places": "Un solo accesso per tutte le tue strutture",
  "QR code": "Codice QR",
  "Back to top": "Torna su",
  "Dashboard — shou for apartments": "Pannello · shou per appartamenti",
  "Unresolved": "Non risolto",
  "Close window": "Chiudi la finestra",
- "map": "mappa"
+ "map": "mappa",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Un solo accesso per tutte le tue strutture: ti inviamo via e-mail un link sicuro, senza password."
 });

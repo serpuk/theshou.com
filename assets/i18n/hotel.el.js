@@ -51,10 +51,6 @@ I18N.add({
  "Noise": "Θόρυβος",
  "Other": "Άλλο",
  "Wi-Fi": "Wi-Fi",
- "Sending…": "Αποστολή…",
- "Something went wrong.": "Κάτι πήγε στραβά.",
- "If that address is on a shou account, a sign-in link is on its way to {email}.": "Αν αυτή η διεύθυνση ανήκει σε λογαριασμό shou, ένας σύνδεσμος σύνδεσης έρχεται στο {email}.",
- "Check your inbox — we sent a sign-in link to {email}.": "Ελέγξτε τα email σας: στείλαμε έναν σύνδεσμο σύνδεσης στο {email}.",
  "Saved — live now": "Αποθηκεύτηκε και είναι ήδη online",
  "No guest-page link yet — ask us to enable it.": "Δεν υπάρχει ακόμη σύνδεσμος σελίδας επισκεπτών. Ζητήστε μας να την ενεργοποιήσουμε.",
  "Show this section": "Εμφάνιση αυτής της ενότητας",
@@ -486,14 +482,11 @@ I18N.add({
  "Could not reach your website.": "Δεν ήταν δυνατή η σύνδεση με τον ιστότοπό σας.",
  "Could not save your page look.": "Δεν ήταν δυνατή η αποθήκευση της εμφάνισης της σελίδας σας.",
  "Saved your page look.": "Η εμφάνιση της σελίδας σας αποθηκεύτηκε.",
- "That sign-in link is no longer valid. Please request a new one.": "Αυτός ο σύνδεσμος σύνδεσης δεν ισχύει πια. Ζητήστε νέον.",
  "Save": "Αποθήκευση",
  "Preview ↗": "Προεπισκόπηση ↗",
  "Your dashboard": "Ο πίνακας ελέγχου σας",
- "Enter the email we have on file for your hotel and we will send you a secure sign-in link — no password needed.": "Γράψτε το email που έχουμε για το ξενοδοχείο σας και θα σας στείλουμε έναν ασφαλή σύνδεσμο σύνδεσης, χωρίς κωδικό πρόσβασης.",
  "New to shou? <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Create your hotel's account — 14-day free trial →</a>": "Πρώτη φορά στο shou; <a href=\"/hotels/apply\" style=\"color:var(--pink);font-weight:600;text-decoration:none\">Δημιουργήστε τον λογαριασμό του ξενοδοχείου σας — δωρεάν δοκιμή 14 ημερών →</a>",
  "Access is tied to the contacts on your account.": "Πρόσβαση έχουν μόνο οι επαφές του λογαριασμού σας.",
- "Hotels and apartments? <a href=\"/signin\" style=\"color:var(--cyan)\">Sign in once for all your places</a>.": "Ξενοδοχεία και διαμερίσματα; <a href=\"/signin\" style=\"color:var(--cyan)\">Συνδεθείτε μία φορά για όλους τους χώρους σας</a>.",
  "Go live in 5 steps": "Online σε 5 βήματα",
  "Your page stays private until the free trial starts.": "Η σελίδα σας παραμένει ιδιωτική μέχρι να ξεκινήσει η δωρεάν δοκιμή.",
  "Preview it now ↗": "Δείτε προεπισκόπηση τώρα ↗",
@@ -649,5 +642,6 @@ I18N.add({
  "Dashboard — shou for hotels": "Πίνακας ελέγχου — shou για ξενοδοχεία",
  "Tip link (optional), https://…": "Σύνδεσμος φιλοδωρήματος (προαιρετικό), https://…",
  "QR code to your guest page": "Κωδικός QR για τη σελίδα επισκεπτών",
- "Guests you emailed": "Επισκέπτες στους οποίους στείλατε email"
+ "Guests you emailed": "Επισκέπτες στους οποίους στείλατε email",
+ "One sign-in for all your places: we email you a secure link, no password needed.": "Μία σύνδεση για όλους τους χώρους σας: σας στέλνουμε με email έναν ασφαλή σύνδεσμο, χωρίς κωδικό."
 });
