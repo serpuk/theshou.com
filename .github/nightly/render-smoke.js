@@ -2500,6 +2500,20 @@ const need = async (pg, sel, what) => { if (!(await pg.$(sel))) throw new Error(
       if (await isOpen()) wrong.push('stays open after Back');
       if (wrong.length) throw new Error(wrong.join(' · '));
     });
+    for (const [what, w] of [['a laptop', 1280], ['a phone', 375]]) await page(browser, `sales pages: a link down the page stops with the title below the top bar (${what})`, '/hotels.html', async pg => {
+      const wrong = []; let n = 0; await pg.setViewportSize({ width: w, height: 800 });
+      for (const url of ['/hotels.html', '/fr/hotels.html', '/de/hotels.html', '/apartments.html', '/hotels/pricing.html', '/uk/hotels.html', '/france/hotels.html', '/netherlands/hotels.html', '/uk/apartments.html', '/france/apartments.html', '/netherlands/apartments.html']) {
+        await pg.goto(base + url, { waitUntil: 'load' }); await pg.waitForTimeout(300); await pg.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
+        for (const r of await pg.evaluate(() => {
+          const bar = [...document.querySelectorAll('header,nav')].find(e => getComputedStyle(e).position === 'sticky'), out = [];
+          for (const id of new Set([...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href').slice(1)).filter(Boolean))) {
+            const t = document.getElementById(id); if (!t) { out.push([id, 'no such place', 0]); continue; } if (!t.getClientRects().length) continue;
+            t.scrollIntoView(); const h = t.querySelector('h1,h2,h3') || t; out.push([id, Math.round(h.getBoundingClientRect().top), bar ? Math.round(bar.getBoundingClientRect().bottom) : 0]);
+          }
+          return out; })) { n++; if (!(r[1] >= r[2])) wrong.push(`${url}#${r[0]}: title at ${r[1]}, bar ends at ${r[2]}`); }
+      }
+      if (wrong.length) throw new Error(wrong.join(' · ')); return `${n} links`;
+    });
     await page(browser, 'marketing languages: a French browser sees one line that the page exists in French, no redirect', '/hotels.html', async pg => {
       await pg.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'fr-BE' })); await pg.reload({ waitUntil: 'load' }); await pg.waitForTimeout(300);
       if (new URL(pg.url()).pathname !== '/hotels.html') throw new Error('redirected: ' + pg.url());
