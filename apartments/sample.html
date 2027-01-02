@@ -734,10 +734,13 @@
 <script>
 var API='https://shou-backend.vercel.app/api';
 // Our own category photos (2 Jan 2027, owner): a pick with no photo of its own shows one instead of the icon. img/picks/<kind>-<n>.jpg
-// (made with the backend's photo workflow, option picks); the variant follows the place's name, so neighbouring cards differ.
+// (made with the backend's photo workflow, option picks). The variants ROTATE on the page: each new place of a category takes the next
+// one, a place keeps its variant on every redraw (PICK_SEEN), so two or three cards side by side never share a photo (the name hash did).
 var PICK_STOCK={dinner:3,coffee:3,breakfast:3,bar:3,supermarket:2,bakery:2,pharmacy:2,transport:2,other:2};
-function pickStock(kind,name){var n=PICK_STOCK[kind];if(!n)return '';var k=kind==='breakfast'?'coffee':kind,h=0,s=String(name||'');
-  for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return '/img/picks/'+k+'-'+(h%n+1)+'.jpg';}
+var PICK_SEEN={};
+function pickStock(kind,name){var n=PICK_STOCK[kind];if(!n)return '';var k=kind==='breakfast'?'coffee':kind,s=String(name||'');
+  var m=PICK_SEEN[k]||(PICK_SEEN[k]={});if(!Object.prototype.hasOwnProperty.call(m,s))m[s]=Object.keys(m).length%n;
+  return '/img/picks/'+k+'-'+(m[s]+1)+'.jpg';}
 function pkImgErr(el){ try{ var s=document.createElement('span'); s.className='pick-ic'; s.textContent=(el&&el.dataset&&el.dataset.ic)||'\ud83d\udccd'; el.replaceWith(s); }catch(e){} }
 var SHOU_BUILD='2026-07-31-rollfwd';window.SHOU_BUILD=SHOU_BUILD;
 try{console.log('shou guest page build '+SHOU_BUILD);}catch(e){}
